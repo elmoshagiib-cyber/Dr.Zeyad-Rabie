@@ -77,7 +77,7 @@ workbox: {
 ],
 
 manifest: {
-  name: "منصة مستر زياد ربيع",
+  name: "Zeyad Rabie",
   short_name: "زياد ربيع",
   description: "منصة تعليمية لمستر زياد ربيع",
 

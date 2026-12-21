@@ -513,7 +513,7 @@ function TopBar() {
       }}
     >
       <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
-        <img src="/images/logo.png" alt="" className="h-10 w-10 shrink-0 object-contain sm:h-12 sm:w-12" />
+        <img src="/images/logo.png" alt="Zeyad Rabie" className="h-10 w-10 shrink-0 object-contain sm:h-12 sm:w-12" />
         <span
           className="whitespace-nowrap py-1"
           aria-label="مستر زياد ربيع"
@@ -549,7 +549,7 @@ function TopBar() {
 export function MaintenanceMode() {
   useEffect(() => {
     const prev = document.title;
-    document.title = "قريبًا | منصة مستر زياد ربيع";
+    document.title = "مستر زياد ربيع : Zeyad Rabie";
     return () => {
       document.title = prev;
     };
