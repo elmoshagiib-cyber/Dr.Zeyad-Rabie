@@ -1,7 +1,6 @@
-import { useEffect, useState, type ReactNode, type MouseEvent } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { BellRing, Check, Loader2 } from "lucide-react";
-import { FaFacebookF, FaInstagram } from "react-icons/fa";
-import { Atom, Benzene, ChemBackground, Flask } from "@/components/ui/ChemDoodles";
+import { ChemBackground } from "@/components/ui/ChemDoodles";
 
 /**
  * صفحة الصيانة — "بنحضّر لحاجة كبيرة"
@@ -32,9 +31,6 @@ const C = {
   yellowDark: "#D9BC1E",
   fb: "#0866FF",
 };
-
-const IG_GRADIENT =
-  "radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%)";
 
 /* ============ العداد (Flip clock) ============ */
 
@@ -133,14 +129,17 @@ const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
 const isStandalone = () =>
   window.matchMedia?.("(display-mode: standalone)").matches || (navigator as any).standalone === true;
 
-function NotifyButton({ compact = false }: { compact?: boolean }) {
-  const [state, setState] = useState<NotifyState>(() => {
+function NotifyButton() {
+  const [state, setState] = useState<NotifyState>("idle");
+  // gone = الزرار اختفى خلاص (اشترك قبل كده، أو لسه مشترك وخلصت أنيميشن الخروج)
+  const [gone, setGone] = useState<boolean>(() => {
     try {
-      return localStorage.getItem("launch_notify") === "1" ? "done" : "idle";
+      return localStorage.getItem("launch_notify") === "1";
     } catch {
-      return "idle";
+      return false;
     }
   });
+  const [leaving, setLeaving] = useState(false);
 
   async function subscribe() {
     if (state === "loading" || state === "done") return;
@@ -183,6 +182,9 @@ function NotifyButton({ compact = false }: { compact?: boolean }) {
         /* ignore */
       }
       setState("done");
+      // يفضل ظاهر ثانية ونص بعلامة الصح، وبعدين يختفي بهدوء
+      setTimeout(() => setLeaving(true), 1500);
+      setTimeout(() => setGone(true), 2100);
     } catch {
       setState("error");
     }
@@ -211,39 +213,23 @@ function NotifyButton({ compact = false }: { compact?: boolean }) {
   }
 
   const label = done ? "هيوصلك إشعار يوم الافتتاح" : "فكّرني يوم الافتتاح";
+  const note = hint[state] ?? (done ? "تمام، هنبعتلك أول ما المنصة تفتح" : "إشعار واحد بس يوم الافتتاح، من غير أي رسايل تانية");
+
+  if (gone) return null;
 
   return (
-    <div className={`relative flex flex-col gap-2 ${compact ? "items-end" : "items-center"}`}>
+    <div
+      className={`mm-up mt-[4.4vh] flex flex-col items-center gap-3 ${leaving ? "mm-notify-leave" : ""}`}
+      style={{ animationDelay: "380ms" }}
+    >
       <button
         onClick={handleClick}
         disabled={state === "loading"}
         aria-label={label}
-        className={`mm-notify group relative flex items-center overflow-hidden font-black ${popping ? "mm-notify--pop" : ""} ${
-          compact
-            ? "mm-notify--compact h-11 gap-2.5 rounded-full p-1 pl-4 text-[13.5px]"
-            : "h-14 gap-3 rounded-[16px] pl-7 pr-2 text-[16px]"
-        }`}
-        style={
-          compact
-            ? { background: C.card, color: C.text, border: `1px solid ${C.line}` }
-            : { background: done ? C.card2 : C.purple, color: "#fff", border: `1px solid ${done ? C.line : "#7A2BD6"}` }
-        }
+        className={`mm-notify relative flex h-[52px] items-center gap-3 overflow-hidden rounded-full pl-6 pr-1.5 text-[15.5px] font-black ${
+          done ? "mm-notify--done" : ""
+        } ${popping ? "mm-notify--pop" : ""}`}
       >
-        {/* رسومات كيميا شفافة جوه الزرار */}
-        {!compact && (
-        <span aria-hidden className="pointer-events-none absolute inset-0" style={{ color: "rgba(255,255,255,0.17)" }}>
-          <span className="mm-nd mm-nd1 absolute" style={{ width: compact ? 30 : 40, top: compact ? -9 : -12, left: compact ? 6 : 10 }}>
-            <Benzene />
-          </span>
-          <span className="mm-nd mm-nd2 absolute" style={{ width: compact ? 28 : 38, bottom: compact ? -12 : -14, left: "40%" }}>
-            <Atom />
-          </span>
-          <span className="mm-nd mm-nd3 absolute" style={{ width: compact ? 18 : 24, top: compact ? 5 : 8, left: "68%" }}>
-            <Flask />
-          </span>
-        </span>
-        )}
-
         {/* الموجة والفقاعات */}
         {fx.map((p) => (
           <span key={p.id} aria-hidden className="pointer-events-none absolute" style={{ left: p.x, top: p.y }}>
@@ -254,7 +240,7 @@ function NotifyButton({ compact = false }: { compact?: boolean }) {
                 className="mm-bubble absolute block rounded-full"
                 style={{
                   ["--bx" as string]: `${(i - 3) * 9 + (i % 2 ? 4 : -4)}px`,
-                  ["--by" as string]: `${-26 - (i % 3) * 12}px`,
+                  ["--by" as string]: `${-24 - (i % 3) * 10}px`,
                   width: 5 + (i % 3) * 2,
                   height: 5 + (i % 3) * 2,
                   animationDelay: `${i * 30}ms`,
@@ -264,14 +250,7 @@ function NotifyButton({ compact = false }: { compact?: boolean }) {
           </span>
         ))}
 
-        <span
-          className={`relative flex shrink-0 items-center justify-center ${compact ? "h-9 w-9 rounded-full" : "h-10 w-10 rounded-[11px]"}`}
-          style={
-            compact
-              ? { background: done ? "#16A34A" : C.purple, color: "#fff" }
-              : { background: done ? "#16A34A" : "#fff", color: done ? "#fff" : C.purple }
-          }
-        >
+        <span className="mm-notify-icon relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full">
           {state === "loading" ? (
             <Loader2 className="h-[18px] w-[18px] animate-spin" />
           ) : done ? (
@@ -283,18 +262,13 @@ function NotifyButton({ compact = false }: { compact?: boolean }) {
         <span className="relative whitespace-nowrap">{label}</span>
       </button>
 
-      {hint[state] && (
-        <div
-          className={
-            compact
-              ? "absolute left-0 top-full z-30 mt-2 w-64 rounded-xl p-3 text-right text-[12px] leading-relaxed"
-              : "max-w-xs text-[12px] leading-relaxed sm:max-w-sm"
-          }
-          style={compact ? { background: C.card, border: `1px solid ${C.line}`, color: C.muted } : { color: C.muted }}
-        >
-          {hint[state]}
-        </div>
-      )}
+      <p
+        role={hint[state] ? "alert" : undefined}
+        className="max-w-[300px] text-center text-[12.5px] font-bold leading-relaxed sm:max-w-sm"
+        style={{ color: hint[state] ? "#FCA5A5" : C.dim }}
+      >
+        {note}
+      </p>
     </div>
   );
 }
@@ -370,81 +344,6 @@ function Tapes() {
 
 /* ============ رسومات الكيميا في الخلفية ============ */
 
-/* ============ زراير السوشيال ============ */
-
-function SocialButton({
-  href,
-  label,
-  icon,
-  iconBg,
-}: {
-  href: string;
-  label: string;
-  icon: ReactNode;
-  iconBg: string;
-}) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`مستر زياد ربيع على ${label}`}
-      className="mm-btn mm-social flex h-10 items-center gap-2.5 rounded-full p-1 text-[13.5px] font-bold sm:h-11 sm:pl-4"
-      style={{ background: C.card, border: `1px solid ${C.line}`, color: C.text }}
-    >
-      <span className="flex h-8 w-8 items-center justify-center rounded-full text-white sm:h-9 sm:w-9" style={{ background: iconBg }}>
-        {icon}
-      </span>
-      <span className="hidden sm:inline">{label}</span>
-    </a>
-  );
-}
-
-function TopBar() {
-  return (
-    <header
-      className="mm-up flex items-center justify-between gap-3 rounded-[20px] py-2 pl-2 pr-2.5 sm:rounded-[22px] sm:pr-3"
-      style={{
-        background: "rgba(17,17,19,0.78)",
-        border: `1px solid ${C.line}`,
-        backdropFilter: "blur(14px)",
-        WebkitBackdropFilter: "blur(14px)",
-      }}
-    >
-      <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
-        <img src="/images/logo.png" alt="Zeyad Rabie" className="h-10 w-10 shrink-0 object-contain sm:h-12 sm:w-12" />
-        <span
-          className="whitespace-nowrap py-1"
-          aria-label="مستر زياد ربيع"
-          style={{ fontSize: "clamp(17px, 4.6vw, 22px)", fontWeight: 900, lineHeight: 1.5, wordSpacing: "0.1em" }}
-        >
-          مستر زيـــاد ربيـــع
-        </span>
-      </div>
-
-      <div className="flex items-center gap-2">
-        <div className="hidden lg:block lg:ml-1">
-          <NotifyButton compact />
-        </div>
-        <SocialButton
-          href="https://www.facebook.com/mr.zeyadrabie?locale=ar_AR"
-          label="فيسبوك"
-          iconBg={C.fb}
-          icon={<FaFacebookF className="text-[15px]" />}
-        />
-        <SocialButton
-          href="https://www.instagram.com/mr.zeyadrabie/"
-          label="إنستجرام"
-          iconBg={IG_GRADIENT}
-          icon={<FaInstagram className="text-[17px]" />}
-        />
-      </div>
-    </header>
-  );
-}
-
-/* ============ الصفحة ============ */
-
 export function MaintenanceMode() {
   useEffect(() => {
     const prev = document.title;
@@ -475,25 +374,23 @@ export function MaintenanceMode() {
         .mm-btn { transition: transform .2s ease, background .2s ease, border-color .2s ease; }
         .mm-btn:hover { transform: translateY(-2px); }
                 /* زرار الإشعار */
-        .mm-notify { transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s ease, background .25s ease; }
-        .mm-notify:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 0 0 4px rgba(179,72,254,.22); background: #6612C2 !important; }
-        .mm-notify--compact:hover:not(:disabled) { box-shadow: none; background: ${C.card2} !important; border-color: #3F3F46 !important; }
-        .mm-notify--compact .mm-bubble { border-color: ${C.violet}; }
-        .mm-notify--compact .mm-ripple { background: ${C.violet}; }
-        .mm-notify:active:not(:disabled) { transform: scale(.96); }
+        .mm-notify { background: #F5F3F7; color: #09090B; transition: transform .25s cubic-bezier(.2,.8,.2,1), background .25s ease, box-shadow .25s ease; }
+        .mm-notify-icon { background: ${C.purple}; color: #fff; transition: transform .25s ease; }
+        .mm-notify:hover:not(:disabled) { background: #FFFFFF; transform: translateY(-2px); box-shadow: 0 10px 30px -12px rgba(179,72,254,.55); }
+        .mm-notify:hover:not(:disabled) .mm-notify-icon { transform: rotate(-8deg); }
+        .mm-notify:active:not(:disabled) { transform: scale(.97); }
+        .mm-notify:focus-visible { outline: 2px solid ${C.violet}; outline-offset: 3px; }
         .mm-notify:hover .mm-bell { animation: mm-ring .9s ease; }
-        .mm-nd { transition: transform .7s cubic-bezier(.2,.8,.2,1), color .3s ease; }
-        .mm-nd svg { stroke-width: 5; }
-        .mm-notify:hover .mm-nd { color: rgba(255,255,255,.3); }
-        .mm-notify:hover .mm-nd1 { transform: rotate(60deg) scale(1.1); }
-        .mm-notify:hover .mm-nd2 { transform: rotate(180deg) scale(1.2); }
-        .mm-notify:hover .mm-nd3 { transform: translateY(-3px) rotate(-14deg); }
-        @keyframes mm-pop { 0% { transform: scale(1); } 35% { transform: scale(.93); } 70% { transform: scale(1.04); } 100% { transform: scale(1); } }
+        .mm-notify--done { background: ${C.card2}; color: ${C.text}; box-shadow: inset 0 0 0 1px ${C.line}; }
+        .mm-notify--done:hover:not(:disabled) { background: ${C.card2}; transform: none; box-shadow: inset 0 0 0 1px ${C.line}; }
+        .mm-notify--done .mm-notify-icon { background: #16A34A; transform: none !important; }
+        .mm-notify-leave { animation: mm-leave .6s cubic-bezier(.4,0,.2,1) forwards !important; }
+        @keyframes mm-leave { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(8px) scale(.96); } }
         .mm-notify--pop { animation: mm-pop .45s cubic-bezier(.2,.8,.2,1); }
         @keyframes mm-ripple { from { transform: translate(-50%,-50%) scale(0); opacity: .45; } to { transform: translate(-50%,-50%) scale(1); opacity: 0; } }
-        .mm-ripple { width: 360px; height: 360px; background: #fff; animation: mm-ripple .7s ease-out forwards; }
+        .mm-ripple { width: 360px; height: 360px; background: rgba(88,0,169,.35); animation: mm-ripple .7s ease-out forwards; }
         @keyframes mm-bubble { 0% { transform: translate(-50%,-50%) scale(.4); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(1); opacity: 0; } }
-        .mm-bubble { border: 1.5px solid #fff; animation: mm-bubble .75s ease-out forwards; opacity: 0; }
+        .mm-bubble { border: 1.5px solid #8B3FE0; animation: mm-bubble .75s ease-out forwards; opacity: 0; }
         .mm-social:hover { border-color: #3F3F46 !important; background: ${C.card2} !important; }
 
         /* الشريط */
@@ -545,10 +442,6 @@ export function MaintenanceMode() {
       <ChemBackground />
 
       <div className="relative flex min-h-[100dvh] flex-col overflow-hidden">
-        <div className="mx-auto w-full max-w-6xl px-4 pt-3 sm:px-8 sm:pt-5">
-          <TopBar />
-        </div>
-
         <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center px-5 py-[2vh] text-center">
           {/* الوردمارك */}
           <h1 className="mm-up mm-wordmark" style={{ animationDelay: "140ms" }}>
@@ -573,10 +466,8 @@ export function MaintenanceMode() {
             <Countdown />
           </div>
 
-          {/* الإشعار — على الموبايل بس (على الديسكتوب في النافبار) */}
-          <div className="mm-up mt-[3.6vh] lg:hidden" style={{ animationDelay: "380ms" }}>
-            <NotifyButton />
-          </div>
+          {/* زرار الإشعار — بيختفي بعد ما الطالب يشترك */}
+          <NotifyButton />
         </main>
 
         {/* شرايط قريبًا */}
