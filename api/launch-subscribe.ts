@@ -6,7 +6,27 @@ import { createClient } from "@supabase/supabase-js";
  */
 const supabase = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
 
+// سيرفرات الإشعارات الرسمية بس (Chrome / Firefox / Edge / Safari)
+// عشان محدش يملا الجدول بلينكات عشوائية
+const PUSH_HOSTS = [
+  /(^|\.)fcm\.googleapis\.com$/,
+  /(^|\.)push\.services\.mozilla\.com$/,
+  /(^|\.)notify\.windows\.com$/,
+  /(^|\.)push\.apple\.com$/,
+];
+
+function isPushEndpoint(endpoint: string) {
+  try {
+    const u = new URL(endpoint);
+    return u.protocol === "https:" && PUSH_HOSTS.some((re) => re.test(u.hostname));
+  } catch {
+    return false;
+  }
+}
+
 export default async function handler(req: any, res: any) {
+  res.setHeader("Cache-Control", "no-store");
+
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
   }
@@ -20,10 +40,12 @@ export default async function handler(req: any, res: any) {
 
     if (
       typeof endpoint !== "string" ||
-      !endpoint.startsWith("https://") ||
+      !isPushEndpoint(endpoint) ||
       endpoint.length > 1000 ||
       typeof p256dh !== "string" ||
-      typeof auth !== "string"
+      typeof auth !== "string" ||
+      p256dh.length > 200 ||
+      auth.length > 100
     ) {
       return res.status(400).json({ error: "Invalid subscription" });
     }

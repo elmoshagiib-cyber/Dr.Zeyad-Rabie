@@ -41,6 +41,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
 import { motion } from "framer-motion";
 import { toPng } from "html-to-image";
+import { safeUrl } from "@/lib/safeUrl";
 interface Student {
   id: number;
   full_name: string;
@@ -2460,7 +2461,7 @@ const totalWatchHours = Math.floor(realTotalWatchMinutes / 60);
                                 <td className="px-4 py-3">
                                   {hw.file_url ? (
                                     <a
-                                      href={hw.file_url}
+                                      href={safeUrl(hw.file_url)}
                                       target="_blank"
                                       rel="noreferrer"
                                       className="text-[#155DFC] hover:text-[#1547D6] font-bold text-xs underline whitespace-nowrap"

@@ -119,7 +119,35 @@ if (
 
       setIsBlocked(!!student?.is_blocked);
 
-      const parsedUser = JSON.parse(savedUser);
+      // الدور (طالب / مدرس) بيتأكد من الداتابيز، مش من localStorage
+      // عشان محدش يغيّر role في المتصفح ويفتح داش بورد المدرس
+      let realRole: UserRole | null = student ? "student" : null;
+      if (!realRole) {
+        const { data: instructor } = await supabase
+          .from("instructors")
+          .select("id")
+          .eq("auth_id", session.user.id)
+          .maybeSingle();
+        if (instructor) realRole = "instructor";
+      }
+
+      if (!realRole) {
+        await supabase.auth.signOut();
+        localStorage.removeItem("user");
+        localStorage.removeItem("session_token");
+        setUser(null);
+        setLoading(false);
+        return;
+      }
+
+      let parsedUser: AppUser;
+      try {
+        parsedUser = JSON.parse(savedUser);
+      } catch {
+        parsedUser = { id: session.user.id, name: "", role: realRole };
+      }
+      parsedUser = { ...parsedUser, role: realRole };
+
       const freshUser =
         student && student.grade && student.grade !== parsedUser.grade
           ? { ...parsedUser, grade: student.grade }

@@ -40,6 +40,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { FaWhatsapp } from "react-icons/fa";
+import { openSafe } from "@/lib/safeUrl";
 
 interface LessonProgress {
   student_id: number;
@@ -1740,7 +1741,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
 
                 {course.intro_video && (
                   <button
-                    onClick={() => window.open(course.intro_video)}
+                    onClick={() => openSafe(course.intro_video)}
                     className="w-full py-2.5 sm:py-3 rounded-xl sm:rounded-2xl text-gray-700 dark:text-gray-200 font-bold text-sm sm:text-base border-2 border-gray-200 dark:border-gray-600 hover:border-[#5800a9] dark:hover:border-[#b600d7] flex items-center justify-center gap-2 hover:bg-[#F6EEFF] dark:hover:bg-[#2B103D] transition-all duration-300 mb-3 sm:mb-4 cursor-pointer"
                   >
                     <Play size={16} className="text-[#5800a9] dark:text-[#b600d7]" />
@@ -1933,7 +1934,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
                                               showToast("الرابط غير متوفر");
                                               return;
                                             }
-                                            window.open(lesson.url, "_blank", "noopener,noreferrer");
+                                            openSafe(lesson.url);
                                           }}
                                           className="flex items-center gap-1.5 sm:gap-2 bg-cyan-500 hover:bg-cyan-600 text-white font-black text-xs sm:text-sm px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl transition-all duration-200 hover:scale-105 whitespace-nowrap"
                                         >

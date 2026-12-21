@@ -25,6 +25,7 @@ import {
   RotateCcw,
   Filter,
 } from "lucide-react";
+import { safeUrl, openSafe } from "@/lib/safeUrl";
 
 interface Submission {
   id: number;
@@ -842,10 +843,10 @@ export function InstructorHomeworkSubmissions() {
                               <div className="space-y-4">
                                 {fileType === "pdf" && fileUrl && (
                                   <div className="border-2 border-gray-200 dark:border-[#2A2A2A] rounded-2xl overflow-hidden">
-                                    <iframe src={fileUrl} className="w-full h-[500px] lg:h-[600px]" title="PDF Preview" />
+                                    <iframe src={safeUrl(fileUrl)} className="w-full h-[500px] lg:h-[600px]" title="PDF Preview" />
                                     <div className="p-3 bg-gray-50 dark:bg-[#1A1A1A] border-t border-gray-200 dark:border-[#2A2A2A]">
                                       <a
-                                        href={fileUrl}
+                                        href={safeUrl(fileUrl)}
                                         target="_blank"
                                         rel="noreferrer"
                                         className="text-sm text-[#155DFC] hover:underline font-bold flex items-center gap-2"
@@ -989,7 +990,7 @@ export function InstructorHomeworkSubmissions() {
                               <button
                                 onClick={() => {
                                   const url = selectedSubmission.file_url || selectedSubmission.answer;
-                                  if (url) window.open(url, "_blank");
+                                  openSafe(url);
                                 }}
                                 className="flex-1 sm:flex-initial bg-[#155DFC] hover:bg-[#1547D6] text-white rounded-2xl py-3 px-6 flex items-center justify-center gap-2 transition-all duration-300 font-black shadow-md hover:shadow-[0_8px_20px_rgba(21,93,252,.35)]"
                               >

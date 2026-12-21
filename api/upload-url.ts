@@ -24,7 +24,36 @@ const ALLOWED_COURSE_FOLDERS = new Set([
   "video-thumbnails",
   "homework-instructions",
   "question-images",
+  "homework-question-images",
 ]);
+
+// ==========================================
+// أنواع الملفات المسموحة لكل فولدر
+// (من غير SVG أو HTML عشان ما يترفعش ملف فيه كود)
+// ==========================================
+const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+const VIDEO_TYPES = [
+  "video/mp4",
+  "video/webm",
+  "video/quicktime",
+  "video/x-matroska",
+  "video/x-m4v",
+  "video/3gpp",
+  "video/x-msvideo",
+];
+const PDF_TYPES = ["application/pdf"];
+
+const ALLOWED_TYPES: Record<string, string[]> = {
+  "course-thumbnails": IMAGE_TYPES,
+  "video-thumbnails": IMAGE_TYPES,
+  "question-images": IMAGE_TYPES,
+  "homework-question-images": IMAGE_TYPES,
+  "homework-instructions": [...IMAGE_TYPES, ...PDF_TYPES],
+  // الفيديوهات وملفات الـ PDF بتاعت الدروس بيترفعوا على نفس الفولدر
+  "course-videos": [...VIDEO_TYPES, ...PDF_TYPES],
+};
+
+const BLOCKED_EXTENSIONS = /\.(html?|svg|js|mjs|xml|xhtml|php|exe|sh|bat)$/i;
 
 function sanitizeFileName(fileName: string) {
   return fileName
@@ -35,6 +64,8 @@ function sanitizeFileName(fileName: string) {
 }
 
 export default async function handler(req: any, res: any) {
+  res.setHeader("Cache-Control", "no-store");
+
   if (req.method !== "POST") {
     return res.status(405).json({
       error: "Method not allowed",
@@ -220,6 +251,19 @@ export default async function handler(req: any, res: any) {
     }
 
     // ==========================================
+    // 8.5. التحقق من نوع الملف
+    // ==========================================
+    const folderType = normalizedFolder.split("/")[0];
+    const allowedTypes = ALLOWED_TYPES[folderType] || [];
+    const normalizedType = fileType.trim().toLowerCase();
+
+    if (!allowedTypes.includes(normalizedType) || BLOCKED_EXTENSIONS.test(fileName)) {
+      return res.status(400).json({
+        error: "File type not allowed",
+      });
+    }
+
+    // ==========================================
     // 9. تنظيف اسم الملف
     // ==========================================
     const safeFileName = sanitizeFileName(fileName);
@@ -257,7 +301,7 @@ export default async function handler(req: any, res: any) {
     const command = new PutObjectCommand({
       Bucket: targetBucket,
       Key: key,
-      ContentType: fileType,
+      ContentType: normalizedType,
     });
 
     const uploadUrl = await getSignedUrl(client, command, {

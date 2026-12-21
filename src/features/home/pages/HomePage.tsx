@@ -164,72 +164,19 @@ const handleSuggestedCourseAction = (course: any) => {
 };
 
 const activateSuggestedSubscription = async () => {
-  const { data, error } = await supabase
-    .from("subscription_codes")
-    .select("*")
-    .eq("code", subscriptionCode)
-    .single();
+  if (!selectedCourse) return;
 
-  if (error || !data) {
-    setSuggestedToast("كود الاشتراك غير صحيح");
+  // التفعيل بيتم بالكامل على السيرفر (دالة redeem_subscription_code)
+  // عشان محدش يقدر يشترك في كورس أو يقرا الأكواد من المتصفح
+  const { data, error } = await supabase.rpc("redeem_subscription_code", {
+    p_code: subscriptionCode.trim(),
+    p_course_id: selectedCourse.id,
+  });
+
+  if (error || !data?.success) {
+    setSuggestedToast(data?.error || "كود الاشتراك غير صحيح");
     return;
   }
-
-  if (data.status !== "active") {
-    setSuggestedToast("هذا الكود غير صالح أو تم استخدامه");
-    return;
-  }
-
-  if (data.course_id !== selectedCourse.id) {
-    setSuggestedToast("هذا الكود لا يخص هذا الكورس");
-    return;
-  }
-
-  const currentUser = JSON.parse(localStorage.getItem("user")!);
-  const studentId = currentUser.studentId;
-
-  const { data: existingSubscription } = await supabase
-    .from("student_courses")
-    .select("id")
-    .eq("student_id", studentId)
-    .eq("course_id", selectedCourse.id)
-    .eq("active", true)
-    .maybeSingle();
-
-  if (existingSubscription) {
-    setSuggestedToast("أنت مشترك بالفعل في هذا الكورس.");
-    return;
-  }
-
-  const { error: enrollError } = await supabase
-    .from("student_courses")
-    .insert({
-      student_id: studentId,
-      course_id: selectedCourse.id,
-      active: true,
-      subscription_type: "كود اشتراك",
-      expires_at: new Date(
-        Date.now() + data.duration_days * 24 * 60 * 60 * 1000
-      ).toISOString(),
-    });
-
-  if (enrollError) {
-    setSuggestedToast("حدث خطأ أثناء إضافة الاشتراك");
-    return;
-  }
-
-  const expiresAt = new Date();
-  expiresAt.setDate(expiresAt.getDate() + data.duration_days);
-
-  await supabase
-    .from("subscription_codes")
-    .update({
-      status: "used",
-      student_id: studentId,
-      used_at: new Date().toISOString(),
-      expires_at: expiresAt.toISOString(),
-    })
-    .eq("id", data.id);
 
   await loadMyCourses();
   setShowSubscriptionModal(false);

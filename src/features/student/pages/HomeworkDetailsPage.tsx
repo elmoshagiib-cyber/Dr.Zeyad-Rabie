@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/Button";
 import { useApp } from "@/context/AppContext";
 import { supabase } from "@/lib/supabase";
 import StudentLayout from "@/features/student/layout/StudentLayout";
+import { safeUrl, openSafe } from "@/lib/safeUrl";
 
 interface HwQuestion {
   id: number;
@@ -849,7 +850,7 @@ export function HomeworkDetailsPage() {
 
                   <div className="flex flex-wrap gap-2.5 sm:gap-3">
                     {homework.attachment_pdf && (
-                      <a href={homework.attachment_pdf} target="_blank" rel="noreferrer" className="flex-1 sm:flex-none">
+                      <a href={safeUrl(homework.attachment_pdf)} target="_blank" rel="noreferrer" className="flex-1 sm:flex-none">
                         <Button size="sm" className="bg-[#B348FE] hover:bg-[#9E2FFF] font-bold w-full sm:w-auto text-xs sm:text-sm">
                           <Eye size={15} />
                           عرض PDF
@@ -858,7 +859,7 @@ export function HomeworkDetailsPage() {
                     )}
 
                     {homework.attachment_image && (
-                      <a href={homework.attachment_image} target="_blank" rel="noreferrer" className="flex-1 sm:flex-none">
+                      <a href={safeUrl(homework.attachment_image)} target="_blank" rel="noreferrer" className="flex-1 sm:flex-none">
                         <Button
                           size="sm"
                           variant="outline"
@@ -874,7 +875,7 @@ export function HomeworkDetailsPage() {
                   {homework.attachment_pdf && (
                     <div className="mt-3 sm:mt-4 border-2 border-gray-200 dark:border-[#2A2A2A] rounded-xl sm:rounded-2xl overflow-hidden">
                       <iframe
-                        src={homework.attachment_pdf}
+                        src={safeUrl(homework.attachment_pdf)}
                         className="w-full h-[350px] sm:h-[450px] lg:h-[500px]"
                         title="معاينة ملف PDF"
                       />
@@ -887,7 +888,7 @@ export function HomeworkDetailsPage() {
                         src={homework.attachment_image}
                         alt="مرفق الواجب"
                         className="w-full h-auto rounded-lg sm:rounded-xl cursor-pointer hover:scale-[1.02] transition-transform duration-300"
-                        onClick={() => window.open(homework.attachment_image, "_blank")}
+                        onClick={() => openSafe(homework.attachment_image)}
                       />
                     </div>
                   )}
@@ -975,7 +976,7 @@ export function HomeworkDetailsPage() {
                           </p>
                         </div>
                       </div>
-                      <a href={submission.file_url} target="_blank" rel="noreferrer" className="shrink-0">
+                      <a href={safeUrl(submission.file_url)} target="_blank" rel="noreferrer" className="shrink-0">
                         <Button
                           size="sm"
                           variant="outline"
@@ -992,7 +993,7 @@ export function HomeworkDetailsPage() {
                     <div className="border-2 border-gray-200 dark:border-[#2A2A2A] rounded-xl sm:rounded-2xl overflow-hidden animate-fadeIn">
                       {fileType === "pdf" && (
                         <iframe
-                          src={submission.file_url}
+                          src={safeUrl(submission.file_url)}
                           className="w-full h-[400px] sm:h-[500px] lg:h-[600px]"
                           title="معاينة ملف الواجب"
                         />
@@ -1003,7 +1004,7 @@ export function HomeworkDetailsPage() {
                             src={submission.file_url}
                             alt="ملف الواجب"
                             className="w-full h-auto rounded-lg sm:rounded-xl cursor-pointer hover:scale-[1.02] transition-transform duration-300"
-                            onClick={() => window.open(submission.file_url, "_blank")}
+                            onClick={() => openSafe(submission.file_url)}
                           />
                         </div>
                       )}
