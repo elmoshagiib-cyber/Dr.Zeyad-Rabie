@@ -2,8 +2,8 @@ import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { User, LogOut } from "lucide-react";
 import { useNavigate } from 'react-router-dom';
-import { useApp } from '../../../context/AppContext';
-import { supabase } from '../../../lib/supabase';
+import { useApp } from '@/context/AppContext';
+import { supabase } from '@/lib/supabase';
 
 export function UserMenu() {
   const [isOpen, setIsOpen] = useState(false);

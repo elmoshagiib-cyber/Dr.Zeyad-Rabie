@@ -18,6 +18,7 @@ export default defineConfig({
 
 workbox: {
   cleanupOutdatedCaches: true,
+  importScripts: ["/push-sw.js"], // إشعارات المنصة (public/push-sw.js)
   clientsClaim: true,
   skipWaiting: true,
   maximumFileSizeToCacheInBytes: 5 * 1024 * 1024, // 5MB بدل 2MB الافتراضي

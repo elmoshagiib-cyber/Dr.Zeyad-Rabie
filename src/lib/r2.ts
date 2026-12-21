@@ -28,7 +28,7 @@ export async function uploadToR2(
   // ==========================================
   // 1. الحصول على Supabase Session
   // ==========================================
-  const { supabase } = await import("./supabase");
+  const { supabase } = await import("@/lib/supabase");
 
   let {
     data: { session },

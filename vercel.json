@@ -8,5 +8,11 @@
       "source": "/((?!manifest\\.json|favicon\\.png|og-image\\.png).*)",
       "destination": "/index.html"
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/send-launch-notification",
+      "schedule": "0 22 31 12 *"
+    }
   ]
 }

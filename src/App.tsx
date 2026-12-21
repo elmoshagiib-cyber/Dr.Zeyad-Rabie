@@ -1,13 +1,13 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { AppProvider, useApp } from "./context/AppContext";
-import { MaintenanceMode } from "./components/shared/MaintenanceMode";
-import { ThemeProvider } from "./context/ThemeContext";
-import { PageTransitionProvider } from "./context/PageTransitionContext";
+import { AppProvider, useApp } from "@/context/AppContext";
+import { MaintenanceMode } from "@/features/maintenance/MaintenanceMode";
+import { ThemeProvider } from "@/context/ThemeContext";
+import { PageTransitionProvider } from "@/context/PageTransitionContext";
 import { Toaster } from "react-hot-toast";
-import { useVisitTracker } from "./hooks/useVisitTracker";
-import StudentLayout from "./components/layout/student-dashboard/StudentLayout";
+import { useVisitTracker } from "@/hooks/useVisitTracker";
+import StudentLayout from "@/features/student/layout/StudentLayout";
 
 // غيّر true/false هنا عشان تشغّل أو توقف وضع الصيانة
 const MAINTENANCE_MODE = true;
@@ -20,130 +20,130 @@ const MAINTENANCE_MODE = true;
 
 /* Home */
 const HomePage = lazy(() =>
-  import("./pages/home/HomePage").then((m) => ({ default: m.HomePage }))
+  import("@/features/home/pages/HomePage").then((m) => ({ default: m.HomePage }))
 );
 const CourseDetailPage = lazy(() =>
-  import("./pages/home/CourseDetailPage").then((m) => ({ default: m.CourseDetailPage }))
+  import("@/features/home/pages/CourseDetailPage").then((m) => ({ default: m.CourseDetailPage }))
 );
-const GradesPage = lazy(() => import("./pages/home/GradesPage"));
-const GradeCoursesPage = lazy(() => import("./pages/home/GradeCoursesPage"));
+const GradesPage = lazy(() => import("@/features/home/pages/GradesPage"));
+const GradeCoursesPage = lazy(() => import("@/features/home/pages/GradeCoursesPage"));
 const LeaderboardFullPage = lazy(() =>
-  import("./pages/leaderboard/LeaderboardFullPage").then((m) => ({
+  import("@/features/leaderboard/pages/LeaderboardFullPage").then((m) => ({
     default: m.LeaderboardFullPage,
   }))
 );
 
 /* Auth */
-const StudentLoginPage = lazy(() => import("./pages/auth/StudentLoginPage"));
-const ResetPasswordPage = lazy(() => import("./pages/auth/ResetPasswordPage"));
-const StudentRegisterPage = lazy(() => import("./pages/auth/StudentRegisterPage"));
+const StudentLoginPage = lazy(() => import("@/features/auth/pages/StudentLoginPage"));
+const ResetPasswordPage = lazy(() => import("@/features/auth/pages/ResetPasswordPage"));
+const StudentRegisterPage = lazy(() => import("@/features/auth/pages/StudentRegisterPage"));
 const StaffLoginPage = lazy(() =>
-  import("./pages/auth/StaffLoginPage").then((m) => ({ default: m.StaffLoginPage }))
+  import("@/features/auth/pages/StaffLoginPage").then((m) => ({ default: m.StaffLoginPage }))
 );
 
 /* Parent */
-const ParentDashboardPage = lazy(() => import("./pages/parent/ParentDashboardPage"));
+const ParentDashboardPage = lazy(() => import("@/features/parent/pages/ParentDashboardPage"));
 
 /* Student */
 const LessonPlayer = lazy(() =>
-  import("./pages/student/LessonPlayer").then((m) => ({ default: m.LessonPlayer }))
+  import("@/features/student/pages/LessonPlayer").then((m) => ({ default: m.LessonPlayer }))
 );
 const QuizPage = lazy(() =>
-  import("./pages/student/QuizPage").then((m) => ({ default: m.QuizPage }))
+  import("@/features/student/pages/QuizPage").then((m) => ({ default: m.QuizPage }))
 );
 const AnnouncementsPage = lazy(() =>
-  import("./pages/student/AnnouncementsPage").then((m) => ({ default: m.AnnouncementsPage }))
+  import("@/features/student/pages/AnnouncementsPage").then((m) => ({ default: m.AnnouncementsPage }))
 );
 const ProfilePage = lazy(() =>
-  import("./pages/student/ProfilePage").then((m) => ({ default: m.ProfilePage }))
+  import("@/features/student/pages/ProfilePage").then((m) => ({ default: m.ProfilePage }))
 );
 const LeaderboardPage = lazy(() =>
-  import("./pages/student/LeaderboardPage").then((m) => ({ default: m.LeaderboardPage }))
+  import("@/features/student/pages/LeaderboardPage").then((m) => ({ default: m.LeaderboardPage }))
 );
 const MyCoursesPage = lazy(() =>
-  import("./pages/student/MyCourses").then((m) => ({ default: m.MyCoursesPage }))
+  import("@/features/student/pages/MyCourses").then((m) => ({ default: m.MyCoursesPage }))
 );
 const HomeworkPage = lazy(() =>
-  import("./pages/student/HomeworkPage").then((m) => ({ default: m.HomeworkPage }))
+  import("@/features/student/pages/HomeworkPage").then((m) => ({ default: m.HomeworkPage }))
 );
 const ExamsPage = lazy(() =>
-  import("./pages/student/ExamsPage").then((m) => ({ default: m.ExamsPage }))
+  import("@/features/student/pages/ExamsPage").then((m) => ({ default: m.ExamsPage }))
 );
-const ForumPage = lazy(() => import("./pages/student/ForumPage"));
-const DashboardHomePage = lazy(() => import("./pages/student/DashboardHomePage"));
-const ChemistryLabPage = lazy(() => import("./pages/student/ChemistryLabPage"));
+const ForumPage = lazy(() => import("@/features/student/pages/ForumPage"));
+const DashboardHomePage = lazy(() => import("@/features/student/pages/DashboardHomePage"));
+const ChemistryLabPage = lazy(() => import("@/features/student/pages/ChemistryLabPage"));
 const MyMistakesPage = lazy(() =>
-  import("./pages/student/MyMistakesPage").then((m) => ({ default: m.MyMistakesPage }))
+  import("@/features/student/pages/MyMistakesPage").then((m) => ({ default: m.MyMistakesPage }))
 );
 const MistakesReviewQuizPage = lazy(() =>
-  import("./pages/student/MistakesReviewQuizPage").then((m) => ({
+  import("@/features/student/pages/MistakesReviewQuizPage").then((m) => ({
     default: m.MistakesReviewQuizPage,
   }))
 );
 const HomeworkDetailsPage = lazy(() =>
-  import("./pages/student/HomeworkDetailsPage").then((m) => ({
+  import("@/features/student/pages/HomeworkDetailsPage").then((m) => ({
     default: m.HomeworkDetailsPage,
   }))
 );
 
 /* Instructor */
 const InstructorDashboard = lazy(() =>
-  import("./pages/instructor/InstructorDashboard").then((m) => ({
+  import("@/features/instructor/pages/InstructorDashboard").then((m) => ({
     default: m.InstructorDashboard,
   }))
 );
 const InstructorCourses = lazy(() =>
-  import("./pages/instructor/InstructorCourses").then((m) => ({
+  import("@/features/instructor/pages/InstructorCourses").then((m) => ({
     default: m.InstructorCourses,
   }))
 );
 const CreateCourse = lazy(() =>
-  import("./pages/instructor/CreateCourse").then((m) => ({ default: m.CreateCourse }))
+  import("@/features/instructor/pages/CreateCourse").then((m) => ({ default: m.CreateCourse }))
 );
 const InstructorStudents = lazy(() =>
-  import("./pages/instructor/InstructorStudents").then((m) => ({
+  import("@/features/instructor/pages/InstructorStudents").then((m) => ({
     default: m.InstructorStudents,
   }))
 );
-const InstructorNotifications = lazy(() => import("./pages/instructor/InstructorNotifications"));
+const InstructorNotifications = lazy(() => import("@/features/instructor/pages/InstructorNotifications"));
 const InstructorHomeworkSubmissions = lazy(() =>
-  import("./pages/instructor/InstructorHomeworkSubmissions").then((m) => ({
+  import("@/features/instructor/pages/InstructorHomeworkSubmissions").then((m) => ({
     default: m.InstructorHomeworkSubmissions,
   }))
 );
 const StudentDetails = lazy(() =>
-  import("./pages/instructor/StudentDetails").then((m) => ({ default: m.StudentDetails }))
+  import("@/features/instructor/pages/StudentDetails").then((m) => ({ default: m.StudentDetails }))
 );
 const EditStudent = lazy(() =>
-  import("./pages/instructor/EditStudent").then((m) => ({ default: m.EditStudent }))
+  import("@/features/instructor/pages/EditStudent").then((m) => ({ default: m.EditStudent }))
 );
 const EditCourse = lazy(() =>
-  import("./pages/instructor/EditCourse").then((m) => ({ default: m.EditCourse }))
+  import("@/features/instructor/pages/EditCourse").then((m) => ({ default: m.EditCourse }))
 );
-const SubscriptionCodes = lazy(() => import("./pages/instructor/SubscriptionCodes"));
+const SubscriptionCodes = lazy(() => import("@/features/instructor/pages/SubscriptionCodes"));
 const InstructorReports = lazy(() =>
-  import("./pages/instructor/InstructorReports").then((m) => ({
+  import("@/features/instructor/pages/InstructorReports").then((m) => ({
     default: m.InstructorReports,
   }))
 );
 const InstructorWatchProgress = lazy(() =>
-  import("./pages/instructor/InstructorWatchProgress").then((m) => ({
+  import("@/features/instructor/pages/InstructorWatchProgress").then((m) => ({
     default: m.InstructorWatchProgress,
   }))
 );
 
 const InstructorLeaderboard = lazy(() =>
-  import("./pages/instructor/InstructorLeaderboard").then((m) => ({
+  import("@/features/instructor/pages/InstructorLeaderboard").then((m) => ({
     default: m.InstructorLeaderboard,
   }))
 );
 const InstructorForum = lazy(() =>
-  import("./pages/instructor/InstructorForum").then((m) => ({
+  import("@/features/instructor/pages/InstructorForum").then((m) => ({
     default: m.InstructorForum,
   }))
 );
 const InstructorSubscriptions = lazy(() =>
-  import("./pages/instructor/InstructorSubscriptions").then((m) => ({
+  import("@/features/instructor/pages/InstructorSubscriptions").then((m) => ({
     default: m.InstructorSubscriptions,
   }))
 );

@@ -1,18 +1,18 @@
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { GuestActions } from "./navbar/GuestActions";
-import { ThemeToggle } from "./navbar/ThemeToggle";
+import { GuestActions } from "@/components/layout/navbar/GuestActions";
+import { ThemeToggle } from "@/components/layout/navbar/ThemeToggle";
 
 import { motion, AnimatePresence } from "framer-motion";
-import { UserMenu } from "./navbar/UserMenu";
+import { UserMenu } from "@/components/layout/navbar/UserMenu";
 
 import { FaReact } from "react-icons/fa6";
 import { Bell, Search, Users, Timer, X } from "lucide-react";
-import { useApp } from "../../context/AppContext";
-import { useTheme } from "../../context/ThemeContext";
-import { supabase } from "../../lib/supabase";
-import { LoginButton } from "./navbar/LoginButton";
-import { RegisterButton } from "./navbar/RegisterButton";
+import { useApp } from "@/context/AppContext";
+import { useTheme } from "@/context/ThemeContext";
+import { supabase } from "@/lib/supabase";
+import { LoginButton } from "@/components/layout/navbar/LoginButton";
+import { RegisterButton } from "@/components/layout/navbar/RegisterButton";
 export function Navbar() {
 const [scrollProgress, setScrollProgress] = useState(0);
 

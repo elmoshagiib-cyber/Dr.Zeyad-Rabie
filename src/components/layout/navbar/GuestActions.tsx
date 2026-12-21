@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
-import { LoginButton } from "./LoginButton";
-import { RegisterButton } from "./RegisterButton";
+import { LoginButton } from "@/components/layout/navbar/LoginButton";
+import { RegisterButton } from "@/components/layout/navbar/RegisterButton";
 
 interface GuestActionsProps {
   navigate: ReturnType<typeof useNavigate>;

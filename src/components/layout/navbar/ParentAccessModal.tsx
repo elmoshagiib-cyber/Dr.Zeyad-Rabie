@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Users, X } from "lucide-react";
-import { Button } from "../../ui/Button";
-import { supabase } from "../../../lib/supabase";
+import { Button } from "@/components/ui/Button";
+import { supabase } from "@/lib/supabase";
 
 interface Props {
   open: boolean;

@@ -5,7 +5,7 @@ import {
   ReactNode,
   useEffect,
 } from "react";
-import { supabase } from "../lib/supabase";
+import { supabase } from "@/lib/supabase";
 import { FaWhatsapp } from "react-icons/fa";
 import { LogOut } from "lucide-react";
 
