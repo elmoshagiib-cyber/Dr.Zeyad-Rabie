@@ -1,4 +1,3 @@
-
 import { DashboardSidebarItem } from "@/features/instructor/layout/DashboardSidebarItem";
 
 type NavItem = {
@@ -20,67 +19,42 @@ type Props = {
   onNavigate: (path: string) => void;
 };
 
-export function DashboardSidebarNavigation({
-  navGroups,
-  collapsed,
-  currentPath,
-  onNavigate,
-}: Props) {
-  return (
-    <nav
-className="
-flex-1
-overflow-y-auto
-no-scrollbar
-px-3
-py-4
-sm:px-4
-sm:py-5
-"
-    >
-      <div className="space-y-5">
+export function DashboardSidebarNavigation({ navGroups, collapsed, currentPath, onNavigate }: Props) {
+  // أطول مسار مطابق هو اللي يتعلّم (عشان صفحات زي تعديل طالب تفضل منورة على "الطلاب")
+  const activePath = navGroups
+    .flatMap((g) => g.items.map((i) => i.path))
+    .filter((p) => currentPath === p || (p !== "/instructor" && p !== "/" && currentPath.startsWith(p + "/")))
+    .sort((a, b) => b.length - a.length)[0];
 
-        {navGroups.map((group) => (
+  return (
+    <nav className="no-scrollbar relative z-10 flex-1 overflow-y-auto px-3 py-4">
+      <div className="space-y-5">
+        {navGroups.map((group, gi) => (
           <div key={group.label}>
-            {!collapsed && (
-              <p
-                className="
-                  mb-2
-                  px-3
-                  text-[10px]
-                  sm:text-[11px]
-                  font-bold
-                  tracking-wider
-                  uppercase
-                  text-gray-400 dark:text-gray-500
-                "
-              >
+            {collapsed ? (
+              gi > 0 && <div className="mx-auto mb-3 h-px w-8 bg-[#EDEEF2] dark:bg-[#23232B]" />
+            ) : (
+              <p className="mb-1.5 px-3 text-[11.5px] font-bold text-[#94A3B8] dark:text-[#71717A]">
                 {group.label}
               </p>
             )}
 
-            <div className="space-y-1.5">
-              {group.items.map((item) => {
-                const active = currentPath === item.path;
-
-                return (
-                  <DashboardSidebarItem
-                    key={item.path}
-                    label={item.label}
-                    icon={item.icon}
-                    badge={item.badge}
-                    active={active}
-                    collapsed={collapsed}
-                    onClick={() => onNavigate(item.path)}
-                  />
-                );
-              })}
+            <div className="space-y-1">
+              {group.items.map((item) => (
+                <DashboardSidebarItem
+                  key={item.path}
+                  label={item.label}
+                  icon={item.icon}
+                  badge={item.badge}
+                  active={item.path === activePath}
+                  collapsed={collapsed}
+                  onClick={() => onNavigate(item.path)}
+                />
+              ))}
             </div>
           </div>
         ))}
-
       </div>
-
     </nav>
   );
 }

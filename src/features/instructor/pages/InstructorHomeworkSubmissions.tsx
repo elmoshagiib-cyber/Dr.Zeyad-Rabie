@@ -1,3 +1,4 @@
+import { HeaderDoodles } from "@/components/ui/ChemDoodles";
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { supabase } from "@/lib/supabase";
@@ -83,7 +84,7 @@ function FileTypeBadge({ type }: { type: "pdf" | "image" | "text" | "none" }) {
 
   const config = {
     pdf: { icon: FileType, className: "bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400" },
-    image: { icon: ImageIcon, className: "bg-blue-50 dark:bg-blue-950/30 text-blue-600 dark:text-blue-400" },
+    image: { icon: ImageIcon, className: "bg-purple-50 dark:bg-purple-950/30 text-purple-600 dark:text-purple-400" },
     text: { icon: FileText, className: "bg-gray-100 dark:bg-[#1A1A1A] text-gray-500 dark:text-gray-400" },
   }[type];
 
@@ -375,8 +376,9 @@ export function InstructorHomeworkSubmissions() {
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: "easeOut" }}
-          className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-gradient-to-r from-[#1547D6] to-[#3183FF] px-4 sm:px-6 lg:px-8 py-5 sm:py-6 text-white shadow-lg mx-4 lg:mx-6 mt-4 lg:mt-6 flex-shrink-0"
+          className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-gradient-to-r from-[#46008A] to-[#7E22CE] px-4 sm:px-6 lg:px-8 py-5 sm:py-6 text-white shadow-lg mx-4 lg:mx-6 mt-4 lg:mt-6 flex-shrink-0"
         >
+            <HeaderDoodles />
           <div className="absolute -left-20 -top-20 w-64 h-64 rounded-full bg-white/10 blur-[100px]" />
           <div className="absolute -right-20 bottom-0 w-56 h-56 rounded-full bg-white/10 blur-[100px]" />
 
@@ -394,14 +396,14 @@ export function InstructorHomeworkSubmissions() {
         {/* Stats */}
         <div className="p-4 lg:p-6 bg-gray-50 dark:bg-[#0A0A0A] flex-shrink-0">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4 mb-4">
-            <div className="bg-white dark:bg-[#111111] rounded-2xl border border-gray-100 dark:border-[#2A2A2A] border-t-4 border-t-[#155DFC] p-4 lg:p-5 shadow-sm hover:shadow-md transition-all duration-300">
+            <div className="bg-white dark:bg-[#111111] rounded-2xl border border-gray-100 dark:border-[#2A2A2A] border-t-4 border-t-[#5800A9] p-4 lg:p-5 shadow-sm hover:shadow-md transition-all duration-300">
               <div className="flex items-center justify-between mb-3">
                 <span className="text-xs lg:text-sm font-bold text-gray-500 dark:text-gray-400">إجمالي التسليمات</span>
-                <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/30 flex items-center justify-center flex-shrink-0">
-                  <FileText className="text-[#155DFC]" size={16} />
+                <div className="w-9 h-9 rounded-xl bg-purple-50 dark:bg-purple-950/30 flex items-center justify-center flex-shrink-0">
+                  <FileText className="text-[#5800A9]" size={16} />
                 </div>
               </div>
-              <div className="text-xl lg:text-3xl font-black text-[#155DFC]">{submissions.length}</div>
+              <div className="text-xl lg:text-3xl font-black text-[#5800A9]">{submissions.length}</div>
             </div>
 
             <div className="bg-white dark:bg-[#111111] rounded-2xl border border-gray-100 dark:border-[#2A2A2A] border-t-4 border-t-emerald-500 p-4 lg:p-5 shadow-sm hover:shadow-md transition-all duration-300">
@@ -424,14 +426,14 @@ export function InstructorHomeworkSubmissions() {
               <div className="text-xl lg:text-3xl font-black text-amber-600">{pendingCount}</div>
             </div>
 
-            <div className="bg-white dark:bg-[#111111] rounded-2xl border border-gray-100 dark:border-[#2A2A2A] border-t-4 border-t-[#155DFC] p-4 lg:p-5 shadow-sm hover:shadow-md transition-all duration-300">
+            <div className="bg-white dark:bg-[#111111] rounded-2xl border border-gray-100 dark:border-[#2A2A2A] border-t-4 border-t-[#5800A9] p-4 lg:p-5 shadow-sm hover:shadow-md transition-all duration-300">
               <div className="flex items-center justify-between mb-3">
                 <span className="text-xs lg:text-sm font-bold text-gray-500 dark:text-gray-400">معدل الدرجات</span>
-                <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/30 flex items-center justify-center flex-shrink-0">
-                  <TrendingUp className="text-[#155DFC]" size={16} />
+                <div className="w-9 h-9 rounded-xl bg-purple-50 dark:bg-purple-950/30 flex items-center justify-center flex-shrink-0">
+                  <TrendingUp className="text-[#5800A9]" size={16} />
                 </div>
               </div>
-              <div className="text-xl lg:text-3xl font-black text-[#155DFC]">
+              <div className="text-xl lg:text-3xl font-black text-[#5800A9]">
                 {averageGrade !== null ? `${averageGrade}%` : "-"}
               </div>
             </div>
@@ -443,11 +445,11 @@ export function InstructorHomeworkSubmissions() {
                 <span className="text-xs lg:text-sm font-bold text-gray-600 dark:text-gray-300">
                   نسبة إنجاز التصحيح
                 </span>
-                <span className="text-sm font-black text-[#155DFC]">{gradingProgress}%</span>
+                <span className="text-sm font-black text-[#5800A9]">{gradingProgress}%</span>
               </div>
               <div className="w-full h-2.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-[#155DFC] to-[#1547D6] rounded-full transition-all duration-500"
+                  className="h-full bg-gradient-to-r from-[#5800A9] to-[#46008A] rounded-full transition-all duration-500"
                   style={{ width: `${gradingProgress}%` }}
                 />
               </div>
@@ -458,7 +460,7 @@ export function InstructorHomeworkSubmissions() {
         {/* Filters */}
         <div className="p-4 lg:p-6 bg-white dark:bg-[#09090B] border-b border-gray-200 dark:border-[#2A2A2A] flex-shrink-0">
           <div className="flex items-center gap-2 mb-4">
-            <Filter size={18} className="text-[#155DFC]" />
+            <Filter size={18} className="text-[#5800A9]" />
             <h3 className="text-base font-black text-gray-900 dark:text-white">البحث والفلاتر</h3>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3">
@@ -475,7 +477,7 @@ export function InstructorHomeworkSubmissions() {
             <select
               value={homeworkFilter}
               onChange={(e) => setHomeworkFilter(e.target.value)}
-              className="w-full border border-gray-200 dark:border-[#2A2A2A] rounded-xl px-4 py-2 bg-white dark:bg-[#111111] text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#155DFC]"
+              className="w-full border border-gray-200 dark:border-[#2A2A2A] rounded-xl px-4 py-2 bg-white dark:bg-[#111111] text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#5800A9]"
             >
               {homeworkOptions.map((hw, idx) => (
                 <option key={idx}>{hw}</option>
@@ -485,7 +487,7 @@ export function InstructorHomeworkSubmissions() {
             <select
               value={gradeFilter}
               onChange={(e) => setGradeFilter(e.target.value)}
-              className="w-full border border-gray-200 dark:border-[#2A2A2A] rounded-xl px-4 py-2 bg-white dark:bg-[#111111] text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#155DFC]"
+              className="w-full border border-gray-200 dark:border-[#2A2A2A] rounded-xl px-4 py-2 bg-white dark:bg-[#111111] text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#5800A9]"
             >
               {GRADE_OPTIONS.map((grade) => (
                 <option key={grade}>{grade}</option>
@@ -495,7 +497,7 @@ export function InstructorHomeworkSubmissions() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="w-full border border-gray-200 dark:border-[#2A2A2A] rounded-xl px-4 py-2 bg-white dark:bg-[#111111] text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#155DFC]"
+              className="w-full border border-gray-200 dark:border-[#2A2A2A] rounded-xl px-4 py-2 bg-white dark:bg-[#111111] text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#5800A9]"
             >
               <option>الكل</option>
               <option>تم التصحيح</option>
@@ -510,7 +512,7 @@ export function InstructorHomeworkSubmissions() {
               </p>
               <button
                 onClick={clearFilters}
-                className="flex items-center gap-1.5 text-xs font-bold text-[#155DFC] hover:text-[#1547D6] transition-colors"
+                className="flex items-center gap-1.5 text-xs font-bold text-[#5800A9] hover:text-[#46008A] transition-colors"
               >
                 <RotateCcw size={14} />
                 مسح الفلاتر
@@ -524,7 +526,7 @@ export function InstructorHomeworkSubmissions() {
           {loading ? (
             <div className="flex-1 flex items-center justify-center">
               <div className="text-center">
-                <div className="w-12 h-12 border-4 border-[#155DFC] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+                <div className="w-12 h-12 border-4 border-[#5800A9] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
                 <p className="text-gray-600 dark:text-gray-400 font-bold">جاري تحميل البيانات...</p>
               </div>
             </div>
@@ -539,7 +541,7 @@ export function InstructorHomeworkSubmissions() {
                 {hasActiveFilters && (
                   <button
                     onClick={clearFilters}
-                    className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-[#155DFC] hover:text-[#1547D6] transition-colors"
+                    className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-[#5800A9] hover:text-[#46008A] transition-colors"
                   >
                     <RotateCcw size={14} />
                     مسح الفلاتر
@@ -576,8 +578,8 @@ export function InstructorHomeworkSubmissions() {
                           onClick={() => selectSubmission(submission)}
                           className={`w-full text-right p-4 rounded-2xl transition-all duration-200 ${
                             selectedSubmission?.id === submission.id
-                              ? "bg-white dark:bg-[#111111] shadow-md border-2 border-[#155DFC]"
-                              : "bg-white dark:bg-[#111111] border border-gray-200 dark:border-[#2A2A2A] hover:border-[#155DFC] hover:shadow-sm"
+                              ? "bg-white dark:bg-[#111111] shadow-md border-2 border-[#5800A9]"
+                              : "bg-white dark:bg-[#111111] border border-gray-200 dark:border-[#2A2A2A] hover:border-[#5800A9] hover:shadow-sm"
                           }`}
                         >
                           <div className="flex items-start justify-between gap-3 mb-2">
@@ -590,7 +592,7 @@ export function InstructorHomeworkSubmissions() {
                                 <p className="text-xs text-gray-500 dark:text-gray-400 truncate mt-0.5">
                                   {submission.homeworks?.title}
                                 </p>
-                                <p className="text-[11px] font-bold text-[#155DFC] mt-1">
+                                <p className="text-[11px] font-bold text-[#5800A9] mt-1">
                                   {submission.homeworks?.courses?.grade || ""}
                                 </p>
                               </div>
@@ -627,7 +629,7 @@ export function InstructorHomeworkSubmissions() {
                       {/* زرار رجوع للقائمة على الموبايل بس */}
                       <button
                         onClick={() => setMobileView("list")}
-                        className="lg:hidden flex items-center gap-1.5 text-sm font-bold text-gray-600 dark:text-gray-300 p-2 rounded-xl border-2 border-gray-200 dark:border-[#2A2A2A] hover:border-[#155DFC] transition-all"
+                        className="lg:hidden flex items-center gap-1.5 text-sm font-bold text-gray-600 dark:text-gray-300 p-2 rounded-xl border-2 border-gray-200 dark:border-[#2A2A2A] hover:border-[#5800A9] transition-all"
                       >
                         <ArrowRight size={16} />
                         القائمة
@@ -641,7 +643,7 @@ export function InstructorHomeworkSubmissions() {
                         <button
                           onClick={handlePrevious}
                           disabled={currentIndex === 1}
-                          className="p-2 rounded-xl border-2 border-gray-200 dark:border-[#2A2A2A] hover:border-[#155DFC] hover:bg-blue-50 dark:hover:bg-blue-950/30 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+                          className="p-2 rounded-xl border-2 border-gray-200 dark:border-[#2A2A2A] hover:border-[#5800A9] hover:bg-purple-50 dark:hover:bg-purple-950/30 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
                           title="السابق"
                         >
                           <ChevronRight size={20} />
@@ -649,7 +651,7 @@ export function InstructorHomeworkSubmissions() {
                         <button
                           onClick={handleNext}
                           disabled={currentIndex === filteredSubmissions.length}
-                          className="p-2 rounded-xl border-2 border-gray-200 dark:border-[#2A2A2A] hover:border-[#155DFC] hover:bg-blue-50 dark:hover:bg-blue-950/30 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+                          className="p-2 rounded-xl border-2 border-gray-200 dark:border-[#2A2A2A] hover:border-[#5800A9] hover:bg-purple-50 dark:hover:bg-purple-950/30 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
                           title="التالي"
                         >
                           <ChevronLeft size={20} />
@@ -661,8 +663,8 @@ export function InstructorHomeworkSubmissions() {
                     <Card className="bg-white dark:bg-[#111111] border border-gray-100 dark:border-[#2A2A2A] rounded-3xl shadow-sm mb-6">
                       <CardContent className="p-6">
                         <div className="flex items-start gap-4 flex-wrap mb-5">
-                          <div className="bg-blue-50 dark:bg-blue-950/30 p-3 rounded-2xl">
-                            <User className="text-[#155DFC]" size={24} />
+                          <div className="bg-purple-50 dark:bg-purple-950/30 p-3 rounded-2xl">
+                            <User className="text-[#5800A9]" size={24} />
                           </div>
                           <div className="flex-1 min-w-[150px]">
                             <h2 className="text-xl font-black text-gray-900 dark:text-white mb-1">
@@ -685,8 +687,8 @@ export function InstructorHomeworkSubmissions() {
                         </div>
 
                         <div className="flex items-start gap-4 pt-5 border-t border-gray-100 dark:border-[#2A2A2A]">
-                          <div className="bg-blue-50 dark:bg-blue-950/30 p-3 rounded-2xl">
-                            <BookOpen className="text-blue-600 dark:text-blue-400" size={24} />
+                          <div className="bg-purple-50 dark:bg-purple-950/30 p-3 rounded-2xl">
+                            <BookOpen className="text-purple-600 dark:text-purple-400" size={24} />
                           </div>
                           <div className="flex-1">
                             <h3 className="text-lg font-black text-gray-900 dark:text-white mb-3">
@@ -733,11 +735,11 @@ export function InstructorHomeworkSubmissions() {
                                     {selectedSubmission.correct_count ?? 0}
                                   </p>
                                 </div>
-                                <div className="bg-blue-50 dark:bg-blue-950/20 rounded-2xl p-4 border border-blue-200 dark:border-blue-900 text-center">
-                                  <p className="text-[11px] text-blue-700 dark:text-blue-400 font-bold mb-1">
+                                <div className="bg-purple-50 dark:bg-purple-950/20 rounded-2xl p-4 border border-purple-200 dark:border-purple-900 text-center">
+                                  <p className="text-[11px] text-purple-700 dark:text-purple-400 font-bold mb-1">
                                     عدد الأسئلة
                                   </p>
-                                  <p className="text-2xl font-black text-blue-600">
+                                  <p className="text-2xl font-black text-purple-600">
                                     {selectedSubmission.total_auto_questions ?? 0}
                                   </p>
                                 </div>
@@ -759,7 +761,7 @@ export function InstructorHomeworkSubmissions() {
                           <CardContent className="p-6">
                             <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
                               <h3 className="text-lg font-black text-gray-900 dark:text-white flex items-center gap-2">
-                                <Eye size={20} className="text-[#155DFC]" />
+                                <Eye size={20} className="text-[#5800A9]" />
                                 الأسئلة المقالية
                               </h3>
                               {essayQuestions.length > 0 && (
@@ -831,7 +833,7 @@ export function InstructorHomeworkSubmissions() {
                       <Card className="bg-white dark:bg-[#111111] border border-gray-100 dark:border-[#2A2A2A] rounded-3xl shadow-sm mb-6">
                         <CardContent className="p-6">
                           <h3 className="text-lg font-black text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-                            <Eye size={20} className="text-[#155DFC]" />
+                            <Eye size={20} className="text-[#5800A9]" />
                             معاينة الإجابة
                           </h3>
 
@@ -849,7 +851,7 @@ export function InstructorHomeworkSubmissions() {
                                         href={safeUrl(fileUrl)}
                                         target="_blank"
                                         rel="noreferrer"
-                                        className="text-sm text-[#155DFC] hover:underline font-bold flex items-center gap-2"
+                                        className="text-sm text-[#5800A9] hover:underline font-bold flex items-center gap-2"
                                       >
                                         <Eye size={16} />
                                         فتح في تبويب جديد
@@ -871,7 +873,7 @@ export function InstructorHomeworkSubmissions() {
                                     <div className="p-3 bg-gray-50 dark:bg-[#1A1A1A] border-t border-gray-200 dark:border-[#2A2A2A]">
                                       <button
                                         onClick={() => setImagePreview(fileUrl)}
-                                        className="text-sm text-[#155DFC] hover:underline font-bold flex items-center gap-2"
+                                        className="text-sm text-[#5800A9] hover:underline font-bold flex items-center gap-2"
                                       >
                                         <Eye size={16} />
                                         عرض بحجم كامل
@@ -912,7 +914,7 @@ export function InstructorHomeworkSubmissions() {
                     <Card className="bg-white dark:bg-[#111111] border border-gray-100 dark:border-[#2A2A2A] rounded-3xl shadow-sm">
                       <CardContent className="p-6">
                         <h3 className="text-lg font-black text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-                          <Award size={20} className="text-[#155DFC]" />
+                          <Award size={20} className="text-[#5800A9]" />
                           التصحيح
                         </h3>
 
@@ -936,7 +938,7 @@ export function InstructorHomeworkSubmissions() {
                                   [selectedSubmission.id]: Number(e.target.value),
                                 })
                               }
-                              className="w-full border-2 border-gray-200 dark:border-[#2A2A2A] bg-white dark:bg-[#1A1A1A] text-gray-900 dark:text-white rounded-2xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#155DFC] focus:border-[#155DFC] transition-all duration-200"
+                              className="w-full border-2 border-gray-200 dark:border-[#2A2A2A] bg-white dark:bg-[#1A1A1A] text-gray-900 dark:text-white rounded-2xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#5800A9] focus:border-[#5800A9] transition-all duration-200"
                             />
                             {!isGraded(selectedSubmission) &&
                               selectedSubmission.auto_score !== null &&
@@ -963,7 +965,7 @@ export function InstructorHomeworkSubmissions() {
                                 })
                               }
                               rows={4}
-                              className="w-full border-2 border-gray-200 dark:border-[#2A2A2A] bg-white dark:bg-[#1A1A1A] text-gray-900 dark:text-white rounded-2xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#155DFC] focus:border-[#155DFC] resize-none transition-all duration-200"
+                              className="w-full border-2 border-gray-200 dark:border-[#2A2A2A] bg-white dark:bg-[#1A1A1A] text-gray-900 dark:text-white rounded-2xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#5800A9] focus:border-[#5800A9] resize-none transition-all duration-200"
                             />
                           </div>
 
@@ -992,7 +994,7 @@ export function InstructorHomeworkSubmissions() {
                                   const url = selectedSubmission.file_url || selectedSubmission.answer;
                                   openSafe(url);
                                 }}
-                                className="flex-1 sm:flex-initial bg-[#155DFC] hover:bg-[#1547D6] text-white rounded-2xl py-3 px-6 flex items-center justify-center gap-2 transition-all duration-300 font-black shadow-md hover:shadow-[0_8px_20px_rgba(21,93,252,.35)]"
+                                className="flex-1 sm:flex-initial bg-[#5800A9] hover:bg-[#46008A] text-white rounded-2xl py-3 px-6 flex items-center justify-center gap-2 transition-all duration-300 font-black shadow-md hover:shadow-[0_8px_20px_rgba(88,0,169,.35)]"
                               >
                                 <Eye size={18} />
                                 عرض الملف

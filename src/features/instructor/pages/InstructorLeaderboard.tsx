@@ -1,3 +1,4 @@
+import { HeaderDoodles } from "@/components/ui/ChemDoodles";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { DashboardLayout } from "@/features/instructor/layout/DashboardLayout";
 import {
@@ -278,8 +279,9 @@ export function InstructorLeaderboard() {
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: "easeOut" }}
-          className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-gradient-to-r from-[#1547D6] to-[#3183FF] px-4 sm:px-6 lg:px-8 py-5 sm:py-6 text-white shadow-lg mx-4 sm:mx-6 mt-4 sm:mt-6"
+          className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-gradient-to-r from-[#46008A] to-[#7E22CE] px-4 sm:px-6 lg:px-8 py-5 sm:py-6 text-white shadow-lg mx-4 sm:mx-6 mt-4 sm:mt-6"
         >
+            <HeaderDoodles />
           <div className="absolute -left-20 -top-20 w-64 h-64 rounded-full bg-white/10 blur-[100px] pointer-events-none" />
           <div className="absolute -right-20 bottom-0 w-56 h-56 rounded-full bg-white/10 blur-[100px] pointer-events-none" />
 
@@ -308,7 +310,7 @@ export function InstructorLeaderboard() {
         {!loading && entries.length > 0 && (
           <div className="px-4 sm:px-6 lg:px-8 mt-5 sm:mt-6">
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-              <StatCard icon={Users} label="إجمالي الطلاب" value={stats.total} color="#1547D6" />
+              <StatCard icon={Users} label="إجمالي الطلاب" value={stats.total} color="#46008A" />
               <StatCard icon={Gem} label="الشارة الماسية" value={stats.diamond} color="#22d3ee" />
               <StatCard icon={Medal} label="الشارة الذهبية" value={stats.gold} color="#f59e0b" />
               <StatCard icon={Award} label="الشارة الفضية" value={stats.silver} color="#64748b" />
@@ -327,7 +329,7 @@ export function InstructorLeaderboard() {
                   onClick={() => setBadgeFilter(tab.key)}
                   className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 whitespace-nowrap ${
                     badgeFilter === tab.key
-                      ? "bg-[#1547D6] text-white"
+                      ? "bg-[#46008A] text-white"
                       : "bg-gray-100 dark:bg-[#1c1c1c] text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-[#252525]"
                   }`}
                 >
@@ -346,7 +348,7 @@ export function InstructorLeaderboard() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="ابحث بالاسم أو رقم الهاتف أو المدرسة..."
-                className="w-full rounded-xl border border-gray-200 dark:border-[#262626] bg-gray-50 dark:bg-[#0b0b0b] text-slate-700 dark:text-gray-200 placeholder-gray-400 pr-10 pl-4 py-2.5 text-sm outline-none focus:border-[#1547D6] transition-colors"
+                className="w-full rounded-xl border border-gray-200 dark:border-[#262626] bg-gray-50 dark:bg-[#0b0b0b] text-slate-700 dark:text-gray-200 placeholder-gray-400 pr-10 pl-4 py-2.5 text-sm outline-none focus:border-[#46008A] transition-colors"
               />
             </div>
 
@@ -382,7 +384,7 @@ export function InstructorLeaderboard() {
                     onClick={() => setSortBy(opt.key)}
                     className={`px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all duration-200 ${
                       sortBy === opt.key
-                        ? "bg-[#1547D6]/10 text-[#1547D6] dark:bg-[#1547D6]/20"
+                        ? "bg-[#46008A]/10 text-[#46008A] dark:bg-[#46008A]/20"
                         : "text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
                     }`}
                   >
@@ -416,8 +418,8 @@ export function InstructorLeaderboard() {
             </div>
           ) : filtered.length === 0 ? (
             <div className="flex flex-col items-center justify-center text-center py-20 sm:py-28">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center mb-4 sm:mb-5">
-                <Trophy className="text-[#1547D6]" size={32} />
+              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-purple-50 dark:bg-purple-900/20 flex items-center justify-center mb-4 sm:mb-5">
+                <Trophy className="text-[#46008A]" size={32} />
               </div>
               <h2 className="text-lg sm:text-xl font-black text-gray-800 dark:text-white mb-2">
                 مفيش نتائج مطابقة للفلتر ده
@@ -425,7 +427,7 @@ export function InstructorLeaderboard() {
               {hasActiveFilters && (
                 <button
                   onClick={clearFilters}
-                  className="mt-2 flex items-center gap-1.5 text-sm font-bold text-[#1547D6] hover:underline"
+                  className="mt-2 flex items-center gap-1.5 text-sm font-bold text-[#46008A] hover:underline"
                 >
                   <RotateCcw size={14} />
                   مسح كل الفلاتر
@@ -507,7 +509,7 @@ export function InstructorLeaderboard() {
                 />
                 <button
                   onClick={() => fileInputRef.current?.click()}
-                  className="mt-2 text-xs font-bold text-[#1547D6] hover:underline"
+                  className="mt-2 text-xs font-bold text-[#46008A] hover:underline"
                 >
                   تغيير الصورة
                 </button>
@@ -531,13 +533,13 @@ export function InstructorLeaderboard() {
                 value={editNote}
                 onChange={(e) => setEditNote(e.target.value)}
                 placeholder="مثال: متفوق في الكيمياء العضوية ومتزم في الحضور"
-                className="w-full min-h-[90px] resize-none rounded-2xl border border-gray-200 dark:border-[#262626] bg-gray-50 dark:bg-[#0b0b0b] text-slate-800 dark:text-white placeholder-gray-400 p-3.5 text-sm outline-none focus:border-[#1547D6] transition-colors"
+                className="w-full min-h-[90px] resize-none rounded-2xl border border-gray-200 dark:border-[#262626] bg-gray-50 dark:bg-[#0b0b0b] text-slate-800 dark:text-white placeholder-gray-400 p-3.5 text-sm outline-none focus:border-[#46008A] transition-colors"
               />
 
               <button
                 onClick={saveEdit}
                 disabled={saving}
-                className="w-full mt-5 py-3 rounded-xl bg-[#1547D6] hover:bg-[#0f38ad] text-white font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-70 transition-all"
+                className="w-full mt-5 py-3 rounded-xl bg-[#46008A] hover:bg-[#0f38ad] text-white font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-70 transition-all"
               >
                 {saving ? (
                   <>

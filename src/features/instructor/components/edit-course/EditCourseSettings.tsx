@@ -141,8 +141,8 @@ export function EditCourseSettings({
                     onClick={() => handleCategoryChange(c.value)}
                     className={`min-h-[40px] px-4 py-2 rounded-xl border-2 text-[13px] font-bold transition-all duration-200 ${
                       active
-                        ? "bg-[#155DFC] border-[#155DFC] text-white"
-                        : "bg-white border-slate-200 text-slate-700 hover:border-[#155DFC] hover:text-[#155DFC]"
+                        ? "bg-[#5800A9] border-[#5800A9] text-white"
+                        : "bg-white border-slate-200 text-slate-700 hover:border-[#5800A9] hover:text-[#5800A9]"
                     }`}
                   >
                     {c.label}
@@ -208,9 +208,9 @@ export function EditCourseSettings({
         <div className="p-6">
           <div className="flex gap-6 items-start">
 {thumbnailUploading ? (
-  <div className="w-40 h-28 p-4 border border-blue-200 rounded-2xl bg-blue-50 flex-shrink-0 space-y-2.5">
+  <div className="w-40 h-28 p-4 border border-purple-200 rounded-2xl bg-purple-50 flex-shrink-0 space-y-2.5">
     <div className="flex items-center justify-between text-xs">
-      <div className="flex items-center gap-1.5 text-blue-700 font-medium">
+      <div className="flex items-center gap-1.5 text-purple-700 font-medium">
         <svg
           className="w-3.5 h-3.5 animate-spin"
           fill="none"
@@ -228,14 +228,14 @@ export function EditCourseSettings({
         جاري الرفع...
       </div>
 
-      <span className="text-blue-600 font-bold">
+      <span className="text-purple-600 font-bold">
         {thumbnailUploadProgress || 0}%
       </span>
     </div>
 
-    <div className="w-full bg-blue-200 rounded-full h-1.5 overflow-hidden">
+    <div className="w-full bg-purple-200 rounded-full h-1.5 overflow-hidden">
       <div
-        className="bg-blue-600 h-1.5 rounded-full transition-all duration-200"
+        className="bg-purple-600 h-1.5 rounded-full transition-all duration-200"
         style={{
           width: `${thumbnailUploadProgress || 0}%`,
         }}

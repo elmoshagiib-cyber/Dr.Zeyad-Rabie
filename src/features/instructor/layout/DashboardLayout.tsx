@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
 import { DashboardSidebar } from "@/features/instructor/layout/DashboardSidebar";
+import { useApplyInstructorTheme } from "@/features/instructor/layout/instructorTheme";
 
 type Props = {
   children: ReactNode;
@@ -14,6 +15,8 @@ export function DashboardLayout({
   sidebarOpen,
   setSidebarOpen,
 }: Props) {
+  useApplyInstructorTheme(type !== "student");
+
   return (
 <div
   dir="rtl"
@@ -22,8 +25,10 @@ className={`
   items-stretch
   h-screen
   overflow-hidden
-  bg-white
-  text-slate-900
+  bg-[#FFFFFF]
+  text-[#0F172A]
+  dark:bg-[#0B0B0F]
+  dark:text-[#F4F4F7]
   ${type === "instructor" ? "theme-instructor" : ""}
 `}
 >
@@ -99,7 +104,7 @@ className={`
       )}
 
       {/* ───────── زرار فتح/قفل السيدبار على الموبايل/التابلت فقط ───────── */}
-      {type !== "student" && (
+      {type !== "student" && !sidebarOpen && (
         <button
           onClick={() => setSidebarOpen(!sidebarOpen)}
           className="fixed top-4 right-4 z-[60] xl:hidden w-11 h-11 rounded-2xl bg-white border border-slate-200 shadow-md flex items-center justify-center text-slate-700"
@@ -118,14 +123,19 @@ className={`
   className="
     flex-1
     overflow-y-auto
-    bg-white
+    bg-[#FFFFFF]
+    dark:bg-[#0B0B0F]
     p-4
+    pt-[76px]
     sm:px-4
-    sm:py-4
+    sm:pt-[76px]
+    sm:pb-4
     md:px-6
-    md:py-5
+    md:pt-[76px]
+    md:pb-5
+    xl:pt-6
     lg:px-8
-    lg:py-6
+    lg:pb-6
   "
 >
         <div className="max-w-[1600px] mx-auto w-full">

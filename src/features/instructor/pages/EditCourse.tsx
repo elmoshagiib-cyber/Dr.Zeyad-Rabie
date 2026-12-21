@@ -2216,9 +2216,9 @@ async function uploadHomeworkInstructions(
     const config = {
       video: {
         label: "فيديو",
-        bg: "bg-blue-50",
-        text: "text-blue-700",
-        border: "border-blue-200",
+        bg: "bg-purple-50",
+        text: "text-purple-700",
+        border: "border-purple-200",
         icon: (
           <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
             <path d="M8 5v14l11-7z" />
@@ -2284,9 +2284,9 @@ async function uploadHomeworkInstructions(
     return (
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-200 hover:shadow-md hover:border-slate-300">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 bg-gradient-to-l from-blue-50 to-transparent border-b border-slate-100">
+        <div className="flex items-center justify-between px-5 py-4 bg-gradient-to-l from-purple-50 to-transparent border-b border-slate-100">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-blue-100 flex items-center justify-center text-blue-600">
+            <div className="w-9 h-9 rounded-xl bg-purple-100 flex items-center justify-center text-purple-600">
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
             </div>
             <div>
@@ -2353,7 +2353,7 @@ async function uploadHomeworkInstructions(
                 type="text"
                 value={item.title}
                 onChange={(e) => updateItem(sectionId, item.id, { title: e.target.value } as Partial<VideoItem>)}
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-slate-800 bg-slate-50 hover:bg-white transition-colors text-sm"
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent text-slate-800 bg-slate-50 hover:bg-white transition-colors text-sm"
                 placeholder="أدخل عنوان الفيديو"
               />
             </div>
@@ -2363,7 +2363,7 @@ async function uploadHomeworkInstructions(
                 value={item.description}
                 onChange={(e) => updateItem(sectionId, item.id, { description: e.target.value } as Partial<VideoItem>)}
                 rows={2}
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-slate-800 bg-slate-50 hover:bg-white transition-colors text-sm resize-none"
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent text-slate-800 bg-slate-50 hover:bg-white transition-colors text-sm resize-none"
                 placeholder="وصف مختصر للفيديو"
               />
             </div>
@@ -2373,7 +2373,7 @@ async function uploadHomeworkInstructions(
                 type="text"
                 value={item.duration}
                 onChange={(e) => updateItem(sectionId, item.id, { duration: e.target.value } as Partial<VideoItem>)}
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-slate-800 bg-slate-50 hover:bg-white transition-colors text-sm"
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent text-slate-800 bg-slate-50 hover:bg-white transition-colors text-sm"
                 placeholder="مثال: 15:30 أو 15 دقيقة"
               />
             </div>
@@ -2383,8 +2383,8 @@ async function uploadHomeworkInstructions(
           <div>
             <label className="block text-sm font-semibold text-slate-700 mb-2">رفع الفيديو</label>
             {item.status === "idle" || item.status === "error" ? (
-              <label className="flex flex-col items-center justify-center w-full h-36 border-2 border-dashed border-slate-300 rounded-2xl cursor-pointer bg-slate-50 hover:bg-blue-50 hover:border-blue-400 transition-all group">
-                <div className="flex flex-col items-center gap-2 text-slate-400 group-hover:text-blue-500 transition-colors">
+              <label className="flex flex-col items-center justify-center w-full h-36 border-2 border-dashed border-slate-300 rounded-2xl cursor-pointer bg-slate-50 hover:bg-purple-50 hover:border-purple-400 transition-all group">
+                <div className="flex flex-col items-center gap-2 text-slate-400 group-hover:text-purple-500 transition-colors">
                   <svg className="w-10 h-10" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                   </svg>
@@ -2402,30 +2402,30 @@ async function uploadHomeworkInstructions(
                 />
               </label>
             ) : item.status === "uploading" ? (
-  <div className="w-full p-5 border border-blue-200 rounded-2xl bg-blue-50 space-y-3">
+  <div className="w-full p-5 border border-purple-200 rounded-2xl bg-purple-50 space-y-3">
     <div className="flex items-center justify-between text-sm">
-      <div className="flex items-center gap-2 text-blue-700 font-medium">
+      <div className="flex items-center gap-2 text-purple-700 font-medium">
         <svg className="w-4 h-4 animate-spin" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
         </svg>
         جاري الرفع...
       </div>
-      <span className="text-blue-600 font-bold">{item.uploadProgress}%</span>
+      <span className="text-purple-600 font-bold">{item.uploadProgress}%</span>
     </div>
-    <div className="w-full bg-blue-200 rounded-full h-2 overflow-hidden">
+    <div className="w-full bg-purple-200 rounded-full h-2 overflow-hidden">
       <div
-        className="bg-blue-600 h-2 rounded-full transition-all duration-200"
+        className="bg-purple-600 h-2 rounded-full transition-all duration-200"
         style={{ width: `${item.uploadProgress}%` }}
       />
     </div>
-    <div className="flex items-center justify-between text-xs text-blue-600">
+    <div className="flex items-center justify-between text-xs text-purple-600">
       <span className="truncate">{item.fileName}</span>
       <span className="flex-shrink-0 mr-2 font-medium">
         {formatFileSize(item.uploadedBytes)} / {formatFileSize(item.totalBytes)}
       </span>
     </div>
     <div className="flex items-center justify-between">
-      <p className="text-xs text-blue-500">
+      <p className="text-xs text-purple-500">
         متبقي: {formatFileSize(item.totalBytes - item.uploadedBytes)}
       </p>
       <button
@@ -2464,7 +2464,7 @@ async function uploadHomeworkInstructions(
               <button
                 type="button"
                 onClick={() => addChapter(sectionId, item.id)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-600 text-white text-xs font-semibold hover:bg-purple-700 transition-colors"
               >
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" /></svg>
                 إضافة فصل
@@ -2479,21 +2479,21 @@ async function uploadHomeworkInstructions(
               <div className="space-y-2">
                 {item.chapters.map((chapter, cIdx) => (
                   <div key={cIdx} className="flex items-center gap-2">
-                    <span className="w-6 h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold flex-shrink-0">
+                    <span className="w-6 h-6 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-bold flex-shrink-0">
                       {cIdx + 1}
                     </span>
                     <input
                       type="text"
                       value={chapter.title}
                       onChange={(e) => updateChapter(sectionId, item.id, cIdx, { title: e.target.value })}
-                      className="flex-1 px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-800 bg-slate-50 text-sm"
+                      className="flex-1 px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 text-slate-800 bg-slate-50 text-sm"
                       placeholder="عنوان الفصل"
                     />
                     <input
                       type="text"
                       defaultValue={formatSecondsToTime(chapter.time)}
                       onBlur={(e) => updateChapter(sectionId, item.id, cIdx, { time: parseTimeToSeconds(e.target.value) })}
-                      className="w-24 px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-800 bg-slate-50 text-sm text-center"
+                      className="w-24 px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 text-slate-800 bg-slate-50 text-sm text-center"
                       placeholder="00:00"
                     />
                     <button
@@ -2598,9 +2598,9 @@ updateItem(sectionId, item.id, {
       )}
     </div>
   ) : item.thumbnailUploading ? (
-    <div className="w-56 p-4 border border-blue-200 rounded-xl bg-blue-50 space-y-2.5">
+    <div className="w-56 p-4 border border-purple-200 rounded-xl bg-purple-50 space-y-2.5">
       <div className="flex items-center justify-between text-xs">
-        <div className="flex items-center gap-1.5 text-blue-700 font-medium">
+        <div className="flex items-center gap-1.5 text-purple-700 font-medium">
           <svg
             className="w-3.5 h-3.5 animate-spin"
             fill="none"
@@ -2618,14 +2618,14 @@ updateItem(sectionId, item.id, {
           جاري الرفع...
         </div>
 
-        <span className="text-blue-600 font-bold">
+        <span className="text-purple-600 font-bold">
           {item.thumbnailUploadProgress || 0}%
         </span>
       </div>
 
-      <div className="w-full bg-blue-200 rounded-full h-1.5 overflow-hidden">
+      <div className="w-full bg-purple-200 rounded-full h-1.5 overflow-hidden">
         <div
-          className="bg-blue-600 h-1.5 rounded-full transition-all duration-200"
+          className="bg-purple-600 h-1.5 rounded-full transition-all duration-200"
           style={{
             width: `${item.thumbnailUploadProgress || 0}%`,
           }}
@@ -2633,8 +2633,8 @@ updateItem(sectionId, item.id, {
       </div>
     </div>
   ) : (
-    <label className="flex flex-col items-center justify-center w-56 aspect-video border-2 border-dashed border-slate-300 rounded-xl cursor-pointer bg-slate-50 hover:bg-blue-50 hover:border-blue-400 transition-all group">
-      <div className="flex flex-col items-center gap-1.5 text-slate-400 group-hover:text-blue-500 transition-colors">
+    <label className="flex flex-col items-center justify-center w-56 aspect-video border-2 border-dashed border-slate-300 rounded-xl cursor-pointer bg-slate-50 hover:bg-purple-50 hover:border-purple-400 transition-all group">
+      <div className="flex flex-col items-center gap-1.5 text-slate-400 group-hover:text-purple-500 transition-colors">
         <svg
           className="w-7 h-7"
           fill="none"
@@ -3334,7 +3334,7 @@ updateItem(sectionId, item.id, {
       <div key={section.id} className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-visible transition-all duration-200 hover:shadow-md">
         {/* Section Header */}
         <div className="flex items-center gap-3 px-6 py-4 border-b border-slate-100 bg-gradient-to-l from-slate-50 to-white">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#155DFC] to-[#3183FF] flex items-center justify-center text-white text-sm font-bold shadow-sm shadow-indigo-200 flex-shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#5800A9] to-[#7E22CE] flex items-center justify-center text-white text-sm font-bold shadow-sm shadow-indigo-200 flex-shrink-0">
             {sectionIndex + 1}
           </div>
           <input
@@ -3387,7 +3387,7 @@ updateItem(sectionId, item.id, {
             <div className="relative">
               <button
                 onClick={() => setOpenDropdownSectionId(isDropdownOpen ? null : section.id)}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-2xl border-2 border-dashed border-blue-300 text-[#155DFC] font-semibold text-sm hover:border-[#155DFC] hover:bg-blue-50 transition-all"
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-2xl border-2 border-dashed border-purple-300 text-[#5800A9] font-semibold text-sm hover:border-[#5800A9] hover:bg-purple-50 transition-all"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" /></svg>
                 إضافة محتوى
@@ -3402,9 +3402,9 @@ updateItem(sectionId, item.id, {
                           type: "video" as ItemType,
                           label: "فيديو",
                           desc: "رفع درس فيديو",
-                          color: "text-blue-600 bg-blue-50 hover:bg-blue-100",
-                          iconBg: "bg-blue-100",
-                          icon: <svg className="w-5 h-5 text-blue-600" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>,
+                          color: "text-purple-600 bg-purple-50 hover:bg-purple-100",
+                          iconBg: "bg-purple-100",
+                          icon: <svg className="w-5 h-5 text-purple-600" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>,
                         },
                         {
                           type: "pdf" as ItemType,
@@ -3476,7 +3476,7 @@ updateItem(sectionId, item.id, {
         ))}
         <button
           onClick={addSection}
-          className="w-full flex items-center justify-center gap-2 px-6 py-4 rounded-2xl border-2 border-dashed border-slate-300 text-slate-500 font-semibold hover:border-[#155DFC] hover:text-[#155DFC] hover:bg-blue-50 transition-all"
+          className="w-full flex items-center justify-center gap-2 px-6 py-4 rounded-2xl border-2 border-dashed border-slate-300 text-slate-500 font-semibold hover:border-[#5800A9] hover:text-[#5800A9] hover:bg-purple-50 transition-all"
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" /></svg>
           إضافة قسم جديد

@@ -34,8 +34,8 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
     const isInstructorDashboard =
       window.location.pathname.startsWith("/instructor");
 
+    // لوحة المدرس ليها ثيم منفصل (instructorTheme.ts) فمنلمسش الكلاس هنا
     if (isInstructorDashboard) {
-      root.classList.remove("dark");
       return;
     }
 

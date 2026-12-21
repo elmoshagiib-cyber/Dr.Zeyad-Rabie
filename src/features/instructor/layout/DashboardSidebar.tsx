@@ -24,11 +24,15 @@ import {
   QrCode,
   Home,
   MessageCircle,
-  TrendingUp,  // ← أضفها هنا
+  TrendingUp,
+  Sun,
+  Moon,
   Layers,
   Receipt,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
+import { useInstructorTheme } from "@/features/instructor/layout/instructorTheme";
+import { SidebarDoodles } from "@/components/ui/ChemDoodles";
 import { useState, useEffect } from "react";
 
 interface NavItem {
@@ -179,37 +183,21 @@ useEffect(() => {
   };
 
   return (
-
     <aside
-  className={cn(
-    "overflow-hidden",
-    "flex flex-col h-full",
+      className={cn(
+        "relative flex h-full flex-col overflow-hidden",
+        "border border-[#E7E9EF] bg-[#FFFFFF] dark:border-[#23232B] dark:bg-[#111116]",
+        "transition-[width] duration-300 ease-out",
+        mobileOpen ? "w-[280px] rounded-none sm:w-[300px]" : "rounded-[24px]",
+        collapsed && !mobileOpen ? "w-[84px]" : "w-[280px] sm:w-[288px]"
+      )}
+    >
+      {!(collapsed && !mobileOpen) && <SidebarDoodles />}
 
-    "bg-white",
-    "dark:bg-[#111111]",
-
-    "border",
-    "border-gray-200",
-    "dark:border-[#2A2A2A]",
-
-    "shadow-xl",
-    "dark:shadow-[0_20px_50px_rgba(0,0,0,.45)]",
-
-    "transition-all duration-300 ease-out",
-    "transition-colors",
-
-    mobileOpen
-      ? "rounded-none w-[280px] sm:w-[300px]"
-      : "xl:rounded-2xl",
-
-    collapsed && !mobileOpen
-      ? "xl:w-[80px]"
-      : "w-[280px] sm:w-[300px]"
-  )}
->
       <DashboardSidebarHeader
         collapsed={collapsed && !mobileOpen}
         setCollapsed={setCollapsed}
+        onClose={mobileOpen ? onClose : undefined}
       />
 
       <DashboardSidebarNavigation
@@ -218,6 +206,91 @@ useEffect(() => {
         currentPath={location.pathname}
         onNavigate={handleNav}
       />
+
+      {type !== "student" && <SidebarFooter collapsed={collapsed && !mobileOpen} />}
     </aside>
+  );
+}
+
+/* ───────── تحت: الوضع الداكن + الحساب + خروج ───────── */
+function SidebarFooter({ collapsed }: { collapsed: boolean }) {
+  const { user, logout } = useApp();
+  const navigate = useNavigate();
+  const { isDark, toggle } = useInstructorTheme();
+  const initial = (user?.name || "م").trim().charAt(0);
+
+  const handleLogout = async () => {
+    await logout();
+    navigate("/staff-login", { replace: true });
+  };
+
+  return (
+    <div className="relative z-10 border-t border-[#EDEEF2] p-3 dark:border-[#23232B]">
+      {/* مفتاح الوضع */}
+      {collapsed ? (
+        <button
+          onClick={toggle}
+          title={isDark ? "الوضع الفاتح" : "الوضع الداكن"}
+          aria-label={isDark ? "الوضع الفاتح" : "الوضع الداكن"}
+          className="ins-iconbtn mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-xl"
+        >
+          {isDark ? <Sun size={18} /> : <Moon size={18} />}
+        </button>
+      ) : (
+        <div
+          role="radiogroup"
+          aria-label="شكل لوحة التحكم"
+          className="mb-3 grid grid-cols-2 gap-1 rounded-2xl bg-[#F3F5FA] p-1 dark:bg-[#1A1A21]"
+        >
+          {[
+            { key: false, label: "فاتح", icon: <Sun size={15} /> },
+            { key: true, label: "داكن", icon: <Moon size={15} /> },
+          ].map((o) => {
+            const on = isDark === o.key;
+            return (
+              <button
+                key={o.label}
+                role="radio"
+                aria-checked={on}
+                onClick={() => !on && toggle()}
+                className={cn(
+                  "flex h-9 items-center justify-center gap-1.5 rounded-xl text-[13px] font-bold transition-colors",
+                  on
+                    ? "bg-[#FFFFFF] text-[#5800a9] shadow-[0_1px_2px_rgba(15,23,42,.08)] dark:bg-[#26262F] dark:text-[#FFFFFF] dark:shadow-none"
+                    : "text-[#64748B] hover:text-[#0F172A] dark:text-[#8E8E98] dark:hover:text-[#FFFFFF]"
+                )}
+              >
+                {o.icon}
+                {o.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* الحساب */}
+      <div className={cn("flex items-center", collapsed ? "flex-col gap-2" : "gap-3")}>
+        <span
+          title={collapsed ? user?.name : undefined}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#5800A9] text-[15px] font-black text-[#FFFFFF]"
+        >
+          {initial}
+        </span>
+        {!collapsed && (
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[14px] font-black text-[#0F172A] dark:text-[#F4F4F7]">{user?.name || "المدرس"}</p>
+            <p className="text-[11.5px] font-bold text-[#94A3B8] dark:text-[#71717A]">مدرس المادة</p>
+          </div>
+        )}
+        <button
+          onClick={handleLogout}
+          title="تسجيل الخروج"
+          aria-label="تسجيل الخروج"
+          className="ins-iconbtn ins-logout flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+        >
+          <LogOut size={18} />
+        </button>
+      </div>
+    </div>
   );
 }

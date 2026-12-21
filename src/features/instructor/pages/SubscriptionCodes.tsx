@@ -1,3 +1,4 @@
+import { HeaderDoodles } from "@/components/ui/ChemDoodles";
 import { supabase } from "@/lib/supabase";
 import * as XLSX from "xlsx";
 import jsPDF from "jspdf";
@@ -430,7 +431,7 @@ return (
         <div className="h-1 w-full bg-slate-100 overflow-hidden">
           <div
             key={toast.id}
-            className="h-full bg-gradient-to-r from-emerald-400 via-blue-500 to-pink-500"
+            className="h-full bg-gradient-to-r from-emerald-400 via-purple-500 to-pink-500"
             style={{
               animation: "toast-shrink 4s linear forwards",
             }}
@@ -451,15 +452,16 @@ return (
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: "easeOut" }}
-        className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-gradient-to-r from-[#1547D6] to-[#3183FF] px-4 sm:px-6 lg:px-8 py-5 sm:py-6 text-white shadow-lg mb-6 sm:mb-8"
+        className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-gradient-to-r from-[#46008A] to-[#7E22CE] px-4 sm:px-6 lg:px-8 py-5 sm:py-6 text-white shadow-lg mb-6 sm:mb-8"
       >
+          <HeaderDoodles />
         <div className="absolute -left-20 -top-20 w-64 h-64 rounded-full bg-white/10 blur-[100px]" />
         <div className="absolute -right-20 bottom-0 w-56 h-56 rounded-full bg-white/10 blur-[100px]" />
 
         <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-white flex items-center justify-center flex-shrink-0">
-              <KeyRound className="text-[#155DFC]" size={20} />
+              <KeyRound className="text-[#5800A9]" size={20} />
             </div>
             <div>
               <h1 className="text-xl sm:text-2xl lg:text-3xl font-black">إدارة أكواد الوصول</h1>
@@ -495,14 +497,14 @@ return (
 {/* Statistics */}
 <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-4 mb-8">
 
-  <div className="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-[#155DFC] p-5 hover:shadow-md transition-all duration-300">
+  <div className="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-[#5800A9] p-5 hover:shadow-md transition-all duration-300">
     <div className="flex items-center justify-between mb-4">
       <span className="text-sm font-bold text-slate-500">إجمالي الأكواد</span>
-      <div className="w-9 h-9 rounded-xl bg-blue-50 flex items-center justify-center flex-shrink-0">
-        <Database className="text-[#155DFC]" size={16} />
+      <div className="w-9 h-9 rounded-xl bg-purple-50 flex items-center justify-center flex-shrink-0">
+        <Database className="text-[#5800A9]" size={16} />
       </div>
     </div>
-    <div className="text-3xl font-black text-[#155DFC] mb-1">{stats.total}</div>
+    <div className="text-3xl font-black text-[#5800A9] mb-1">{stats.total}</div>
     <div className="text-xs text-slate-400 font-medium">كل الأكواد المولّدة</div>
   </div>
 
@@ -570,8 +572,8 @@ return (
   <div id="generate-section" className="xl:col-span-3 bg-white rounded-3xl shadow-sm border border-slate-200 p-7">
 
     <div className="flex items-center gap-3 mb-6">
-      <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center flex-shrink-0">
-        <Sparkles className="text-[#155DFC]" size={20} />
+      <div className="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center flex-shrink-0">
+        <Sparkles className="text-[#5800A9]" size={20} />
       </div>
       <h2 className="text-2xl font-black text-slate-800">
         توليد أكواد جديدة
@@ -685,7 +687,7 @@ return (
 
    <button
   onClick={generateCodes}
-  className="flex items-center gap-2 bg-[#155DFC] hover:bg-[#1547D6] text-white font-bold rounded-xl px-8 h-12 transition"
+  className="flex items-center gap-2 bg-[#5800A9] hover:bg-[#46008A] text-white font-bold rounded-xl px-8 h-12 transition"
 >
   <Sparkles size={18} />
   توليد الأكواد الآن
@@ -760,7 +762,7 @@ return (
 
       <button
         onClick={() => handleExport("excel")}
-        className="bg-[#155DFC] hover:bg-[#1547D6] text-white rounded-xl h-11 font-bold"
+        className="bg-[#5800A9] hover:bg-[#46008A] text-white rounded-xl h-11 font-bold"
       >
         Excel
       </button>
@@ -775,8 +777,8 @@ return (
 <div className="bg-white rounded-3xl shadow-sm border border-slate-200 p-7 mb-8">
 
   <div className="flex items-center gap-3 mb-6">
-    <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center flex-shrink-0">
-      <Search className="text-[#155DFC]" size={20} />
+    <div className="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center flex-shrink-0">
+      <Search className="text-[#5800A9]" size={20} />
     </div>
     <h2 className="text-2xl font-black text-slate-800">
       البحث والفلترة
@@ -805,7 +807,7 @@ return (
     px-4
     outline-none
     focus:ring-2
-    focus:ring-blue-500
+    focus:ring-purple-500
   "
 />
     </div>
@@ -930,7 +932,7 @@ return (
 
   <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-50">
     <h2 className="text-lg font-black text-slate-800">قائمة الأكواد</h2>
-    <span className="px-3 py-1 rounded-lg bg-blue-100 text-blue-700 text-xs font-black">
+    <span className="px-3 py-1 rounded-lg bg-purple-100 text-purple-700 text-xs font-black">
       {filteredCodes.length} كود
     </span>
   </div>
@@ -951,7 +953,7 @@ return (
 
       <button
         onClick={() => document.getElementById("generate-section")?.scrollIntoView({ behavior: "smooth" })}
-        className="mt-6 bg-blue-600 hover:bg-blue-700 text-white rounded-xl h-12 px-8 font-bold transition"
+        className="mt-6 bg-purple-600 hover:bg-purple-700 text-white rounded-xl h-12 px-8 font-bold transition"
       >
         ✨ ابدأ بتوليد الأكواد
       </button>
@@ -981,7 +983,7 @@ return (
             return (
               <tr
                 key={item.id}
-                className={`border-b border-slate-100 hover:bg-[#EFF6FF] transition-colors ${
+                className={`border-b border-slate-100 hover:bg-[#F5EEFC] transition-colors ${
                   idx % 2 === 1 ? "bg-slate-50/60" : ""
                 }`}
               >
@@ -1027,7 +1029,7 @@ return (
 
                 <td className="px-6 py-4 whitespace-nowrap">
                   {item.duration_days === 0 ? (
-                    <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 text-[#155DFC] text-xs font-bold w-fit">
+                    <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-50 text-[#5800A9] text-xs font-bold w-fit">
                       <InfinityIcon size={13} />
                       لا ينتهي
                     </span>
@@ -1051,7 +1053,7 @@ return (
                       value={item.status}
                       onChange={(e) => updateCodeStatus(item.id, e.target.value)}
                       title="تغيير حالة الكود"
-                      className="text-xs font-bold rounded-lg border border-slate-200 px-2 py-1.5 outline-none focus:ring-2 focus:ring-[#155DFC] bg-white text-slate-700"
+                      className="text-xs font-bold rounded-lg border border-slate-200 px-2 py-1.5 outline-none focus:ring-2 focus:ring-[#5800A9] bg-white text-slate-700"
                     >
                       <option value="active">صالح</option>
                       <option value="used">مستخدم</option>

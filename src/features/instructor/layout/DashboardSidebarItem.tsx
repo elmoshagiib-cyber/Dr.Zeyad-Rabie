@@ -1,4 +1,3 @@
-import { ChevronLeft } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 type Props = {
@@ -10,136 +9,45 @@ type Props = {
   onClick: () => void;
 };
 
-export function DashboardSidebarItem({
-  label,
-  icon,
-  active,
-  collapsed,
-  badge,
-  onClick,
-}: Props) {
+export function DashboardSidebarItem({ label, icon, active, collapsed, badge, onClick }: Props) {
   return (
     <button
       onClick={onClick}
+      title={collapsed ? label : undefined}
+      aria-current={active ? "page" : undefined}
       className={cn(
-        `
-        group
-        relative
-        flex
-        w-full
-        items-center
-        overflow-hidden
-        rounded-2xl
-        px-3
-        py-2.5
-        sm:py-3
-        transition-all
-        duration-300
-        ease-out
-        `,
+        "group relative flex w-full items-center rounded-2xl px-2.5 py-2 transition-colors duration-200",
         collapsed ? "justify-center" : "justify-between",
-
-active
-  ? `
-    bg-[#155DFC]
-    text-white
-    scale-[1.02]
-  `
-          : `
-text-gray-700
-dark:text-gray-300
-hover:bg-[#ECECF2]
-dark:hover:bg-[#1A1A1A]
-hover:text-[#155DFC]
-active:scale-[0.98]
-          `
+        active
+          ? "bg-[#5800A9] text-[#FFFFFF]"
+          : "text-[#334155] hover:bg-[#F3F5FA] hover:text-[#5800a9] dark:text-[#D4D4D8] dark:hover:bg-[#1A1A21] dark:hover:text-[#FFFFFF]"
       )}
     >
-      {active && (
-        <div className="absolute right-0 top-1/2 -translate-y-1/2 w-1 h-8 rounded-l-full bg-white/70" />
-      )}
-
-      <div
-        className={cn(
-          "relative flex items-center",
-          collapsed ? "justify-center" : "gap-3"
-        )}
-      >
-        <div
+      <span className={cn("relative flex min-w-0 items-center", collapsed ? "justify-center" : "gap-3")}>
+        <span
           className={cn(
-            `
-            flex
-            h-9 w-9
-            sm:h-10 sm:w-10
-            items-center
-            justify-center
-            rounded-lg
-            transition-all
-            duration-300
-            ease-out
-            `,
+            "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors duration-200 [&_svg]:h-[18px] [&_svg]:w-[18px]",
             active
-  ? `
-    bg-white/20
-  `
-  : `
-    bg-[#ECECF2]
-    text-[#155DFC]
-    dark:bg-[#155DFC]/20
-    group-hover:opacity-90
-    group-hover:scale-110
-  `
+              ? "bg-[#FFFFFF]/15 text-[#FFFFFF]"
+              : "bg-[#F3EBFC] text-[#5800a9] dark:bg-[#5800A9]/15 dark:text-[#C79BFF]"
           )}
         >
           {icon}
-        </div>
+        </span>
 
-        {!collapsed && (
-          <span className="font-semibold text-sm sm:text-[15px] truncate">
-            {label}
-          </span>
-        )}
-      </div>
+        {!collapsed && <span className="truncate text-[14.5px] font-bold">{label}</span>}
+      </span>
 
-      {!collapsed && (
-        <div className="flex items-center gap-2">
-
-         {typeof badge === "number" && badge > 0 && (
-            <div
-              className={cn(
-                `
-                flex
-                h-5 sm:h-6
-                min-w-[20px] sm:min-w-[24px]
-                items-center
-                justify-center
-                rounded-full
-                px-1.5 sm:px-2
-                text-[10px] sm:text-[11px]
-                font-bold
-                `,
-active
-  ? "bg-white text-[#155DFC]"
-  : "bg-[#155DFC] text-white"
-              )}
-            >
-              {badge > 99 ? "99+" : badge}
-            </div>
+      {typeof badge === "number" && badge > 0 && (
+        <span
+          className={cn(
+            "flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-[10.5px] font-black",
+            collapsed && "absolute -top-1 left-1",
+            active ? "bg-[#FFFFFF] text-[#5800a9]" : "bg-[#5800A9] text-[#FFFFFF]"
           )}
-
-          {active && (
-            <ChevronLeft
-  size={16}
-  className="
-    text-white
-    transition-all
-    duration-300
-    group-hover:-translate-x-1
-  "
-/>
-          )}
-
-        </div>
+        >
+          {badge > 99 ? "99+" : badge}
+        </span>
       )}
     </button>
   );

@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode, type MouseEvent } from "react";
 import { BellRing, Check, Loader2 } from "lucide-react";
 import { FaFacebookF, FaInstagram } from "react-icons/fa";
+import { Atom, Benzene, ChemBackground, Flask } from "@/components/ui/ChemDoodles";
 
 /**
  * صفحة الصيانة — "بنحضّر لحاجة كبيرة"
@@ -368,108 +369,6 @@ function Tapes() {
 }
 
 /* ============ رسومات الكيميا في الخلفية ============ */
-
-const S = { fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
-
-const Benzene = () => (
-  <svg viewBox="0 0 100 100" {...S}>
-    <polygon points="50,8 86,29 86,71 50,92 14,71 14,29" />
-    <circle cx="50" cy="50" r="22" />
-    <line x1="50" y1="8" x2="50" y2="-6" />
-    <line x1="86" y1="71" x2="98" y2="78" />
-  </svg>
-);
-const Flask = () => (
-  <svg viewBox="0 0 100 100" {...S}>
-    <path d="M38 8h24M42 8v28L16 84a6 6 0 0 0 5 9h58a6 6 0 0 0 5-9L58 36V8" />
-    <path d="M27 66h46" />
-    <circle cx="44" cy="78" r="3" />
-    <circle cx="58" cy="74" r="2" />
-    <circle cx="52" cy="84" r="2.5" />
-  </svg>
-);
-const Atom = () => (
-  <svg viewBox="0 0 100 100" {...S}>
-    <circle cx="50" cy="50" r="5" fill="currentColor" />
-    <ellipse cx="50" cy="50" rx="44" ry="16" />
-    <ellipse cx="50" cy="50" rx="44" ry="16" transform="rotate(60 50 50)" />
-    <ellipse cx="50" cy="50" rx="44" ry="16" transform="rotate(120 50 50)" />
-  </svg>
-);
-const Molecule = () => (
-  <svg viewBox="0 0 120 100" {...S}>
-    <line x1="30" y1="60" x2="60" y2="40" />
-    <line x1="60" y1="40" x2="92" y2="58" />
-    <line x1="60" y1="40" x2="60" y2="12" />
-    <circle cx="60" cy="40" r="11" />
-    <circle cx="26" cy="63" r="8" />
-    <circle cx="96" cy="61" r="8" />
-    <circle cx="60" cy="9" r="6" />
-  </svg>
-);
-const TestTube = () => (
-  <svg viewBox="0 0 60 120" {...S}>
-    <path d="M18 6h24M22 6v88a8 8 0 0 0 16 0V6" />
-    <path d="M22 60h16" />
-    <circle cx="30" cy="80" r="2.5" />
-    <circle cx="28" cy="70" r="1.6" />
-  </svg>
-);
-const Beaker = () => (
-  <svg viewBox="0 0 100 100" {...S}>
-    <path d="M18 12h64M24 12v70a8 8 0 0 0 8 8h36a8 8 0 0 0 8-8V12" />
-    <path d="M24 52h52" />
-    <path d="M60 28h12M60 40h12M64 64h8" />
-  </svg>
-);
-const Tile = ({ n, s, name }: { n: string; s: string; name: string }) => (
-  <svg viewBox="0 0 90 100" {...S}>
-    <rect x="4" y="4" width="82" height="92" rx="10" />
-    <text x="14" y="24" fontSize="13" fill="currentColor" stroke="none" fontFamily="Geist Variable, sans-serif">{n}</text>
-    <text x="45" y="64" fontSize="34" fontWeight="700" textAnchor="middle" fill="currentColor" stroke="none" fontFamily="Geist Variable, sans-serif">{s}</text>
-    <text x="45" y="84" fontSize="10" textAnchor="middle" fill="currentColor" stroke="none" fontFamily="Geist Variable, sans-serif">{name}</text>
-  </svg>
-);
-const Formula = ({ children }: { children: ReactNode }) => (
-  <span dir="ltr" className="font-semibold" style={{ fontFamily: "'Geist Variable', sans-serif", fontSize: "inherit" }}>
-    {children}
-  </span>
-);
-
-/** كل عنصر: مكانه + حجمه + دوران + تأخير الحركة. اللي عليه mobile:false بيختفي على الموبايل */
-const DOODLES: { el: ReactNode; top: string; left: string; size: number; rot: number; delay: number; mobile?: boolean }[] = [
-  { el: <Benzene />, top: "30%", left: "8%", size: 96, rot: 10, delay: 0 },
-  { el: <Atom />, top: "34%", left: "91%", size: 110, rot: -15, delay: 1.2 },
-  { el: <Flask />, top: "74%", left: "90%", size: 84, rot: -10, delay: 0.6, mobile: true },
-  { el: <Molecule />, top: "68%", left: "11%", size: 112, rot: 8, delay: 2 },
-  { el: <TestTube />, top: "56%", left: "97%", size: 60, rot: 18, delay: 1.6 },
-  { el: <Beaker />, top: "76%", left: "6%", size: 78, rot: 6, delay: 0.3, mobile: true },
-  { el: <Tile n="6" s="C" name="Carbon" />, top: "16%", left: "20%", size: 62, rot: -8, delay: 2.4 },
-  { el: <Tile n="8" s="O" name="Oxygen" />, top: "52%", left: "4%", size: 56, rot: 10, delay: 1 },
-  { el: <Formula>H₂O</Formula>, top: "18%", left: "80%", size: 28, rot: -6, delay: 0.9 },
-  { el: <Formula>CO₂</Formula>, top: "48%", left: "17%", size: 24, rot: 4, delay: 2.2 },
-  { el: <Formula>NaCl</Formula>, top: "60%", left: "84%", size: 24, rot: 6, delay: 1.4 },
-  { el: <Formula>H₂SO₄</Formula>, top: "84%", left: "22%", size: 22, rot: -4, delay: 0.4 },
-];
-
-function ChemBackground() {
-  return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden" style={{ color: "rgba(245,243,247,0.07)" }}>
-      {DOODLES.map((d, i) => (
-        <div
-          key={i}
-          className={`absolute ${d.mobile ? "" : "hidden lg:block"}`}
-          style={{ top: d.top, left: d.left, width: d.size, fontSize: d.size, transform: `translate(-50%,-50%) rotate(${d.rot}deg)` }}
-        >
-          <div className="mm-anim" style={{ animation: `mm-drift 9s ease-in-out ${d.delay}s infinite` }}>
-            {d.el}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 
 /* ============ زراير السوشيال ============ */
 

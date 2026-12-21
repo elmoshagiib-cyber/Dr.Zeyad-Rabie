@@ -1,3 +1,4 @@
+import { HeaderDoodles } from "@/components/ui/ChemDoodles";
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import CountUp from "react-countup";
@@ -276,7 +277,7 @@ const recentActivities = [
     title: "تم إنشاء كورس",
     description: c.title,
     time: c.created_at,
-    color: "bg-blue-500",
+    color: "bg-purple-500",
   })),
 
   ...homeworks.map((h) => ({
@@ -327,7 +328,7 @@ const recentActivities = [
     value: totalStudents,
     subtitle: "إجمالي الطلاب المسجلين",
     icon: Users,
-    color: "bg-blue-50 text-blue-600",
+    color: "bg-purple-50 text-purple-600",
   },
 
   {
@@ -376,7 +377,7 @@ const quickActions = [
     title: "إنشاء كورس",
     subtitle: "أضف كورس جديد",
     icon: PlusCircle,
-    color: "from-blue-500 to-cyan-500",
+    color: "from-purple-500 to-cyan-500",
     path: "/instructor/courses/create",
   },
 
@@ -438,8 +439,9 @@ const quickActions = [
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: "easeOut" }}
-        className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-gradient-to-r from-[#1547D6] to-[#3183FF] px-4 sm:px-6 lg:px-8 py-5 sm:py-6 text-white shadow-lg mb-6"
+        className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-gradient-to-r from-[#46008A] to-[#7E22CE] px-4 sm:px-6 lg:px-8 py-5 sm:py-6 text-white shadow-lg mb-6"
       >
+          <HeaderDoodles />
         <div className="absolute -left-20 -top-20 w-64 h-64 rounded-full bg-white/10 blur-[100px]" />
         <div className="absolute -right-20 bottom-0 w-56 h-56 rounded-full bg-white/10 blur-[100px]" />
 
@@ -474,9 +476,9 @@ const quickActions = [
                 {
                   label: "اليوم",
                   data: visitStats.today,
-                  accent: "border-t-blue-500",
-                  iconBg: "bg-blue-50 text-blue-600",
-                  valueColor: "text-blue-600",
+                  accent: "border-t-purple-500",
+                  iconBg: "bg-purple-50 text-purple-600",
+                  valueColor: "text-purple-600",
                   icon: Clock,
                   highlight: true,
                   badge: {
@@ -540,7 +542,7 @@ const quickActions = [
                   <div
                     key={i}
                     className={`rounded-2xl border-t-4 ${item.accent} bg-white shadow-sm hover:shadow-md transition-all duration-200 p-3 sm:p-4 ${
-                      item.highlight ? "ring-1 ring-blue-100" : ""
+                      item.highlight ? "ring-1 ring-purple-100" : ""
                     }`}
                   >
                     <div className="flex items-center justify-between mb-3">
@@ -722,7 +724,7 @@ const quickActions = [
                 whileHover={{ y: -4, scale: 1.02 }}
                 whileTap={{ scale: 0.97 }}
               >
-                <Card className="cursor-pointer rounded-2xl sm:rounded-[24px] border border-slate-100 hover:border-blue-200 hover:shadow-lg transition-all duration-300 h-full">
+                <Card className="cursor-pointer rounded-2xl sm:rounded-[24px] border border-slate-100 hover:border-purple-200 hover:shadow-lg transition-all duration-300 h-full">
                   <CardContent className="p-3 sm:p-4 lg:p-5">
                     <div className="flex justify-between items-start">
                       <div className={`w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl flex items-center justify-center shrink-0 ${card.color}`}>
@@ -790,7 +792,7 @@ const quickActions = [
                   </div>
                   <button
                     onClick={() => navigate("/instructor/students")}
-                    className="flex items-center gap-1 text-xs sm:text-sm font-bold text-[#155DFC] hover:text-[#1547D6] transition-colors"
+                    className="flex items-center gap-1 text-xs sm:text-sm font-bold text-[#5800A9] hover:text-[#46008A] transition-colors"
                   >
                     عرض الكل
                     <ArrowLeft size={14} />
@@ -844,7 +846,7 @@ const quickActions = [
                               <td className="px-4 py-3.5 text-center">
                                 <span className={`px-2 py-1 rounded-lg text-xs font-black border whitespace-nowrap ${
                                   student.type === "online"
-                                    ? "bg-blue-50 text-[#155DFC] border-blue-200"
+                                    ? "bg-purple-50 text-[#5800A9] border-purple-200"
                                     : "bg-amber-50 text-amber-700 border-amber-200"
                                 }`}>
                                   {student.type === "online" ? "أونلاين" : "سنتر"}
@@ -876,7 +878,7 @@ const quickActions = [
                                 <div className="flex justify-center">
                                   <button
                                     onClick={() => navigate(`/instructor/students/${student.id}`)}
-                                    className="w-8 h-8 rounded-lg bg-blue-50 text-[#155DFC] hover:bg-blue-100 flex items-center justify-center transition-all duration-200"
+                                    className="w-8 h-8 rounded-lg bg-purple-50 text-[#5800A9] hover:bg-purple-100 flex items-center justify-center transition-all duration-200"
                                   >
                                     <Eye size={14} />
                                   </button>
@@ -970,7 +972,7 @@ const quickActions = [
                           </span>
                         </td>
                         <td className="py-2.5 sm:py-3 px-2 sm:px-3">
-                          <span className={`text-xs sm:text-sm font-black ${s.score >= 90 ? "text-emerald-600" : s.score >= 75 ? "text-blue-600" : "text-slate-600"}`}>
+                          <span className={`text-xs sm:text-sm font-black ${s.score >= 90 ? "text-emerald-600" : s.score >= 75 ? "text-purple-600" : "text-slate-600"}`}>
                             {s.score > 0 ? `${s.score}%` : "—"}
                           </span>
                         </td>

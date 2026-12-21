@@ -113,6 +113,15 @@ manifest: {
   ]
 }
 })],
+  // في التشغيل المحلي: طلبات /api بتروح للسيرفر الحقيقي (رفع الفيديوهات، تسجيل دخول الطلبة...)
+  server: {
+    proxy: {
+      "/api": {
+        target: "https://www.zeyadrabie.com",
+        changeOrigin: true,
+      },
+    },
+  },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "src"),
