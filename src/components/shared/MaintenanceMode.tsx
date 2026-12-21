@@ -1,159 +1,270 @@
-import { Lock, TrafficCone, Clock } from "lucide-react";
+import { PlayCircle, Trophy, Sparkles, ShieldCheck, ArrowUpLeft, Lock } from "lucide-react";
 import { FaFacebookF, FaInstagram } from "react-icons/fa";
+
+/**
+ * صفحة الصيانة — بهوية المنصة:
+ * ألوان مسطحة بس (من غير أي تدرجات): أسود المنصة + بنفسجي #5800a9 + أصفر اللوجو #EACD2C
+ * صورة مستر زياد بتطلع برا الكارت، وكلمة "استراحة" بنفس ستايل عناوين الموقع (أصفر بظل بنفسجي صريح)
+ */
+
+const C = {
+  ink: "#09090B",
+  card: "#111111",
+  line: "#262626",
+  text: "#F5F3F7",
+  muted: "#A1A1AA",
+  purple: "#5800a9",
+  purpleHover: "#46007f",
+  violet: "#B348FE",
+  yellow: "#EACD2C",
+};
+
+const notes = [
+  { icon: PlayCircle, title: "محاضراتك في أمان", desc: "الفيديوهات والملفات زي ما هي" },
+  { icon: Trophy, title: "درجاتك محفوظة", desc: "تقدّمك ونتايجك مش هتتأثر" },
+  { icon: Sparkles, title: "راجعين بجديد", desc: "مميزات جديدة للمذاكرة" },
+];
 
 export function MaintenanceMode() {
   return (
     <div
       dir="rtl"
-      className="fixed inset-0 z-[99999] flex items-center justify-center overflow-y-auto px-4 sm:px-6 py-10"
-      style={{ background: "#0d0717", fontFamily: "'Cairo', sans-serif" }}
+      className="fixed inset-0 z-[99999] overflow-y-auto overflow-x-hidden"
+      style={{ background: C.ink, color: C.text, fontFamily: "'Thmanyah Sans', sans-serif" }}
     >
-      {/* Grid background */}
-      <div
-        className="absolute inset-0"
-        style={{
-          backgroundImage:
-            "linear-gradient(rgba(179,72,254,0.06) 1px,transparent 1px),linear-gradient(90deg,rgba(179,72,254,0.06) 1px,transparent 1px)",
-          backgroundSize: "48px 48px",
-        }}
-      />
-      <div className="absolute top-0 left-0 right-0 h-32" style={{ background: "linear-gradient(#0d0717,transparent)" }} />
-      <div className="absolute bottom-0 left-0 right-0 h-32" style={{ background: "linear-gradient(transparent,#0d0717)" }} />
-      <div className="absolute rounded-full" style={{ top: "25%", left: "-80px", width: "320px", height: "320px", background: "rgba(179,72,254,0.12)", filter: "blur(90px)" }} />
-      <div className="absolute rounded-full" style={{ bottom: "15%", right: "-80px", width: "260px", height: "260px", background: "rgba(246,172,8,0.08)", filter: "blur(90px)" }} />
+      <style>{`
+        @keyframes mm-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+        @keyframes mm-ping { 0% { transform: scale(1); opacity: .7; } 80%,100% { transform: scale(2.6); opacity: 0; } }
+        @keyframes mm-float { 0%,100% { transform: rotate(-6deg) translateY(0); } 50% { transform: rotate(-6deg) translateY(-6px); } }
+        .mm-pop { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease; }
+        .mm-pop:hover { transform: translate(-3px,-3px); }
+        .mm-note:hover .mm-ico { transform: rotate(-8deg) scale(1.06); }
+        .mm-ico { transition: transform .25s ease; }
+        @keyframes mm-bar { 0%,100% { transform: scaleY(.35); } 50% { transform: scaleY(1); } }
+        .mm-up { opacity: 0; animation: mm-up .8s cubic-bezier(.2,.7,.2,1) forwards; }
+        @media (prefers-reduced-motion: reduce) { .mm-up, .mm-anim { animation: none !important; opacity: 1 !important; } }
+      `}</style>
 
-      <div className="relative z-10 text-center w-full max-w-lg mx-auto">
-
-        {/* Logo */}
-        <div className="flex flex-col items-center gap-2 mb-8 sm:mb-10">
-          <img
-            src="/images/logo.png"
-            alt="مستر زياد ربيع"
-            className="w-14 h-14 sm:w-16 sm:h-16 mb-1 object-contain"
-          />
-          <span className="text-white font-black text-lg sm:text-xl">مستر زياد ربيع</span>
-          <span className="text-[11px] sm:text-xs" style={{ color: "#8b8b9a" }}>
-            الكيمياء بأسلوب مختلف
-          </span>
-        </div>
-
-        {/* Headline */}
-        <h1 className="text-white font-black leading-tight mb-4" style={{ fontSize: "clamp(24px,6vw,42px)" }}>
-          المنصة{" "}
-          <span
+      <div className="mx-auto flex min-h-full w-full max-w-7xl flex-col px-5 sm:px-8 lg:px-12">
+        {/* ===== النافبار ===== */}
+        <header className="mm-up sticky top-0 z-20 pt-4 sm:pt-6">
+          <div
+            className="flex items-center justify-between gap-3 rounded-[22px] py-2 pl-2 pr-2 sm:pr-3"
             style={{
-              background: "linear-gradient(90deg,#B348FE,#F6AC08)",
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent",
-              backgroundClip: "text",
+              background: "rgba(17,17,17,0.82)",
+              border: `1px solid ${C.line}`,
+              backdropFilter: "blur(14px)",
+              WebkitBackdropFilter: "blur(14px)",
             }}
           >
-            مغلقة
-          </span>{" "}
-          حاليًا
-        </h1>
-
-        {/* Description */}
-        <p className="text-sm sm:text-[15px] leading-loose mb-3 max-w-sm mx-auto" style={{ color: "#8b8b9a" }}>
-          نحن نعمل حاليًا على بعض التحديثات لنقدم لك تجربة أفضل قريبًا
-        </p>
-
-        <p className="text-sm sm:text-[15px] font-bold mb-9 flex items-center justify-center gap-1.5" style={{ color: "#c9a6ff" }}>
-          شكرًا لتفهمك ودعمك المستمر
-          <span>💜</span>
-        </p>
-
-        {/* Illustration */}
-        <div className="relative w-full flex items-center justify-center mb-9 sm:mb-10">
-          <div className="relative">
-            <div
-              className="w-24 h-24 sm:w-28 sm:h-28 rounded-[28px] flex items-center justify-center"
-              style={{
-                background: "linear-gradient(160deg, rgba(179,72,254,0.25), rgba(88,0,169,0.15))",
-                border: "1px solid rgba(179,72,254,0.35)",
-                boxShadow: "0 20px 60px rgba(179,72,254,.25)",
-              }}
-            >
-              <Lock className="w-11 h-11 sm:w-12 sm:h-12" style={{ color: "#B348FE" }} strokeWidth={1.75} />
+            {/* البراند */}
+            <div className="flex min-w-0 items-center gap-3">
+              <span
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] sm:h-12 sm:w-12"
+                style={{ background: "#1A1A1D", border: `1px solid ${C.line}` }}
+              >
+                <img src="/images/logo.png" alt="مستر زياد ربيع" className="h-8 w-8 object-contain sm:h-9 sm:w-9" />
+              </span>
+              <div className="min-w-0 leading-tight">
+                <div className="truncate text-[15px] font-black sm:text-[16px]">مستر زياد ربيع</div>
+                <div className="truncate text-[12px]" style={{ color: C.muted }}>الكيمياء بأسلوب مختلف</div>
+              </div>
             </div>
 
-            {/* Caution stripe */}
-            <div
-              className="absolute left-1/2 -translate-x-1/2 -bottom-2 w-28 sm:w-32 h-4 sm:h-5 rounded-full"
-              style={{
-                background: "repeating-linear-gradient(45deg, #F6AC08 0 10px, #0d0717 10px 20px)",
-                opacity: 0.9,
-              }}
-            />
+            {/* لينكات الموقع — مقفولة وقت الصيانة */}
+            <nav className="hidden items-center gap-1 lg:flex" aria-label="أقسام المنصة (مقفولة مؤقتًا)">
+              {["الرئيسية", "الكورسات", "الامتحانات", "لوحة الشرف"].map((l) => (
+                <span
+                  key={l}
+                  className="flex cursor-not-allowed items-center gap-1.5 rounded-xl px-3.5 py-2 text-[14px] font-bold"
+                  style={{ color: "#52525B" }}
+                  title="مقفول مؤقتًا"
+                >
+                  <Lock className="h-3.5 w-3.5" strokeWidth={2.4} />
+                  {l}
+                </span>
+              ))}
+            </nav>
 
-            {/* Cones */}
-            <TrafficCone
-              className="absolute -bottom-3 -right-8 sm:-right-10 w-7 h-7 sm:w-8 sm:h-8 rotate-6"
-              style={{ color: "#F6AC08" }}
-              strokeWidth={2}
-            />
-            <TrafficCone
-              className="absolute -bottom-4 -left-9 sm:-left-11 w-6 h-6 sm:w-7 sm:h-7 -rotate-12"
-              style={{ color: "#F6AC08" }}
-              strokeWidth={2}
-            />
-
-            {/* Badge: جاري الصيانة */}
-            <div
-              className="absolute -top-2 -left-16 sm:-left-20 whitespace-nowrap px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold"
-              style={{
-                background: "rgba(13,7,23,0.9)",
-                border: "1px solid rgba(179,72,254,0.35)",
-                color: "#B348FE",
-              }}
-            >
-              جاري الصيانة
+            {/* الحالة */}
+            <div className="flex shrink-0 items-center gap-3">
+              <span className="hidden text-[13px] font-bold xl:inline" style={{ color: C.muted }}>
+                التحديث شغال دلوقتي
+              </span>
+              <span
+                className="flex items-center gap-2 rounded-[14px] px-3.5 py-2.5 text-[13px] font-black sm:px-4"
+                style={{ background: C.yellow, color: C.ink, boxShadow: `3px 3px 0 ${C.purple}` }}
+              >
+                <span className="flex h-3 items-end gap-[2px]" aria-hidden>
+                  {[0, 1, 2].map((i) => (
+                    <span
+                      key={i}
+                      className="mm-anim block h-3 w-[3px] origin-bottom rounded-full"
+                      style={{ background: C.ink, animation: `mm-bar 1s ease-in-out ${i * 0.15}s infinite` }}
+                    />
+                  ))}
+                </span>
+                <span className="sm:hidden">صيانة</span>
+                <span className="hidden sm:inline">جاري الصيانة</span>
+              </span>
             </div>
           </div>
-        </div>
+        </header>
 
-        {/* "We'll be back" pill */}
-        <div
-          className="inline-flex flex-col sm:flex-row items-center gap-1 sm:gap-3 px-5 py-3 rounded-2xl mb-6"
-          style={{
-            background: "rgba(255,255,255,0.04)",
-            border: "1px solid rgba(255,255,255,0.08)",
-          }}
+        {/* ===== المحتوى ===== */}
+        <main className="grid flex-1 items-center gap-10 pb-10 pt-4 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16 lg:py-6">
+          {/* الكلام */}
+          <section className="order-2 text-center lg:order-1 lg:text-right">
+            <h1
+              className="mm-up font-black"
+              style={{ fontSize: "clamp(38px, 6.4vw, 80px)", lineHeight: 1.25, animationDelay: "100ms" }}
+            >
+              المنـــصة في
+              <br />
+              <span style={{ color: C.yellow, textShadow: `0 4px 0 ${C.purple}, 0 -1px 0 ${C.purple}` }}>استـــــراحة</span>{" "}
+              قصيرة
+            </h1>
+
+            <p
+              className="mm-up mx-auto mt-6 max-w-xl text-[15px] leading-[1.9] sm:text-[17px] lg:mx-0"
+              style={{ color: C.muted, animationDelay: "200ms" }}
+            >
+              بنعمل شوية تحديثات عشان تجربتك على المنصة تبقى أسرع وأسهل.
+              هنرجع خلال وقت قصير — شكرًا على صبرك.
+            </p>
+
+            {/* لوحة الطمأنة */}
+            <div
+              className="mm-up mt-8 overflow-hidden rounded-[24px] text-right"
+              style={{ background: C.card, border: `1px solid ${C.line}`, animationDelay: "300ms" }}
+            >
+              <div
+                className="flex items-center gap-2 px-5 py-3.5 text-[13px] font-black"
+                style={{ borderBottom: `1px solid ${C.line}` }}
+              >
+                <ShieldCheck className="h-4 w-4" style={{ color: C.yellow }} strokeWidth={2.4} />
+                متقلقش، كل حاجة في أمان
+              </div>
+
+              <div className="grid sm:grid-cols-3">
+                {notes.map(({ icon: Icon, title, desc }, i) => (
+                  <div
+                    key={title}
+                    className={`mm-note flex items-center gap-4 p-5 sm:flex-col sm:items-start sm:gap-4 ${
+                      i > 0 ? "border-t sm:border-t-0 sm:border-r" : ""
+                    }`}
+                    style={{ borderColor: C.line }}
+                  >
+                    <div className="flex shrink-0 items-center justify-between sm:w-full">
+                      <span
+                        className="mm-ico flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px]"
+                        style={{ background: C.yellow, boxShadow: `3px 3px 0 ${C.purple}` }}
+                      >
+                        <Icon className="h-5 w-5" style={{ color: C.ink }} strokeWidth={2.2} />
+                      </span>
+                      <span
+                        className="hidden text-[12px] font-black tabular-nums sm:block"
+                        style={{ color: "#52525B", fontFamily: "'Geist Variable', sans-serif" }}
+                      >
+                        0{i + 1}
+                      </span>
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-[15px] font-black">{title}</div>
+                      <div className="mt-1 text-[13px] leading-relaxed" style={{ color: C.muted }}>{desc}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* السوشيال */}
+            <div className="mm-up mt-8" style={{ animationDelay: "400ms" }}>
+              <div className="mb-3 text-[13px] font-bold" style={{ color: C.muted }}>
+                تابع آخر الأخبار ومواعيد الرجوع
+              </div>
+              <div className="grid grid-cols-2 gap-3 sm:flex sm:justify-center lg:justify-start">
+                <a
+                  href="https://www.facebook.com/mr.zeyadrabie?locale=ar_AR"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mm-pop group flex items-center gap-3 rounded-[18px] p-2.5 sm:min-w-[230px] text-white"
+                  style={{ background: C.purple, border: `1px solid ${C.purple}` }}
+                  onMouseEnter={(e) => (e.currentTarget.style.boxShadow = `4px 4px 0 ${C.yellow}`)}
+                  onMouseLeave={(e) => (e.currentTarget.style.boxShadow = "none")}
+                >
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px]" style={{ background: "rgba(255,255,255,0.14)" }}>
+                    <FaFacebookF className="text-[15px]" />
+                  </span>
+                  <span className="min-w-0 flex-1 leading-tight">
+                    <span className="block text-[14px] font-black">فيسبوك</span>
+                    <span className="block text-[11.5px] opacity-70 sm:hidden">تابعنا</span>
+                    <span className="hidden truncate sm:block text-[11.5px] opacity-70" dir="ltr" style={{ textAlign: "right" }}>@mr.zeyadrabie</span>
+                  </span>
+                  <span className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full sm:flex" style={{ background: "rgba(255,255,255,0.12)" }}>
+                    <ArrowUpLeft className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </span>
+                </a>
+                <a
+                  href="https://www.instagram.com/mr.zeyadrabie/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mm-pop group flex items-center gap-3 rounded-[18px] p-2.5 sm:min-w-[230px]"
+                  style={{ background: C.card, border: `1px solid ${C.line}` }}
+                  onMouseEnter={(e) => { e.currentTarget.style.boxShadow = `4px 4px 0 ${C.purple}`; e.currentTarget.style.borderColor = C.violet; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.boxShadow = "none"; e.currentTarget.style.borderColor = C.line; }}
+                >
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px]" style={{ background: "#1C1C1F" }}>
+                    <FaInstagram className="text-[17px]" />
+                  </span>
+                  <span className="min-w-0 flex-1 leading-tight">
+                    <span className="block text-[14px] font-black">إنستجرام</span>
+                    <span className="block text-[11.5px] sm:hidden" style={{ color: C.muted }}>تابعنا</span>
+                    <span className="hidden truncate sm:block text-[11.5px]" dir="ltr" style={{ textAlign: "right", color: C.muted }}>@mr.zeyadrabie</span>
+                  </span>
+                  <span className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full sm:flex" style={{ background: "#1C1C1F", color: C.muted }}>
+                    <ArrowUpLeft className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </span>
+                </a>
+              </div>
+            </div>
+          </section>
+
+          {/* الصورة */}
+          <section className="order-1 flex justify-center lg:order-2 lg:justify-end">
+            <div className="mm-up relative w-[78%] max-w-[300px] sm:max-w-[340px] lg:w-full lg:max-w-[440px]" style={{ animationDelay: "150ms" }}>
+              <img
+                src="/images/maintenance-teacher.webp"
+                alt="مستر زياد ربيع"
+                className="relative block h-auto w-full select-none"
+                style={{ maxHeight: "72vh", objectFit: "contain" }}
+                draggable={false}
+              />
+
+              {/* ستيكر */}
+              <div
+                className="mm-anim absolute -right-3 bottom-[14%] rounded-2xl px-4 py-2.5 text-[14px] font-black sm:-right-6 sm:px-5 sm:py-3 sm:text-[16px]"
+                style={{
+                  background: C.yellow,
+                  color: C.ink,
+                  boxShadow: `4px 4px 0 ${C.purple}`,
+                  animation: "mm-float 4s ease-in-out infinite",
+                }}
+              >
+                راجعين قريب!
+              </div>
+            </div>
+          </section>
+        </main>
+
+        {/* ===== الفوتر ===== */}
+        <footer
+          className="flex flex-col items-center justify-between gap-2 py-6 text-[12px] sm:flex-row"
+          style={{ borderTop: `1px solid ${C.line}`, color: C.muted }}
         >
-          <div className="flex items-center gap-2">
-            <Clock className="w-4 h-4 shrink-0" style={{ color: "#B348FE" }} />
-            <span className="text-white text-sm font-bold">
-              سنعود قريبًا بمزيد من الميزات
-            </span>
-          </div>
-          <span className="hidden sm:block w-[1px] h-4" style={{ background: "rgba(255,255,255,0.15)" }} />
-          <span className="text-xs" style={{ color: "#8b8b9a" }}>
-            تابعنا للحصول على آخر المستجدات
-          </span>
-        </div>
-
-        {/* Social icons */}
-        <div className="flex items-center justify-center gap-3">
-          <a
-            href="https://www.facebook.com/mr.zeyadrabie?locale=ar_AR"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 hover:scale-110"
-            style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)" }}
-          >
-            <FaFacebookF className="text-white text-[15px]" />
-          </a>
-          <a
-            href="https://www.instagram.com/mr.zeyadrabie/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 hover:scale-110"
-            style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)" }}
-          >
-            <FaInstagram className="text-white text-[16px]" />
-          </a>
-        </div>
-
+          <span>© {new Date().getFullYear()} منصة مستر زياد ربيع — جميع الحقوق محفوظة</span>
+          <span>الكيمياء بأسلوب مختلف</span>
+        </footer>
       </div>
     </div>
   );
