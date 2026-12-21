@@ -148,24 +148,16 @@ else if (
 
     setForgotLoading(true);
 
-const { data: email, error: phoneError } = await supabase
-      .rpc("get_email_by_phone", { p_phone: forgotPhone.trim() });
+// الإيميل بيتجاب ويتبعتله الرابط على السيرفر — مش بيوصل للمتصفح
+    const forgotRes = await fetch("/api/forgot-password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phone: forgotPhone.trim() }),
+    }).catch(() => null);
 
-    if (phoneError || !email) {
-      setForgotError("رقم الهاتف غير مسجل");
-      setForgotLoading(false);
-      return;
-    }
-
-    const { error: resetError } = await supabase.auth.resetPasswordForEmail(
-      email,
-      {
-        redirectTo: "https://www.zeyadrabie.com/reset-password",
-      }
-    );
-
-    if (resetError) {
-      setForgotError("حدث خطأ أثناء إرسال الرابط، حاول مرة أخرى");
+    if (!forgotRes || (!forgotRes.ok && forgotRes.status !== 200)) {
+      const body = forgotRes ? await forgotRes.json().catch(() => ({})) : {};
+      setForgotError(body.error || "حدث خطأ أثناء إرسال الرابط، حاول مرة أخرى");
       setForgotLoading(false);
       return;
     }
@@ -184,52 +176,35 @@ const { data: email, error: phoneError } = await supabase
     try {
 const phone = loginForm.phone.trim();
 
-// التحقق أولاً هل الرقم محظور مؤقتًا بسبب محاولات فاشلة كتيرة
-const { data: allowed, error: allowedError } = await supabase.rpc(
-  "check_login_allowed",
-  { p_phone: phone }
-);
+// تسجيل الدخول بيتم على السيرفر (/api/student-login):
+// الإيميل مش بيوصل للمتصفح، وعداد المحاولات الفاشلة بيتطبق هناك
+const loginRes = await fetch("/api/student-login", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ phone, password: loginForm.password }),
+});
 
-if (allowedError) {
-  console.error("RATE LIMIT CHECK ERROR:", allowedError);
-}
+const loginBody = await loginRes.json().catch(() => ({}));
 
-if (allowed === false) {
-  showToast("تم إيقاف الدخول مؤقتًا بسبب محاولات كثيرة خاطئة، حاول بعد 15 دقيقة");
+if (!loginRes.ok || !loginBody.access_token) {
+  if (loginRes.status === 429) {
+    showToast(loginBody.error || "تم إيقاف الدخول مؤقتًا بسبب محاولات كثيرة خاطئة، حاول بعد 15 دقيقة");
+  } else {
+    setErrors({
+      password: loginBody.error || "رقم الهاتف أو كلمة المرور غير صحيحة",
+    });
+  }
   setLoading(false);
   return;
 }
 
-// البحث عن الإيميل المرتبط برقم الهاتف (عن طريق دالة آمنة)
-const { data: email, error: phoneError } = await supabase
-  .rpc("get_email_by_phone", { p_phone: phone });
+const { data: authData, error: authError } = await supabase.auth.setSession({
+  access_token: loginBody.access_token,
+  refresh_token: loginBody.refresh_token,
+});
 
-if (phoneError || !email) {
-  await supabase.rpc("record_failed_login", { p_phone: phone });
-
-  setErrors({
-    password: "رقم الهاتف أو كلمة المرور غير صحيحة",
-  });
-
-  setLoading(false);
-  return;
-}
-
-// تسجيل الدخول باستخدام الإيميل
-const { data: authData, error: authError } =
-  await supabase.auth.signInWithPassword({
-    email,
-    password: loginForm.password,
-  });
-
-if (authError) {
-
-  await supabase.rpc("record_failed_login", { p_phone: phone });
-
-  setErrors({
-    password: "رقم الهاتف أو كلمة المرور غير صحيحة",
-  });
-
+if (authError || !authData.user) {
+  setErrors({ password: "حدث خطأ أثناء تسجيل الدخول، حاول مرة أخرى" });
   setLoading(false);
   return;
 }
@@ -277,7 +252,6 @@ if (sessionError) {
 
 localStorage.setItem("session_token", sessionToken);
 
-await supabase.rpc("reset_login_attempts", { p_phone: phone });
 
 try {
   const deviceInfo = parseDeviceInfo();

@@ -12,6 +12,7 @@ interface Props {
 export function ParentAccessModal({ open, onClose }: Props) {
   const navigate = useNavigate();
   const [phone, setPhone] = useState("");
+  const [studentPhone, setStudentPhone] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -19,8 +20,9 @@ export function ParentAccessModal({ open, onClose }: Props) {
 
   const handleSubmit = async () => {
     const cleanPhone = phone.trim();
-    if (!cleanPhone) {
-      setError("من فضلك أدخل رقم هاتفك المسجل كولي أمر");
+    const cleanStudentPhone = studentPhone.trim();
+    if (!cleanPhone || !cleanStudentPhone) {
+      setError("من فضلك أدخل رقمك المسجل كولي أمر ورقم الطالب");
       return;
     }
 
@@ -30,10 +32,17 @@ export function ParentAccessModal({ open, onClose }: Props) {
     try {
       const { data, error: rpcError } = await supabase.rpc("get_parent_dashboard", {
         p_parent_phone: cleanPhone,
+        p_student_phone: cleanStudentPhone,
       });
 
+      if (rpcError?.message?.includes("too many attempts")) {
+        setError("محاولات كثيرة خاطئة، حاول بعد 15 دقيقة");
+        setLoading(false);
+        return;
+      }
+
       if (rpcError || !data || data.length === 0) {
-        setError("لم يتم العثور على أي طالب مسجل بهذا الرقم");
+        setError("البيانات غير صحيحة، تأكد من رقمك ورقم الطالب");
         setLoading(false);
         return;
       }
@@ -43,6 +52,7 @@ export function ParentAccessModal({ open, onClose }: Props) {
 
       setLoading(false);
       setPhone("");
+      setStudentPhone("");
       onClose();
       navigate("/parent-dashboard");
     } catch (err) {
@@ -71,7 +81,7 @@ export function ParentAccessModal({ open, onClose }: Props) {
           </h2>
 
           <p className="mt-3 text-gray-500 dark:text-gray-400 text-[15px] leading-7">
-            أدخل رقم هاتفك المسجل كولي أمر لمتابعة بيانات ابنك على المنصة.
+            أدخل رقمك المسجل كولي أمر ورقم الطالب لمتابعة بياناته على المنصة.
           </p>
         </div>
 
@@ -79,9 +89,18 @@ export function ParentAccessModal({ open, onClose }: Props) {
           type="tel"
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
-          placeholder="01XXXXXXXXX"
+          placeholder="رقم ولي الأمر 01XXXXXXXXX"
           dir="ltr"
           className="mt-7 w-full rounded-2xl border border-gray-200 dark:border-[#2A2A2A] bg-gray-50 dark:bg-[#181818] px-5 py-4 text-center text-lg tracking-[3px] font-black text-[#B348FE] outline-none transition-all duration-300 focus:border-[#B348FE] focus:ring-4 focus:ring-[#B348FE]/20"
+        />
+
+        <input
+          type="tel"
+          value={studentPhone}
+          onChange={(e) => setStudentPhone(e.target.value)}
+          placeholder="رقم الطالب 01XXXXXXXXX"
+          dir="ltr"
+          className="mt-3 w-full rounded-2xl border border-gray-200 dark:border-[#2A2A2A] bg-gray-50 dark:bg-[#181818] px-5 py-4 text-center text-lg tracking-[3px] font-black text-[#B348FE] outline-none transition-all duration-300 focus:border-[#B348FE] focus:ring-4 focus:ring-[#B348FE]/20"
         />
 
         {error && (
