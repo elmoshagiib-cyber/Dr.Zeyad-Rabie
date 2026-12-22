@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { BookOpen } from "lucide-react";
+import { BookOpen, Search, PlayCircle, ChevronLeft } from "lucide-react";
 import StudentLayout from "@/features/student/layout/StudentLayout";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
@@ -16,6 +16,7 @@ export function MyCoursesPage() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
 const [activeCategory, setActiveCategory] = useState<string>("mine");
 const [browseCourses, setBrowseCourses] = useState<any[]>([]);
+const [q, setQ] = useState("");
 
   useEffect(() => {
     loadCourses();
@@ -132,13 +133,33 @@ const [browseCourses, setBrowseCourses] = useState<any[]>([]);
   };
 
   return (
-    <StudentLayout>
+    <StudentLayout brand>
       <>
+        <style>{`
+          .mc-card { background: #FFFFFF; box-shadow: inset 0 0 0 1px #EEEAF3, 0 10px 26px -20px rgba(40,0,90,.35); }
+          html.dark .mc-card { background: #141417; box-shadow: inset 0 0 0 1px #232327; }
+          .mc-title { color: #1A1033; }
+          html.dark .mc-title { color: #F5F3F7; }
+          .mc-chip { background: #F4EEFB; color: #5800a9; }
+          html.dark .mc-chip { background: #1F1F24; color: #D8B4FE; }
+          .mc-search { background: #FFFFFF; box-shadow: inset 0 0 0 1px #EEEAF3, 0 10px 26px -18px rgba(40,0,90,.4); }
+          html.dark .mc-search { background: #141417; box-shadow: inset 0 0 0 1px #232327; }
+          .mc-search-ico { color: #8A8A99; }
+          .mc-search-input { color: #1A1033; }
+          html.dark .mc-search-input { color: #F5F3F7; }
+          .mc-search-input::placeholder { color: #A1A1AA; }
+          .mc-go { background: #F4EEFB; color: #5800a9; }
+          html.dark .mc-go { background: #1F1F24; color: #E9D5FF; }
+          @media (max-width: 767px) {
+            .mc-list { margin-top: -44px; }
+          }
+        `}</style>
         <div className="p-4 sm:p-6 space-y-6 min-h-screen">
 
-          {/* Header */}
+          {/* Header — على الموبايل بيتصل بالنافبار (mc-head) */}
           <div
             className="
+              mc-head page-band
               relative overflow-hidden
               rounded-2xl sm:rounded-3xl
               px-4 sm:px-6 md:px-8
@@ -154,10 +175,12 @@ const [browseCourses, setBrowseCourses] = useState<any[]>([]);
               <p className="text-white text-[11px] xs:text-xs sm:text-sm">
                 {enrolledCourses.length} كـورس مشتـرك فيـه
               </p>
+
             </div>
 
             <div
               className="
+                page-band-icon
                 relative z-10 flex-shrink-0
                 w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11
                 rounded-xl sm:rounded-2xl
@@ -170,7 +193,7 @@ const [browseCourses, setBrowseCourses] = useState<any[]>([]);
           </div>
           {/* فلتر التصنيفات */}
           {!loading && (
-            <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+            <div className="hidden md:flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
               {[
   { value: "mine", label: "كورساتي" },
   { value: "all", label: "الكل" },
@@ -233,7 +256,63 @@ const [browseCourses, setBrowseCourses] = useState<any[]>([]);
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
+            <>
+            {/* الموبايل: كروت مختصرة بالعرض */}
+            <div className="mc-list relative flex flex-col gap-3 md:hidden">
+              {/* بحث في كورساتي */}
+              <label className="mc-search flex h-12 items-center gap-2 rounded-[16px] px-4">
+                <Search size={18} className="mc-search-ico shrink-0" />
+                <input
+                  value={q}
+                  onChange={(e) => setQ(e.target.value)}
+                  placeholder="دوّر في كورساتك…"
+                  className="mc-search-input h-full w-full bg-transparent text-[14px] font-bold outline-none"
+                />
+              </label>
+              {filteredCourses
+                .filter((c: any) => !q.trim() || String(c.title || "").includes(q.trim()))
+                .map((course: any) => {
+                  const lectures = (course.course_sections || []).reduce(
+                    (sum: number, sec: any) => sum + (sec.course_items?.filter((i: any) => i.type === "video").length || 0),
+                    0
+                  );
+                  const thumb = course.thumbnail
+                    ? /^https?:\/\//i.test(course.thumbnail)
+                      ? course.thumbnail
+                      : `${import.meta.env.VITE_R2_PUBLIC_URL}/${course.thumbnail}`
+                    : "https://images.unsplash.com/photo-1554475901-4538ddfbccc2?w=600";
+                  return (
+                    <button
+                      key={course.id}
+                      onClick={() => navigate(`/courses/${course.id}`)}
+                      className="mc-card flex w-full items-center gap-3 rounded-[22px] p-2.5 text-right active:scale-[.98] transition-transform"
+                    >
+                      <span className="relative h-[78px] w-[108px] shrink-0 overflow-hidden rounded-[16px] bg-[#F1E8FC] dark:bg-[#1F1F24]">
+                        <img src={thumb} alt="" loading="lazy" className="h-full w-full object-cover" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="mc-title line-clamp-2 block text-[14.5px] font-black leading-[1.45]">{course.title}</span>
+                        <span className="mt-1.5 flex items-center gap-1.5">
+                          <span className="mc-chip flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-black">
+                            <PlayCircle size={12} /> {lectures} محاضرة
+                          </span>
+                          {course.is_free && (
+                            <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-black text-emerald-600 dark:text-emerald-400">مجاني</span>
+                          )}
+                        </span>
+                      </span>
+                      <span className="mc-go flex h-9 w-9 shrink-0 items-center justify-center rounded-full">
+                        <ChevronLeft size={18} />
+                      </span>
+                    </button>
+                  );
+                })}
+              {q.trim() && !filteredCourses.some((c: any) => String(c.title || "").includes(q.trim())) && (
+                <p className="py-10 text-center text-[13px] font-bold text-slate-500 dark:text-gray-400">مفيش كورس بالاسم ده</p>
+              )}
+            </div>
+
+            <div className="hidden md:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
               {filteredCourses.map((course: any) => {
                 const sections = course.course_sections || [];
                 const lectures = sections.reduce(
@@ -463,6 +542,7 @@ const [browseCourses, setBrowseCourses] = useState<any[]>([]);
                 );
               })}
             </div>
+            </>
           )}
 
         </div>

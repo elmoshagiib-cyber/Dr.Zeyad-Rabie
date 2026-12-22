@@ -12,6 +12,8 @@ export function HomeworkPage() {
   const navigate = useNavigate();
 
   const [homeworks, setHomeworks] = useState<any[]>([]);
+
+  const [mShow, setMShow] = useState(10);
   const [loading, setLoading] = useState(true);
   const [tablePage, setTablePage] = useState(1);
   const tablePerPage = 5;
@@ -129,12 +131,13 @@ export function HomeworkPage() {
   };
 
   return (
-    <StudentLayout>
-      <main className="flex-1 overflow-y-auto">
+    <StudentLayout brand>
+      <main className="flex-1 md:overflow-y-auto">
         <div className="px-4 sm:px-6 lg:px-8 py-5 sm:py-6 lg:py-8">
           {/* Header */}
           <div
-            className="
+           className="
+              page-band
               relative overflow-hidden
               mb-6 sm:mb-8
               rounded-2xl sm:rounded-3xl
@@ -155,6 +158,7 @@ export function HomeworkPage() {
 
             <div
               className="
+                page-band-icon
                 relative z-10 flex-shrink-0
                 w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11
                 rounded-xl sm:rounded-2xl
@@ -186,7 +190,58 @@ export function HomeworkPage() {
                 سجل الواجبات
               </h2>
 
-              <div className="bg-white dark:bg-[#111111] border border-gray-100 dark:border-[#2A2A2A] rounded-2xl sm:rounded-3xl overflow-hidden">
+              {/* الموبايل: كروت بدل الجدول */}
+              <div className="flex flex-col gap-2.5 md:hidden">
+                {homeworks.slice(0, mShow).map((hw: any) => {
+                  const status = getHomeworkStatus(hw);
+                  const hasGrade = hw.submission?.grade !== null && hw.submission?.grade !== undefined;
+                  const total = hw.total_score || 100;
+                  const percent = hasGrade ? Math.round((hw.submission.grade / total) * 100) : null;
+                  return (
+                    <button
+                      key={hw.id}
+                      onClick={() => navigate(`/dashboard/homework/${hw.id}`)}
+                      className="pb-card w-full rounded-[20px] p-3.5 text-right"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="pb-title line-clamp-2 text-[14.5px] font-black leading-[1.45]">{hw.title}</p>
+                          <p className="pb-muted mt-0.5 truncate text-[12px] font-bold">{hw.courseTitle}</p>
+                        </div>
+                        {hasGrade ? (
+                          <span className="shrink-0 rounded-[12px] bg-[#5800a9] px-3 py-1.5 text-[14px] font-black text-white dark:bg-[#6D28D9]">{percent}%</span>
+                        ) : null}
+                      </div>
+                      <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                        <span
+                          className={`rounded-full px-2.5 py-1 text-[11.5px] font-black ${
+                            status === "not_submitted"
+                              ? "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400"
+                              : status === "corrected"
+                              ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400"
+                              : "pb-chip"
+                          }`}
+                        >
+                          {status === "not_submitted" ? "لم يتم التسليم" : status === "submitted" ? "تم التسليم" : "تم التصحيح"}
+                        </span>
+                        {hasGrade && <span className="pb-chip rounded-full px-2.5 py-1 text-[11.5px] font-black">{hw.submission.grade} / {total}</span>}
+                        {hw.submission?.submitted_at && (
+                          <span className="pb-muted px-1 text-[11.5px] font-bold">
+                            {new Date(hw.submission.submitted_at).toLocaleDateString("ar-EG", { day: "numeric", month: "short" })}
+                          </span>
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
+                {mShow < homeworks.length && (
+                  <button onClick={() => setMShow((n) => n + 10)} className="pb-more h-11 rounded-[16px] text-[13.5px] font-black">
+                    عرض المزيد
+                  </button>
+                )}
+              </div>
+
+              <div className="hidden md:block bg-white dark:bg-[#111111] border border-gray-100 dark:border-[#2A2A2A] rounded-2xl sm:rounded-3xl overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs sm:text-sm md:text-sm lg:text-base">
                     <thead>

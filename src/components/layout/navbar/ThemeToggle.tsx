@@ -9,7 +9,7 @@ import { Sun, Moon } from "lucide-react";
 
 interface ThemeToggleProps {
   isDark: boolean;
-  toggleTheme: () => void;
+  toggleTheme: (origin?: Element | null) => void;
 }
 
 // ────────────────────────────────────────────────
@@ -40,8 +40,8 @@ const WIPE_DURATION = 0.5; // بالثواني
 export function ThemeToggle({ isDark, toggleTheme }: ThemeToggleProps) {
   const prefersReducedMotion = useReducedMotion();
 
-  const handleToggle = () => {
-    toggleTheme(); // بيبدأ الستارة من الـ ThemeContext تلقائيًا
+  const handleToggle = (e: React.MouseEvent<HTMLButtonElement>) => {
+    toggleTheme(e.currentTarget); // الوضع الجديد بيفتح كدايرة من مكان الزرار
   };
 
   // Respect user motion preferences

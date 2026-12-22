@@ -61,11 +61,11 @@ export function AnnouncementsPage() {
 
   return (
     <StudentLayout>
-      <main className="flex-1 overflow-y-auto">
+      <main className="flex-1 md:overflow-y-auto">
         {/* Header */}
         <div className="px-4 sm:px-6 lg:px-10 pt-4 sm:pt-6">
           <div
-            className="
+            className="page-band 
               relative overflow-hidden
               max-w-5xl mx-auto
               rounded-2xl sm:rounded-3xl
@@ -86,7 +86,7 @@ export function AnnouncementsPage() {
 
             <div
               className="
-                relative z-10 flex-shrink-0
+                page-band-icon relative z-10 flex-shrink-0
                 w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11
                 rounded-xl sm:rounded-2xl
                 bg-white/15

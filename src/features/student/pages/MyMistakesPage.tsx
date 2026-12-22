@@ -125,12 +125,12 @@ export function MyMistakesPage() {
 
   return (
     <StudentLayout>
-      <main className="flex-1 overflow-y-auto">
+      <main className="flex-1 md:overflow-y-auto">
         <div className="max-w-2xl mx-auto p-4 sm:p-6">
 
           {/* Header */}
           <div
-            className="
+            className="page-band 
               relative overflow-hidden
               mb-5 sm:mb-6
               rounded-2xl sm:rounded-3xl
@@ -151,7 +151,7 @@ export function MyMistakesPage() {
 
             <div
               className="
-                relative z-10 flex-shrink-0
+                page-band-icon relative z-10 flex-shrink-0
                 w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11
                 rounded-xl sm:rounded-2xl
                 bg-white/15

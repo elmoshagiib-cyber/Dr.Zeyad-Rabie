@@ -41,6 +41,8 @@ import {
 
 import InstallToast from "@/components/ui/InstallToast";
 import { ParentAccessModal } from "@/components/layout/navbar/ParentAccessModal";
+import { OPEN_NOTES_EVENT } from "@/components/layout/StudentDrawer";
+import { StudentOverview } from "@/features/student/components/StudentOverview";
 import { NotebookPen, X as CloseIcon, Loader2, Save, Plus, Trash2, ListChecks, StickyNote } from "lucide-react";
 
 export function HomePage() {
@@ -342,6 +344,14 @@ setShowNotesModal(true);
   setNoteLoading(false);
 };
 
+// القايمة الجانبية على الموبايل بتفتح النوتة من هنا
+useEffect(() => {
+  const h = () => openNotesModal();
+  window.addEventListener(OPEN_NOTES_EVENT, h);
+  return () => window.removeEventListener(OPEN_NOTES_EVENT, h);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+}, [user]);
+
 const loadTasks = async () => {
   if (!user) return;
   setTasksLoading(true);
@@ -568,20 +578,21 @@ return (
   initial={{ opacity: 0 }}
   animate={{ opacity: 1 }}
   transition={{ duration: .5 }}
-  className="min-h-screen bg-white dark:bg-[#0b0715]"
+  className={`min-h-screen bg-white dark:bg-[#0b0715] ${user ? "page-doodles" : ""}`}
   dir="rtl"
 >
-     <Navbar />
+     <Navbar brand={!!user} />
 
       <section
-className="
+className={`
+${user ? "max-lg:hidden" : ""}
 relative
 overflow-hidden
 pt-24 sm:pt-28 lg:pt-32
 pb-12 sm:pb-16 lg:pb-28
 bg-white
 dark:bg-[#09090B]
-"
+`}
 >
 
   {/* Chemistry Icons */}
@@ -1031,11 +1042,15 @@ const coloredFlags = [false, true, false, true, true, false];
 
 {/* ================= GRADES SECTION ================= */}
 <ScrollReveal>
-  <section className="relative py-14 sm:py-20 lg:py-28 bg-white dark:bg-[#09090B]">
+  <section id="courses" className={`relative scroll-mt-24 ${user ? "pt-[88px] md:pt-[120px] lg:pt-28 pb-4" : "pt-14 sm:pt-20 lg:pt-28 pb-14"} sm:pb-20 lg:pb-28 bg-white dark:bg-[#09090B] ${user ? "max-lg:bg-transparent dark:max-lg:bg-transparent" : ""}`}>
     <div className="max-w-[1150px] mx-auto px-4 sm:px-6 lg:px-8">
 
+{/* الموبايل: ملخص تقدّم الطالب أول حاجة يشوفها */}
+{user && (<div className="lg:hidden"><StudentOverview /></div>)}
+
+
 {/* Title */}
-<div className="text-center mb-10 sm:mb-14 lg:mb-20">
+<div className={`text-center mb-5 sm:mb-14 lg:mb-20 ${user ? "max-lg:hidden" : ""}`}>
   <img
     src={
       user
@@ -1049,7 +1064,7 @@ const coloredFlags = [false, true, false, true, true, false];
     }
     className="
       mx-auto
-      w-[280px]
+      w-[230px]
       sm:w-[420px]
       md:w-[560px]
       lg:w-[700px]
@@ -1066,7 +1081,7 @@ const coloredFlags = [false, true, false, true, true, false];
       
       {user ? (
         
-  <GradeCoursesContent grade={user?.grade ?? ""} />
+  <div className="max-lg:hidden"><GradeCoursesContent grade={user?.grade ?? ""} /></div>
 ) : (
         <div className="max-w-[1150px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="
@@ -1271,12 +1286,13 @@ duration-300
 {courses.length > 0 && (
   <ScrollReveal>
     <section
-      className="
+      className={`
+        ${user ? "max-lg:hidden" : ""}
         relative
         py-14 sm:py-20 lg:py-24
         bg-white
         dark:bg-[#09090B]
-      "
+      `}
     >
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
 
@@ -1726,9 +1742,11 @@ duration-300
   onClick={openNotesModal}
   className="
     fixed
-    bottom-[104px]
-    sm:bottom-[112px]
-    left-6
+    max-md:hidden
+    bottom-[178px]
+    lg:bottom-[112px]
+    left-4
+    sm:left-6
     z-[95]
     w-14
     h-14
@@ -1758,8 +1776,11 @@ duration-300
 <div
   className="
     fixed
-    bottom-6
-    left-6
+    max-md:hidden
+    bottom-[104px]
+    lg:bottom-6
+    left-4
+    sm:left-6
     z-[95]
     flex
     items-center

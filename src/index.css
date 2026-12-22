@@ -1211,3 +1211,53 @@ html.ins-dark .border-t-emerald-600 { border-top-color: #059669; }
 html.ins-dark .border-b-emerald-600 { border-bottom-color: #059669; }
 html.ins-dark .border-r-emerald-600 { border-right-color: #059669; }
 html.ins-dark .border-l-emerald-600 { border-left-color: #059669; }
+
+/* تغيير الوضع: الوضع الجديد بيفتح كدايرة من مكان الزرار (ThemeContext) */
+:root[data-theming]::view-transition-old(root),
+:root[data-theming]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+:root[data-theming]::view-transition-new(root) { z-index: 2; }
+
+/* ══════════ الموبايل: هيدر الصفحات المتصل بالنافبار (Navbar brand) ══════════
+   حط على الهيدر class="page-band" ولو المسافة اللي فوقه مختلفة حدد --band-top */
+@media (max-width: 767px) {
+  .page-band {
+    margin-top: calc(-1 * var(--band-top, 128px)) !important;
+    margin-left: calc(50% - 50vw) !important;
+    margin-right: calc(50% - 50vw) !important;
+    padding: 92px 20px 54px !important;
+    border-radius: 0 0 34px 34px !important;
+    background: #5800a9 !important;
+  }
+  html.dark .page-band { background: #2A0A50 !important; }
+  .page-band .page-band-icon { display: none !important; }
+  .page-band h1 { font-size: 26px !important; }
+  .page-band-overlap { margin-top: -40px !important; position: relative; z-index: 1; }
+  .nb-icon { background: transparent !important; border-color: transparent !important; }
+}
+/* كروت القوائم على الموبايل (الامتحانات، الواجبات...) */
+.pb-card { background: #FFFFFF; box-shadow: inset 0 0 0 1px #EEEAF3, 0 10px 26px -20px rgba(40,0,90,.35); }
+html.dark .pb-card { background: #141417; box-shadow: inset 0 0 0 1px #232327; }
+.pb-title { color: #1A1033; }
+html.dark .pb-title { color: #F5F3F7; }
+.pb-muted { color: #8A8A99; }
+html.dark .pb-muted { color: #8E8E98; }
+.pb-chip { background: #F4EEFB; color: #5800a9; }
+html.dark .pb-chip { background: #1F1F24; color: #D8B4FE; }
+.pb-more { background: #F4EEFB; color: #5800a9; }
+html.dark .pb-more { background: #1A1A1F; color: #E9D5FF; }
+
+/* ══════════ رسومات الكيميا الشفافة (موبايل): في الهيدرات وفي خلفية الصفحات ══════════ */
+:root {
+--dd-head: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 300 300'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.2' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate%2834 30%29 rotate%2812 30 30%29'%3E%3Cpolygon points='30,4 54,18 54,44 30,58 6,44 6,18'/%3E%3Ccircle cx='30' cy='31' r='13'/%3E%3C/g%3E%3Cg transform='translate%28200 24%29 rotate%28-14 34 34%29'%3E%3Ccircle cx='34' cy='34' r='3.5' fill='%23ffffff' fill-opacity='0.2'/%3E%3Cellipse cx='34' cy='34' rx='32' ry='11'/%3E%3Cellipse cx='34' cy='34' rx='32' ry='11' transform='rotate%2860 34 34%29'/%3E%3Cellipse cx='34' cy='34' rx='32' ry='11' transform='rotate%28120 34 34%29'/%3E%3C/g%3E%3Cg transform='translate%28120 120%29 rotate%28-8 25 30%29'%3E%3Cpath d='M18 4h14M20 4v16L6 50a4 4 0 0 0 3.5 6h31A4 4 0 0 0 44 50L30 20V4'/%3E%3Cpath d='M12 38h26'/%3E%3C/g%3E%3Cg transform='translate%2826 190%29 rotate%288 36 26%29'%3E%3Cline x1='14' y1='34' x2='36' y2='20'/%3E%3Cline x1='36' y1='20' x2='58' y2='33'/%3E%3Cline x1='36' y1='20' x2='36' y2='4'/%3E%3Ccircle cx='36' cy='20' r='7'/%3E%3Ccircle cx='11' cy='36' r='5'/%3E%3Ccircle cx='61' cy='35' r='5'/%3E%3Ccircle cx='36' cy='3' r='3.5'/%3E%3C/g%3E%3Cg transform='translate%28228 178%29 rotate%2816 12 30%29'%3E%3Cpath d='M6 2h14M8 2v46a5 5 0 0 0 10 0V2'/%3E%3Cpath d='M8 30h10'/%3E%3C/g%3E%3Cg transform='translate%28150 236%29 rotate%28-6 26 26%29'%3E%3Crect x='2' y='2' width='46' height='52' rx='7'/%3E%3Cpath d='M17 36V20h10a5 5 0 0 1 0 10H17'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  --dd-page-light: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 300 300'%3E%3Cg fill='none' stroke='%235800a9' stroke-opacity='0.055' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate%2834 30%29 rotate%2812 30 30%29'%3E%3Cpolygon points='30,4 54,18 54,44 30,58 6,44 6,18'/%3E%3Ccircle cx='30' cy='31' r='13'/%3E%3C/g%3E%3Cg transform='translate%28200 24%29 rotate%28-14 34 34%29'%3E%3Ccircle cx='34' cy='34' r='3.5' fill='%235800a9' fill-opacity='0.055'/%3E%3Cellipse cx='34' cy='34' rx='32' ry='11'/%3E%3Cellipse cx='34' cy='34' rx='32' ry='11' transform='rotate%2860 34 34%29'/%3E%3Cellipse cx='34' cy='34' rx='32' ry='11' transform='rotate%28120 34 34%29'/%3E%3C/g%3E%3Cg transform='translate%28120 120%29 rotate%28-8 25 30%29'%3E%3Cpath d='M18 4h14M20 4v16L6 50a4 4 0 0 0 3.5 6h31A4 4 0 0 0 44 50L30 20V4'/%3E%3Cpath d='M12 38h26'/%3E%3C/g%3E%3Cg transform='translate%2826 190%29 rotate%288 36 26%29'%3E%3Cline x1='14' y1='34' x2='36' y2='20'/%3E%3Cline x1='36' y1='20' x2='58' y2='33'/%3E%3Cline x1='36' y1='20' x2='36' y2='4'/%3E%3Ccircle cx='36' cy='20' r='7'/%3E%3Ccircle cx='11' cy='36' r='5'/%3E%3Ccircle cx='61' cy='35' r='5'/%3E%3Ccircle cx='36' cy='3' r='3.5'/%3E%3C/g%3E%3Cg transform='translate%28228 178%29 rotate%2816 12 30%29'%3E%3Cpath d='M6 2h14M8 2v46a5 5 0 0 0 10 0V2'/%3E%3Cpath d='M8 30h10'/%3E%3C/g%3E%3Cg transform='translate%28150 236%29 rotate%28-6 26 26%29'%3E%3Crect x='2' y='2' width='46' height='52' rx='7'/%3E%3Cpath d='M17 36V20h10a5 5 0 0 1 0 10H17'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  --dd-page-dark: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 300 300'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.035' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate%2834 30%29 rotate%2812 30 30%29'%3E%3Cpolygon points='30,4 54,18 54,44 30,58 6,44 6,18'/%3E%3Ccircle cx='30' cy='31' r='13'/%3E%3C/g%3E%3Cg transform='translate%28200 24%29 rotate%28-14 34 34%29'%3E%3Ccircle cx='34' cy='34' r='3.5' fill='%23ffffff' fill-opacity='0.035'/%3E%3Cellipse cx='34' cy='34' rx='32' ry='11'/%3E%3Cellipse cx='34' cy='34' rx='32' ry='11' transform='rotate%2860 34 34%29'/%3E%3Cellipse cx='34' cy='34' rx='32' ry='11' transform='rotate%28120 34 34%29'/%3E%3C/g%3E%3Cg transform='translate%28120 120%29 rotate%28-8 25 30%29'%3E%3Cpath d='M18 4h14M20 4v16L6 50a4 4 0 0 0 3.5 6h31A4 4 0 0 0 44 50L30 20V4'/%3E%3Cpath d='M12 38h26'/%3E%3C/g%3E%3Cg transform='translate%2826 190%29 rotate%288 36 26%29'%3E%3Cline x1='14' y1='34' x2='36' y2='20'/%3E%3Cline x1='36' y1='20' x2='58' y2='33'/%3E%3Cline x1='36' y1='20' x2='36' y2='4'/%3E%3Ccircle cx='36' cy='20' r='7'/%3E%3Ccircle cx='11' cy='36' r='5'/%3E%3Ccircle cx='61' cy='35' r='5'/%3E%3Ccircle cx='36' cy='3' r='3.5'/%3E%3C/g%3E%3Cg transform='translate%28228 178%29 rotate%2816 12 30%29'%3E%3Cpath d='M6 2h14M8 2v46a5 5 0 0 0 10 0V2'/%3E%3Cpath d='M8 30h10'/%3E%3C/g%3E%3Cg transform='translate%28150 236%29 rotate%28-6 26 26%29'%3E%3Crect x='2' y='2' width='46' height='52' rx='7'/%3E%3Cpath d='M17 36V20h10a5 5 0 0 1 0 10H17'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+@media (max-width: 767px) {
+  .page-band, .so-band, .gc-band { position: relative; isolation: isolate; overflow: hidden; }
+  .page-band::after, .so-band::after, .gc-band::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background-image: var(--dd-head); background-size: 240px 240px; background-position: 20px 30px;
+  }
+  .page-doodles { background-image: var(--dd-page-light); background-size: 300px 300px; background-attachment: local; }
+  html.dark .page-doodles { background-image: var(--dd-page-dark); }
+}

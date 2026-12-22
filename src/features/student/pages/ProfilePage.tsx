@@ -626,7 +626,7 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
 
         {/* Header */}
         <div
-          className="
+          className="page-band 
             relative overflow-hidden
             rounded-2xl sm:rounded-3xl
             px-4 sm:px-6 md:px-8
@@ -646,7 +646,7 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
 
           <div
             className="
-              relative z-10 flex-shrink-0
+              page-band-icon relative z-10 flex-shrink-0
               w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11
               rounded-xl sm:rounded-2xl
               bg-white/15

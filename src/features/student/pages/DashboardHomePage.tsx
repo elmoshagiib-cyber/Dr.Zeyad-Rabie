@@ -211,7 +211,7 @@ export default function DashboardHomePage() {
 
         {/* Header */}
         <div
-          className="
+          className="page-band 
             relative overflow-hidden
             rounded-2xl sm:rounded-3xl
             px-4 sm:px-6 md:px-8
@@ -232,7 +232,7 @@ export default function DashboardHomePage() {
           <button
             onClick={() => navigate("/")}
             className="
-              relative z-10 flex-shrink-0
+              page-band-icon relative z-10 flex-shrink-0
               flex items-center gap-2
               px-3.5 sm:px-4 py-2 sm:py-2.5
               rounded-xl

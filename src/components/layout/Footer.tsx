@@ -36,7 +36,7 @@ export function Footer() {
   const navigate = useNavigate();
 
   return (
-    <footer className="relative overflow-hidden bg-[#050312] w-full">
+    <footer className="relative overflow-hidden bg-[#050312] w-full max-md:hidden">
       {/* ── Background hero image ── */}
       <div className="absolute inset-0 w-full h-full">
         <img

@@ -9,6 +9,8 @@ export function ExamsPage() {
   const navigate = useNavigate();
 
   const [exams, setExams] = useState<any[]>([]);
+
+  const [mShow, setMShow] = useState(10);
   const [loading, setLoading] = useState(true);
   const [attempts, setAttempts] = useState<any[]>([]);
   const [attemptsPage, setAttemptsPage] = useState(1);
@@ -122,12 +124,13 @@ export function ExamsPage() {
   };
 
   return (
-    <StudentLayout>
-      <main className="flex-1 overflow-y-auto">
+    <StudentLayout brand>
+      <main className="flex-1 md:overflow-y-auto">
         <div className="px-4 sm:px-6 lg:px-8 py-5 sm:py-6 lg:py-8">
           {/* Header */}
           <div
-            className="
+           className="
+              page-band
               relative overflow-hidden
               mb-6 sm:mb-8
               rounded-2xl sm:rounded-3xl
@@ -148,6 +151,7 @@ export function ExamsPage() {
 
             <div
               className="
+                page-band-icon
                 relative z-10 flex-shrink-0
                 w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11
                 rounded-xl sm:rounded-2xl
@@ -166,7 +170,42 @@ export function ExamsPage() {
               سجل نتائج الامتحانات
             </h2>
 
-            <div className="bg-white dark:bg-[#111111] border border-gray-100 dark:border-[#2A2A2A] rounded-2xl sm:rounded-3xl overflow-hidden">
+            {/* الموبايل: كروت بدل الجدول */}
+            <div className="flex flex-col gap-2.5 md:hidden">
+              {attempts.length === 0 ? (
+                <div className="pb-card rounded-[20px] py-10 text-center text-[13px] font-bold pb-muted">لسه مفيش امتحانات اتحلت</div>
+              ) : (
+                <>
+                  {attempts.slice(0, mShow).map((a: any) => (
+                    <div key={a.id} className="pb-card rounded-[20px] p-3.5">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="pb-title line-clamp-2 text-[14.5px] font-black leading-[1.45]">{a.examTitle}</p>
+                          <p className="pb-muted mt-0.5 truncate text-[12px] font-bold">{a.courseTitle}</p>
+                        </div>
+                        <span className="shrink-0 rounded-[12px] bg-[#5800a9] px-3 py-1.5 text-[14px] font-black text-white dark:bg-[#6D28D9]">
+                          {a.score ?? "-"}
+                        </span>
+                      </div>
+                      <div className="mt-3 flex flex-wrap gap-1.5">
+                        <span className="pb-chip rounded-full px-2.5 py-1 text-[11.5px] font-black">✓ {a.correct_answers ?? "-"} صح من {a.totalQ}</span>
+                        <span className="pb-chip rounded-full px-2.5 py-1 text-[11.5px] font-black">محاولة {a.attempt_number ?? "-"}</span>
+                        <span className="pb-muted rounded-full px-1 py-1 text-[11.5px] font-bold">
+                          {(a.completed_at || a.submitted_at || a.started_at) ? new Date(a.completed_at || a.submitted_at || a.started_at).toLocaleDateString("ar-EG", { day: "numeric", month: "short" }) : ""}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                  {mShow < attempts.length && (
+                    <button onClick={() => setMShow((n) => n + 10)} className="pb-more h-11 rounded-[16px] text-[13.5px] font-black">
+                      عرض المزيد
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
+
+            <div className="hidden md:block bg-white dark:bg-[#111111] border border-gray-100 dark:border-[#2A2A2A] rounded-2xl sm:rounded-3xl overflow-hidden">
               {attempts.length === 0 ? (
                 <div className="py-10 sm:py-12 md:py-16 text-center">
                   <p className="text-xs sm:text-sm md:text-base text-gray-500 dark:text-gray-400 font-bold">لا توجد بيانات</p>

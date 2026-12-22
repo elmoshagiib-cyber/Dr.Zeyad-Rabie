@@ -543,6 +543,83 @@ className="
    
   );
 };
+  /* ───── كارت مختصر للموبايل (شكل التطبيق): صورة، عنوان، حالة الكورس، وزرار واحد ───── */
+  const MobileCourseCard = ({ course }: { course: any }) => {
+    const hasAccess = course.is_free || myCourses.map(String).includes(String(course.id));
+    const thumb = course.thumbnail
+      ? /^https?:\/\//i.test(course.thumbnail)
+        ? course.thumbnail
+        : `${import.meta.env.VITE_R2_PUBLIC_URL}/${course.thumbnail}`
+      : "https://images.unsplash.com/photo-1554475901-4538ddfbccc2?w=800";
+
+    return (
+      <article
+        onClick={() => navigate(`/courses/${course.id}`)}
+        className="mcc flex h-full cursor-pointer flex-col overflow-hidden rounded-[22px] p-2 active:scale-[.98] transition-transform"
+      >
+        <div className="relative aspect-[16/9] overflow-hidden rounded-[16px]">
+          <img src={thumb} alt={course.title} loading="lazy" className="h-full w-full object-cover" />
+          <span
+            className={`absolute bottom-2 left-2 rounded-full px-2.5 py-1 text-[11px] font-black backdrop-blur-md ${
+              course.is_free
+                ? "bg-emerald-500/90 text-white"
+                : hasAccess
+                ? "bg-white/90 text-[#5800a9]"
+                : "bg-black/65 text-white"
+            }`}
+          >
+            {course.is_free ? "مجاني" : hasAccess ? "✓ مشترك" : `${Number(course.price || 0).toLocaleString("ar-EG")} جنيه`}
+          </span>
+        </div>
+
+        <div className="flex flex-1 flex-col px-1.5 pb-1 pt-3">
+          <h3 className="mcc-title line-clamp-2 min-h-[44px] text-[15.5px] font-black leading-[1.45]">{course.title}</h3>
+          {course.updated_at && (
+            <p className="mcc-muted mt-1 flex items-center gap-1 text-[11.5px] font-bold">
+              <Clock size={12} />
+              آخر تحديث {formatDate(course.updated_at)}
+            </p>
+          )}
+
+          <div className="mt-auto flex gap-2 pt-3">
+            {hasAccess ? (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigate(`/courses/${course.id}`);
+                }}
+                className="h-10 flex-1 rounded-[13px] bg-[#5800a9] text-[13.5px] font-black text-white active:bg-[#46008a]"
+              >
+                ادخل الكورس
+              </button>
+            ) : (
+              <>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleCourseAction(course);
+                  }}
+                  className="h-10 flex-1 rounded-[13px] bg-[#5800a9] text-[13.5px] font-black text-white active:bg-[#46008a]"
+                >
+                  اشترك
+                </button>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigate(`/courses/${course.id}`);
+                  }}
+                  className="mcc-ghost h-10 rounded-[13px] px-3.5 text-[13px] font-black"
+                >
+                  التفاصيل
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      </article>
+    );
+  };
+
    const CourseSection = ({
     title,
     list,
@@ -562,7 +639,33 @@ className="
     const firstPart = words.join(" ");
 
     return (
-      <section key={title} className="mb-12 sm:mb-16">
+      <section key={title} className="mb-9 md:mb-16">
+        {/* الموبايل: عنوان صغير + كروت بتتسحب بالعرض */}
+        <div className="md:hidden">
+          <div className="mb-3 flex items-end justify-between gap-3 px-0.5">
+            <h2 className="flex items-center gap-2 text-[19px] font-black text-gray-900 dark:text-white">
+              <span className="h-5 w-1.5 rounded-full bg-[#5800a9] dark:bg-[#b600d7]" />
+              {firstPart && <>{firstPart} </>}
+              <span className="text-[#5800a9] dark:text-[#C77DFF]">{lastWord}</span>
+            </h2>
+            <span className="mcc-count shrink-0 rounded-full px-2.5 py-1 text-[11.5px] font-black">
+              {list.length === 1 ? "كورس واحد" : list.length === 2 ? "كورسين" : list.length <= 10 ? `${list.length} كورسات` : `${list.length} كورس`}
+            </span>
+          </div>
+          {list.length === 1 ? (
+            <MobileCourseCard course={list[0]} />
+          ) : (
+            <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-2">
+              {list.map((c) => (
+                <div key={c.id} className="w-[78%] max-w-[330px] shrink-0 snap-start">
+                  <MobileCourseCard course={c} />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="hidden md:block">
         <div className="flex items-center flex-wrap gap-x-4 gap-y-3 mb-5 sm:mb-7">
           {/* العنوان بالخطوط */}
           <div className="flex flex-col items-start">
@@ -633,6 +736,7 @@ className="
             </div>
           </div>
         </div>
+        </div>
       </section>
     );
   };
@@ -674,13 +778,25 @@ return (
     )}
 
     <style>{`
+      .mcc { background: #FFFFFF; box-shadow: inset 0 0 0 1px #EEEAF3, 0 6px 18px -12px rgba(30,0,60,.18); }
+      html.dark .mcc { background: #141417; box-shadow: inset 0 0 0 1px #232327; }
+      .mcc-title { color: #1A1033; }
+      html.dark .mcc-title { color: #F5F3F7; }
+      .mcc-muted { color: #8A8A99; }
+      html.dark .mcc-muted { color: #8E8E98; }
+      .mcc-ghost { background: #F4EEFB; color: #5800a9; }
+      html.dark .mcc-ghost { background: #1F1F24; color: #E9D5FF; }
+      .mcc-count { background: #F4EEFB; color: #5800a9; }
+      html.dark .mcc-count { background: #1F1F24; color: #D8B4FE; }
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { scrollbar-width: none; }
       @keyframes toast-shrink {
         from { width: 100%; }
         to { width: 0%; }
       }
     `}</style>
 
-    <div className="max-w-[1400px] mx-auto px-6 lg:px-10 py-8 sm:py-12 lg:py-16">
+    <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 pt-2 pb-6 sm:py-12 lg:py-16">
 
       {loading && (
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
@@ -742,8 +858,12 @@ return (
         </>
       ) : (
         !loading && courses.length > 0 && (
+<>
+<div className="grid grid-cols-1 gap-4 md:hidden">
+  {courses.map(c => <MobileCourseCard key={c.id} course={c} />)}
+</div>
 <div className="
-  grid
+  hidden md:grid
   grid-cols-1
   sm:grid-cols-2
   2xl:grid-cols-3
@@ -755,6 +875,7 @@ return (
 ">
   {courses.map(c => <CourseCard key={c.id} course={c} />)}
 </div>
+</>
         )
       )}
     </div>

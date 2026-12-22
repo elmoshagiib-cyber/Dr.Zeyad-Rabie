@@ -339,7 +339,7 @@ export default function ChemistryLabPage() {
       <div dir="rtl" className="p-4 sm:p-6 lg:p-8 space-y-5 sm:space-y-6">
 
         {/* Header - نفس هوية الداشبورد */}
-        <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl px-4 sm:px-6 md:px-8 py-5 sm:py-6 md:py-7 flex items-center justify-between gap-4 bg-[#5800a9] dark:bg-[#b600d7]">
+        <div className="page-band relative overflow-hidden rounded-2xl sm:rounded-3xl px-4 sm:px-6 md:px-8 py-5 sm:py-6 md:py-7 flex items-center justify-between gap-4 bg-[#5800a9] dark:bg-[#b600d7]">
           <div className="relative z-10 text-right">
             <h1 className="text-lg xs:text-xl sm:text-2xl md:text-3xl font-black text-white mb-1 sm:mb-1.5">
               معمل الكيميائي

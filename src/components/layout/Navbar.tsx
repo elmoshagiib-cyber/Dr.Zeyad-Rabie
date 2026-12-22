@@ -7,17 +7,22 @@ import { motion, AnimatePresence } from "framer-motion";
 import { UserMenu } from "@/components/layout/navbar/UserMenu";
 
 import { FaReact } from "react-icons/fa6";
-import { Bell, Search, Users, Timer, X } from "lucide-react";
+import { Bell, Search, Users, Timer, X, Sun, Moon, CircleUserRound } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { useTheme } from "@/context/ThemeContext";
 import { supabase } from "@/lib/supabase";
 import { LoginButton } from "@/components/layout/navbar/LoginButton";
 import { RegisterButton } from "@/components/layout/navbar/RegisterButton";
-export function Navbar() {
+import { StudentDrawer } from "@/components/layout/StudentDrawer";
+/** brand: على الموبايل النافبار بياخد لون المنصة ويتصل بهيدر الصفحة اللي تحته (الرئيسية للطالب، كورساتي، الكورسات) */
+export function Navbar({ brand = false }: { brand?: boolean } = {}) {
 const [scrollProgress, setScrollProgress] = useState(0);
 
 
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [atTop, setAtTop] = useState(true);
+  const closeDrawer = useCallback(() => setDrawerOpen(false), []);
 
   const navigate = useNavigate();
   const { user } = useApp();
@@ -149,6 +154,7 @@ const handleScroll = () => {
   // على التابلت والدسكتوب: يفضل زي ما هو من غير أي تغيير
   const isMobileView = window.innerWidth < 768;
   setIsScrolled(isMobileView);
+  setAtTop(scrollY < 8);
 };
 
   handleScroll();
@@ -224,6 +230,7 @@ const handleScroll = () => {
 
 <nav
   className={`
+    ${brand ? "nav-brand" : ""}
     relative
     bg-white
     dark:bg-[#09090B]
@@ -232,7 +239,7 @@ const handleScroll = () => {
     ease-out
     ${
       isScrolled
-        ? "w-[calc(100%-56px)] sm:w-[calc(100%-72px)] max-w-3xl mx-auto mt-3 rounded-full border border-[#ECECEC] dark:border-[#2A2A2A] shadow-[0_8px_30px_rgba(0,0,0,.12)] dark:shadow-[0_8px_30px_rgba(0,0,0,.45)]"
+        ? `w-full mt-0 rounded-none border-b shadow-none ${atTop ? "border-transparent" : "border-[#F0EDF4] dark:border-[#1C1C20]"}`
         : "w-full mt-0 rounded-none border-b border-transparent shadow-none"
     }
   `}
@@ -251,7 +258,64 @@ const handleScroll = () => {
             ${isScrolled ? "h-[72px] sm:h-20" : "h-24"}
           `}
         >
-<div className="flex items-center gap-3 pr-1 sm:pr-3">
+<div className="flex items-center gap-1.5 pr-0 sm:pr-3 md:gap-3">
+  {/* ☰ للطالب المسجّل على الموبايل: بيفتح القايمة الجانبية بباقي الصفحات */}
+  {(
+    <button
+      type="button"
+      onClick={() => setDrawerOpen(true)}
+      aria-label="فتح القايمة"
+      aria-expanded={drawerOpen}
+      className="md:hidden flex h-10 w-10 items-center justify-center"
+    >
+      <span className="flex w-7 flex-col items-start gap-[5px]">
+        <span className="nb-bar h-[3px] w-7 rounded-full bg-[#5800a9] dark:bg-[#b600d7]" />
+        <span className="nb-bar h-[3px] w-5 rounded-full bg-[#5800a9] dark:bg-[#b600d7]" />
+        <span className="nb-bar h-[3px] w-7 rounded-full bg-[#5800a9] dark:bg-[#b600d7]" />
+      </span>
+    </button>
+  )}
+
+  {/* زرار الوضع على الموبايل: جنب القايمة على اليمين */}
+  <button
+    type="button"
+    onClick={(e) => toggleTheme(e.currentTarget)}
+    aria-label={isDark ? "التبديل إلى الوضع الفاتح" : "التبديل إلى الوضع الداكن"}
+    className={`
+      nb-icon
+      md:hidden
+      relative
+      flex
+      items-center
+      justify-center
+      overflow-hidden
+      rounded-full
+      border
+      border-gray-200
+      dark:border-[#2A2A2A]
+      bg-white
+      dark:bg-[#111111]
+      text-[#0F172A]
+      dark:text-white
+      active:scale-95
+      transition-all
+      duration-300
+      w-10 h-10
+    `}
+  >
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.span
+        key={isDark ? "sun" : "moon"}
+        initial={{ rotate: -90, scale: 0.4, opacity: 0 }}
+        animate={{ rotate: 0, scale: 1, opacity: 1 }}
+        exit={{ rotate: 90, scale: 0.4, opacity: 0 }}
+        transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
+        className="flex"
+      >
+        {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+      </motion.span>
+    </AnimatePresence>
+  </button>
 
   {/* Centered Logo (mobile only) */}
 <div
@@ -277,12 +341,11 @@ const handleScroll = () => {
     "
   >
     <img
-      src={isDark ? "/images/logo-dark.png" : "/images/logo-light.png"}
+      src={brand || isDark ? "/images/logo-dark.png" : "/images/logo-light.png"}
       alt="د. زياد ربيع"
       className="
-      h-14
-      sm:h-16
-      lg:h-20
+      h-12
+      sm:h-14
       object-contain
       "
     />
@@ -315,24 +378,28 @@ const handleScroll = () => {
     />
   </button>
 
-  <ThemeToggle
-    isDark={isDark}
-    toggleTheme={toggleTheme}
-  />
+  <div className="hidden md:block">
+    <ThemeToggle
+      isDark={isDark}
+      toggleTheme={toggleTheme}
+    />
+  </div>
 </div>
 
   
 
 </div>
           {/* Right Side */}
-         <div className={`flex items-center transition-[gap] duration-300 ${isScrolled ? "gap-1" : "gap-1.5 sm:gap-3"}`}>
+         <div className={`flex items-center gap-1.5 transition-[gap] duration-300 ${isScrolled ? "md:gap-3" : "md:gap-3"}`}>
 
   {user ? (
     <>
 {/* Notification */}
       <button
         onClick={() => navigate("/dashboard/announcements")}
+        aria-label="الإشعارات"
         className={`
+          nb-icon
           relative
           flex
           items-center
@@ -347,7 +414,7 @@ const handleScroll = () => {
           hover:text-[#B348FE]
           transition-all
           duration-300
-          ${isScrolled ? "w-9 h-9" : "w-11 h-11 sm:w-12 sm:h-12"}
+          w-10 h-10 ${isScrolled ? "md:w-10 md:h-10" : "md:w-12 md:h-12"}
         `}
       >
         <Bell className="w-5 h-5" />
@@ -357,8 +424,9 @@ const handleScroll = () => {
           <span
             className="
               absolute
-              top-2
-              right-2
+              nb-dot
+              top-[9px]
+              right-[9px]
 
               w-2.5
               h-2.5
@@ -370,7 +438,24 @@ const handleScroll = () => {
         )}
       </button>
 
-      <UserMenu />
+      {/* صورة الطالب على الموبايل: بتفتح ملفه الشخصي */}
+      <button
+        type="button"
+        onClick={() => navigate("/profile")}
+        aria-label="ملفي الشخصي"
+        className={`nb-avatar md:hidden shrink-0 overflow-hidden rounded-full ring-2 ring-[#EDE7F6] dark:ring-[#2A2A2A] active:scale-95 transition-transform w-10 h-10`}
+      >
+        <img
+          src={user.avatar_url || "/images/default-avatar.png"}
+          alt=""
+          className="h-full w-full object-cover"
+          onError={(e) => { (e.currentTarget as HTMLImageElement).src = "/images/default-avatar.png"; }}
+        />
+      </button>
+
+      <div className="hidden md:block">
+        <UserMenu />
+      </div>
     </>
   ) : (
     <>
@@ -378,51 +463,17 @@ const handleScroll = () => {
     </>
   )}
 
-            {/* Mobile Menu Toggle */}
-           {!user && (
-  <button
-    onClick={() => setMobileOpen(!mobileOpen)}
-    aria-label={mobileOpen ? "إغلاق القائمة" : "فتح القائمة"}
-    className={`
-md:hidden
-flex
-items-center
-justify-center
-bg-transparent
-p-0
-transition-[width,height]
-duration-300
-${isScrolled ? "w-9 h-9" : "w-11 h-11"}
-`}
-  >
-    <div className="relative w-7 h-[18px] flex items-center justify-center">
-      <motion.span
-        animate={{
-          rotate: mobileOpen ? 45 : 0,
-          y: mobileOpen ? 0 : -7,
-        }}
-        transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
-        className="absolute w-7 h-[3px] rounded-full bg-[#5800a9] dark:bg-[#b600d7]"
-      />
-      <motion.span
-        animate={{
-          opacity: mobileOpen ? 0 : 1,
-          scale: mobileOpen ? 0 : 1,
-        }}
-        transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
-        className="absolute w-7 h-[3px] rounded-full bg-[#5800a9] dark:bg-[#b600d7]"
-      />
-      <motion.span
-        animate={{
-          rotate: mobileOpen ? -45 : 0,
-          y: mobileOpen ? 0 : 7,
-        }}
-        transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
-        className="absolute w-7 h-[3px] rounded-full bg-[#5800a9] dark:bg-[#b600d7]"
-      />
-    </div>
-  </button>
-)}
+            {/* زائر على الموبايل: أيقونة دخول قصاد القايمة */}
+            {!user && (
+              <button
+                type="button"
+                onClick={() => navigate("/login")}
+                aria-label="تسجيل الدخول"
+                className="nb-icon md:hidden flex h-10 w-10 items-center justify-center rounded-full text-[#5800a9] dark:text-white active:scale-95 transition-transform"
+              >
+                <CircleUserRound className="w-6 h-6" />
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -537,6 +588,21 @@ ${isScrolled ? "w-9 h-9" : "w-11 h-11"}
     </AnimatePresence>
     </div>
 
+    <StudentDrawer open={drawerOpen} onClose={closeDrawer} />
+    {brand && (
+      <style>{`
+        @media (max-width: 767px) {
+          .nav-brand { background: #5800a9 !important; border-color: transparent !important; }
+          html.dark .nav-brand { background: #2A0A50 !important; }
+          .nav-brand .nb-icon { background: transparent !important; border-color: transparent !important; color: #FFFFFF !important; }
+          .nav-brand .nb-bar { background: #FFFFFF !important; }
+          .nav-brand .nb-avatar { --tw-ring-color: rgba(255,255,255,.4) !important; }
+          .nav-brand .nb-icon:active { background: rgba(255,255,255,.12) !important; }
+          .nav-brand .nb-dot { background: #EACD2C !important; box-shadow: 0 0 0 2px #5800a9; }
+          html.dark .nav-brand .nb-dot { box-shadow: 0 0 0 2px #2A0A50; }
+        }
+      `}</style>
+    )}
     </>
   );
 }

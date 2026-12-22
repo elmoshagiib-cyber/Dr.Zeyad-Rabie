@@ -1,14 +1,39 @@
-import { ReactNode, useState } from "react";
+import { ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { StudentDashboardSidebar } from "@/features/student/layout/StudentDashboardSidebar";
 import { Menu } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 
 type Props = {
   children: ReactNode;
+  /** على الموبايل: النافبار بلون المنصة ويتصل بهيدر الصفحة */
+  brand?: boolean;
 };
 
-export default function StudentLayout({ children }: Props) {
+export default function StudentLayout({ children, brand = true }: Props) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const mainRef = useRef<HTMLElement>(null);
+
+  // الموبايل: هيدر الصفحة (page-band) لازم يطلع لحد فوق خالص ورا النافبار.
+  // بنحسب المسافة الحقيقية اللي فوقه (بتختلف من صفحة للتانية) ونحطها في --band-top
+  useLayoutEffect(() => {
+    const fit = () => {
+      const main = mainRef.current;
+      const el = main?.querySelector<HTMLElement>(".page-band");
+      if (!main || !el) return;
+      const shift = -parseFloat(getComputedStyle(el).marginTop || "0") || 0;
+      const natural = el.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop + (shift > 0 ? shift : 0);
+      el.style.setProperty("--band-top", `${Math.round(natural)}px`);
+    };
+    fit();
+    const t1 = setTimeout(fit, 120);
+    const t2 = setTimeout(fit, 600);
+    window.addEventListener("resize", fit);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+      window.removeEventListener("resize", fit);
+    };
+  });
 
   return (
     <div
@@ -24,7 +49,7 @@ export default function StudentLayout({ children }: Props) {
       "
     >
       {/* Navbar الموحّد لكل الموقع */}
-      <Navbar />
+      <Navbar brand={brand} />
 
       {sidebarOpen && (
         <div className="fixed inset-0 z-[110]">
@@ -47,9 +72,9 @@ export default function StudentLayout({ children }: Props) {
         <StudentDashboardSidebar />
       </div>
 
-      <main className="flex-1 overflow-y-auto pt-24">
+      <main ref={mainRef} className="page-doodles flex-1 overflow-y-auto pt-24 pb-[110px] lg:pb-0">
         {/* زرار فتح السايدبار — موبايل/تابلت بس */}
-        <div className="xl:hidden px-4 sm:px-6 pt-4">
+        <div className="hidden lg:block xl:hidden px-4 sm:px-6 pt-4">
           <button
             onClick={() => setSidebarOpen(true)}
             className="

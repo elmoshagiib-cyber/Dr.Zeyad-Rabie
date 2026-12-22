@@ -102,11 +102,11 @@ function Countdown() {
   ];
 
   return (
-    <div role="timer" aria-live="off" dir="ltr" className="flex justify-center gap-2.5 sm:gap-4">
+    <div role="timer" aria-live="off" dir="ltr" className="flex justify-center gap-2.5 sm:gap-4 lg:gap-5">
       {units.map((u) => (
         <div key={u.l} className="flex flex-col items-center">
           <FlipCard value={String(u.v).padStart(2, "0")} accent={u.accent} />
-          <div className="mt-2 text-[12px] font-bold sm:text-[13px]" style={{ color: C.muted }}>
+          <div className="mt-2 text-[12px] font-bold sm:text-[13px] lg:mt-3 lg:text-[15px]" style={{ color: C.muted }}>
             {u.l}
           </div>
         </div>
@@ -226,7 +226,7 @@ function NotifyButton() {
         onClick={handleClick}
         disabled={state === "loading"}
         aria-label={label}
-        className={`mm-notify relative flex h-[52px] items-center gap-3 overflow-hidden rounded-full pl-6 pr-1.5 text-[15.5px] font-black ${
+        className={`mm-notify relative flex h-[52px] items-center gap-3 overflow-hidden rounded-full pl-6 pr-1.5 text-[15.5px] font-black lg:h-[58px] lg:pl-7 lg:text-[17px] ${
           done ? "mm-notify--done" : ""
         } ${popping ? "mm-notify--pop" : ""}`}
       >
@@ -250,7 +250,7 @@ function NotifyButton() {
           </span>
         ))}
 
-        <span className="mm-notify-icon relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full">
+        <span className="mm-notify-icon relative flex h-10 w-10 shrink-0 lg:h-[46px] lg:w-[46px] items-center justify-center rounded-full">
           {state === "loading" ? (
             <Loader2 className="h-[18px] w-[18px] animate-spin" />
           ) : done ? (
@@ -264,7 +264,7 @@ function NotifyButton() {
 
       <p
         role={hint[state] ? "alert" : undefined}
-        className="max-w-[300px] text-center text-[12.5px] font-bold leading-relaxed sm:max-w-sm"
+        className="max-w-[300px] text-center text-[12.5px] font-bold leading-relaxed sm:max-w-sm lg:text-[13.5px]"
         style={{ color: hint[state] ? "#FCA5A5" : C.dim }}
       >
         {note}
@@ -400,7 +400,7 @@ export function MaintenanceMode() {
 
         /* Flip clock */
         .mm-flip {
-          --fs: clamp(32px, min(10vw, 7.2vh), 80px);
+          --fs: clamp(32px, min(10vw, 9vh), 100px);
           position: relative; width: calc(var(--fs) * 1.62); height: calc(var(--fs) * 1.32);
           font-size: var(--fs); font-weight: 900; line-height: 1; perspective: 400px;
           font-variant-numeric: tabular-nums;
@@ -431,7 +431,7 @@ export function MaintenanceMode() {
           .mm-tape--purple { top: 50%; --rot: 4.2deg; }
           .mm-tape--yellow { top: 50%; --rot: -3.2deg; }
         }
-        @media (max-height: 740px) { .mm-wordmark img { max-height: 24vh !important; } }
+        @media (max-height: 740px) { .mm-wordmark img { max-height: 26vh !important; } }
         @media (max-height: 760px) and (min-width: 640px) { .mm-tape { font-size: 17px !important; padding-block: 9px !important; } }
         @media (prefers-reduced-motion: reduce) {
           .mm-up, .mm-anim, .mm-marquee, .mm-wordmark img, .mm-flap-top, .mm-flap-bottom { animation: none !important; opacity: 1 !important; }
@@ -449,13 +449,13 @@ export function MaintenanceMode() {
               src="/images/maintenance-wordmark.webp"
               alt="نسخة أقوى — Stronger version"
               draggable={false}
-              className="mx-auto block h-auto w-[min(92vw,900px)] select-none"
-              style={{ maxHeight: "30vh", objectFit: "contain" }}
+              className="mx-auto block h-auto w-[min(92vw,1150px)] select-none"
+              style={{ maxHeight: "35vh", objectFit: "contain" }}
             />
           </h1>
 
           <p
-            className="mm-up mt-[2vh] whitespace-nowrap text-[clamp(12.5px,3.7vw,18px)] font-bold"
+            className="mm-up mt-[2.2vh] whitespace-nowrap text-[clamp(13px,3.8vw,23px)] font-bold"
             style={{ color: C.muted, animationDelay: "220ms" }}
           >
             راجعين مع بداية <span style={{ color: C.text }}>2027</span> بمحتوى جديد وشكل جديد بالكامل
