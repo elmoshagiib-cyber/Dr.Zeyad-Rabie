@@ -330,7 +330,7 @@ export function HomeworkDetailsPage() {
   const formatDate = (dateString: string) => {
     if (!dateString) return "";
     const date = new Date(dateString);
-    return new Intl.DateTimeFormat("ar-EG", {
+    return new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
       year: "numeric",
       month: "long",
       day: "numeric",
@@ -341,10 +341,10 @@ export function HomeworkDetailsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F7F5EF] px-4">
+      <div className="min-h-screen flex items-center justify-center bg-[#F7F5EF] max-md:bg-transparent dark:bg-[#09090B] max-md:dark:bg-transparent px-4">
         <div className="text-center">
-          <div className="w-10 h-10 sm:w-12 sm:h-12 border-4 border-teal-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-600 font-bold text-sm sm:text-base">جاري تحميل الواجب...</p>
+          <div className="w-10 h-10 sm:w-12 sm:h-12 border-4 border-teal-500 max-md:border-[#5800a9] max-md:dark:border-[#EACD2C] border-t-transparent max-md:!border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-gray-600 dark:text-gray-300 font-bold text-sm sm:text-base">جاري تحميل الواجب...</p>
         </div>
       </div>
     );
@@ -352,10 +352,10 @@ export function HomeworkDetailsPage() {
 
   if (!homework) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F7F5EF] px-4">
+      <div className="min-h-screen flex items-center justify-center bg-[#F7F5EF] max-md:bg-transparent dark:bg-[#09090B] max-md:dark:bg-transparent px-4">
         <div className="text-center">
-          <p className="text-gray-600 font-bold text-base sm:text-lg">لم يتم العثور على الواجب</p>
-          <Button onClick={() => navigate(-1)} className="mt-4 bg-teal-500 hover:bg-teal-600">
+          <p className="text-gray-600 dark:text-gray-300 font-bold text-base sm:text-lg">لم يتم العثور على الواجب</p>
+          <Button onClick={() => navigate(-1)} className="mt-4 bg-teal-500 hover:bg-teal-600 max-md:bg-[#5800a9] max-md:hover:bg-[#5800a9]">
             العودة
           </Button>
         </div>
@@ -376,22 +376,22 @@ export function HomeworkDetailsPage() {
     if (isSubmitted) {
       return (
         <StudentLayout>
-          <main className="flex-1 overflow-y-auto bg-[#F7F5EF]">
+          <main className="flex-1 overflow-y-auto bg-[#F7F5EF] max-md:bg-transparent dark:bg-[#09090B] max-md:dark:bg-transparent">
             <div className="max-w-3xl mx-auto p-3 sm:p-6 space-y-4 sm:space-y-6">
-              <Button variant="outline" onClick={() => navigate(-1)} className="border-2 font-bold text-sm">
+              <Button variant="outline" onClick={() => navigate(-1)} className="max-md:hidden border-2 font-bold text-sm">
                 <ArrowRight size={16} />
                 رجوع
               </Button>
 
-              <div className="bg-white rounded-2xl sm:rounded-3xl shadow-lg border border-gray-100 overflow-hidden">
-                <div className="p-6 sm:p-8 text-center border-b border-gray-100">
-                  <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4 ${isGraded ? "bg-teal-50" : "bg-amber-50"}`}>
-                    {isGraded ? <CheckCircle className="text-teal-500" size={28} /> : <ClipboardList className="text-amber-500" size={28} />}
+              <div className="bg-white dark:bg-[#141417] rounded-2xl sm:rounded-3xl shadow-lg max-md:shadow-none border border-gray-100 dark:border-[#2A2A2E] overflow-hidden">
+                <div className="p-6 sm:p-8 text-center border-b border-gray-100 dark:border-[#2A2A2E]">
+                  <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4 ${isGraded ? "bg-teal-50 max-md:bg-[#F6F6F7] dark:bg-[#1D1D21]" : "bg-amber-50 dark:bg-amber-500/10"}`}>
+                    {isGraded ? <CheckCircle className="text-teal-500 max-md:text-[#5800a9] dark:text-white" size={28} /> : <ClipboardList className="text-amber-500" size={28} />}
                   </div>
-                  <h2 className="text-lg sm:text-2xl font-black text-gray-900 mb-1">
+                  <h2 className="text-lg sm:text-2xl font-black text-gray-900 dark:text-white mb-1">
                     {isGraded ? "تم تصحيح الواجب" : "تم تسليم الواجب"}
                   </h2>
-                  <p className="text-gray-500 text-xs sm:text-sm">
+                  <p className="text-gray-500 dark:text-gray-400 text-xs sm:text-sm">
                     {isGraded
                       ? "شوف نتيجتك ومراجعة إجاباتك تحت"
                       : hasEssay
@@ -403,30 +403,30 @@ export function HomeworkDetailsPage() {
                 <div className="p-4 sm:p-8 space-y-4 sm:space-y-6">
                   {/* ملخص الدرجات */}
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
-                    <div className="bg-emerald-50 rounded-xl sm:rounded-2xl p-3.5 sm:p-4 border border-emerald-200 flex flex-col items-center justify-center">
-                      <p className="text-[11px] sm:text-xs text-emerald-700 font-bold mb-1">إجابات صحيحة</p>
-                      <p className="text-2xl sm:text-3xl font-black text-emerald-600">{submission.correct_count ?? 0}</p>
+                    <div className="bg-emerald-50 dark:bg-emerald-500/10 rounded-xl sm:rounded-2xl p-3.5 sm:p-4 border border-emerald-200 dark:border-emerald-500/25 flex flex-col items-center justify-center">
+                      <p className="text-[11px] sm:text-xs text-emerald-700 dark:text-emerald-400 font-bold mb-1">إجابات صحيحة</p>
+                      <p className="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400">{submission.correct_count ?? 0}</p>
                     </div>
-                    <div className="bg-blue-50 rounded-xl sm:rounded-2xl p-3.5 sm:p-4 border border-blue-200 flex flex-col items-center justify-center">
-                      <p className="text-[11px] sm:text-xs text-blue-700 font-bold mb-1">أسئلة اختيارات</p>
-                      <p className="text-2xl sm:text-3xl font-black text-blue-600">{submission.total_auto_questions ?? 0}</p>
+                    <div className="bg-blue-50 max-md:bg-[#F6F6F7] dark:bg-[#1D1D21] rounded-xl sm:rounded-2xl p-3.5 sm:p-4 border border-blue-200 max-md:border-transparent dark:border-[#2A2A2E] flex flex-col items-center justify-center">
+                      <p className="text-[11px] sm:text-xs text-blue-700 max-md:text-[#5800a9] dark:text-white font-bold mb-1">أسئلة اختيارات</p>
+                      <p className="text-2xl sm:text-3xl font-black text-blue-600 max-md:text-[#5800a9] dark:text-white">{submission.total_auto_questions ?? 0}</p>
                     </div>
-                    <div className="bg-teal-50 rounded-xl sm:rounded-2xl p-3.5 sm:p-4 border border-teal-200 flex flex-col items-center justify-center">
-                      <p className="text-[11px] sm:text-xs text-teal-700 font-bold mb-1 flex items-center gap-1">
+                    <div className="bg-teal-50 max-md:bg-[#F6F6F7] dark:bg-[#1D1D21] rounded-xl sm:rounded-2xl p-3.5 sm:p-4 border border-teal-200 max-md:border-transparent dark:border-[#2A2A2E] flex flex-col items-center justify-center">
+                      <p className="text-[11px] sm:text-xs text-teal-700 max-md:text-[#5800a9] dark:text-white font-bold mb-1 flex items-center gap-1">
                         الدرجة النهائية
                       </p>
-                      <p className="text-2xl sm:text-3xl font-black text-teal-600">
+                      <p className="text-2xl sm:text-3xl font-black text-teal-600 max-md:text-[#5800a9] dark:text-white">
                         {isGraded ? submission.grade : "—"}
                         {homework.total_score && (
-                          <span className="text-sm text-gray-400 font-bold"> / {homework.total_score}</span>
+                          <span className="text-sm text-gray-400 dark:text-gray-400 font-bold"> / {homework.total_score}</span>
                         )}
                       </p>
                     </div>
                   </div>
 
                   {!isGraded && hasEssay && (
-                    <div className="bg-amber-50 border-2 border-amber-200 rounded-xl sm:rounded-2xl p-3.5 sm:p-4">
-                      <p className="text-amber-800 text-xs sm:text-sm font-bold flex items-start gap-2">
+                    <div className="bg-amber-50 dark:bg-amber-500/10 border-2 border-amber-200 dark:border-amber-500/25 rounded-xl sm:rounded-2xl p-3.5 sm:p-4">
+                      <p className="text-amber-800 dark:text-amber-300 text-xs sm:text-sm font-bold flex items-start gap-2">
                         <AlertCircle size={16} className="shrink-0 mt-0.5" />
                         فيه سؤال مقالي في الواجب ده، فالدرجة النهائية هتظهر بعد ما المعلم يراجعها يدويًا.
                       </p>
@@ -434,9 +434,9 @@ export function HomeworkDetailsPage() {
                   )}
 
                   {submission?.feedback && (
-                    <div className="bg-gray-50 border border-gray-200 rounded-xl sm:rounded-2xl p-4 sm:p-5">
-                      <p className="font-black text-gray-900 text-sm mb-1.5">ملاحظات المعلم</p>
-                      <p className="text-xs sm:text-sm text-gray-700 leading-relaxed">{submission.feedback}</p>
+                    <div className="bg-gray-50 dark:bg-[#1D1D21] border border-gray-200 dark:border-[#2A2A2E] rounded-xl sm:rounded-2xl p-4 sm:p-5">
+                      <p className="font-black text-gray-900 dark:text-white text-sm mb-1.5">ملاحظات المعلم</p>
+                      <p className="text-xs sm:text-sm text-gray-700 dark:text-gray-300 leading-relaxed">{submission.feedback}</p>
                     </div>
                   )}
 
@@ -450,37 +450,37 @@ export function HomeworkDetailsPage() {
                       return (
                         <div
                           key={q.id}
-                          className={`rounded-2xl border-2 p-4 sm:p-5 bg-white ${
-                            isEssay ? "border-gray-200" : isRight ? "border-emerald-200" : "border-gray-200"
+                          className={`rounded-2xl border-2 p-4 sm:p-5 bg-white dark:bg-[#141417] ${
+                            isEssay ? "border-gray-200 dark:border-[#2A2A2E]" : isRight ? "border-emerald-200 dark:border-emerald-500/25" : "border-gray-200 dark:border-[#2A2A2E]"
                           }`}
                         >
                           <div className="flex items-center gap-2 mb-3">
-                            <span className="px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 text-[10px] sm:text-xs font-bold">
+                            <span className="px-2.5 py-1 rounded-full bg-gray-100 dark:bg-[#1D1D21] text-gray-600 dark:text-gray-300 text-[10px] sm:text-xs font-bold">
                               {q.points === 1 ? "درجة واحدة" : `${q.points} درجات`}
                             </span>
                             {!isEssay && (
                               <span
                                 className={`px-2.5 py-1 rounded-full text-[10px] sm:text-xs font-bold ${
-                                  isRight ? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-rose-600"
+                                  isRight ? "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" : "bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400"
                                 }`}
                               >
                                 {isRight ? "إجابة صحيحة" : "إجابة خاطئة"}
                               </span>
                             )}
                             {isEssay && (
-                              <span className="px-2.5 py-1 rounded-full bg-violet-50 text-violet-600 text-[10px] sm:text-xs font-bold">
+                              <span className="px-2.5 py-1 rounded-full bg-violet-50 max-md:bg-[#F6F6F7] dark:bg-[#1D1D21] text-violet-600 max-md:text-[#5800a9] dark:text-white text-[10px] sm:text-xs font-bold">
                                 سؤال مقالي
                               </span>
                             )}
                           </div>
 
-                          <p className="text-sm sm:text-base font-bold text-gray-900 leading-relaxed mb-4">
+                          <p className="text-sm sm:text-base font-bold text-gray-900 dark:text-white leading-relaxed mb-4">
                             {i + 1}. {q.title}
                           </p>
 
                           {q.image_url && (
                             <div className="mb-4 flex justify-center">
-                              <img src={q.image_url} alt="صورة السؤال" className="max-w-full max-h-56 rounded-xl border border-gray-200 object-contain" />
+                              <img src={q.image_url} alt="صورة السؤال" className="max-w-full max-h-56 rounded-xl border border-gray-200 dark:border-[#2A2A2E] object-contain" />
                             </div>
                           )}
 
@@ -494,15 +494,15 @@ export function HomeworkDetailsPage() {
                                     key={choice.id}
                                     className={`flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-bold ${
                                       isCorrectChoice
-                                        ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+                                        ? "bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/25 text-emerald-700 dark:text-emerald-400"
                                         : isSelectedWrong
-                                        ? "bg-rose-50 border-rose-200 text-rose-700"
-                                        : "bg-gray-50 border-gray-200 text-gray-600"
+                                        ? "bg-rose-50 dark:bg-rose-500/10 border-rose-200 text-rose-700 dark:text-rose-400"
+                                        : "bg-gray-50 dark:bg-[#1D1D21] border-gray-200 dark:border-[#2A2A2E] text-gray-600 dark:text-gray-300"
                                     }`}
                                   >
-                                    <span className="break-words">{choice.text}</span>
-                                    {isCorrectChoice && <CheckCircle size={16} className="text-emerald-600 flex-shrink-0" />}
-                                    {isSelectedWrong && <XCircle size={16} className="text-rose-600 flex-shrink-0" />}
+                                    <span dir="auto" className="break-words text-right">{choice.text}</span>
+                                    {isCorrectChoice && <CheckCircle size={16} className="text-emerald-600 dark:text-emerald-400 flex-shrink-0" />}
+                                    {isSelectedWrong && <XCircle size={16} className="text-rose-600 dark:text-rose-400 flex-shrink-0" />}
                                   </div>
                                 );
                               })}
@@ -510,18 +510,18 @@ export function HomeworkDetailsPage() {
                           )}
 
                           {isEssay && (
-                            <div className="bg-gray-50 border border-gray-200 rounded-xl p-3.5">
-                              <p className="text-[11px] font-black text-gray-500 mb-1.5">إجابتك:</p>
-                              <p className="text-xs sm:text-sm text-gray-700 whitespace-pre-line">
+                            <div className="bg-gray-50 dark:bg-[#1D1D21] border border-gray-200 dark:border-[#2A2A2E] rounded-xl p-3.5">
+                              <p className="text-[11px] font-black text-gray-500 dark:text-gray-400 mb-1.5">إجابتك:</p>
+                              <p className="text-xs sm:text-sm text-gray-700 dark:text-gray-300 whitespace-pre-line">
                                 {essayAnswers[q.id] || "لم تُجب"}
                               </p>
                             </div>
                           )}
 
                           {q.explanation && (
-                            <div className="mt-4 pt-4 border-t border-gray-100">
-                              <p className="text-[11px] sm:text-xs font-black text-gray-500 mb-1.5">ملاحظة:</p>
-                              <p className="text-xs sm:text-sm text-gray-700 leading-relaxed whitespace-pre-line">{q.explanation}</p>
+                            <div className="mt-4 pt-4 border-t border-gray-100 dark:border-[#2A2A2E]">
+                              <p className="text-[11px] sm:text-xs font-black text-gray-500 dark:text-gray-400 mb-1.5">ملاحظة:</p>
+                              <p className="text-xs sm:text-sm text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-line">{q.explanation}</p>
                             </div>
                           )}
                         </div>
@@ -529,7 +529,7 @@ export function HomeworkDetailsPage() {
                     })}
                   </div>
 
-                  <Button onClick={() => navigate(-1)} className="w-full bg-teal-500 hover:bg-teal-600">
+                  <Button onClick={() => navigate(-1)} className="w-full bg-teal-500 hover:bg-teal-600 max-md:bg-[#5800a9] max-md:hover:bg-[#5800a9]">
                     العودة
                   </Button>
                 </div>
@@ -544,25 +544,25 @@ export function HomeworkDetailsPage() {
     if (showConfirmSubmit) {
       return (
         <StudentLayout>
-          <main className="flex-1 overflow-y-auto bg-[#F7F5EF]">
+          <main className="flex-1 overflow-y-auto bg-[#F7F5EF] max-md:bg-transparent dark:bg-[#09090B] max-md:dark:bg-transparent">
             <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-6">
-              <div className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-gray-200 max-w-md w-full overflow-hidden">
+              <div className="bg-white dark:bg-[#141417] rounded-2xl sm:rounded-3xl shadow-2xl border border-gray-200 dark:border-[#2A2A2E] max-w-md w-full overflow-hidden">
                 <div className="p-6 sm:p-8 text-center">
-                  <div className="w-14 h-14 sm:w-16 sm:h-16 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <Send className="text-blue-500" size={26} />
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 bg-blue-50 max-md:bg-[#F6F6F7] dark:bg-[#1D1D21] rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Send className="text-blue-500 max-md:text-[#5800a9] dark:text-white" size={26} />
                   </div>
-                  <h3 className="text-lg sm:text-2xl font-black text-gray-900">تأكيد تسليم الواجب</h3>
+                  <h3 className="text-lg sm:text-2xl font-black text-gray-900 dark:text-white">تأكيد تسليم الواجب</h3>
                 </div>
                 <div className="p-4 sm:p-6 space-y-4">
-                  <div className="bg-gray-50 rounded-xl p-4 flex items-center justify-between border border-gray-200">
-                    <span className="text-xs sm:text-sm text-gray-600 font-medium">الأسئلة المجابة</span>
-                    <span className="text-lg sm:text-2xl font-black text-blue-500">
+                  <div className="bg-gray-50 dark:bg-[#1D1D21] rounded-xl p-4 flex items-center justify-between border border-gray-200 dark:border-[#2A2A2E]">
+                    <span className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 font-medium">الأسئلة المجابة</span>
+                    <span className="text-lg sm:text-2xl font-black text-blue-500 max-md:text-[#5800a9] dark:text-white">
                       {answeredCount} / {questions.length}
                     </span>
                   </div>
                   {answeredCount < questions.length && (
-                    <div className="bg-amber-50 border-2 border-amber-200 rounded-xl p-3.5">
-                      <p className="text-[11px] sm:text-xs text-amber-800 leading-relaxed font-bold">
+                    <div className="bg-amber-50 dark:bg-amber-500/10 border-2 border-amber-200 dark:border-amber-500/25 rounded-xl p-3.5">
+                      <p className="text-[11px] sm:text-xs text-amber-800 dark:text-amber-300 leading-relaxed font-bold">
                         لسه فيه {questions.length - answeredCount} أسئلة لم تُجب عليها. تقدر تكمل بعد كده لو الواجب لسه مفتوح، أو تسلّم كده.
                       </p>
                     </div>
@@ -571,7 +571,7 @@ export function HomeworkDetailsPage() {
                     <Button variant="outline" onClick={() => setShowConfirmSubmit(false)} className="flex-1">
                       الرجوع
                     </Button>
-                    <Button onClick={submitInteractiveAnswers} disabled={submittingAnswers} className="flex-1 bg-teal-500 hover:bg-teal-600">
+                    <Button onClick={submitInteractiveAnswers} disabled={submittingAnswers} className="flex-1 bg-teal-500 hover:bg-teal-600 max-md:bg-[#5800a9] max-md:hover:bg-[#5800a9]">
                       {submittingAnswers ? "جاري التسليم..." : "تأكيد التسليم"}
                     </Button>
                   </div>
@@ -587,15 +587,15 @@ export function HomeworkDetailsPage() {
     if (!hasStarted) {
       return (
         <StudentLayout>
-          <main className="flex-1 overflow-y-auto bg-[#F7F5EF]">
+          <main className="flex-1 overflow-y-auto bg-[#F7F5EF] max-md:bg-transparent dark:bg-[#09090B] max-md:dark:bg-transparent">
             <div className="max-w-2xl mx-auto p-3 sm:p-6">
-              <Button variant="outline" onClick={() => navigate(-1)} className="border-2 font-bold text-sm mb-4">
+              <Button variant="outline" onClick={() => navigate(-1)} className="max-md:hidden border-2 font-bold text-sm mb-4">
                 <ArrowRight size={16} />
                 رجوع
               </Button>
 
-              <div className="bg-white rounded-2xl sm:rounded-3xl shadow-lg border border-gray-100 overflow-hidden">
-                <div className="bg-gradient-to-br from-[#B348FE] via-purple-600 to-[#9E2FFF] p-8 sm:p-12 text-center">
+              <div className="bg-white dark:bg-[#141417] rounded-2xl sm:rounded-3xl shadow-lg max-md:shadow-none border border-gray-100 dark:border-[#2A2A2E] overflow-hidden">
+                <div className="bg-gradient-to-br from-[#B348FE] via-purple-600 to-[#9E2FFF] max-md:bg-none max-md:bg-[#5800a9] p-8 sm:p-12 text-center">
                   <div className="w-20 h-20 sm:w-24 sm:h-24 bg-white/20 backdrop-blur-sm rounded-3xl flex items-center justify-center mx-auto mb-4 sm:mb-5 shadow-xl">
                     <ClipboardList className="text-white" size={40} />
                   </div>
@@ -607,37 +607,37 @@ export function HomeworkDetailsPage() {
 
                 <div className="p-5 sm:p-8 space-y-5">
                   <div className="grid grid-cols-2 gap-3 sm:gap-4">
-                    <div className="bg-blue-50 rounded-2xl p-4 sm:p-5 border border-blue-200 text-center">
-                      <p className="text-2xl sm:text-3xl font-black text-blue-600">{questions.length}</p>
-                      <p className="text-xs text-blue-600 mt-1 font-bold">سؤال</p>
+                    <div className="bg-blue-50 max-md:bg-[#F6F6F7] dark:bg-[#1D1D21] rounded-2xl p-4 sm:p-5 border border-blue-200 max-md:border-transparent dark:border-[#2A2A2E] text-center">
+                      <p className="text-2xl sm:text-3xl font-black text-blue-600 max-md:text-[#5800a9] dark:text-white">{questions.length}</p>
+                      <p className="text-xs text-blue-600 max-md:text-[#5800a9] dark:text-white mt-1 font-bold">سؤال</p>
                     </div>
-                    <div className="bg-emerald-50 rounded-2xl p-4 sm:p-5 border border-emerald-200 text-center">
-                      <p className="text-2xl sm:text-3xl font-black text-emerald-600">
+                    <div className="bg-emerald-50 max-md:bg-[#F6F6F7] dark:bg-[#1D1D21] rounded-2xl p-4 sm:p-5 border border-emerald-200 max-md:border-transparent dark:border-[#2A2A2E] text-center">
+                      <p className="text-2xl sm:text-3xl font-black text-emerald-600 max-md:text-[#5800a9] max-md:dark:text-white dark:text-emerald-400">
                         {homework.total_score || questions.reduce((s, q) => s + (Number(q.points) || 1), 0)}
                       </p>
-                      <p className="text-xs text-emerald-600 mt-1 font-bold">الدرجة الكلية</p>
+                      <p className="text-xs text-emerald-600 max-md:text-[#5800a9] max-md:dark:text-white dark:text-emerald-400 mt-1 font-bold">الدرجة الكلية</p>
                     </div>
                   </div>
 
                   {homework.description && (
-                    <div className="bg-gray-50 border border-gray-200 rounded-2xl p-4 sm:p-5">
-                      <p className="font-black text-gray-900 text-sm mb-1.5">وصف الواجب</p>
-                      <p className="text-xs sm:text-sm text-gray-700 leading-relaxed whitespace-pre-line">
+                    <div className="bg-gray-50 dark:bg-[#1D1D21] border border-gray-200 dark:border-[#2A2A2E] rounded-2xl p-4 sm:p-5">
+                      <p className="font-black text-gray-900 dark:text-white text-sm mb-1.5">وصف الواجب</p>
+                      <p className="text-xs sm:text-sm text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-line">
                         {homework.description}
                       </p>
                     </div>
                   )}
 
                   {hasEssay && (
-                    <div className="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4">
-                      <p className="text-amber-800 text-xs sm:text-sm font-bold flex items-start gap-2">
+                    <div className="bg-amber-50 dark:bg-amber-500/10 border-2 border-amber-200 dark:border-amber-500/25 rounded-2xl p-4">
+                      <p className="text-amber-800 dark:text-amber-300 text-xs sm:text-sm font-bold flex items-start gap-2">
                         <AlertCircle size={16} className="shrink-0 mt-0.5" />
                         الواجب ده فيه أسئلة مقالية، فالدرجة النهائية هتظهر بعد ما المعلم يراجعها يدويًا.
                       </p>
                     </div>
                   )}
 
-                  <Button onClick={() => setHasStarted(true)} className="w-full bg-teal-500 hover:bg-teal-600 py-3 text-base font-bold">
+                  <Button onClick={() => setHasStarted(true)} className="w-full bg-teal-500 hover:bg-teal-600 max-md:bg-[#5800a9] max-md:hover:bg-[#5800a9] py-3 text-base font-bold">
                     ابدأ حل الواجب
                   </Button>
                 </div>
@@ -651,26 +651,26 @@ export function HomeworkDetailsPage() {
     // ── شاشة حل الواجب ──
     return (
       <StudentLayout>
-        <main className="flex-1 overflow-y-auto bg-[#F7F5EF]">
+        <main className="flex-1 overflow-y-auto bg-[#F7F5EF] max-md:bg-transparent dark:bg-[#09090B] max-md:dark:bg-transparent">
           <div className="max-w-3xl mx-auto p-3 sm:p-6 space-y-4 sm:space-y-6">
             <Button variant="outline" onClick={() => setHasStarted(false)} className="border-2 font-bold text-sm">
               <ArrowRight size={16} />
               رجوع
             </Button>
 
-            <div className="bg-white rounded-2xl sm:rounded-3xl border border-gray-200 p-4 sm:p-6">
-              <h1 className="text-lg sm:text-2xl font-black text-gray-900 mb-2">{homework.title}</h1>
+            <div className="bg-white dark:bg-[#141417] rounded-2xl sm:rounded-3xl border border-gray-200 dark:border-[#2A2A2E] p-4 sm:p-6">
+              <h1 className="text-lg sm:text-2xl font-black text-gray-900 dark:text-white mb-2">{homework.title}</h1>
               {homework.course_sections?.courses?.title && (
-                <p className="text-xs sm:text-sm font-bold text-teal-600 mb-2">{homework.course_sections.courses.title}</p>
+                <p className="text-xs sm:text-sm font-bold text-teal-600 max-md:text-[#5800a9] dark:text-white mb-2">{homework.course_sections.courses.title}</p>
               )}
               {homework.description && (
-                <p className="text-gray-600 text-xs sm:text-sm leading-relaxed whitespace-pre-line">{homework.description}</p>
+                <p className="text-gray-600 dark:text-gray-300 text-xs sm:text-sm leading-relaxed whitespace-pre-line">{homework.description}</p>
               )}
               <div className="flex items-center gap-2 mt-3">
-                <span className="px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-[11px] sm:text-xs font-bold">
+                <span className="px-3 py-1 rounded-full bg-blue-50 max-md:bg-[#F6F6F7] dark:bg-[#1D1D21] text-blue-600 max-md:text-[#5800a9] dark:text-white text-[11px] sm:text-xs font-bold">
                   {questions.length} سؤال
                 </span>
-                <span className="px-3 py-1 rounded-full bg-amber-50 text-amber-600 text-[11px] sm:text-xs font-bold">
+                <span className="px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-300 text-[11px] sm:text-xs font-bold">
                   بدون وقت محدد
                 </span>
               </div>
@@ -679,19 +679,19 @@ export function HomeworkDetailsPage() {
             {questions.map((q, i) => {
               const isEssay = q.type === "essay";
               return (
-                <div key={q.id} className="bg-white rounded-2xl sm:rounded-3xl border border-gray-200 p-4 sm:p-6">
+                <div key={q.id} className="bg-white dark:bg-[#141417] rounded-2xl sm:rounded-3xl border border-gray-200 dark:border-[#2A2A2E] p-4 sm:p-6">
                   <div className="flex items-start gap-3 mb-4">
                     <span className="px-3 py-1 rounded-full bg-amber-400 text-white text-[11px] sm:text-xs font-black shrink-0">
                       {q.points === 1 ? "درجة واحدة" : `${q.points} درجات`}
                     </span>
                   </div>
-                  <h2 className="text-sm sm:text-lg font-bold text-gray-900 leading-relaxed mb-4">
+                  <h2 className="text-sm sm:text-lg font-bold text-gray-900 dark:text-white leading-relaxed mb-4">
                     {i + 1}. {q.title}
                   </h2>
 
                   {q.image_url && (
                     <div className="mb-4 flex justify-center">
-                      <img src={q.image_url} alt="صورة السؤال" className="max-w-full max-h-64 rounded-xl border border-gray-200 object-contain" />
+                      <img src={q.image_url} alt="صورة السؤال" className="max-w-full max-h-64 rounded-xl border border-gray-200 dark:border-[#2A2A2E] object-contain" />
                     </div>
                   )}
 
@@ -705,8 +705,8 @@ export function HomeworkDetailsPage() {
                             onClick={() => handleAnswerSelect(q.id, cIdx)}
                             className={`w-full text-right px-4 sm:px-5 py-3.5 rounded-xl sm:rounded-2xl border transition-all font-medium text-xs sm:text-base ${
                               selected
-                                ? "border-emerald-400 bg-emerald-50 text-gray-900"
-                                : "border-gray-200 bg-white text-gray-700 hover:border-gray-300"
+                                ? "border-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 text-gray-900 dark:text-white"
+                                : "border-gray-200 dark:border-[#2A2A2E] bg-white dark:bg-[#141417] text-gray-700 dark:text-gray-300 hover:border-gray-300"
                             }`}
                           >
                             <div className="flex items-center justify-between gap-3">
@@ -715,9 +715,9 @@ export function HomeworkDetailsPage() {
                                   selected ? "border-emerald-500 bg-emerald-500" : "border-gray-300"
                                 }`}
                               >
-                                {selected && <div className="w-2 h-2 bg-white rounded-full" />}
+                                {selected && <div className="w-2 h-2 bg-white dark:bg-[#141417] rounded-full" />}
                               </div>
-                              <span className="flex-1 break-words">{choice.text}</span>
+                              <span dir="auto" className="flex-1 break-words text-right">{choice.text}</span>
                             </div>
                           </button>
                         );
@@ -728,7 +728,7 @@ export function HomeworkDetailsPage() {
                       value={essayAnswers[q.id] || ""}
                       onChange={(e) => handleEssayChange(q.id, e.target.value)}
                       rows={5}
-                      className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-teal-400 text-gray-800 text-sm resize-none"
+                      className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-[#2A2A2E] focus:outline-none focus:ring-2 focus:ring-teal-400 text-gray-800 text-sm resize-none"
                       placeholder="اكتب إجابتك هنا..."
                     />
                   )}
@@ -736,14 +736,14 @@ export function HomeworkDetailsPage() {
               );
             })}
 
-            <div className="bg-white rounded-2xl border border-gray-200 p-4 flex items-center justify-between">
-              <span className="text-xs sm:text-sm font-bold text-gray-700">تقدم الإجابات</span>
-              <span className="text-sm sm:text-base font-black text-gray-900">
+            <div className="bg-white dark:bg-[#141417] rounded-2xl border border-gray-200 dark:border-[#2A2A2E] p-4 flex items-center justify-between">
+              <span className="text-xs sm:text-sm font-bold text-gray-700 dark:text-gray-300">تقدم الإجابات</span>
+              <span className="text-sm sm:text-base font-black text-gray-900 dark:text-white">
                 {answeredCount} / {questions.length}
               </span>
             </div>
 
-            <Button onClick={() => setShowConfirmSubmit(true)} className="w-full bg-teal-500 hover:bg-teal-600 py-3 text-base font-bold">
+            <Button onClick={() => setShowConfirmSubmit(true)} className="w-full bg-teal-500 hover:bg-teal-600 max-md:bg-[#5800a9] max-md:hover:bg-[#5800a9] py-3 text-base font-bold">
               <Send size={18} />
               تسليم الواجب
             </Button>
@@ -953,12 +953,12 @@ export function HomeworkDetailsPage() {
             <Card className="bg-white dark:bg-[#111111] border border-gray-100 dark:border-[#2A2A2A] rounded-2xl sm:rounded-3xl shadow-sm transition-all duration-300 hover:shadow-md animate-fadeIn">
               <CardContent className="p-4 sm:p-6 lg:p-8">
                 <div className="space-y-4 sm:space-y-5">
-                  <div className="bg-gradient-to-br from-gray-50 to-gray-100 dark:from-[#1A1A1A] dark:to-[#151515] border border-gray-200 dark:border-[#2A2A2A] rounded-xl sm:rounded-2xl p-4 sm:p-5 lg:p-6">
+                  <div className="max-md:bg-none max-md:bg-[#F6F6F7] max-md:dark:bg-[#17171B] bg-gradient-to-br from-gray-50 to-gray-100 dark:from-[#1A1A1A] dark:to-[#151515] border border-gray-200 dark:border-[#2A2A2A] rounded-xl sm:rounded-2xl p-4 sm:p-5 lg:p-6">
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
                       <div className="flex items-center gap-3 sm:gap-4 min-w-0">
                         <div className="bg-white dark:bg-gray-800 p-2.5 sm:p-3 rounded-lg sm:rounded-xl shadow-sm shrink-0">
                           {fileType === "pdf" && <FileType className="text-red-500 w-5 h-5 sm:w-6 sm:h-6" />}
-                          {fileType === "image" && <ImageIcon className="text-blue-500 w-5 h-5 sm:w-6 sm:h-6" />}
+                          {fileType === "image" && <ImageIcon className="text-blue-500 max-md:text-[#5800a9] dark:text-white w-5 h-5 sm:w-6 sm:h-6" />}
                           {fileType === "unknown" && <FileText className="text-gray-600 dark:text-gray-400 w-5 h-5 sm:w-6 sm:h-6" />}
                         </div>
                         <div className="min-w-0">
@@ -1010,7 +1010,7 @@ export function HomeworkDetailsPage() {
                       )}
                       {fileType === "unknown" && (
                         <div className="p-6 sm:p-8 text-center bg-gray-50 dark:bg-[#1A1A1A]">
-                          <FileText className="mx-auto text-gray-400 mb-3" size={40} />
+                          <FileText className="mx-auto text-gray-400 dark:text-gray-400 mb-3" size={40} />
                           <p className="text-gray-600 dark:text-gray-400 text-xs sm:text-sm">
                             لا يمكن معاينة هذا النوع من الملفات. استخدم زر "فتح في تبويب جديد" للعرض.
                           </p>
@@ -1057,7 +1057,7 @@ export function HomeworkDetailsPage() {
                         </div>
                         <div className="w-full h-2.5 sm:h-3 rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden">
                           <div
-                            className="h-full bg-gradient-to-r from-[#B348FE] to-[#9E2FFF] transition-all duration-500 ease-out rounded-full"
+                            className="h-full max-md:bg-none max-md:bg-[#5800a9] bg-gradient-to-r from-[#B348FE] to-[#9E2FFF] transition-all duration-500 ease-out rounded-full"
                             style={{ width: `${uploadProgress}%` }}
                           />
                         </div>

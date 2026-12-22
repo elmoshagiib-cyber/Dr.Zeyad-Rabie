@@ -222,14 +222,14 @@ export default function DashboardHomePage() {
         >
           <div className="relative z-10 text-right">
             <h1 className="text-lg xs:text-xl sm:text-2xl md:text-3xl font-black text-white mb-1 sm:mb-1.5">
-              لوحة التحكم
+              <span className="max-md:hidden">لوحة التحكم</span><span className="pb-k md:hidden">لوحـــة التحكم</span>
             </h1>
             <p className="text-white text-[11px] xs:text-xs sm:text-sm">
               نظرة عامة على نشاطك التعليمي وتقدمك
             </p>
           </div>
 
-          <button
+          <button data-sym="Zr" data-num="40"
             onClick={() => navigate("/")}
             className="
               page-band-icon relative z-10 flex-shrink-0
@@ -524,7 +524,7 @@ function DonutStat({
         </div>
         <div className="relative w-24 h-24 flex-shrink-0">
           <svg viewBox="0 0 100 100" className="w-24 h-24 -rotate-90">
-            <circle cx="50" cy="50" r={radius} fill="none" stroke="#F6EEFF" strokeWidth="8" />
+            <circle cx="50" cy="50" r={radius} fill="none" stroke="#F2F2F3" strokeWidth="8" />
             {hasData && (
            <circle
   cx="50"

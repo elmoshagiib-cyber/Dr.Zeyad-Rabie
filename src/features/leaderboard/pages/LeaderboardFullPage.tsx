@@ -57,19 +57,19 @@ export function LeaderboardFullPage() {
   }, [entries, gradeFilter, badgeFilter, search]);
 
   return (
-    <div className="min-h-screen bg-white dark:bg-[#09090B]" dir="rtl">
+    <div className="min-h-screen bg-white dark:bg-[#09090B] max-md:dark:bg-black" dir="rtl">
       <Navbar />
 
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 lg:pt-32 pb-16 sm:pb-20 lg:pb-24">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-[84px] md:pt-28 lg:pt-32 pb-16 sm:pb-20 lg:pb-24">
         <button
           onClick={() => navigate(-1)}
-          className="flex items-center gap-2 rounded-full bg-[#5800a9] hover:bg-[#4a0089] dark:bg-[#b600d7] dark:hover:bg-[#9a00b5] text-white font-bold text-sm sm:text-base px-5 py-2.5 shadow-lg transition-all duration-300 mb-8"
+          className="max-md:hidden flex items-center gap-2 rounded-full bg-[#5800a9] hover:bg-[#4a0089] dark:bg-[#b600d7] dark:hover:bg-[#9a00b5] text-white font-bold text-sm sm:text-base px-5 py-2.5 shadow-lg transition-all duration-300 mb-8"
         >
           <span>العودة</span>
           <ChevronRight size={18} />
         </button>
 
-        <div className="text-center mb-8 sm:mb-10">
+        <div className="max-md:hidden text-center mb-8 sm:mb-10">
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#5800a9] dark:text-white">
             لوحة الشرف
           </h1>
@@ -101,7 +101,7 @@ export function LeaderboardFullPage() {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="ابحث بالاسم أو رقم الهاتف أو المدرسة..."
+              placeholder="ابحث بالاسم أو المدرسة..."
               className="w-full rounded-xl border border-gray-200 dark:border-[#262626] bg-gray-50 dark:bg-[#0b0b0b] text-slate-700 dark:text-gray-200 placeholder-gray-400 pr-10 pl-4 py-2.5 text-sm outline-none focus:border-[#5800a9] dark:focus:border-[#b600d7] transition-colors"
             />
           </div>

@@ -23,6 +23,8 @@ avatar_url?: string;
 
   grade?: string;
   gradeLabel?: string;
+  /** نوع الطالب: سنتر (بيسجّل حضور بالـ QR) ولا أونلاين */
+  studyType?: "center" | "online";
   code?: string;
   governorate?: string;
   phone?: string;
@@ -96,7 +98,7 @@ useEffect(() => {
 
 const { data: student } = await supabase
   .from("students")
-  .select("session_token, is_blocked, grade")
+  .select("session_token, is_blocked, grade, type")
   .eq("auth_id", session.user.id)
   .single();
 
@@ -148,10 +150,13 @@ if (
       }
       parsedUser = { ...parsedUser, role: realRole };
 
-      const freshUser =
-        student && student.grade && student.grade !== parsedUser.grade
-          ? { ...parsedUser, grade: student.grade }
-          : parsedUser;
+      const freshUser: AppUser = student
+        ? {
+            ...parsedUser,
+            ...(student.grade ? { grade: student.grade } : {}),
+            studyType: student.type === "center" ? "center" : "online",
+          }
+        : parsedUser;
 
       localStorage.setItem("user", JSON.stringify(freshUser));
       setUser(freshUser);
@@ -172,7 +177,7 @@ const interval = setInterval(async () => {
 
   const { data: student } = await supabase
     .from("students")
-    .select("session_token, is_blocked, grade")
+    .select("session_token, is_blocked, grade, type")
     .eq("auth_id", session.user.id)
     .single();
 
@@ -193,6 +198,10 @@ if (student.session_token !== savedToken) {
 
   if (student.grade) {
     updateUser({ grade: student.grade });
+  }
+  const st = student.type === "center" ? "center" : "online";
+  if (JSON.parse(localStorage.getItem("user") || "{}").studyType !== st) {
+    updateUser({ studyType: st });
   }
 }, 3000);
 

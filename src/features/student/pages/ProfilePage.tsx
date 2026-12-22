@@ -1,6 +1,12 @@
 import { useState, useRef, useEffect } from "react";
-import { Camera, Edit2, CheckCircle, Star, Trophy, BookOpen, Award, Shield, Lock, Eye, EyeOff, Loader2, ChevronDown, Receipt, Copy, Image as ImageIcon } from "lucide-react";
+import { Camera, Edit2, CheckCircle, Star, Trophy, BookOpen, Award, Shield, Lock, Eye, EyeOff, Loader2, ChevronDown, Receipt, Copy, Image as ImageIcon , UserRound, Phone, PhoneCall, MapPin, Hash, X} from "lucide-react";
 import StudentLayout from "@/features/student/layout/StudentLayout";
+import QRCode from "react-qr-code";
+import { PiGraduationCapFill, PiBuildingsFill, PiGlobeHemisphereEastFill, PiHashBold } from "react-icons/pi";
+import { StudentIdCard } from "@/features/student/components/StudentIdCard";
+import { KTitle } from "@/components/ui/KTitle";
+import { MSummary } from "@/components/mobile/MKit";
+import { StudentOverview } from "@/features/student/components/StudentOverview";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -251,6 +257,11 @@ export function ProfilePage() {
 
   const [avatarUrl, setAvatarUrl] = useState(displayUser.avatar_url || "");
   const [studentType, setStudentType] = useState<string>("");
+  const [studentInfo, setStudentInfo] = useState<{ phone?: string; parent_phone?: string; governorate?: string } | null>(null);
+  const [showAllPayments, setShowAllPayments] = useState(false);
+  // الموبايل: تبويبات صفحة الحساب
+  const [mTab, setMTab] = useState<"stats" | "subs" | "account">("stats");
+  const mt = (t: "stats" | "subs" | "account") => (mTab === t ? "" : "max-md:hidden");
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
 
   const [leaderboardStats, setLeaderboardStats] = useState<LeaderboardStats | null>(null);
@@ -362,13 +373,14 @@ const [subscriptionPayments, setSubscriptionPayments] = useState<StudentSubscrip
 
       const { data: studentRow } = await supabase
         .from("students")
-        .select("id, type")
+        .select("id, type, phone, parent_phone, governorate")
         .eq("auth_id", user.id)
         .single();
 
       if (studentRow?.type) {
         setStudentType(studentRow.type);
       }
+      if (studentRow) setStudentInfo(studentRow as any);
 
       if (!studentRow) {
         setLoadingPayments(false);
@@ -615,7 +627,7 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
 
   return (
     <StudentLayout>
-      <div className="max-w-5xl mx-auto p-4 sm:p-6 lg:p-8 space-y-5 sm:space-y-6 lg:space-y-8">
+      <div className="max-w-5xl mx-auto px-3 pb-4 pt-0 sm:p-6 lg:p-8 space-y-5 sm:space-y-6 lg:space-y-8 max-md:flex max-md:flex-col">
         <input
           ref={fileInputRef}
           type="file"
@@ -637,14 +649,14 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
         >
           <div className="relative z-10 text-right">
             <h1 className="text-lg xs:text-xl sm:text-2xl md:text-3xl font-black text-white mb-1 sm:mb-1.5">
-              الملف الشخصي
+              <span className="max-md:hidden">الملف الشخصي</span><span className="pb-k md:hidden">الملف الشخصـــي</span>
             </h1>
             <p className="text-white/80 text-[11px] xs:text-xs sm:text-sm">
               بياناتك واشتراكاتك وإعدادات حسابك
             </p>
           </div>
 
-          <div
+          <div data-sym="Pr" data-num="59"
             className="
               page-band-icon relative z-10 flex-shrink-0
               w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11
@@ -658,6 +670,95 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
         </div>
 
 
+        {/* ═══ الموبايل: هيدر الحساب (غلاف + صورة + الاسم + تبويبات) ═══ */}
+        <div className="pf md:hidden max-md:order-0" style={{ marginInline: "calc(50% - 50vw)" }}>
+          <div className="relative flex flex-col items-center px-3 pt-5 text-center">
+            <div className="relative">
+              <span className="pf-avatar block h-[112px] w-[112px] overflow-hidden rounded-full">
+                {avatarUrl || displayUser.avatar_url ? (
+                  <img src={avatarUrl || displayUser.avatar_url} alt="" className="h-full w-full object-cover" />
+                ) : (
+                  <span className="flex h-full w-full items-center justify-center bg-[#5800a9] text-[34px] font-black text-white">
+                    {(editName || displayUser.name || "").trim().split(/\s+/).slice(0, 2).map((w: string) => w[0]).join("")}
+                  </span>
+                )}
+              </span>
+              <button
+                onClick={() => fileInputRef.current?.click()}
+                disabled={uploadingAvatar}
+                aria-label="غيّر الصورة"
+                className="pf-cam absolute bottom-1 left-1 flex h-9 w-9 items-center justify-center rounded-full disabled:opacity-60"
+              >
+                {uploadingAvatar ? <Loader2 size={16} className="animate-spin" /> : <Camera size={16} />}
+              </button>
+            </div>
+            <h2 className="pf-name mt-3 text-[21px] font-black leading-tight">{editName || displayUser.name}</h2>
+            <div className="pf-meta mt-2.5 flex flex-wrap items-center justify-center gap-1.5 text-[12px] font-black">
+              <span className="pf-chip flex items-center gap-1.5 rounded-full px-2.5 py-1"><PiGraduationCapFill size={15} className="pf-chip-i" /> {(displayUser.grade || displayUser.gradeLabel || "").replace("الصف ", "")}</span>
+              <span className="pf-chip flex items-center gap-1.5 rounded-full px-2.5 py-1">
+                {studentType === "center" ? <PiBuildingsFill size={15} className="pf-chip-y" /> : <PiGlobeHemisphereEastFill size={15} className="pf-chip-y" />}
+                {studentType === "center" ? "طالب سنتر" : "طالب أونلاين"}
+              </span>
+              {displayUser.code && <span className="pf-chip flex items-center gap-1 rounded-full px-2.5 py-1" dir="ltr"><PiHashBold size={13} className="pf-chip-i" />{displayUser.code}</span>}
+            </div>
+            <p className="pf-bio mt-2 max-w-[300px] text-[12.5px] font-bold leading-relaxed">بيذاكر كيمياء مع مستر زياد ربيع على منصة الكيميائي ✦</p>
+
+            {/* تبويبات */}
+            <div className="pf-seg mt-5 grid w-full grid-cols-3 rounded-full p-1">
+              {([["stats", "إحصائياتي"], ["subs", "اشتراكاتي"], ["account", "بياناتي"]] as const).map(([k, l]) => (
+                <button key={k} onClick={() => setMTab(k)} className={`h-10 rounded-full text-[13px] font-black transition-colors ${mTab === k ? "pf-seg-on" : "pf-seg-off"}`}>
+                  {l}
+                </button>
+              ))}
+            </div>
+          </div>
+          <style>{`
+            .pf-cover { background: #5800a9; }
+            html.dark .pf-cover { background: #1C0B36; }
+            .pf-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px); background-size: 22px 22px; }
+            .pf-ring { position: absolute; width: 220px; height: 220px; left: -60px; top: -90px; border-radius: 50%; border: 26px solid rgba(255,255,255,.07); }
+            .pf-avatar { box-shadow: 0 0 0 5px #FFFFFF, 0 0 0 7px #5800a9; }
+            html.dark .pf-avatar { box-shadow: 0 0 0 5px #000000, 0 0 0 7px #EACD2C; }
+            .pf-cam { background: #EACD2C; color: #2A0A50; box-shadow: 0 0 0 3px #FFFFFF; }
+            html.dark .pf-cam { box-shadow: 0 0 0 3px #000000; }
+            .pf-name { color: #14101F; } html.dark .pf-name { color: #FFFFFF; }
+            .pf-meta { color: #3F3A4D; } html.dark .pf-meta { color: #E4E4EA; }
+            .pf-chip { background: #F2F2F3; } html.dark .pf-chip { background: #18181C; box-shadow: inset 0 0 0 1px #26262C; }
+            .pf-chip-i { color: #5800a9; } html.dark .pf-chip-i { color: #C79BFF; }
+            .pf-chip-y { color: #B8960F; } html.dark .pf-chip-y { color: #EACD2C; }
+            .pf-bio { color: #74747C; } html.dark .pf-bio { color: #8E8E98; }
+            .pf-seg { background: #F2F2F3; } html.dark .pf-seg { background: #141417; box-shadow: inset 0 0 0 1px #232327; }
+            .pf-seg-on { background: #5800a9; color: #FFFFFF; } html.dark .pf-seg-on { background: #2E2E34; color: #FFFFFF; box-shadow: inset 0 0 0 1px #3A3A42; }
+            .pf-seg-off { color: #5800a9; } html.dark .pf-seg-off { color: #9A9AA4; }
+            @media (max-width: 767px) {
+              .pf-sec { background: #F6F6F7 !important; border: 0 !important; box-shadow: none !important; border-radius: 22px !important; }
+              html.dark .pf-sec { background: #111114 !important; box-shadow: inset 0 0 0 1px #1F1F24 !important; }
+              .pf-sec > div { padding: 16px !important; }
+              .pf-sec h2 { font-size: 16px !important; color: #14101F !important; }
+              html.dark .pf-sec h2 { color: #FFFFFF !important; }
+              html.dark .pf-sec h2 ~ p { color: #8E8E98; } html.dark .pf-sec svg.lucide { color: #EACD2C; }
+              .pf-info { gap: 0 !important; border-radius: 16px; overflow: hidden; background: #FFFFFF; box-shadow: inset 0 0 0 1px #EAEAEC; }
+              html.dark .pf-info { background: #18181C; box-shadow: inset 0 0 0 1px #24242A; }
+              .pf-info-row { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+                background: transparent !important; border: 0 !important; border-radius: 0 !important; padding: 13px 14px !important; }
+              .pf-info-row + .pf-info-row { box-shadow: inset 0 1px 0 #F2F2F3; }
+              html.dark .pf-info-row + .pf-info-row { box-shadow: inset 0 1px 0 #24242A; }
+              .pf-tk { background: #FFFFFF; box-shadow: inset 0 0 0 1px #EAEAEC; }
+              html.dark .pf-tk { background: #18181C; box-shadow: inset 0 0 0 1px #24242A; }
+              .pf-tk-cut { border-right: 2px dashed #EAEAEC; } html.dark .pf-tk-cut { border-right-color: #2A2A30; }
+              .pf-tk-hole { background: #F6F6F7; } html.dark .pf-tk-hole { background: #111114; }
+              .pf-tk-t { color: #14101F; } html.dark .pf-tk-t { color: #FFFFFF; }
+              .pf-tk-m { color: #74747C; } html.dark .pf-tk-m { color: #9A9AA4; }
+              .pf-tk-a { color: #5800a9; } html.dark .pf-tk-a { color: #EACD2C; }
+              .pf-tile { background: #F6F6F7; box-shadow: inset 0 0 0 1px #EAEAEC; } html.dark .pf-tile { background: #141417; box-shadow: inset 0 0 0 1px #222227; }
+              .pf-tile-i { color: #5800a9; background: #FFFFFF; } html.dark .pf-tile-i { color: #EACD2C; background: #1F1F24; }
+              .pf-info-row > p:first-child { margin: 0 !important; font-size: 12.5px !important; }
+              .pf-info-row > p:last-child { font-size: 13.5px !important; color: #14101F !important; text-align: left; }
+              html.dark .pf-info-row > p:last-child { color: #FFFFFF !important; }
+            }
+          `}</style>
+        </div>
+
         {/* Success Message */}
         {saved && (
           <div className="bg-emerald-50 dark:bg-emerald-950/30 border-2 border-emerald-200 dark:border-emerald-900 rounded-xl sm:rounded-2xl p-3.5 sm:p-4 lg:p-5 flex items-center gap-2.5 sm:gap-3">
@@ -670,24 +771,35 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
           </div>
         )}
 
+        {/* إحصائيات الطالب (موبايل) — اتنقلت هنا من الرئيسية */}
+        <div className={`md:hidden max-md:order-3 ${mt("stats")}`}><StudentOverview part="rings" /></div>
+
         {!loadingStats && leaderboardStats && (
-          <Card className="bg-white dark:bg-[#111111] border border-gray-100 dark:border-[#2A2A2A] rounded-2xl sm:rounded-3xl shadow-sm">
+          <Card className={`pf-sec max-md:order-4 ${mt("stats")} bg-white dark:bg-[#111111] border border-gray-100 dark:border-[#2A2A2A] rounded-2xl sm:rounded-3xl shadow-sm`}>
             <CardContent className="p-4 sm:p-6 lg:p-8">
               <div className="flex items-center gap-2.5 sm:gap-3 mb-4 sm:mb-5">
                 <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-[#F6EEFF] dark:bg-[#2B103D] flex items-center justify-center shrink-0">
                   <Trophy size={18} className="text-[#5800a9] dark:text-[#b600d7] sm:w-5 sm:h-5" />
                 </div>
                 <div className="min-w-0">
-                  <h2 className="text-lg sm:text-xl lg:text-2xl font-black text-[#5800a9] dark:text-white">
-                    نقاطك ولوحة الشرف
-                  </h2>
+                  <h2 className="text-lg sm:text-xl lg:text-2xl font-black text-[#5800a9] dark:text-white"><KTitle text="نقاطك ولوحة الشرف" /></h2>
                   <p className="text-[11px] sm:text-xs lg:text-sm text-gray-400 dark:text-gray-500">
                     ترتيبك الحالي وتقدمك نحو الشارة الجاية
                   </p>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 mb-4 sm:mb-5">
+              <div className="md:hidden">
+                <MSummary
+                  stats={[
+                    { label: "نقاطك", value: Math.round(leaderboardStats.points) },
+                    { label: "ترتيبك في الصف", value: leaderboardStats.rank_in_grade ? `#${leaderboardStats.rank_in_grade}` : "—" },
+                    { label: "شارتك", value: <span className="text-[17px]">{badgeLabelAr[leaderboardStats.badge]}</span> },
+                  ]}
+                />
+                <p className="mt-2.5 px-1 text-[13px] font-bold text-gray-600 dark:text-gray-300">{getBadgeProgress(leaderboardStats).message}</p>
+              </div>
+              <div className="max-md:hidden grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 mb-4 sm:mb-5">
                 <div className="bg-gray-50 dark:bg-[#1A1A1A] border border-gray-100 dark:border-[#2A2A2A] rounded-xl sm:rounded-2xl p-3.5 sm:p-4 text-center">
                   <p className="text-[10px] sm:text-[11px] text-gray-400 font-bold mb-1">نقاطك</p>
                   <p className="font-black text-[#5800a9] dark:text-white text-lg sm:text-xl">{leaderboardStats.points}</p>
@@ -705,7 +817,7 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
               </div>
 
               <div
-                className="rounded-xl sm:rounded-2xl px-4 sm:px-5 py-3 sm:py-3.5 text-center font-black text-xs sm:text-sm"
+                className="max-md:hidden rounded-xl sm:rounded-2xl px-4 sm:px-5 py-3 sm:py-3.5 text-center font-black text-xs sm:text-sm"
                 style={{
                   backgroundColor: `${getBadgeProgress(leaderboardStats).color}1A`,
                   color: getBadgeProgress(leaderboardStats).color,
@@ -727,101 +839,27 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
           />
         )}
 
-        <div className="grid lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-8">
+        <div className="grid lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-8 max-md:order-1">
           {/* العمود الجانبي: كارت الـ ID */}
-          <div className="lg:col-span-1">
+          <div className="lg:col-span-1 max-md:hidden">
             <div className="flex flex-col items-center lg:sticky lg:top-24">
-              <div
-                onClick={() => setIdFlipped((f) => !f)}
-                className="relative w-full max-w-[280px] mx-auto aspect-[3/4] cursor-pointer select-none"
-                style={{ perspective: "1400px" }}
-              >
-                <div
-                  className="relative w-full h-full transition-transform duration-700 ease-out"
-                  style={{
-                    transformStyle: "preserve-3d",
-                    transform: idFlipped ? "rotateY(180deg)" : "rotateY(0deg)",
-                  }}
-                >
-                  {/* الوش الأمامي */}
-                  <div
-                    className="absolute inset-0 w-full h-full rounded-3xl bg-white dark:bg-[#111111] border border-gray-100 dark:border-[#2A2A2A] shadow-lg px-5 py-7 flex flex-col items-center text-center"
-                    style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }}
-                  >
-                    <div className="relative mb-4">
-                      <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden border-4 border-[#F6EEFF] dark:border-[#2B103D] shadow-md bg-gray-50 dark:bg-[#1A1A1A]">
-                        {avatarUrl ? (
-                          <img
-                            src={avatarUrl}
-                            alt={displayUser.name}
-                            className="w-full h-full object-cover rounded-full"
-                          />
-                        ) : (
-                          <Avatar
-                            name={displayUser.name}
-                            src={avatarUrl || displayUser.avatar_url}
-                            size="xl"
-                            className="w-full h-full rounded-full"
-                          />
-                        )}
-                      </div>
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          fileInputRef.current?.click();
-                        }}
-                        disabled={uploadingAvatar}
-                        className="absolute -bottom-1 -left-1 w-8 h-8 sm:w-9 sm:h-9 bg-white dark:bg-[#1A1A1A] border border-gray-200 dark:border-[#2A2A2A] rounded-full flex items-center justify-center shadow-lg hover:scale-105 transition-all duration-300 disabled:opacity-50"
-                      >
-                        {uploadingAvatar ? (
-                          <div className="w-4 h-4 border-2 border-[#5800a9] dark:border-[#b600d7] border-t-transparent rounded-full animate-spin" />
-                        ) : (
-                          <Camera size={15} className="text-[#5800a9] dark:text-[#b600d7]" />
-                        )}
-                      </button>
-                    </div>
-
-                    <h1 className="text-base sm:text-lg font-black text-[#5800a9] dark:text-white mb-1 px-1 break-words leading-snug">
-                      {editName}
-                    </h1>
-
-                    <p className="text-[11px] sm:text-xs text-gray-400 dark:text-gray-500 font-bold mb-3">
-                      {displayUser.gradeLabel || "الصف الثالث الثانوي"}
-                    </p>
-
-                    <span className="px-3 py-1.5 rounded-full bg-[#F6EEFF] dark:bg-[#2B103D] text-[#5800a9] dark:text-[#b600d7] text-[11px] sm:text-xs font-black">
-                      {studentType === "center" ? "طالب سنتر" : "طالب أونلاين"}
-                    </span>
-
-                    <p className="mt-auto pt-4 text-[10px] sm:text-[11px] text-gray-300 dark:text-gray-600 font-bold">
-                      اضغط للتقليب
-                    </p>
-                  </div>
-
-                  {/* الوش الخلفي */}
-                  <div
-                    className="absolute inset-0 w-full h-full rounded-3xl bg-white dark:bg-[#111111] border border-gray-100 dark:border-[#2A2A2A] shadow-lg flex flex-col items-center justify-center gap-3"
-                    style={{
-                      backfaceVisibility: "hidden",
-                      WebkitBackfaceVisibility: "hidden",
-                      transform: "rotateY(180deg)",
-                    }}
-                  >
-                    <img
-                      src={isDark ? "/images/logo-dark.png" : "/images/logo-light.png"}
-                      alt="لوجو منصة مستر زياد ربيع"
-                      className="w-24 h-24 sm:w-28 sm:h-28 object-contain"
-                    />
-                    <p className="text-[#5800a9] dark:text-white font-black text-sm sm:text-base">
-                      منصة مستر زياد ربيع
-                    </p>
-                  </div>
-                </div>
-              </div>
+              <StudentIdCard
+                name={editName || displayUser.name}
+                grade={displayUser.grade || displayUser.gradeLabel}
+                studentId={displayUser.studentId}
+                code={displayUser.code}
+                type={studentType}
+                avatarUrl={avatarUrl || displayUser.avatar_url}
+                phone={studentInfo?.phone || displayUser.phone}
+                parentPhone={studentInfo?.parent_phone}
+                governorate={studentInfo?.governorate || displayUser.governorate}
+                uploading={uploadingAvatar}
+                onChangePhoto={() => fileInputRef.current?.click()}
+              />
 
               <button
                 onClick={toggleDetails}
-                className="mt-5 w-full max-w-[280px] mx-auto flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl sm:rounded-2xl bg-[#F6EEFF] dark:bg-[#2B103D] text-[#5800a9] dark:text-[#b600d7] font-black text-xs sm:text-sm hover:bg-[#EAD8FF] dark:hover:bg-[#3A1652] transition-all duration-300"
+                className="max-md:hidden mt-4 w-full max-w-[380px] mx-auto flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl sm:rounded-2xl bg-[#F6EEFF] dark:bg-[#2B103D] text-[#5800a9] dark:text-[#b600d7] font-black text-xs sm:text-sm hover:bg-[#EAD8FF] dark:hover:bg-[#3A1652] transition-all duration-300"
               >
                 {showDetails ? "إخفاء باقي البيانات" : "عرض باقي البيانات"}
                 <ChevronDown
@@ -835,16 +873,14 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
           {/* العمود الرئيسي: الاشتراكات + البيانات + كلمة المرور */}
           <div className="lg:col-span-2 space-y-5 sm:space-y-6">
             {/* Subscription Invoices */}
-            <Card className="bg-white dark:bg-[#111111] border border-gray-100 dark:border-[#2A2A2A] rounded-2xl sm:rounded-3xl shadow-sm">
+            <Card className={`pf-sec ${mt("subs")} bg-white dark:bg-[#111111] border border-gray-100 dark:border-[#2A2A2A] rounded-2xl sm:rounded-3xl shadow-sm`}>
               <CardContent className="p-4 sm:p-6 lg:p-8">
                 <div className="flex items-center gap-2.5 sm:gap-3 mb-4 sm:mb-6">
                   <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-[#F6EEFF] dark:bg-[#2B103D] flex items-center justify-center shrink-0">
                     <Receipt size={18} className="text-[#5800a9] dark:text-[#b600d7] sm:w-5 sm:h-5" />
                   </div>
                   <div className="min-w-0">
-                    <h2 className="text-lg sm:text-xl lg:text-2xl font-black text-[#5800a9] dark:text-white">
-                      سجل الاشتراكات والفواتير
-                    </h2>
+                    <h2 className="text-[16px] sm:text-xl lg:text-2xl font-black text-[#5800a9] dark:text-white"><KTitle text="الاشتراكات والفواتير" n={2} /></h2>
                     <p className="text-[11px] sm:text-xs lg:text-sm text-gray-400 dark:text-gray-500">
                       تاريخ اشتراكاتك ومدفوعاتك
                     </p>
@@ -863,93 +899,78 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
                     </p>
                   </div>
                 ) : (
-                  <div className="space-y-3 sm:space-y-4">
-{subscriptionPayments.map((p) => (
-                      <div
-                        key={p.id}
-                        onClick={() => { setSelectedInvoice(p); setShowInvoiceModal(true); }}
-                        className="bg-gray-50 dark:bg-[#1A1A1A] border border-gray-100 dark:border-[#2A2A2A] rounded-xl sm:rounded-2xl p-4 sm:p-5 hover:border-[#5800a9] dark:hover:border-[#b600d7] transition-all duration-300 cursor-pointer"
-                      >
-                        <div className="flex items-start justify-between gap-3 mb-3">                          <div className="min-w-0">
-                            <p className="font-black text-[#5800a9] dark:text-white text-sm sm:text-base truncate">
-                              {p.courseData?.title || "-"}
-                            </p>
-                            <p className="text-[11px] sm:text-xs text-gray-400 dark:text-gray-500 mt-0.5">
-                              فاتورة رقم {p.invoice_number}
-                            </p>
-                          </div>
-                          {paymentStatusBadge(p.payment_status)}
-                        </div>
-
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
-                          <div>
-                            <p className="text-[10px] sm:text-[11px] text-gray-400 font-bold mb-0.5">النوع</p>
-                            <p className="font-bold text-gray-800 dark:text-gray-200 text-xs sm:text-sm">
-                              {p.student_type === "online" ? "Online" : "Center"}
-                            </p>
-                          </div>
-                          <div>
-                            <p className="text-[10px] sm:text-[11px] text-gray-400 font-bold mb-0.5">المبلغ</p>
-                            <p className="font-bold text-gray-800 dark:text-gray-200 text-xs sm:text-sm">
-                              {p.amount} جنيه
-                            </p>
-                          </div>
-                          <div>
-                            <p className="text-[10px] sm:text-[11px] text-gray-400 font-bold mb-0.5">البداية</p>
-                            <p className="font-bold text-gray-800 dark:text-gray-200 text-xs sm:text-sm">
-                              {new Date(p.subscription_start_date).toLocaleDateString("ar-EG")}
-                            </p>
-                          </div>
-                          <div>
-                            <p className="text-[10px] sm:text-[11px] text-gray-400 font-bold mb-0.5">الانتهاء</p>
-                            <p className="font-bold text-gray-800 dark:text-gray-200 text-xs sm:text-sm">
-                              {new Date(p.subscription_end_date).toLocaleDateString("ar-EG")}
-                            </p>
-                          </div>
-                        </div>
-
-                        {p.subscription_code && p.payment_status === "verified" && (
-                          <div className="mt-3 pt-3 border-t border-gray-100 dark:border-[#2A2A2A] flex items-center justify-between">
-                            <span className="text-[11px] sm:text-xs text-gray-400 font-bold">كود الاشتراك</span>
-                            <span
-                              className="font-black text-[#5800a9] dark:text-[#b600d7] text-xs sm:text-sm tracking-widest"
-                              dir="ltr"
+                  <div>
+                    <ul className="space-y-2.5">
+                      {(showAllPayments ? subscriptionPayments : subscriptionPayments.slice(0, 3)).map((p) => {
+                        const st =
+                          p.payment_status === "verified" ? { t: "مدفوع", c: "#16A34A" }
+                          : p.payment_status === "rejected" ? { t: "مرفوض", c: "#DC2626" }
+                          : p.payment_status === "cancelled" ? { t: "ملغي", c: "#64748B" }
+                          : { t: "قيد المراجعة", c: "#D97706" };
+                        const end = p.subscription_end_date ? new Date(p.subscription_end_date) : null;
+                        const daysLeft = end ? Math.ceil((end.getTime() - Date.now()) / 86400000) : null;
+                        return (
+                          <li key={p.id}>
+                            <button
+                              onClick={() => { setSelectedInvoice(p); setShowInvoiceModal(true); }}
+                              className="pf-tk relative flex w-full overflow-hidden rounded-[18px] text-right active:scale-[.99] transition-transform"
                             >
-                              {p.subscription_code}
-                            </span>
-                          </div>
-                        )}
-
-                        <div className="mt-3 pt-3 border-t border-gray-100 dark:border-[#2A2A2A] flex items-center justify-center gap-1.5 text-[#5800a9] dark:text-[#b600d7]">
-                          <Receipt size={13} />
-                          <span className="text-[11px] sm:text-xs font-black">اضغط لعرض الفاتورة</span>
-                        </div>
-                      </div>
-                    ))}
+                              <span className="pf-tk-bar w-[5px] shrink-0" style={{ background: st.c }} />
+                              <span className="min-w-0 flex-1 p-3.5">
+                                <span className="flex items-center gap-2">
+                                  <span className="pf-tk-t truncate text-[14.5px] font-black">{p.courseData?.title || "اشتراك"}</span>
+                                  <span className="shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-black" style={{ color: st.c, background: `color-mix(in srgb, ${st.c} 12%, transparent)` }}>{st.t}</span>
+                                </span>
+                                <span className="pf-tk-m mt-1 block truncate text-[11.5px] font-bold">
+                                  {new Date(p.created_at).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short", year: "numeric" })} · {p.student_type === "online" ? "أونلاين" : "سنتر"}
+                                  {p.payment_status === "verified" && daysLeft !== null && (daysLeft > 0 ? ` · فاضل ${daysLeft} يوم` : " · انتهى")}
+                                </span>
+                              </span>
+                              {/* خط التقطيع */}
+                              <span className="pf-tk-cut relative w-0 shrink-0">
+                                <span className="pf-tk-hole absolute -top-2 -right-2 h-4 w-4 rounded-full" />
+                                <span className="pf-tk-hole absolute -bottom-2 -right-2 h-4 w-4 rounded-full" />
+                              </span>
+                              <span className="flex w-[84px] shrink-0 flex-col items-center justify-center py-3">
+                                <span className="pf-tk-a text-[19px] font-black leading-none tabular-nums" dir="ltr">{p.amount}</span>
+                                <span className="pf-tk-m mt-1 text-[10.5px] font-bold">جنيه</span>
+                              </span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    {subscriptionPayments.length > 3 && (
+                      <button
+                        onClick={() => setShowAllPayments((v) => !v)}
+                        className="mt-2 flex h-10 w-full items-center justify-center gap-1 rounded-[14px] bg-[#F4EEFB] text-[12.5px] font-black text-[#5800a9] dark:bg-[#18181C] dark:text-[#EACD2C]"
+                      >
+                        {showAllPayments ? "أقل" : `كل الفواتير (${subscriptionPayments.length})`}
+                        <ChevronDown size={15} className={showAllPayments ? "rotate-180" : ""} />
+                      </button>
+                    )}
                   </div>
                 )}
               </CardContent>
             </Card>
 
             {/* Personal Info */}
-            {showDetails && (
-            <div ref={detailsRef}>
-            <Card className="bg-white dark:bg-[#111111] border border-gray-100 dark:border-[#2A2A2A] rounded-2xl sm:rounded-3xl shadow-sm animate-in fade-in slide-in-from-top-2 duration-300">
+            {(
+            <div ref={detailsRef} className={`${showDetails ? "" : "md:hidden"} ${mt("account")}`}>
+            <Card className="max-md:hidden pf-sec bg-white dark:bg-[#111111] border border-gray-100 dark:border-[#2A2A2A] rounded-2xl sm:rounded-3xl shadow-sm animate-in fade-in slide-in-from-top-2 duration-300">
               <CardContent className="p-4 sm:p-6 lg:p-8">
-                <h2 className="text-lg sm:text-xl lg:text-2xl font-black text-[#5800a9] dark:text-white mb-4 sm:mb-6">
-                  البيانات الشخصية
-                </h2>
-                <div className="grid sm:grid-cols-2 gap-3 sm:gap-4 lg:gap-5">
+                <h2 className="text-lg sm:text-xl lg:text-2xl font-black text-[#5800a9] dark:text-white mb-4 sm:mb-6"><KTitle text="البيانات الشخصية" /></h2>
+                <div className="pf-info grid sm:grid-cols-2 gap-3 sm:gap-4 lg:gap-5">
                   {[
                     { label: "الاسم بالكامل", value: editName },
-                    { label: "رقم الهاتف", value: displayUser.phone || "01012345678" },
-                    { label: "هاتف ولي الأمر", value: "01098765432" },
+                    { label: "رقم الهاتف", value: studentInfo?.phone || displayUser.phone || "—" },
+                    { label: "هاتف ولي الأمر", value: studentInfo?.parent_phone || "—" },
                     { label: "الصف الدراسي", value: displayUser.gradeLabel || "الصف الثالث الثانوي" },
-                    { label: "المحافظة", value: displayUser.governorate || "القاهرة" },
+                    { label: "المحافظة", value: studentInfo?.governorate || displayUser.governorate || "—" },
                   ].map((field, i) => (
                     <div
                       key={i}
-                      className="bg-gray-50 dark:bg-[#1A1A1A] border border-gray-100 dark:border-[#2A2A2A] rounded-xl sm:rounded-2xl p-3.5 sm:p-4 lg:p-5 hover:border-[#5800a9] dark:hover:border-[#b600d7] transition-all duration-300 min-w-0"
+                      className="pf-info-row bg-gray-50 dark:bg-[#1A1A1A] border border-gray-100 dark:border-[#2A2A2A] rounded-xl sm:rounded-2xl p-3.5 sm:p-4 lg:p-5 hover:border-[#5800a9] dark:hover:border-[#b600d7] transition-all duration-300 min-w-0"
                     >
                       <p className="text-[11px] sm:text-xs lg:text-sm text-gray-400 dark:text-gray-500 mb-1 sm:mb-1.5 font-bold">
                         {field.label}
@@ -965,8 +986,43 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
             </div>
             )}
 
+            {/* بياناتي (موبايل) — مربعات زي الإحصائيات */}
+            <div className={`md:hidden ${mt("account")}`}>
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  { k: "الاسم", v: editName || displayUser.name, I: UserRound, c: "#7C3AED", wide: true },
+                  { k: "رقم الموبايل", v: studentInfo?.phone || displayUser.phone || "—", I: Phone, c: "#0891B2", ltr: true },
+                  { k: "ولي الأمر", v: studentInfo?.parent_phone || "—", I: PhoneCall, c: "#EA580C", ltr: true },
+                  { k: "الصف", v: (displayUser.grade || displayUser.gradeLabel || "—").replace("الصف ", ""), I: BookOpen, c: "#5800a9" },
+                  { k: "المحافظة", v: studentInfo?.governorate || displayUser.governorate || "—", I: MapPin, c: "#16A34A" },
+                  { k: "نوع الاشتراك", v: studentType === "center" ? "سنتر" : "أونلاين", I: Shield, c: "#D97706" },
+                  { k: "كود الطالب", v: displayUser.code ? `#${displayUser.code}` : "—", I: Hash, c: "#DB2777", ltr: true },
+                ].map((x) => (
+                  <div key={x.k} className={`pf-tile rounded-[18px] p-3.5 ${x.wide ? "col-span-2" : ""}`} style={{ ["--c" as string]: x.c }}>
+                    <span className="pf-tile-i flex h-9 w-9 items-center justify-center rounded-[12px]"><x.I size={17} /></span>
+                    <p className="pf-tk-m mt-2.5 text-[11px] font-bold">{x.k}</p>
+                    <p className="pf-tk-t mt-0.5 truncate text-[14.5px] font-black" dir={x.ltr ? "ltr" : undefined} style={x.ltr ? { textAlign: "right" } : undefined}>{x.v}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* كود السنتر (موبايل) */}
+            {studentType === "center" && (
+              <div className={`md:hidden ${mt("account")} flex items-center gap-4 rounded-[22px] bg-[#5800a9] p-4 text-white dark:bg-[#1C0B36] dark:ring-1 dark:ring-[#B348FE]/25`}>
+                <div className="shrink-0 rounded-[14px] bg-white p-2">
+                  <QRCode value={JSON.stringify({ p: "zeyadrabie", id: displayUser.studentId ?? null, code: displayUser.code ?? null, type: "center" })} size={256} level="M" fgColor="#2A0A50" className="h-[84px] w-[84px]" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[15px] font-black">كود السنتر</p>
+                  <p className="mt-1 text-[12px] font-bold leading-relaxed text-white/75">اعرض الكود ده في السنتر عشان يتأكدوا إنك طالب سنتر مع مستر زياد ربيع.</p>
+                  {displayUser.code && <p className="mt-2 inline-block rounded-md bg-white/15 px-2 py-0.5 text-[12px] font-black tracking-wider" dir="ltr">#{displayUser.code}</p>}
+                </div>
+              </div>
+            )}
+
             {/* Change Password */}
-            <Card className="bg-white dark:bg-[#111111] border border-gray-100 dark:border-[#2A2A2A] rounded-2xl sm:rounded-3xl shadow-sm">
+            <Card className={`pf-sec ${mt("account")} bg-white dark:bg-[#111111] border border-gray-100 dark:border-[#2A2A2A] rounded-2xl sm:rounded-3xl shadow-sm`}>
               <CardContent className="p-4 sm:p-6 lg:p-8">
                 <button
                   type="button"
@@ -977,9 +1033,7 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
                     <Lock size={18} className="text-[#5800a9] dark:text-[#b600d7] sm:w-5 sm:h-5" />
                   </div>
                   <div className="min-w-0 flex-1 text-right">
-                    <h2 className="text-lg sm:text-xl lg:text-2xl font-black text-[#5800a9] dark:text-white">
-                      تغيير كلمة المرور
-                    </h2>
+                    <h2 className="text-lg sm:text-xl lg:text-2xl font-black text-[#5800a9] dark:text-white"><KTitle text="تغيير كلمة المرور" /></h2>
                     <p className="text-[11px] sm:text-xs lg:text-sm text-gray-400 dark:text-gray-500">
                       اختر كلمة مرور جديدة لحسابك
                     </p>
@@ -1096,201 +1150,146 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
 
           </div>
 
-        {showInvoiceModal && selectedInvoice && (
-          <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-            <div className="w-full max-w-[420px] max-h-[90vh] overflow-y-auto">
-              <div ref={invoiceCardRef} className="relative bg-white rounded-t-[28px] overflow-hidden">
-                <div className="pt-7 pb-1 px-6 text-center">
-                  <h2 className="text-gray-900 font-black text-xl">إيصال</h2>
-                  <p className="text-gray-400 text-xs font-bold mt-1.5" dir="ltr">
-                    معاملة {selectedInvoice.invoice_number}
-                  </p>
+        {showInvoiceModal && selectedInvoice && (() => {
+          const inv = selectedInvoice;
+          const st =
+            inv.payment_status === "verified"
+              ? { t: "تم الدفع", c: "#16A34A", bg: "#DCFCE7" }
+              : inv.payment_status === "rejected"
+              ? { t: "مرفوضة", c: "#DC2626", bg: "#FEE2E2" }
+              : inv.payment_status === "cancelled"
+              ? { t: "ملغية", c: "#64748B", bg: "#F1F5F9" }
+              : { t: "قيد المراجعة", c: "#D97706", bg: "#FEF3C7" };
+          const d = new Date(inv.created_at);
+          const close = () => { setShowInvoiceModal(false); setSelectedInvoice(null); };
+          return (
+            <div className="fixed inset-0 z-[130] flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center sm:p-4" onClick={close}>
+              <div dir="rtl" className="max-h-[94vh] w-full max-w-[420px] overflow-y-auto px-3 pb-3 pt-6 sm:p-0" onClick={(e) => e.stopPropagation()}>
+                {/* الإيصال (ده اللي بيتحمل كصورة) */}
+                <div ref={invoiceCardRef} className="inv relative overflow-hidden rounded-[28px] bg-white text-[#14101F]">
+                  {/* الهيدر */}
+                  <div className="inv-head relative overflow-hidden px-6 pb-7 pt-6 text-white">
+                    <span className="inv-grid" />
+                    <div className="relative flex items-center justify-between">
+                      <img src="/images/brand/alkemiaei-white.svg?v=2" alt="منصة الكيميائي" className="h-7 w-auto" />
+                      <span className="rounded-full px-3 py-1 text-[11.5px] font-black" style={{ color: st.c, background: st.bg }}>{st.t}</span>
+                    </div>
+                    <div className="relative mt-6 flex items-center gap-3">
+                      <span className="inv-ico flex h-12 w-12 items-center justify-center rounded-full" style={{ background: st.bg, color: st.c }}>
+                        {inv.payment_status === "verified" ? <CheckCircle size={26} strokeWidth={2.6} /> : inv.payment_status === "rejected" ? <X size={24} strokeWidth={2.8} /> : <Loader2 size={22} strokeWidth={2.6} />}
+                      </span>
+                      <div>
+                        <p className="text-[15px] font-black">{inv.payment_status === "verified" ? "تم الدفع بنجاح" : inv.payment_status === "rejected" ? "العملية اترفضت" : "بنراجع العملية"}</p>
+                        <p className="text-[11.5px] font-bold text-white/65">إيصال اشتراك كورس</p>
+                      </div>
+                    </div>
+                    <p className="relative mt-1 flex items-baseline gap-1.5" dir="ltr" style={{ justifyContent: "flex-end" }}>
+                      <span className="text-[15px] font-black text-white/80">ج.م</span>
+                      <span className="text-[44px] font-black leading-none tabular-nums">{inv.amount}</span>
+                    </p>
+                    <p className="relative mt-2 text-[12px] font-bold text-white/70">
+                      {d.toLocaleDateString("ar-EG-u-nu-latn", { weekday: "long", day: "numeric", month: "long", year: "numeric" })} · {d.toLocaleTimeString("ar-EG-u-nu-latn", { hour: "numeric", minute: "2-digit" })}
+                    </p>
+                  </div>
+
+                  {/* خط التقطيع */}
+                  <div className="relative h-6">
+                    <span className="absolute -right-3 top-0 h-6 w-6 rounded-full bg-[#1b1b1f]" />
+                    <span className="absolute -left-3 top-0 h-6 w-6 rounded-full bg-[#1b1b1f]" />
+                    <span className="absolute inset-x-5 top-1/2 border-t-2 border-dashed border-[#E7E1EF]" />
+                  </div>
+
+                  {/* التفاصيل */}
+                  <div className="px-6 pb-2">
+                    <p className="text-[11px] font-bold text-[#8A8A99]">الكورس</p>
+                    <p className="mt-0.5 text-[16px] font-black leading-snug">{inv.courseData?.title || "—"}</p>
+
+                    <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3.5">
+                      {[
+                        ["نوع الاشتراك", inv.student_type === "online" ? "أونلاين" : "سنتر"],
+                        ["طريقة الدفع", inv.payment_method === "vodafone_cash" ? "فودافون كاش" : "إنستاباي"],
+                        ["بداية الاشتراك", inv.subscription_start_date ? new Date(inv.subscription_start_date).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short", year: "numeric" }) : "—"],
+                        ["نهاية الاشتراك", inv.subscription_end_date ? new Date(inv.subscription_end_date).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short", year: "numeric" }) : "—"],
+                      ].map(([k, v]) => (
+                        <div key={k}>
+                          <p className="text-[11px] font-bold text-[#8A8A99]">{k}</p>
+                          <p className="mt-0.5 text-[13.5px] font-black">{v}</p>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="mt-5 space-y-2.5 rounded-[18px] bg-[#FAF8FC] px-4 py-3.5">
+                      <div className="flex items-center justify-between text-[13px] font-bold">
+                        <span className="text-[#8A8A99]">قيمة الاشتراك</span>
+                        <span className="tabular-nums" dir="ltr">{inv.amount} ج.م</span>
+                      </div>
+                      <div className="flex items-center justify-between text-[13px] font-bold">
+                        <span className="text-[#8A8A99]">رسوم الخدمة</span>
+                        <span className="tabular-nums" dir="ltr">0 ج.م</span>
+                      </div>
+                      <div className="border-t border-dashed border-[#E7E1EF] pt-2.5 flex items-center justify-between">
+                        <span className="text-[14px] font-black">الإجمالي</span>
+                        <span className="text-[17px] font-black text-[#5800a9] tabular-nums" dir="ltr">{inv.amount} ج.م</span>
+                      </div>
+                    </div>
+
+                    {inv.subscription_code && inv.payment_status === "verified" && (
+                      <div className="mt-4 rounded-[18px] border-2 border-dashed border-[#5800a9]/30 bg-[#F6EEFF] px-4 py-3.5 text-center">
+                        <p className="text-[11px] font-bold text-[#8A8A99]">كود الاشتراك</p>
+                        <p className="mt-1 text-[22px] font-black tracking-[4px] text-[#5800a9]" dir="ltr">{inv.subscription_code}</p>
+                      </div>
+                    )}
+
+                    <div className="mt-4 flex items-center justify-between gap-3">
+                      <span className="text-[11px] font-bold text-[#8A8A99]">رقم الفاتورة</span>
+                      <span className="break-all text-left text-[12.5px] font-black" dir="ltr">{inv.invoice_number}</span>
+                    </div>
+                  </div>
+
+                  {/* QR + شكر */}
+                  <div className="mx-6 mt-5 flex items-center gap-3 rounded-[18px] border border-dashed border-[#E7E1EF] p-3">
+                    <div className="shrink-0 rounded-[10px] bg-white p-1 ring-1 ring-[#EFEAF5]">
+                      <QRCode value={`ZR-INV:${inv.invoice_number}`} size={256} level="M" fgColor="#2A0A50" className="h-[64px] w-[64px]" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[12.5px] font-black">إيصال موثّق</p>
+                      <p className="mt-0.5 text-[11px] font-bold leading-relaxed text-[#8A8A99]">احتفظ بالإيصال ده — رقم الفاتورة والـ QR بيثبتوا عملية الدفع.</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-center gap-2 pb-6 pt-4">
+                    <img src="/images/brand/alkemiaei-purple.svg?v=2" alt="" className="h-5 w-auto opacity-80" />
+                    <span className="text-[10.5px] font-bold text-[#A1A1AA]">· شكرًا لثقتك</span>
+                  </div>
                 </div>
 
-                <div className="px-5 pb-6 pt-4 space-y-3">
-                  {/* الخدمة / مقدم الخدمة */}
-                  <div className="bg-gray-50 rounded-2xl px-5 py-4 space-y-3.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-gray-400 text-[11px] font-bold">الخدمة</span>
-                      <span className="text-gray-900 font-black text-sm">اشتراك كورس</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-gray-400 text-[11px] font-bold">مقدم الخدمة</span>
-                      <span className="text-gray-900 font-black text-sm">منصة مستر زياد ربيع</span>
-                    </div>
-                  </div>
-
-                  {/* التاريخ / الوقت */}
-                  <div className="bg-gray-50 rounded-2xl px-5 py-4 space-y-3.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-gray-400 text-[11px] font-bold">التاريخ</span>
-                      <span className="text-gray-900 font-black text-sm" dir="ltr">
-                        {new Date(selectedInvoice.created_at).toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" })}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-gray-400 text-[11px] font-bold">الوقت</span>
-                      <span className="text-gray-900 font-black text-sm" dir="ltr">
-                        {new Date(selectedInvoice.created_at).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* رقم الفاتورة */}
-                  <div className="bg-gray-50 rounded-2xl px-5 py-4">
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="text-gray-400 text-[11px] font-bold whitespace-nowrap">رقم الفاتورة</span>
-                      <span className="text-gray-900 font-black text-sm text-left break-all" dir="ltr">
-                        {selectedInvoice.invoice_number}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* الحالة / الكورس / نوع الاشتراك */}
-                  <div className="bg-gray-50 rounded-2xl px-5 py-4 space-y-3.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-gray-400 text-[11px] font-bold">الحالة</span>
-                      <span
-                        className={`font-black text-sm ${
-                          selectedInvoice.payment_status === "verified"
-                            ? "text-emerald-600"
-                            : selectedInvoice.payment_status === "rejected"
-                            ? "text-red-600"
-                            : "text-amber-600"
-                        }`}
-                      >
-                        {selectedInvoice.payment_status === "verified"
-                          ? "عملية ناجحة"
-                          : selectedInvoice.payment_status === "rejected"
-                          ? "عملية مرفوضة"
-                          : "قيد المراجعة"}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="text-gray-400 text-[11px] font-bold whitespace-nowrap">الكورس</span>
-                      <span className="text-gray-900 font-black text-sm text-left">
-                        {selectedInvoice.courseData?.title || "-"}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-gray-400 text-[11px] font-bold">نوع الاشتراك</span>
-                      <span className="text-gray-900 font-black text-sm">
-                        {selectedInvoice.student_type === "online" ? "Online" : "Center"}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* المبلغ / طريقة الدفع / رسوم الخدمة */}
-                  <div className="bg-gray-50 rounded-2xl px-5 py-4 space-y-3.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-gray-400 text-[11px] font-bold">المبلغ</span>
-                      <span className="text-gray-900 font-black text-sm" dir="ltr">
-                        {selectedInvoice.amount} ج.م.
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-gray-400 text-[11px] font-bold">طريقة الدفع</span>
-                      <span className="text-gray-900 font-black text-sm">
-                        {selectedInvoice.payment_method === "vodafone_cash" ? "Vodafone Cash" : "InstaPay"}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-gray-400 text-[11px] font-bold">رسوم الخدمة</span>
-                      <span className="text-gray-900 font-black text-sm" dir="ltr">0 ج.م.</span>
-                    </div>
-                  </div>
-
-                  {/* المبلغ الإجمالي */}
-                  <div className="bg-gray-50 rounded-2xl px-5 py-4 flex items-center justify-between">
-                    <span className="text-gray-900 font-black text-sm">المبلغ الإجمالي</span>
-                    <span className="text-gray-900 font-black text-base" dir="ltr">
-                      {selectedInvoice.amount} ج.م.
-                    </span>
-                  </div>
-
-                  {/* تواريخ الاشتراك */}
-                  <div className="bg-gray-50 rounded-2xl px-5 py-4 space-y-3.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-gray-400 text-[11px] font-bold">تاريخ الاشتراك</span>
-                      <span className="text-gray-900 font-black text-sm" dir="ltr">
-                        {new Date(selectedInvoice.subscription_start_date).toLocaleDateString("ar-EG")}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-gray-400 text-[11px] font-bold">تاريخ الانتهاء</span>
-                      <span className="text-gray-900 font-black text-sm" dir="ltr">
-                        {new Date(selectedInvoice.subscription_end_date).toLocaleDateString("ar-EG")}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* كود الاشتراك */}
-                  {selectedInvoice.subscription_code && selectedInvoice.payment_status === "verified" && (
-                    <div className="rounded-2xl border-2 border-dashed border-[#B348FE]/40 bg-[#FAF5FF] px-5 py-4 text-center">
-                      <p className="text-[11px] font-bold text-gray-400 mb-1.5">كود الاشتراك</p>
-                      <p className="text-2xl font-black text-[#B348FE] tracking-[4px]" dir="ltr">
-                        {selectedInvoice.subscription_code}
-                      </p>
-                    </div>
-                  )}
-                </div>
-
-                <div className="px-6 pb-6 flex items-center justify-center gap-[2px] h-8">
-                  {Array.from({ length: 40 }).map((_, i) => (
-                    <div
-                      key={i}
-                      className="bg-gray-800"
-                      style={{ width: i % 3 === 0 ? "2px" : "1px", height: i % 5 === 0 ? "100%" : "70%" }}
-                    />
-                  ))}
-                </div>
-
-                <p className="pb-6 text-center text-[10px] text-gray-300 font-bold">شكراً لثقتكم بمنصة مستر زياد ربيع</p>
-              </div>
-
-              <div className="bg-white dark:bg-[#111111] rounded-b-[28px] border-t border-gray-100 dark:border-[#2A2A2A] p-5 space-y-3 shadow-2xl">
-                <div className="grid grid-cols-2 gap-2">
+                {/* الأزرار */}
+                <div className="mt-3 grid grid-cols-[1fr_auto_auto] gap-2">
                   <button
-                    onClick={() => copyToClipboard(selectedInvoice.invoice_number, "invoice")}
-                    className="flex flex-col items-center gap-1 py-2.5 rounded-xl border border-gray-200 dark:border-[#2A2A2A] hover:bg-gray-50 dark:hover:bg-[#1A1A1A] transition-colors"
+                    onClick={downloadInvoiceAsImage}
+                    disabled={downloadingImage}
+                    className="flex h-12 items-center justify-center gap-2 rounded-[16px] bg-[#5800a9] text-[14px] font-black text-white disabled:opacity-70"
                   >
-                    <Copy size={16} className="text-[#5800a9] dark:text-[#b600d7]" />
-                    <span className="text-[11px] font-bold text-gray-600 dark:text-gray-300">
-                      {copiedField === "invoice" ? "تم النسخ ✓" : "نسخ الفاتورة"}
-                    </span>
+                    <ImageIcon size={17} /> {downloadingImage ? "بنجهّز الصورة…" : "حمّل الإيصال"}
                   </button>
                   <button
-                    onClick={() => selectedInvoice.subscription_code && copyToClipboard(selectedInvoice.subscription_code, "code")}
-                    disabled={!selectedInvoice.subscription_code}
-                    className="flex flex-col items-center gap-1 py-2.5 rounded-xl border border-gray-200 dark:border-[#2A2A2A] hover:bg-gray-50 dark:hover:bg-[#1A1A1A] transition-colors disabled:opacity-40"
+                    onClick={() => copyToClipboard(inv.subscription_code || inv.invoice_number, inv.subscription_code ? "code" : "invoice")}
+                    className="flex h-12 items-center gap-1.5 rounded-[16px] bg-white/10 px-4 text-[13px] font-black text-white"
                   >
-                    <Copy size={16} className="text-[#5800a9] dark:text-[#b600d7]" />
-                    <span className="text-[11px] font-bold text-gray-600 dark:text-gray-300">
-                      {copiedField === "code" ? "تم النسخ ✓" : "نسخ الكود"}
-                    </span>
+                    <Copy size={15} /> {copiedField ? "اتنسخ ✓" : inv.subscription_code ? "انسخ الكود" : "انسخ الرقم"}
                   </button>
+                  <button onClick={close} className="flex h-12 items-center rounded-[16px] bg-white/10 px-4 text-[13px] font-black text-white">قفل</button>
                 </div>
-
-                <Button
-                  onClick={downloadInvoiceAsImage}
-                  disabled={downloadingImage}
-                  className="w-full bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl h-11 font-bold flex items-center justify-center gap-2 disabled:opacity-70"
-                >
-                  <ImageIcon size={16} />
-                  {downloadingImage ? "جاري إنشاء الصورة..." : "تحميل الفاتورة كصورة"}
-                </Button>
-
-                <Button
-                  variant="outline"
-                  onClick={() => { setShowInvoiceModal(false); setSelectedInvoice(null); }}
-                  className="w-full rounded-xl h-11 font-bold"
-                >
-                  إغلاق
-                </Button>
               </div>
+              <style>{`
+                .inv-head { background: #5800a9; }
+                .inv-ico { box-shadow: 0 0 0 5px rgba(255,255,255,.12); }
+                .inv-grid { position: absolute; inset: 0; pointer-events: none;
+                  background-image: linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px);
+                  background-size: 20px 20px; -webkit-mask-image: linear-gradient(to left, #000 10%, transparent 85%); mask-image: linear-gradient(to left, #000 10%, transparent 85%); }
+              `}</style>
             </div>
-          </div>
-        )}
+          );
+        })()}
       </div>
     </StudentLayout>
   );

@@ -1,8 +1,9 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { lazy, Suspense, useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { AppProvider, useApp } from "@/context/AppContext";
 import { MaintenanceMode } from "@/features/maintenance/MaintenanceMode";
+import { MobileTabBar } from "@/components/layout/MobileTabBar";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { PageTransitionProvider } from "@/context/PageTransitionContext";
 import { Toaster } from "react-hot-toast";
@@ -10,7 +11,7 @@ import { useVisitTracker } from "@/hooks/useVisitTracker";
 import StudentLayout from "@/features/student/layout/StudentLayout";
 
 // غيّر true/false هنا عشان تشغّل أو توقف وضع الصيانة
-const MAINTENANCE_MODE = true;
+const MAINTENANCE_MODE = false;
 
 // ============================================================
 // LAZY-LOADED PAGES (Code Splitting)
@@ -45,9 +46,7 @@ const StaffLoginPage = lazy(() =>
 const ParentDashboardPage = lazy(() => import("@/features/parent/pages/ParentDashboardPage"));
 
 /* Student */
-const LessonPlayer = lazy(() =>
-  import("@/features/student/pages/LessonPlayer").then((m) => ({ default: m.LessonPlayer }))
-);
+const LessonRedirect = lazy(() => import("@/features/student/pages/LessonRedirect"));
 const QuizPage = lazy(() =>
   import("@/features/student/pages/QuizPage").then((m) => ({ default: m.QuizPage }))
 );
@@ -70,6 +69,9 @@ const ExamsPage = lazy(() =>
   import("@/features/student/pages/ExamsPage").then((m) => ({ default: m.ExamsPage }))
 );
 const ForumPage = lazy(() => import("@/features/student/pages/ForumPage"));
+const AttendanceScanPage = lazy(() => import("@/features/attendance/AttendanceScanPage"));
+const MyAttendancePage = lazy(() => import("@/features/attendance/MyAttendancePage"));
+const InstructorAttendance = lazy(() => import("@/features/instructor/pages/InstructorAttendance"));
 const DashboardHomePage = lazy(() => import("@/features/student/pages/DashboardHomePage"));
 const ChemistryLabPage = lazy(() => import("@/features/student/pages/ChemistryLabPage"));
 const MyMistakesPage = lazy(() =>
@@ -153,8 +155,8 @@ const InstructorSubscriptions = lazy(() =>
 // ============================================================
 function PageLoader() {
   return (
-    <div className="h-screen flex items-center justify-center bg-white dark:bg-[#09090B]">
-      <div className="w-10 h-10 border-4 border-[#B348FE] border-t-transparent rounded-full animate-spin" />
+    <div className="h-screen flex items-center justify-center bg-white dark:bg-[#09090B] max-md:dark:bg-black">
+      <div className="w-10 h-10 max-md:w-7 max-md:h-7 border-4 max-md:border-[3px] border-[#B348FE] max-md:border-[#5800a9] max-md:dark:border-[#EACD2C] border-t-transparent max-md:!border-t-transparent rounded-full animate-spin" />
     </div>
   );
 }
@@ -170,9 +172,7 @@ function ProtectedRoute({
 
   if (loading) {
     return (
-      <div className="h-screen flex items-center justify-center">
-        جاري التحميل...
-      </div>
+      <PageLoader />
     );
   }
 
@@ -222,10 +222,93 @@ function DomainRedirect() {
   return null;
 }
 
+// صفحات الشريط اللي تحت: التنقل بينها هادي (من غير زحلقة)
+const isTabPath = (p: string) =>
+  p === "/" || p.startsWith("/grade/") || ["/dashboard/courses", "/dashboard/homework", "/dashboard/exams", "/dashboard/attendance"].includes(p);
+
+/** بيفتكر مكان الاسكرول في كل صفحة: صفحة جديدة تبدأ من فوق، والرجوع يرجّعك لنفس المكان */
+const scrollMemory = new Map<string, number>();
+function useScrollMemory(pathname: string, isBack: boolean, hash: string) {
+  const current = useRef(pathname);
+  useEffect(() => {
+    if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
+    const save = (e: Event) => {
+      const t = e.target as Element | Document;
+      if (t === document) scrollMemory.set(current.current, window.scrollY);
+      else if ((t as Element).matches?.("main.page-doodles")) scrollMemory.set(current.current, (t as Element).scrollTop);
+    };
+    document.addEventListener("scroll", save, { capture: true, passive: true });
+    return () => document.removeEventListener("scroll", save, { capture: true });
+  }, []);
+  useLayoutEffect(() => {
+    if (current.current === pathname) return;
+    const y = isBack ? scrollMemory.get(pathname) ?? 0 : 0;
+    current.current = pathname;
+    if (!isBack && hash) return;
+    window.scrollTo(0, 0);
+    if (!y) return;
+    // المحتوى بيتحمّل على مراحل، فبنحاول لحد ما الصفحة تبقى طويلة كفاية (ونقف أول ما الطالب يلمس الشاشة)
+    let stop = false;
+    const cancel = () => (stop = true);
+    window.addEventListener("touchstart", cancel, { once: true, passive: true });
+    window.addEventListener("wheel", cancel, { once: true, passive: true });
+    const timers = [0, 60, 160, 320, 600, 1000].map((ms) =>
+      setTimeout(() => {
+        if (stop) return;
+        const el = document.querySelector("main.page-doodles") || document.scrollingElement;
+        if (!el) return;
+        el.scrollTop = y;
+        if (Math.abs(el.scrollTop - y) < 4) stop = true;
+      }, ms)
+    );
+    return () => {
+      timers.forEach(clearTimeout);
+      window.removeEventListener("touchstart", cancel);
+      window.removeEventListener("wheel", cancel);
+    };
+  }, [pathname, isBack, hash]);
+}
+
+/** بعد ما أول صفحة تفتح، بنحمّل صفحات الطالب الأساسية في الخلفية عشان التنقل يبقى فوري */
+function usePreloadPages(enabled: boolean) {
+  useEffect(() => {
+    if (!enabled) return;
+    const net = (navigator as any).connection;
+    if (net?.saveData) return;
+    const t = setTimeout(() => {
+      [
+        () => import("@/features/home/pages/HomePage"),
+        () => import("@/features/student/pages/MyCourses"),
+        () => import("@/features/student/pages/HomeworkPage"),
+        () => import("@/features/student/pages/ExamsPage"),
+        () => import("@/features/home/pages/CourseDetailPage"),
+        () => import("@/features/home/pages/GradeCoursesPage"),
+        () => import("@/features/student/pages/ProfilePage"),
+        () => import("@/features/student/pages/AnnouncementsPage"),
+      ].reduce((p, load) => p.then(() => load().then(() => undefined).catch(() => undefined)), Promise.resolve() as Promise<undefined | void>);
+    }, 1500);
+    return () => clearTimeout(t);
+  }, [enabled]);
+}
+
 function AppRoutes() {
+  const location = useLocation();
+  const navType = useNavigationType();
+  const { user } = useApp();
+  const prev = useRef(location.pathname);
+  const nav = useRef<"tab" | "push" | "pop">("tab");
+  if (prev.current !== location.pathname) {
+    nav.current = navType === "POP" ? "pop" : isTabPath(prev.current) && isTabPath(location.pathname) ? "tab" : "push";
+    prev.current = location.pathname;
+  }
+  useScrollMemory(location.pathname, navType === "POP", location.hash);
+  usePreloadPages(user?.role === "student");
+  const area = location.pathname.startsWith("/instructor") || location.pathname === "/staff-login" ? "staff" : "student";
   return (
     <Suspense fallback={<PageLoader />}>
-      <Routes>
+      {/* الحركة في index.css: المحتوى بس اللي بيتحرك، والنافبار والشريط ثابتين */}
+      <div key={location.pathname} className="route-enter" data-nav={nav.current} data-area={area}>
+      <Routes location={location}>
         {/* Public */}
         <Route path="/" element={<HomePage />} />
         <Route path="/courses/:slug" element={<CourseDetailPage />} />
@@ -273,6 +356,24 @@ function AppRoutes() {
         />
 
         <Route
+          path="/attendance/scan"
+          element={
+            <ProtectedRoute roles={["student"]}>
+              <AttendanceScanPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/dashboard/attendance"
+          element={
+            <ProtectedRoute roles={["student"]}>
+              <MyAttendancePage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
           path="/dashboard/exams"
           element={
             <ProtectedRoute roles={["student"]}>
@@ -285,7 +386,7 @@ function AppRoutes() {
           path="/dashboard/lesson/:id"
           element={
             <ProtectedRoute roles={["student"]}>
-              <LessonPlayer />
+              <LessonRedirect />
             </ProtectedRoute>
           }
         />
@@ -439,6 +540,15 @@ function AppRoutes() {
         />
 
         <Route
+          path="/instructor/attendance"
+          element={
+            <ProtectedRoute roles={["instructor"]}>
+              <InstructorAttendance />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
           path="/instructor/notifications"
           element={
             <ProtectedRoute roles={["instructor"]}>
@@ -507,6 +617,7 @@ function AppRoutes() {
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </div>
     </Suspense>
   );
 }
@@ -554,6 +665,7 @@ export default function App() {
             <div className="overflow-x-hidden w-full">
               <AppRoutes />
             </div>
+            <MobileTabBar />
           </PageTransitionProvider>
         </BrowserRouter>
       </ThemeProvider>

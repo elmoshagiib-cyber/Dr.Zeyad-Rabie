@@ -6,6 +6,8 @@ import { supabase } from "@/lib/supabase";
 import { useApp } from "@/context/AppContext";
 import { HiArrowPath, HiDocumentPlus } from "react-icons/hi2";
 import { COURSE_CATEGORIES, getCategoryLabel } from "@/lib/courseCategories";
+import { MSummary, MSecTitle, MEmpty } from "@/components/mobile/MKit";
+import { PiBookOpenTextBold } from "react-icons/pi";
 
 export function MyCoursesPage() {
   const navigate = useNavigate();
@@ -17,6 +19,8 @@ export function MyCoursesPage() {
 const [activeCategory, setActiveCategory] = useState<string>("mine");
 const [browseCourses, setBrowseCourses] = useState<any[]>([]);
 const [q, setQ] = useState("");
+// الدروس اللي خلّصها (بيتحسب منها تقدّم كل كورس على الموبايل)
+const [doneIds, setDoneIds] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     loadCourses();
@@ -96,6 +100,13 @@ const [q, setQ] = useState("");
     }));
 
     setEnrolledCourses(coursesWithSections);
+
+    const { data: progress } = await supabase
+      .from("lesson_progress")
+      .select("lesson_id, is_completed")
+      .eq("student_id", user.studentId)
+      .eq("is_completed", true);
+    setDoneIds(new Set((progress || []).filter((r: any) => r.is_completed).map((r: any) => String(r.lesson_id))));
     setLoading(false);
   };
   const enrolledIds = new Set(enrolledCourses.map((c) => String(c.id)));
@@ -124,7 +135,7 @@ const [q, setQ] = useState("");
         
   const formatDate = (date: string) => {
     if (!date) return "-";
-    return new Date(date).toLocaleDateString("ar-EG", {
+    return new Date(date).toLocaleDateString("ar-EG-u-nu-latn", {
       weekday: "long",
       year: "numeric",
       month: "long",
@@ -133,28 +144,31 @@ const [q, setQ] = useState("");
   };
 
   return (
-    <StudentLayout brand>
+    <StudentLayout>
       <>
         <style>{`
-          .mc-card { background: #FFFFFF; box-shadow: inset 0 0 0 1px #EEEAF3, 0 10px 26px -20px rgba(40,0,90,.35); }
+          .mc-card { background: #FFFFFF; box-shadow: inset 0 0 0 1px #EAEAEC; }
           html.dark .mc-card { background: #141417; box-shadow: inset 0 0 0 1px #232327; }
           .mc-title { color: #1A1033; }
           html.dark .mc-title { color: #F5F3F7; }
-          .mc-chip { background: #F4EEFB; color: #5800a9; }
+          .mc-chip { background: #F2F2F3; color: #5800a9; }
           html.dark .mc-chip { background: #1F1F24; color: #D8B4FE; }
-          .mc-search { background: #FFFFFF; box-shadow: inset 0 0 0 1px #EEEAF3, 0 10px 26px -18px rgba(40,0,90,.4); }
+          .mc-search { background: #FFFFFF; box-shadow: inset 0 0 0 1px #EAEAEC; }
           html.dark .mc-search { background: #141417; box-shadow: inset 0 0 0 1px #232327; }
-          .mc-search-ico { color: #8A8A99; }
+          .mc-search-ico { color: #74747C; }
           .mc-search-input { color: #1A1033; }
           html.dark .mc-search-input { color: #F5F3F7; }
           .mc-search-input::placeholder { color: #A1A1AA; }
-          .mc-go { background: #F4EEFB; color: #5800a9; }
+          .mc-meta { color: #74747C; } html.dark .mc-meta { color: #9A9AA4; }
+          .mc-track { background: #EAEAEC; } html.dark .mc-track { background: #26262B; }
+          .mc-fill { background: #5800a9; transition: width .5s ease; } html.dark .mc-fill { background: #EACD2C; }
+          .mc-go { background: #F2F2F3; color: #5800a9; }
           html.dark .mc-go { background: #1F1F24; color: #E9D5FF; }
           @media (max-width: 767px) {
-            .mc-list { margin-top: -44px; }
+            .mc-list { margin-top: 0; }
           }
         `}</style>
-        <div className="p-4 sm:p-6 space-y-6 min-h-screen">
+        <div className="p-4 sm:p-6 space-y-6 max-md:space-y-0 min-h-screen">
 
           {/* Header — على الموبايل بيتصل بالنافبار (mc-head) */}
           <div
@@ -170,7 +184,7 @@ const [q, setQ] = useState("");
           >
             <div className="relative z-10 text-right">
               <h1 className="text-lg xs:text-xl sm:text-2xl md:text-3xl font-black text-white mb-1 sm:mb-1.5">
-                كورساتي
+                <span className="max-md:hidden">كورساتي</span><span className="pb-k md:hidden">كورســـاتي</span>
               </h1>
               <p className="text-white text-[11px] xs:text-xs sm:text-sm">
                 {enrolledCourses.length} كـورس مشتـرك فيـه
@@ -178,7 +192,7 @@ const [q, setQ] = useState("");
 
             </div>
 
-            <div
+            <div data-sym="Co" data-num="27"
               className="
                 page-band-icon
                 relative z-10 flex-shrink-0
@@ -240,7 +254,11 @@ const [q, setQ] = useState("");
             </div>
           ) : filteredCourses.length === 0 ? (
             /* Empty state */
-            <div className="flex flex-col items-center justify-center py-20 text-center">
+            <>
+            <div className="md:hidden">
+              <MEmpty icon={<PiBookOpenTextBold size={30} />} title="لسه مشتركتش في أي كورس" text="اتفرّج على كورسات صفّك واشترك في اللي يناسبك" cta="تصفّح الكورسات" to={(user as any)?.grade ? `/grade/${(user as any).grade}` : "/"} />
+            </div>
+            <div className="max-md:hidden flex flex-col items-center justify-center py-20 text-center">
               <div className="w-20 h-20 rounded-full bg-[#F6EEFF] dark:bg-[#2B103D] flex items-center justify-center mb-5">
                 <BookOpen className="text-[#B348FE]" size={36} />
               </div>
@@ -255,62 +273,78 @@ const [q, setQ] = useState("");
                   : "جرّب تصنيف تاني من الأعلى"}
               </p>
             </div>
+            </>
           ) : (
             <>
-            {/* الموبايل: كروت مختصرة بالعرض */}
-            <div className="mc-list relative flex flex-col gap-3 md:hidden">
-              {/* بحث في كورساتي */}
-              <label className="mc-search flex h-12 items-center gap-2 rounded-[16px] px-4">
-                <Search size={18} className="mc-search-ico shrink-0" />
-                <input
-                  value={q}
-                  onChange={(e) => setQ(e.target.value)}
-                  placeholder="دوّر في كورساتك…"
-                  className="mc-search-input h-full w-full bg-transparent text-[14px] font-bold outline-none"
-                />
-              </label>
-              {filteredCourses
-                .filter((c: any) => !q.trim() || String(c.title || "").includes(q.trim()))
-                .map((course: any) => {
-                  const lectures = (course.course_sections || []).reduce(
-                    (sum: number, sec: any) => sum + (sec.course_items?.filter((i: any) => i.type === "video").length || 0),
-                    0
-                  );
-                  const thumb = course.thumbnail
-                    ? /^https?:\/\//i.test(course.thumbnail)
-                      ? course.thumbnail
-                      : `${import.meta.env.VITE_R2_PUBLIC_URL}/${course.thumbnail}`
-                    : "https://images.unsplash.com/photo-1554475901-4538ddfbccc2?w=600";
-                  return (
-                    <button
-                      key={course.id}
-                      onClick={() => navigate(`/courses/${course.id}`)}
-                      className="mc-card flex w-full items-center gap-3 rounded-[22px] p-2.5 text-right active:scale-[.98] transition-transform"
-                    >
-                      <span className="relative h-[78px] w-[108px] shrink-0 overflow-hidden rounded-[16px] bg-[#F1E8FC] dark:bg-[#1F1F24]">
-                        <img src={thumb} alt="" loading="lazy" className="h-full w-full object-cover" />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="mc-title line-clamp-2 block text-[14.5px] font-black leading-[1.45]">{course.title}</span>
-                        <span className="mt-1.5 flex items-center gap-1.5">
-                          <span className="mc-chip flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-black">
-                            <PlayCircle size={12} /> {lectures} محاضرة
-                          </span>
+            {/* الموبايل: ملخّص + بحث + كروت بعرض الشاشة */}
+            {(() => {
+              const vids = (c: any) => (c.course_sections || []).reduce((n: number, sec: any) => n + (sec.course_items?.filter((i: any) => i.type === "video").length || 0), 0);
+              const totalVids = enrolledCourses.reduce((n, c) => n + vids(c), 0);
+              const doneOf = (c: any) => (c.course_sections || []).reduce((n: number, sec: any) => n + (sec.course_items || []).filter((i: any) => i.type === "video" && doneIds.has(String(i.id))).length, 0);
+              const list = filteredCourses.filter((c: any) => !q.trim() || String(c.title || "").includes(q.trim()));
+              return (
+                <div className="mc-list relative flex flex-col gap-3 md:hidden">
+                  <MSummary
+                    stats={[
+                      { label: "كورس", value: enrolledCourses.length },
+                      { label: "محاضرة", value: totalVids },
+                      { label: "محاضرة خلّصتها", value: enrolledCourses.reduce((n, c) => n + doneOf(c), 0) },
+                    ]}
+                  />
+                  <label className="mc-search flex h-12 items-center gap-2 rounded-[16px] px-4">
+                    <Search size={18} className="mc-search-ico shrink-0" />
+                    <input
+                      value={q}
+                      onChange={(e) => setQ(e.target.value)}
+                      placeholder="دوّر في كورساتك…"
+                      className="mc-search-input h-full w-full bg-transparent text-[14px] font-bold outline-none"
+                    />
+                  </label>
+                  <div className="mt-1"><MSecTitle text="كورساتي" count={list.length} /></div>
+                  {list.map((course: any) => {
+                    const lectures = vids(course);
+                    const secs = course.course_sections?.length || 0;
+                    const done = doneOf(course);
+                    const pct = lectures ? Math.round((done / lectures) * 100) : 0;
+                    const thumb = course.thumbnail
+                      ? /^https?:\/\//i.test(course.thumbnail)
+                        ? course.thumbnail
+                        : `${import.meta.env.VITE_R2_PUBLIC_URL}/${course.thumbnail}`
+                      : "";
+                    return (
+                      <button
+                        key={course.id}
+                        onClick={() => navigate(`/courses/${course.id}`)}
+                        className="mc-card flex w-full items-stretch gap-3 rounded-[22px] p-2 text-right active:scale-[.98] transition-transform"
+                      >
+                        <span className="relative aspect-video w-[44%] shrink-0 overflow-hidden rounded-[16px] bg-[#F1E8FC] dark:bg-[#1F1F24]">
+                          {thumb && <img src={thumb} alt="" loading="lazy" className="h-full w-full object-cover" />}
                           {course.is_free && (
-                            <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-black text-emerald-600 dark:text-emerald-400">مجاني</span>
+                            <span className="absolute right-1.5 top-1.5 rounded-full bg-emerald-500 px-2 py-0.5 text-[10px] font-black text-white">مجاني</span>
                           )}
                         </span>
-                      </span>
-                      <span className="mc-go flex h-9 w-9 shrink-0 items-center justify-center rounded-full">
-                        <ChevronLeft size={18} />
-                      </span>
-                    </button>
-                  );
-                })}
-              {q.trim() && !filteredCourses.some((c: any) => String(c.title || "").includes(q.trim())) && (
-                <p className="py-10 text-center text-[13px] font-bold text-slate-500 dark:text-gray-400">مفيش كورس بالاسم ده</p>
-              )}
-            </div>
+                        <span className="flex min-w-0 flex-1 flex-col justify-between py-0.5 pl-1">
+                          <span className="mc-title line-clamp-2 block text-[14.5px] font-black leading-[1.5]">{course.title}</span>
+                          <span className="mc-meta text-[12px] font-bold">{lectures ? `${lectures} محاضرة · ${secs} قسم` : "المحاضرات هتنزل قريب"}</span>
+                          <span className="block">
+                            <span className="mc-track block h-[5px] overflow-hidden rounded-full">
+                              <span className="mc-fill block h-full rounded-full" style={{ width: `${pct}%` }} />
+                            </span>
+                            <span className="mt-1.5 flex items-center justify-between text-[12px] font-black">
+                              <span className="ms-link">{pct >= 100 ? "خلّصته" : done ? "كمّل" : "ابدأ"}</span>
+                              <span className="mc-meta tabular-nums">{pct}%</span>
+                            </span>
+                          </span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                  {q.trim() && list.length === 0 && (
+                    <p className="py-10 text-center text-[13px] font-bold text-slate-500 dark:text-gray-400">مفيش كورس بالاسم ده</p>
+                  )}
+                </div>
+              );
+            })()}
 
             <div className="hidden md:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
               {filteredCourses.map((course: any) => {

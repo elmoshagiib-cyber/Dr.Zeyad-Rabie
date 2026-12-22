@@ -1,25 +1,32 @@
 /**
- * شريط التنقل اللي تحت على الموبايل — بيخلي المنصة تحس إنها تطبيق.
- *  - فيه الحاجات اللي الطالب بيستخدمها كتير بس.
- *  - الزرار اللي في النص: "كورساتي" (الكورسات اللي الطالب مشترك فيها).
- *  - باقي الصفحات في القايمة الجانبية (زرار ☰ في النافبار — StudentDrawer).
- * بيظهر على الشاشات الصغيرة بس (أقل من lg)، ويستخبى في لوحة المدرس وصفحات الدخول وجوه الفيديو/الامتحان.
+ * شريط التنقل اللي تحت على الموبايل (ستايل التطبيقات زي تطبيق الصيدلية):
+ *  - شريط مصمت (أبيض في الفاتح، رمادي غامق في الداكن) بتجويف في النص.
+ *  - زرار بارز في النص للأكشن الأهم:
+ *      طالب سنتر  → مسح الحضور بالـ QR
+ *      طالب أونلاين → الكورسات
+ *      زائر        → حساب جديد
+ *  - الرئيسية دايمًا أول زرار على اليمين.
+ * بيظهر على الشاشات الصغيرة بس (أقل من lg)، ويستخبى في لوحة المدرس وصفحات الدخول وجوه الفيديو/الامتحان والماسح.
  */
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { motion, useSpring, useTransform } from "framer-motion";
-import { Home, LayoutGrid, FileText, ClipboardList, GraduationCap, LogIn, UserPlus, Trophy } from "lucide-react";
+import { motion } from "framer-motion";
+import type { IconType } from "react-icons";
+import {
+  PiHouseBold, PiHouseFill, PiGraduationCapBold, PiGraduationCapFill, PiSquaresFourBold, PiSquaresFourFill,
+  PiClipboardTextBold, PiClipboardTextFill, PiScanBold, PiUserPlusBold, PiTrophyBold, PiTrophyFill,
+  PiSignInBold, PiSignInFill, PiNotePencilBold, PiNotePencilFill,
+} from "react-icons/pi";
 import { useApp } from "@/context/AppContext";
-import { Atom, Benzene, Flask, Formula } from "@/components/ui/ChemDoodles";
 
 type Tab = {
   key: string;
   label: string;
-  icon: typeof Home;
-  to?: string;
-  match?: (path: string, hash: string) => boolean;
-  /** الزرار البارز اللي في النص */
-  center?: boolean;
+  /** أيقونة عادية + أيقونة مليانة للتاب المختار (Phosphor) */
+  icon: IconType;
+  iconOn?: IconType;
+  to: string;
+  match: (path: string, hash: string) => boolean;
 };
 
 const HIDDEN_PREFIXES = [
@@ -32,41 +39,24 @@ const HIDDEN_PREFIXES = [
   "/dashboard/exams/",
   "/dashboard/homework/",
   "/dashboard/mistakes-review",
+  "/attendance/scan",
 ];
 
-// الترتيب (يمين ← شمال): التعلّم على اليمين، الرئيسية في النص، التقييم على الشمال
-const STUDENT_TABS: Tab[] = [
-  {
-    key: "mine",
-    label: "كورساتي",
-    icon: GraduationCap,
-    to: "/dashboard/courses",
-    match: (p) => p.startsWith("/dashboard/courses"),
-  },
-  {
-    key: "courses",
-    label: "الكورسات",
-    icon: LayoutGrid,
-    to: "@courses",
-    match: (p, h) => (p === "/" && h === "#courses") || p.startsWith("/courses/") || p.startsWith("/grade/"),
-  },
-  { key: "home", label: "الرئيسية", icon: Home, to: "/", center: true, match: (p, h) => p === "/" && h !== "#courses" },
-  { key: "hw", label: "الواجبات", icon: FileText, to: "/dashboard/homework", match: (p) => p === "/dashboard/homework" },
-  { key: "exams", label: "الامتحانات", icon: ClipboardList, to: "/dashboard/exams", match: (p) => p === "/dashboard/exams" },
-];
+const HOME: Tab = { key: "home", label: "الرئيسية", icon: PiHouseBold, iconOn: PiHouseFill, to: "/", match: (p, h) => p === "/" && h !== "#courses" };
+const MINE: Tab = { key: "mine", label: "كورساتي", icon: PiGraduationCapBold, iconOn: PiGraduationCapFill, to: "/dashboard/courses", match: (p) => p.startsWith("/dashboard/courses") };
+const HW: Tab = { key: "hw", label: "الواجبات", icon: PiNotePencilBold, iconOn: PiNotePencilFill, to: "/dashboard/homework", match: (p) => p === "/dashboard/homework" };
+const EXAMS: Tab = { key: "exams", label: "الامتحانات", icon: PiClipboardTextBold, iconOn: PiClipboardTextFill, to: "/dashboard/exams", match: (p) => p === "/dashboard/exams" };
+const coursesMatch = (p: string, h: string) => (p === "/" && h === "#courses") || p.startsWith("/courses/") || p.startsWith("/grade/") || p.startsWith("/stage/");
 
-const GUEST_TABS: Tab[] = [
-  { key: "champs", label: "الأبطال", icon: Trophy, to: "/leaderboard", match: (p) => p === "/leaderboard" },
-  {
-    key: "courses",
-    label: "الكورسات",
-    icon: LayoutGrid,
-    to: "/#courses",
-    match: (p, h) => (p === "/" && h === "#courses") || p.startsWith("/courses/") || p.startsWith("/grade/") || p.startsWith("/stage/"),
-  },
-  { key: "home", label: "الرئيسية", icon: Home, to: "/", center: true, match: (p, h) => p === "/" && h !== "#courses" },
-  { key: "join", label: "حساب جديد", icon: UserPlus, to: "/register" },
-  { key: "login", label: "دخول", icon: LogIn, to: "/login", match: () => false },
+// [يمين، يمين، الزرار البارز، شمال، شمال] — البروفايل في النافبار فوق
+const ONLINE: Tab[] = [HOME, MINE, { key: "courses", label: "الكورسات", icon: PiSquaresFourFill, to: "@courses", match: coursesMatch }, HW, EXAMS];
+const CENTER: Tab[] = [HOME, MINE, { key: "scan", label: "الحضور", icon: PiScanBold, to: "/attendance/scan", match: (p) => p === "/dashboard/attendance" }, HW, EXAMS];
+const GUEST: Tab[] = [
+  HOME,
+  { key: "courses", label: "الكورسات", icon: PiSquaresFourBold, iconOn: PiSquaresFourFill, to: "/#courses", match: coursesMatch },
+  { key: "join", label: "حساب جديد", icon: PiUserPlusBold, to: "/register", match: () => false },
+  { key: "champs", label: "الأبطال", icon: PiTrophyBold, iconOn: PiTrophyFill, to: "/leaderboard", match: (p) => p === "/leaderboard" },
+  { key: "login", label: "دخول", icon: PiSignInBold, iconOn: PiSignInFill, to: "/login", match: () => false },
 ];
 
 export function MobileTabBar() {
@@ -74,35 +64,11 @@ export function MobileTabBar() {
   const navigate = useNavigate();
   const { user } = useApp();
   const isStudent = user?.role === "student";
-  const tabs = isStudent ? STUDENT_TABS : GUEST_TABS;
-
+  const tabs = isStudent ? (user?.studyType === "center" ? CENTER : ONLINE) : GUEST;
 
   const path = location.pathname;
   const hash = location.hash;
   const hidden = HIDDEN_PREFIXES.some((p) => path.startsWith(p));
-
-  // مكان التاب المختار: الدايرة والتجويف اللي في الشريط بيتحركوا لمكانه (زي الريفرنس)
-  const barRef = useRef<HTMLDivElement>(null);
-  const [w, setW] = useState(0);
-  const activeIndex = Math.max(0, tabs.findIndex((t) => t.match?.(path, hash)));
-  const hasActive = tabs.some((t) => t.match?.(path, hash));
-  const targetX = w ? w - (activeIndex + 0.5) * (w / tabs.length) : 0; // RTL: أول تاب على اليمين
-  const x = useSpring(targetX, { stiffness: 380, damping: 32, mass: 0.9 });
-  useEffect(() => {
-    x.set(targetX);
-  }, [targetX, x]);
-  useLayoutEffect(() => {
-    const el = barRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(() => setW(el.clientWidth));
-    ro.observe(el);
-    setW(el.clientWidth);
-    return () => ro.disconnect();
-  }, [hidden]);
-  const mask = useTransform(x, (v) =>
-    hasActive ? `radial-gradient(circle 37px at ${v}px 6px, transparent 36px, #000 37.5px)` : "none"
-  );
-  const circleX = useTransform(x, (v) => v - 28);
 
   // مساحة تحت الصفحة عشان الشريط ميغطيش آخر المحتوى
   useEffect(() => {
@@ -113,10 +79,7 @@ export function MobileTabBar() {
   if (hidden) return null;
 
   const goTo = (to: string) => {
-    // الطالب: صفحة كورسات صفّه (أحدث الكورسات) — الرئيسية بقت فيها ملخصه بس
-    if (to === "@courses") {
-      to = user?.grade ? `/grade/${user.grade}` : "/#courses";
-    }
+    if (to === "@courses") to = user?.grade ? `/grade/${user.grade}` : "/#courses";
     if (to === "/#courses") {
       const scroll = () => document.getElementById("courses")?.scrollIntoView({ behavior: "smooth", block: "start" });
       if (path === "/") {
@@ -140,67 +103,64 @@ export function MobileTabBar() {
     <nav
       aria-label="التنقل الرئيسي"
       dir="rtl"
-      className="dock-wrap fixed inset-x-0 bottom-0 z-[90] px-3 lg:hidden"
-      style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}
+      className="fixed inset-x-0 bottom-0 z-[90] px-3 lg:hidden"
+      style={{ paddingBottom: "max(10px, env(safe-area-inset-bottom))" }}
     >
-      <div ref={barRef} className="relative mx-auto h-[66px] max-w-[460px]">
-        {/* الشريط نفسه (بتجويف عند التاب المختار) */}
-        <motion.div
-          className="dock absolute inset-0 overflow-hidden rounded-[24px]"
-          style={{ WebkitMaskImage: mask, maskImage: mask }}
-        >
-          {/* رسومات كيميا خفيفة جوه الشريط */}
-          <span aria-hidden className="dock-doodles pointer-events-none absolute inset-0">
-            <span className="absolute" style={{ width: 34, right: "17%", top: -6, transform: "rotate(14deg)" }}><Benzene /></span>
-            <span className="absolute" style={{ width: 30, right: "46%", bottom: -9, transform: "rotate(-18deg)" }}><Atom /></span>
-            <span className="absolute" style={{ width: 22, left: "21%", top: 4, transform: "rotate(-10deg)" }}><Flask /></span>
-            <span className="absolute text-[11px]" style={{ left: "6%", bottom: 5, transform: "rotate(-6deg)" }}><Formula>H₂O</Formula></span>
-            <span className="absolute text-[10px]" style={{ right: "4%", bottom: 4, transform: "rotate(8deg)" }}><Formula>CO₂</Formula></span>
-          </span>
-        </motion.div>
-
-        {/* الدايرة اللي بتتحرك */}
-        {hasActive && w > 0 && (
-          <motion.span
-            aria-hidden
-            className="dock-ball absolute -top-[22px] left-0 flex h-[56px] w-[56px] items-center justify-center rounded-full"
-            style={{ x: circleX }}
-          >
-            {(() => {
-              const Icon = tabs[activeIndex].icon;
-              return (
-                <motion.span
-                  key={tabs[activeIndex].key}
-                  initial={{ scale: 0.4, rotate: -30, opacity: 0 }}
-                  animate={{ scale: 1, rotate: 0, opacity: 1 }}
-                  transition={{ type: "spring", stiffness: 420, damping: 22 }}
-                  className="flex"
-                >
-                  <Icon size={23} strokeWidth={2.2} />
-                </motion.span>
-              );
-            })()}
-          </motion.span>
-        )}
-
+      {/* شريط عايم مصمت بحواف مدوّرة */}
+      <div className="dock-bar relative mx-auto h-[66px] max-w-[460px] rounded-[24px]">
         <div className="relative flex h-full items-stretch">
           {tabs.map((t, i) => {
             const Icon = t.icon;
-            const active = hasActive && i === activeIndex;
+            const active = t.match(path, hash);
+            if (i === 2) {
+              return (
+                <button
+                  key={t.key}
+                  onClick={() => goTo(t.to)}
+                  aria-label={t.label}
+                  aria-current={active ? "page" : undefined}
+                  className="dock-btn relative flex flex-1 flex-col items-center justify-end pb-[11px]"
+                >
+                  <motion.span
+                    whileTap={{ scale: 0.9 }}
+                    className={`dock-fab absolute -top-[20px] left-1/2 flex h-[54px] w-[54px] -translate-x-1/2 items-center justify-center rounded-full ${active ? "dock-fab--on" : ""}`}
+                  >
+                    <Icon size={27} />
+                  </motion.span>
+                  <span className={`dock-label ${active ? "dock-label--on" : "dock-label--fab"}`}>{t.label}</span>
+                </button>
+              );
+            }
             return (
               <button
                 key={t.key}
-                onClick={() => t.to && goTo(t.to)}
+                onClick={() => goTo(t.to)}
                 aria-label={t.label}
                 aria-current={active ? "page" : undefined}
-                className="dock-btn relative flex flex-1 flex-col items-center justify-end gap-1 pb-[11px]"
+                className={`dock-btn relative flex flex-1 flex-col items-center justify-center gap-[5px] ${active ? "dock-btn--on" : ""}`}
               >
-                <Icon
-                  size={21}
-                  strokeWidth={1.9}
-                  className="dock-ico transition-all duration-300"
-                  style={{ opacity: active ? 0 : 1, transform: active ? "translateY(-8px) scale(.6)" : "none" }}
-                />
+                <span className="dock-ico-wrap relative flex h-[30px] w-[50px] items-center justify-center">
+                  {active && <motion.span layoutId="dock-pill" className="dock-pill absolute inset-0 rounded-full" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+                  {t.key === "profile" ? (
+                    <span className={`dock-avatar relative h-[24px] w-[24px] overflow-hidden rounded-full ${active ? "dock-avatar--on" : ""}`}>
+                      <img
+                        src={user?.avatar_url || "/images/default-avatar.png"}
+                        alt=""
+                        className="h-full w-full object-cover"
+                        onError={(e) => ((e.currentTarget as HTMLImageElement).src = "/images/default-avatar.png")}
+                      />
+                    </span>
+                  ) : (
+                    (() => {
+                      const I = active && t.iconOn ? t.iconOn : Icon;
+                      return (
+                        <motion.span key={active ? "on" : "off"} initial={active ? { scale: 0.7, y: 2 } : false} animate={{ scale: 1, y: 0 }} transition={{ type: "spring", stiffness: 500, damping: 22 }} className="relative flex">
+                          <I size={24} />
+                        </motion.span>
+                      );
+                    })()
+                  )}
+                </span>
                 <span className={`dock-label ${active ? "dock-label--on" : ""}`}>{t.label}</span>
               </button>
             );
@@ -209,21 +169,32 @@ export function MobileTabBar() {
       </div>
 
       <style>{`
-        .dock { background: #5800a9; box-shadow: 0 16px 30px -16px rgba(60,0,120,.6); }
-        html.dark .dock { background: #161618; box-shadow: 0 16px 30px -14px rgba(0,0,0,.9), inset 0 0 0 1px rgba(255,255,255,.07); }
-        .dock-doodles { color: rgba(255,255,255,.11); }
-        html.dark .dock-doodles { color: rgba(255,255,255,.06); }
-        .dock-ball { background: #EACD2C; color: #2E0A57; box-shadow: 0 8px 18px -8px rgba(234,205,44,.7); }
-        html.dark .dock-ball { background: #F5F5F7; color: #111113; box-shadow: 0 8px 20px -8px rgba(0,0,0,.9); }
-        .dock-btn { color: rgba(255,255,255,.62); -webkit-tap-highlight-color: transparent; }
+        .dock-bar { background: #FFFFFF; box-shadow: inset 0 0 0 1px #EAEAEC, 0 8px 24px -12px rgba(0,0,0,.18); }
+        html.dark .dock-bar { background: #17171B; box-shadow: inset 0 0 0 1px #26262C, 0 10px 30px -10px rgba(0,0,0,.9); }
+        .dock-pill { background: #F2F2F3; } html.dark .dock-pill { background: rgba(234,205,44,.12); }
+        .dock-btn { color: #8E8A99; -webkit-tap-highlight-color: transparent; }
         html.dark .dock-btn { color: #8A8A93; }
-        .dock-btn:active .dock-ico { transform: scale(.85) !important; }
-        .dock-label { font-size: 10.5px; font-weight: 700; line-height: 1; transition: color .2s; }
-        .dock-label--on { color: #FFFFFF; font-weight: 900; }
-        html.dark .dock-label--on { color: #FFFFFF; }
-        .dock-btn:focus-visible { outline: 2px solid #EACD2C; outline-offset: -4px; border-radius: 16px; }
+        .dock-btn--on { color: #5800a9; }
+        html.dark .dock-btn--on { color: #EACD2C; }
+        .dock-dot { background: #5800a9; }
+        html.dark .dock-dot { background: #EACD2C; }
+        .dock-btn:active .dock-ico-wrap { transform: scale(.9); }
+        .dock-avatar { box-shadow: 0 0 0 1.5px rgba(142,138,153,.55); }
+        .dock-avatar--on { box-shadow: 0 0 0 2px #5800a9; }
+        html.dark .dock-avatar--on { box-shadow: 0 0 0 2px #EACD2C; }
+        .dock-ico-wrap { transition: transform .15s; }
+        .dock-fab { background: #5800a9; color: #FFFFFF; box-shadow: 0 0 0 5px #FFFFFF; }
+        html.dark .dock-fab { background: #EACD2C; color: #1A1033; box-shadow: 0 0 0 5px #17171B; }
+        .dock-fab--on { box-shadow: 0 0 0 5px #FFFFFF, 0 0 0 7px rgba(88,0,169,.25); }
+        html.dark .dock-fab--on { box-shadow: 0 0 0 5px #17171B, 0 0 0 7px rgba(234,205,44,.3); }
+        .dock-label { font-size: 10.5px; font-weight: 700; line-height: 1; }
+        .dock-label--fab { color: #1A1033; font-weight: 900; }
+        html.dark .dock-label--fab { color: #F5F5F7; }
+        .dock-label--on { font-weight: 900; color: #5800a9; }
+        html.dark .dock-label--on { color: #EACD2C; }
+        .dock-btn:focus-visible { outline: 2px solid #B348FE; outline-offset: -4px; border-radius: 16px; }
         @media (max-width: 1023px) {
-          body.has-tabbar { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+          body.has-tabbar { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
         }
       `}</style>
     </nav>

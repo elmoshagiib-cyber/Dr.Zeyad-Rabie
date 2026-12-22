@@ -38,9 +38,14 @@ import { supabase } from "@/lib/supabase";
 import { useEffect, useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ShieldCheck } from "lucide-react";
+import { KTitle } from "@/components/ui/KTitle";
 import { Button } from "@/components/ui/Button";
 import { FaWhatsapp } from "react-icons/fa";
 import { openSafe } from "@/lib/safeUrl";
+import {
+  PiShareNetworkBold, PiPlayFill, PiClockBold, PiQuestionBold, PiVideoBold, PiClipboardTextBold, PiNotePencilBold,
+  PiFilePdfBold, PiCalendarBlankBold, PiArrowsClockwiseBold,
+} from "react-icons/pi";
 
 interface LessonProgress {
   student_id: number;
@@ -1437,12 +1442,24 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
   const formatDate = (date: string) => {
     if (!date) return "";
 
-    return new Date(date).toLocaleDateString("ar-EG", {
+    return new Date(date).toLocaleDateString("ar-EG-u-nu-latn", {
       weekday: "long",
       day: "numeric",
       month: "long",
       year: "numeric",
     });
+  };
+
+  // زرار الموبايل الأساسي: مشترك → أول درس، مش مشترك → اشتراك
+  const mobilePrimary = async () => {
+    if (!isEnrolled) return handleEnroll();
+    const firstLesson = units[0]?.lessons[0];
+    if (!firstLesson) return showToast("لا يوجد دروس متاحة");
+    if (firstLesson.type === "video") {
+      await openVideoPlayer(firstLesson.id, firstLesson.title, firstLesson.description, firstLesson.chapters, firstLesson.thumbnail);
+    } else {
+      document.getElementById("course-content")?.scrollIntoView({ behavior: "smooth" });
+    }
   };
 
   const currentChapterTitle = (() => {
@@ -1459,7 +1476,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
   })();
 
   return (
-    <div className="min-h-screen bg-white dark:bg-[#09090B]" dir="rtl">
+    <div className="min-h-screen bg-white dark:bg-[#09090B] max-md:dark:bg-black" dir="rtl">
       {toast && (
         <div
           key={toast.id}
@@ -1480,7 +1497,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
           <div className="h-1 w-full bg-gray-100 dark:bg-[#2A2A2A] overflow-hidden">
             <div
               key={toast.id}
-              className="h-full bg-gradient-to-r from-emerald-400 via-blue-500 to-pink-500"
+              className="h-full bg-[#5800a9] dark:bg-[#EACD2C]"
               style={{
                 animation: "toast-shrink 4s linear forwards",
               }}
@@ -1498,7 +1515,125 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
 
       <Navbar />
 
-      <div className="relative overflow-hidden pt-24 sm:pt-28 lg:pt-32 pb-40 sm:pb-48 lg:pb-56">
+      {/* ═══ الموبايل: صفحة الكورس بنفس شكل شاشة تفاصيل الكورس في الرئيسية (الكمبيوتر زي ما هو تحت) ═══ */}
+      <div className="cdm md:hidden pt-[70px]" dir="rtl">
+        {/* الصورة على عرض الشاشة كله وظل بيدخل في العنوان */}
+        <div className="cdm-hero relative -mb-px aspect-[16/10.5] w-full overflow-hidden">
+          <img
+            src={courseThumbnailUrl || course.cover_image || ""}
+            alt={course.title}
+            className="h-full w-full object-cover"
+            onError={(e) => ((e.currentTarget as HTMLImageElement).style.visibility = "hidden")}
+          />
+          <span className="cdm-fade pointer-events-none absolute inset-x-0 bottom-0 h-[46%]" />
+          {course.intro_video && (
+            <button
+              onClick={() => openSafe(course.intro_video)}
+              className="absolute left-4 top-4 flex h-9 items-center gap-1.5 rounded-full bg-black/50 px-3.5 text-[12.5px] font-black text-white backdrop-blur-md active:scale-95"
+            >
+              <PiPlayFill size={14} /> المقدمة
+            </button>
+          )}
+        </div>
+
+        <div className="relative -mt-14 px-5">
+          <div className="flex items-start justify-between gap-3">
+            <h1 className="cdm-title line-clamp-2 text-[20px] font-extrabold leading-snug">{course.title}</h1>
+            <button
+              onClick={async () => {
+                const url = `${location.origin}/courses/${course.id}`;
+                try { if (navigator.share) await navigator.share({ title: course.title, url }); else { await navigator.clipboard.writeText(url); showToast("اتنسخ لينك الكورس"); } } catch { /* اتلغى */ }
+              }}
+              aria-label="شارك"
+              className="cdm-icon flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
+            >
+              <PiShareNetworkBold size={17} />
+            </button>
+          </div>
+
+          <div className="cdm-meta mt-2 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-[12px] font-bold">
+            <span className={`cdm-badge rounded-md px-1.5 py-0.5 text-[10.5px] font-black ${isEnrolled ? "cdm-badge--on" : ""}`}>
+              {isEnrolled ? "مشترك" : course.is_free ? "مجاني" : course.price ? `${Number(course.price).toFixed(0)} ج` : "كورس"}
+            </span>
+            {course.grade && <span>{String(course.grade).replace("الصف ", "")}</span>}
+            {totalContentHours > 0 && <span className="flex items-center gap-1"><PiClockBold size={13} /> +{totalContentHours} ساعة</span>}
+            {totalQuestionsCount > 0 && <span className="flex items-center gap-1"><PiQuestionBold size={13} /> {totalQuestionsCount} سؤال</span>}
+            <span className="flex items-center gap-1"><PiArrowsClockwiseBold size={13} /> {new Date(course.updated_at || course.created_at || Date.now()).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "long", year: "numeric" })}</span>
+          </div>
+
+          <button
+            onClick={mobilePrimary}
+            className="cdm-cta mt-5 flex h-[54px] w-full items-center justify-center gap-2 rounded-[18px] text-[16px] font-black text-white active:scale-[.99]"
+          >
+            {isEnrolled ? (
+              <><PiPlayFill size={18} /> ابدأ المذاكرة</>
+            ) : course.is_free ? (
+              <><PiPlayFill size={18} /> ابدأ مجانًا</>
+            ) : (
+              <>اشترك في الكورس · {Number(course.price).toFixed(0)} ج</>
+            )}
+          </button>
+
+        {course.description && (
+          <div className="mt-5">
+            <p className={`cdm-body text-[13.5px] font-bold leading-[1.9] ${isDescriptionExpanded ? "" : "line-clamp-3"}`}>{course.description}</p>
+            {String(course.description).length > 140 && (
+              <button onClick={() => setIsDescriptionExpanded((v) => !v)} className="cdm-link mt-1 text-[13px] font-black">
+                {isDescriptionExpanded ? "أقل" : "اقرأ المزيد"}
+              </button>
+            )}
+          </div>
+        )}
+
+          <div className="mt-5 grid grid-cols-4 gap-2">
+            {[
+              { n: videosCount, l: "فيديو", I: PiVideoBold, c: "#7C3AED" },
+              { n: examsCount, l: "امتحان", I: PiClipboardTextBold, c: "#0891B2" },
+              { n: homeworksCount, l: "واجب", I: PiNotePencilBold, c: "#EA580C" },
+              { n: filesCount, l: "ملف", I: PiFilePdfBold, c: "#DC2626" },
+            ].map((x) => (
+              <div key={x.l} className="cdm-stat flex flex-col items-center rounded-[16px] py-3" style={{ ["--c" as string]: x.c }}>
+                <x.I size={20} className="cdm-stat-i" />
+                <span className="cdm-title mt-1.5 text-[16px] font-black leading-none tabular-nums">{x.n}</span>
+                <span className="cdm-muted mt-1 text-[11px] font-bold">{x.l}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <style>{`
+          .cdm-hero { background: #F2F2F3; } html.dark .cdm-hero { background: #1A1A1F; }
+          .cdm-title { color: #14101F; } html.dark .cdm-title { color: #F5F5F7; }
+          .cdm-muted { color: #74747C; } html.dark .cdm-muted { color: #8E8E98; }
+          .cdm-meta { color: #74747C; } html.dark .cdm-meta { color: #9A9AA4; }
+          .cdm-body { color: #45454B; } html.dark .cdm-body { color: #B4B4BE; }
+          .cdm-link { color: #5800a9; } html.dark .cdm-link { color: #EACD2C; }
+          .cdm-row { background: #F6F6F7; } html.dark .cdm-row { background: #121215; }
+          .cdm-sep { border-right: 1px solid #EAEAEC; } html.dark .cdm-sep { border-right-color: #26262B; }
+          .cdm-cta { background: #5800a9;  } html.dark .cdm-cta { background: #5800a9; box-shadow: none; }
+          .cdm-stat { background: #F6F6F7; } html.dark .cdm-stat { background: #17171B; }
+          .cdm-stat-i { color: #5800a9; } html.dark .cdm-stat-i { color: #EACD2C; }
+          .cdm-fade { background: linear-gradient(to top, #FFFFFF 0%, rgba(255,255,255,.85) 28%, rgba(255,255,255,0) 100%); }
+          html.dark .cdm-fade { background: linear-gradient(to top, #000000 0%, rgba(0,0,0,.85) 28%, rgba(0,0,0,0) 100%); }
+          .cdm-icon { background: #F2F2F3; color: #5800a9; } html.dark .cdm-icon { background: #18181C; color: #EACD2C; }
+          .cdm-badge { color: #5800a9; box-shadow: inset 0 0 0 1px rgba(88,0,169,.35); } html.dark .cdm-badge { color: #EACD2C; box-shadow: inset 0 0 0 1px rgba(234,205,44,.4); }
+          .cdm-badge--on { background: #5800a9; color: #fff; box-shadow: none; } html.dark .cdm-badge--on { background: #EACD2C; color: #1A1033; }
+          .cdm-title { color: #5800a9; } html.dark .cdm-title { color: #F5F5F7; }
+          .cdm-num { background: #FFFFFF; color: #5800a9; } html.dark .cdm-num { background: rgba(234,205,44,.12); color: #EACD2C; }
+          .cdm-ok { color: #16A34A; }
+          @media (max-width: 767px) {
+            .cdm-unit { background: #F6F6F7 !important; border: 0 !important; box-shadow: none !important; border-radius: 16px !important; }
+            html.dark .cdm-unit { background: #121215 !important; }
+            .cdm-unit > button { background: transparent !important; padding: 12px !important; }
+            .cdm-unit > div svg { max-width: 20px; }
+            .cdm-unit.is-open { box-shadow: inset 0 0 0 1.5px rgba(88,0,169,.25) !important; }
+            html.dark .cdm-unit.is-open { box-shadow: inset 0 0 0 1.5px rgba(234,205,44,.3) !important; }
+            .cdm-unit > div { background: transparent !important; border-top-color: rgba(127,127,140,.15) !important; }
+          }
+        `}</style>
+      </div>
+
+      <div className="relative overflow-hidden pt-24 sm:pt-28 lg:pt-32 pb-40 sm:pb-48 lg:pb-56 max-md:hidden">
         <img
           src={
             courseThumbnailUrl ||
@@ -1592,7 +1727,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
                 <span className="text-white font-bold">تاريخ الإنشاء</span>
                 <span className="rounded-full bg-[#5800a9] dark:bg-[#b600d7] text-white px-4 py-1.5 text-sm font-black">
                   {new Date(course.created_at || Date.now()).toLocaleDateString(
-                    "ar-EG",
+                    "ar-EG-u-nu-latn",
                     {
                       weekday: "long",
                       day: "numeric",
@@ -1607,7 +1742,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
                 <span className="text-white font-bold">آخر تحديث</span>
                 <span className="rounded-full bg-white/15 backdrop-blur-md text-white border border-white/15 px-4 py-1.5 text-sm font-black">
                   {new Date(course.updated_at || Date.now()).toLocaleDateString(
-                    "ar-EG",
+                    "ar-EG-u-nu-latn",
                     {
                       weekday: "long",
                       day: "numeric",
@@ -1622,7 +1757,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
         </div>
       </div>
 
-      <div className="relative z-20 max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 -mt-6 sm:-mt-32 lg:-mt-56">
+      <div className="relative z-20 max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 -mt-6 sm:-mt-32 lg:-mt-56 max-md:hidden">
         <div className="flex justify-between items-start">
           <div className="max-w-[430px] w-full ml-0 mr-auto">
             <div className="bg-white dark:bg-[#151515] rounded-2xl sm:rounded-3xl overflow-hidden shadow-[0_20px_60px_rgba(15,23,42,.12)] dark:shadow-[0_25px_70px_rgba(0,0,0,.75)] border border-gray-100 dark:border-[#2A2A2A]">
@@ -1755,10 +1890,14 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
         </div>
       </div>
 
-      <div className="bg-white dark:bg-[#09090B] pt-10 pb-8 sm:pt-14 sm:pb-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-white dark:bg-[#111111] rounded-2xl sm:rounded-3xl shadow-sm border border-gray-200 dark:border-gray-700 p-4 sm:p-6 lg:p-8">
-         <div className="group relative py-6 px-5 sm:py-8 sm:px-7 mb-4 sm:mb-6 transition-all duration-500">
+      <div id="course-content" className="bg-white dark:bg-[#09090B] max-md:bg-transparent max-md:dark:bg-transparent pt-10 max-md:pt-6 pb-8 sm:pt-14 sm:pb-10">
+        <div className="max-w-7xl mx-auto px-4 max-md:px-5 sm:px-6 lg:px-8">
+          <div className="bg-white dark:bg-[#111111] rounded-2xl sm:rounded-3xl shadow-sm border border-gray-200 dark:border-gray-700 p-4 sm:p-6 lg:p-8 max-md:!p-0 max-md:!border-0 max-md:!shadow-none max-md:!bg-transparent">
+          <div className="md:hidden mb-3 flex items-center justify-between">
+            <h2 className="cdm-title text-[18px] font-black leading-[1.6]"><KTitle text="محتوى الكورس" /></h2>
+            <span className="cdm-muted text-[12px] font-bold">{units.length} جزء</span>
+          </div>
+         <div className="max-md:hidden group relative py-6 px-5 sm:py-8 sm:px-7 mb-4 sm:mb-6 transition-all duration-500">
 
   {/* Title */}
   <h2 className="relative z-10 text-2xl sm:text-3xl xl:text-4xl font-black text-right transition-all duration-500 group-hover:translate-x-1">
@@ -1774,14 +1913,14 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
   </h2>
 </div>
 
-          <div className="space-y-3 sm:space-y-4">
-            {units.map((unit) => {
+          <div className="space-y-3 max-md:space-y-2 sm:space-y-4">
+            {units.map((unit, unitIdx) => {
               const isOpen = openUnit === unit.id;
 
               return (
                 <div
   key={unit.id}
-  className="group bg-white dark:bg-[#111111] rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm border border-gray-200 dark:border-gray-700"
+  className={`cdm-unit ${isOpen ? "is-open" : ""} group bg-white dark:bg-[#111111] rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm border border-gray-200 dark:border-gray-700`}
 >
                   <button
                     onClick={() => setOpenUnit(isOpen ? null : unit.id)}
@@ -1796,13 +1935,14 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
   }`}
 />
 
-                    <div className="flex flex-row-reverse items-center justify-start gap-3">
-                      <div className="text-right">
-                        <h3 className="text-base sm:text-xl xl:text-2xl font-black text-gray-900 dark:text-white truncate">
+                    <div className="flex flex-row-reverse items-center justify-start gap-3 min-w-0">
+                      <div className="text-right min-w-0">
+                        <h3 className="text-base max-md:text-[14px] sm:text-xl xl:text-2xl font-black text-gray-900 dark:text-white truncate max-md:text-[#5800a9] max-md:dark:text-white">
                           {unit.title}
                         </h3>
+                        <p className="md:hidden cdm-muted mt-0.5 text-[11.5px] font-bold">{unit.lessons?.length || 0} عنصر</p>
                         {unit.description && (
-                          <p className="text-xs sm:text-sm text-gray-400 dark:text-gray-500 font-medium mt-0.5 truncate">
+                          <p className="max-md:hidden text-xs sm:text-sm text-gray-400 dark:text-gray-500 font-medium mt-0.5 truncate">
                             {unit.description}
                           </p>
                         )}
@@ -1810,8 +1950,9 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
 
                       <LayoutGrid
                         size={20}
-                        className="flex-shrink-0 text-[#5800a9] dark:text-[#b600d7]"
+                        className="max-md:hidden flex-shrink-0 text-[#5800a9] dark:text-[#b600d7]"
                       />
+                      <span className="cdm-num md:hidden flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] text-[13px] font-black tabular-nums">{unitIdx + 1}</span>
                     </div>
                   </button>
                   <AnimatePresence initial={false}>
@@ -1843,7 +1984,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
                               onClick={() => toggleLessonExpand(lesson.id)}
                               className={`px-3 sm:px-6 py-3 sm:py-5 cursor-pointer transition-colors duration-300 ${
                                 isExpanded
-                                  ? "bg-slate-100 dark:bg-slate-800/60"
+                                  ? "bg-slate-100 max-md:bg-white dark:bg-slate-800/60 max-md:dark:bg-[#1D1D21]"
                                   : "hover:bg-gray-50 dark:hover:bg-[#171717]"
                               }`}
                             >
@@ -1863,7 +2004,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
                                             e.stopPropagation();
                                             openVideoPlayer(lesson.id, lesson.title, lesson.description, lesson.chapters, lesson.thumbnail);
                                           }}
-                                          className="flex items-center gap-1.5 sm:gap-2 bg-yellow-400 hover:bg-yellow-500 text-black font-black text-xs sm:text-sm px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl transition-all duration-200 hover:scale-105 whitespace-nowrap"
+                                          className="flex items-center gap-1.5 sm:gap-2 bg-yellow-400 hover:bg-yellow-500 text-black max-md:bg-[#5800a9] max-md:text-white font-black text-xs sm:text-sm px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl transition-all duration-200 hover:scale-105 whitespace-nowrap"
                                         >
                                           <Play size={13} />
                                           <span>مشاهدة</span>
@@ -1876,7 +2017,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
                                             e.stopPropagation();
                                             openPdf(lesson.id);
                                           }}
-                                          className="flex items-center gap-1.5 sm:gap-2 bg-blue-500 hover:bg-blue-600 text-white font-black text-xs sm:text-sm px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl transition-all duration-200 hover:scale-105 whitespace-nowrap"
+                                          className="flex items-center gap-1.5 sm:gap-2 bg-blue-500 hover:bg-blue-600 text-white max-md:bg-[#5800a9] max-md:text-white font-black text-xs sm:text-sm px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl transition-all duration-200 hover:scale-105 whitespace-nowrap"
                                         >
                                           <FileText size={13} />
                                           <span>تحميل الملف</span>
@@ -1894,7 +2035,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
                                               },
                                             });
                                           }}
-                                          className="flex items-center gap-1.5 sm:gap-2 bg-green-500 hover:bg-green-600 text-white font-black text-xs sm:text-sm px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl transition-all duration-200 hover:scale-105 whitespace-nowrap"
+                                          className="flex items-center gap-1.5 sm:gap-2 bg-green-500 hover:bg-green-600 text-white max-md:bg-[#5800a9] max-md:text-white font-black text-xs sm:text-sm px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl transition-all duration-200 hover:scale-105 whitespace-nowrap"
                                         >
                                           <ClipboardCheck size={13} />
                                           <span>حل الواجب</span>
@@ -1919,7 +2060,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
 
                                             navigate(`/dashboard/exams/${data.id}`);
                                           }}
-                                          className="flex items-center gap-1.5 sm:gap-2 bg-red-500 hover:bg-red-600 text-white font-black text-xs sm:text-sm px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl transition-all duration-200 hover:scale-105 whitespace-nowrap"
+                                          className="flex items-center gap-1.5 sm:gap-2 bg-red-500 hover:bg-red-600 text-white max-md:bg-[#5800a9] max-md:text-white font-black text-xs sm:text-sm px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl transition-all duration-200 hover:scale-105 whitespace-nowrap"
                                         >
                                           <ClipboardList size={13} />
                                           <span>ابدأ الكويز</span>
@@ -1936,7 +2077,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
                                             }
                                             openSafe(lesson.url);
                                           }}
-                                          className="flex items-center gap-1.5 sm:gap-2 bg-cyan-500 hover:bg-cyan-600 text-white font-black text-xs sm:text-sm px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl transition-all duration-200 hover:scale-105 whitespace-nowrap"
+                                          className="flex items-center gap-1.5 sm:gap-2 bg-cyan-500 hover:bg-cyan-600 text-white max-md:bg-[#5800a9] max-md:text-white font-black text-xs sm:text-sm px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl transition-all duration-200 hover:scale-105 whitespace-nowrap"
                                         >
                                           <svg className="w-[13px] h-[13px]" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M13.828 10.172a4 4 0 010 5.656l-3 3a4 4 0 01-5.656-5.656l1.5-1.5M10.172 13.828a4 4 0 010-5.656l3-3a4 4 0 015.656 5.656l-1.5 1.5" /></svg>
                                           <span>فتح الرابط</span>
@@ -1980,7 +2121,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
                             </div>
 
                             {isExpanded && (
-                              <div className="h-[3px] w-full bg-gradient-to-r from-slate-300 via-slate-200 to-slate-300 dark:from-slate-600 dark:via-slate-700 dark:to-slate-600" />
+                              <div className="max-md:hidden h-[3px] w-full bg-gradient-to-r from-slate-300 via-slate-200 to-slate-300 dark:from-slate-600 dark:via-slate-700 dark:to-slate-600" />
                             )}
 
                             <AnimatePresence>
@@ -1993,23 +2134,23 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
                                 onClick={(e) => e.stopPropagation()}
                                 className="overflow-hidden"
                               >
-                              <div className="px-4 py-3 space-y-2.5 bg-slate-50 dark:bg-[#171717]">
+                              <div className="px-4 py-3 space-y-2.5 bg-slate-50 max-md:bg-white dark:bg-[#171717]">
                                 {isVideo && (
                                   <>
                                     <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-600 dark:text-gray-300">
-                                      <Info size={14} className="text-[#5800a9] dark:text-[#b600d7] flex-shrink-0" />
+                                      <Info size={14} className="text-[#5800a9] dark:text-[#b600d7] max-md:!text-[#74747C] flex-shrink-0" />
                                       <span className="font-bold text-gray-700 dark:text-gray-200">الوصف</span>
                                       <span className="text-gray-400">:</span>
                                       <span className="truncate">{lesson.description || "-"}</span>
                                     </div>
                                     <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-600 dark:text-gray-300">
-                                      <Clock size={14} className="text-amber-400 flex-shrink-0" />
+                                      <Clock size={14} className="text-amber-400 max-md:text-[#74747C] flex-shrink-0" />
                                       <span className="font-bold text-gray-700 dark:text-gray-200">مدة الفيديو</span>
                                       <span className="text-gray-400">:</span>
                                       <span>{lesson.duration ? formatTime(Number(lesson.duration)) : "-"}</span>
                                     </div>
                                     <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-600 dark:text-gray-300">
-                                      <Timer size={14} className="text-emerald-400 flex-shrink-0" />
+                                      <Timer size={14} className="text-emerald-400 max-md:text-[#74747C] flex-shrink-0" />
                                       <span className="font-bold text-gray-700 dark:text-gray-200">إجمالي وقت مشاهدتك</span>
                                       <span className="text-gray-400">:</span>
                                       <span>{Math.floor((videoExtra?.watchedSeconds || 0) / 60)} دقيقة</span>
@@ -2020,7 +2161,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
                                           initial={{ width: 0 }}
                                           animate={{ width: `${videoExtra?.progressPercent || 0}%` }}
                                           transition={{ duration: 0.6, ease: "easeOut" }}
-                                          className="h-full bg-gradient-to-r from-yellow-400 to-amber-500 rounded-full"
+                                          className="h-full bg-gradient-to-r from-yellow-400 to-amber-500 max-md:bg-none max-md:bg-[#5800a9] max-md:dark:bg-[#EACD2C] rounded-full"
                                         />
                                       </div>
                                     </div>
@@ -2104,7 +2245,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
                                     </div>
 
                                     <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-600 dark:text-gray-300">
-                                      <Clock size={14} className="text-amber-400 flex-shrink-0" />
+                                      <Clock size={14} className="text-amber-400 max-md:text-[#74747C] flex-shrink-0" />
                                       <span className="font-bold text-gray-700 dark:text-gray-200">مدة الامتحان</span>
                                       <span className="text-gray-400">:</span>
                                       <span>{extras.duration} دقيقة</span>
@@ -2204,7 +2345,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
 
       {videoPlayerOpen && (
         <div
-          className={`fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex items-center justify-center ${
+          className={`cdm-player fixed inset-0 z-50 max-md:z-[95] bg-black/95 backdrop-blur-md flex items-center justify-center ${
             playerStage === "info" ? "p-4" : "p-0"
           }`}
           onClick={closeVideoPlayer}

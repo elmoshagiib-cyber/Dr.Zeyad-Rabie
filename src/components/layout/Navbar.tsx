@@ -1,13 +1,15 @@
 import { useState, useEffect, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { GuestActions } from "@/components/layout/navbar/GuestActions";
-import { ThemeToggle } from "@/components/layout/navbar/ThemeToggle";
+import { ThemeSwitch } from "@/components/layout/navbar/ThemeSwitch";
+import { kashida } from "@/components/ui/KTitle";
+import { PiBellBold, PiSunDimBold, PiMoonStarsBold, PiUserBold, PiSignInBold, PiCaretLeftBold, PiListBold } from "react-icons/pi";
 
 import { motion, AnimatePresence } from "framer-motion";
 import { UserMenu } from "@/components/layout/navbar/UserMenu";
 
 import { FaReact } from "react-icons/fa6";
-import { Bell, Search, Users, Timer, X, Sun, Moon, CircleUserRound } from "lucide-react";
+import { Bell, Search, Users, Timer, X } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { useTheme } from "@/context/ThemeContext";
 import { supabase } from "@/lib/supabase";
@@ -15,6 +17,30 @@ import { LoginButton } from "@/components/layout/navbar/LoginButton";
 import { RegisterButton } from "@/components/layout/navbar/RegisterButton";
 import { StudentDrawer } from "@/components/layout/StudentDrawer";
 /** brand: على الموبايل النافبار بياخد لون المنصة ويتصل بهيدر الصفحة اللي تحته (الرئيسية للطالب، كورساتي، الكورسات) */
+const PAGE_TITLES: [RegExp, string][] = [
+  [/^\/dashboard\/courses/, "كورساتي"],
+  [/^\/dashboard\/exams$/, "الامتحانات"],
+  [/^\/dashboard\/homework$/, "الواجبات"],
+  [/^\/dashboard\/homework\//, "الواجب"],
+  [/^\/dashboard\/exams\//, "الامتحان"],
+  [/^\/dashboard\/mistakes-review/, "مراجعة أخطائي"],
+  [/^\/dashboard\/announcements/, "الإشعارات"],
+  [/^\/dashboard\/mistakes$/, "أخطائي"],
+  [/^\/dashboard\/attendance/, "حضوري"],
+  [/^\/dashboard\/forum/, "المسابقة"],
+  [/^\/dashboard\/leaderboard|^\/leaderboard/, "الأبطال"],
+  [/^\/dashboard\/chemistry-lab/, "المعمل"],
+  [/^\/dashboard\/home/, "لوحتي"],
+  [/^\/profile/, "حسابي"],
+  [/^\/grade\//, "الكورسات"],
+  [/^\/stage\//, "الصفوف"],
+  [/^\/courses\//, "تفاصيل الكورس"],
+];
+function mobilePageTitle(path: string) {
+  for (const [re, t] of PAGE_TITLES) if (re.test(path)) return t;
+  return null;
+}
+
 export function Navbar({ brand = false }: { brand?: boolean } = {}) {
 const [scrollProgress, setScrollProgress] = useState(0);
 
@@ -25,9 +51,31 @@ const [scrollProgress, setScrollProgress] = useState(0);
   const closeDrawer = useCallback(() => setDrawerOpen(false), []);
 
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  // الموبايل: الصفحات الداخلية بيظهر فيها رجوع + اسم الصفحة بس
+  const pageTitle = mobilePageTitle(pathname);
   const { user } = useApp();
   const { isDark, toggleTheme } = useTheme();
 const [isScrolled, setIsScrolled] = useState(false);
+// الموبايل: النافبار بيستخبى وانت نازل، ويرجع أول ما تطلع لفوق
+const [navHidden, setNavHidden] = useState(false);
+useEffect(() => {
+  let last = 0;
+  let lastEl: EventTarget | null = null;
+  const onScroll = (e: Event) => {
+    if (window.innerWidth >= 768) return setNavHidden(false);
+    const t = e.target as any;
+    const y = t === document || t === window ? window.scrollY : t?.scrollTop ?? 0;
+    if (t !== lastEl) { lastEl = t; last = y; return; }
+    const d = y - last;
+    if (Math.abs(d) < 6) return;
+    setNavHidden(d > 0 && y > 80);
+    last = y;
+  };
+  document.addEventListener("scroll", onScroll, { capture: true, passive: true });
+  return () => document.removeEventListener("scroll", onScroll, { capture: true } as any);
+}, []);
+useEffect(() => setNavHidden(false), [pathname]);
 const [unreadCount, setUnreadCount] = useState(0);
 
 const [bannerNotif, setBannerNotif] = useState<{ id: number; title: string; is_pinned: boolean; banner_end_at: string | null } | null>(null);
@@ -62,8 +110,17 @@ const loadBanner = useCallback(async () => {
   const wasDismissed = dismissedId === String(data.id);
 
   setBannerNotif(data);
-  setBannerVisible(data.is_pinned || !wasDismissed);
+  // المثبّت: لو الطالب قفله يفضل مقفول لحد ما يفتح المنصة تاني (كان بيرجع كل 20 ثانية)
+  const closedNow = sessionStorage.getItem("closed_banner_id") === String(data.id);
+  setBannerVisible(data.is_pinned ? !closedNow : !wasDismissed);
 }, []);
+
+// الموبايل: نعرّف باقي الصفحة بطول الشريط عشان المحتوى ينزل تحته
+useEffect(() => {
+  const root = document.documentElement;
+  root.style.setProperty("--nb-banner", bannerVisible && bannerNotif ? "48px" : "0px");
+  return () => root.style.setProperty("--nb-banner", "0px");
+}, [bannerVisible, bannerNotif]);
 
 useEffect(() => {
   loadBanner();
@@ -113,6 +170,7 @@ useEffect(() => {
 const dismissBanner = () => {
   if (bannerNotif) {
     localStorage.setItem("dismissed_banner_id", String(bannerNotif.id));
+    sessionStorage.setItem("closed_banner_id", String(bannerNotif.id));
   }
   setBannerVisible(false);
 };
@@ -171,7 +229,7 @@ const handleScroll = () => {
 
   return (
     <>
-    <div className="fixed top-0 left-0 right-0 z-50 w-full flex flex-col">
+    <div className={`fixed top-0 left-0 right-0 z-50 w-full flex flex-col transition-transform duration-300 ease-out ${navHidden && !drawerOpen ? "max-md:-translate-y-full" : ""}`}>
 
       <AnimatePresence>
         {bannerVisible && bannerNotif && (
@@ -180,11 +238,11 @@ const handleScroll = () => {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.3 }}
-            className="w-full overflow-hidden bg-[#0B0E17] text-white"
+            className="w-full overflow-hidden bg-[#0B0E17] max-md:bg-[#5800a9] text-white"
           >
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-3 sm:gap-4">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 max-md:h-12 sm:h-16 md:h-16 flex items-center justify-between gap-3 sm:gap-4">
               <div className="flex items-center gap-2 min-w-0">
-                <span className="w-2 h-2 rounded-full bg-red-500 flex-shrink-0" />
+                <span className="w-2 h-2 rounded-full bg-red-500 max-md:bg-[#EACD2C] flex-shrink-0" />
                 <span className="truncate text-[13px] sm:text-[16px] font-extrabold">
                   {bannerNotif.title}
                 </span>
@@ -219,6 +277,7 @@ const handleScroll = () => {
 
               <button
                 onClick={dismissBanner}
+                aria-label="قفل الإعلان"
                 className="flex-shrink-0 w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-white/15 hover:bg-white/10 flex items-center justify-center transition-colors"
               >
                 <X size={16} />
@@ -230,7 +289,8 @@ const handleScroll = () => {
 
 <nav
   className={`
-    ${brand ? "nav-brand" : ""}
+    ${brand ? "nav-brand" : "nav-app"}
+    ${pageTitle ? "nav-inner" : ""}
     relative
     bg-white
     dark:bg-[#09090B]
@@ -255,102 +315,93 @@ const handleScroll = () => {
           className={`
             relative flex items-center justify-between
             transition-[height] duration-300
-            ${isScrolled ? "h-[72px] sm:h-20" : "h-24"}
+            ${isScrolled ? "h-[70px] md:h-20" : "h-[70px] md:h-24"}
           `}
         >
-<div className="flex items-center gap-1.5 pr-0 sm:pr-3 md:gap-3">
-  {/* ☰ للطالب المسجّل على الموبايل: بيفتح القايمة الجانبية بباقي الصفحات */}
-  {(
+{pageTitle && (
+  <>
+    <button
+      type="button"
+      onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/"))}
+      aria-label="رجوع"
+      className="nb-ib nb-back md:hidden absolute left-0 top-1/2 -translate-y-1/2 z-10 flex items-center justify-center"
+    >
+      <PiCaretLeftBold size={22} />
+    </button>
+    <h1 className="nb-ptitle md:hidden absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 max-w-[64%] whitespace-nowrap py-1 text-[19px] font-black leading-[1.6]">
+      {kashida(pageTitle, 3)}
+    </h1>
     <button
       type="button"
       onClick={() => setDrawerOpen(true)}
       aria-label="فتح القايمة"
-      aria-expanded={drawerOpen}
-      className="md:hidden flex h-10 w-10 items-center justify-center"
+      className="nb-ib nb-imenu md:hidden absolute right-0 top-1/2 -translate-y-1/2 z-10 flex items-center justify-center"
     >
-      <span className="flex w-7 flex-col items-start gap-[5px]">
-        <span className="nb-bar h-[3px] w-7 rounded-full bg-[#5800a9] dark:bg-[#b600d7]" />
-        <span className="nb-bar h-[3px] w-5 rounded-full bg-[#5800a9] dark:bg-[#b600d7]" />
-        <span className="nb-bar h-[3px] w-7 rounded-full bg-[#5800a9] dark:bg-[#b600d7]" />
-      </span>
+      <PiListBold size={22} />
     </button>
-  )}
+  </>
+)}
+<div className="flex items-center gap-1.5 pr-0 sm:pr-3 md:gap-3">
+  {/* القايمة (موبايل) — على اليمين من غير خلفية */}
+  <button
+    type="button"
+    onClick={() => setDrawerOpen(true)}
+    aria-label="فتح القايمة"
+    aria-expanded={drawerOpen}
+    className="nb-ib nb-menu md:hidden flex items-center justify-center"
+  >
+    {/* ٣ شرط بيتحولوا لـ X لما القايمة تفتح، وبيضغطوا لما تدوس */}
+    <motion.svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden whileTap={{ scale: 0.86 }}>
+      <motion.path
+        initial={false}
+        animate={drawerOpen ? { d: "M5.5 5.5 L18.5 18.5" } : { d: "M3.5 6 L20.5 6" }}
+        transition={{ type: "spring", stiffness: 420, damping: 30 }}
+      />
+      <motion.path
+        d="M8.5 12 L20.5 12"
+        initial={false}
+        animate={drawerOpen ? { opacity: 0, x: 6 } : { opacity: 1, x: 0 }}
+        transition={{ duration: 0.18 }}
+      />
+      <motion.path
+        initial={false}
+        animate={drawerOpen ? { d: "M5.5 18.5 L18.5 5.5" } : { d: "M3.5 18 L20.5 18" }}
+        transition={{ type: "spring", stiffness: 420, damping: 30 }}
+      />
+    </motion.svg>
+  </button>
 
-  {/* زرار الوضع على الموبايل: جنب القايمة على اليمين */}
+  {/* زرار الوضع (موبايل): جنب القايمة */}
   <button
     type="button"
     onClick={(e) => toggleTheme(e.currentTarget)}
-    aria-label={isDark ? "التبديل إلى الوضع الفاتح" : "التبديل إلى الوضع الداكن"}
-    className={`
-      nb-icon
-      md:hidden
-      relative
-      flex
-      items-center
-      justify-center
-      overflow-hidden
-      rounded-full
-      border
-      border-gray-200
-      dark:border-[#2A2A2A]
-      bg-white
-      dark:bg-[#111111]
-      text-[#0F172A]
-      dark:text-white
-      active:scale-95
-      transition-all
-      duration-300
-      w-10 h-10
-    `}
+    aria-label={isDark ? "التبديل للوضع الفاتح" : "التبديل للوضع الغامق"}
+    className="nb-ib nb-mode md:hidden relative flex items-center justify-center overflow-hidden"
   >
     <AnimatePresence mode="wait" initial={false}>
       <motion.span
         key={isDark ? "sun" : "moon"}
-        initial={{ rotate: -90, scale: 0.4, opacity: 0 }}
+        initial={{ rotate: -120, scale: 0.3, opacity: 0 }}
         animate={{ rotate: 0, scale: 1, opacity: 1 }}
-        exit={{ rotate: 90, scale: 0.4, opacity: 0 }}
-        transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
+        exit={{ rotate: 120, scale: 0.3, opacity: 0 }}
+        transition={{ type: "spring", stiffness: 420, damping: 24 }}
         className="flex"
       >
-        {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+        {isDark ? <PiSunDimBold size={24} /> : <PiMoonStarsBold size={23} />}
       </motion.span>
     </AnimatePresence>
   </button>
 
-  {/* Centered Logo (mobile only) */}
-<div
-  className="
-  absolute
-  left-1/2
-  -translate-x-1/2
-  md:hidden
-  z-10
-  "
->
+  {/* شعار المنصة في النص (موبايل): بنفسجي في الفاتح وأبيض في الداكن */}
   <button
     type="button"
     onClick={() => navigate("/")}
-    className="
-    flex
-    items-center
-    justify-center
-    cursor-pointer
-    transition-all
-    duration-200
-    hover:scale-105
-    "
+    aria-label="الرئيسية"
+    className="nb-logo md:hidden absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 flex items-center active:scale-[.98] transition-transform"
   >
-    <img
-      src={brand || isDark ? "/images/logo-dark.png" : "/images/logo-light.png"}
-      alt="د. زياد ربيع"
-      className="
-      h-12
-      sm:h-14
-      object-contain
-      "
-    />
+    <img src="/images/brand/alkemiaei-brand.svg?v=1" alt="منصة الكيميائي" className="h-[40px] w-auto dark:hidden" draggable={false} />
+    <img src="/images/brand/alkemiaei-white.svg?v=2" alt="منصة الكيميائي" className="hidden h-[40px] w-auto dark:block" draggable={false} />
   </button>
-</div>
 
 <div className={`flex items-center transition-[gap] duration-300 ${isScrolled ? "gap-1" : "gap-2"}`}>
   <button
@@ -379,10 +430,7 @@ const handleScroll = () => {
   </button>
 
   <div className="hidden md:block">
-    <ThemeToggle
-      isDark={isDark}
-      toggleTheme={toggleTheme}
-    />
+    <ThemeSwitch isDark={isDark} toggleTheme={toggleTheme} size="lg" />
   </div>
 </div>
 
@@ -392,6 +440,30 @@ const handleScroll = () => {
           {/* Right Side */}
          <div className={`flex items-center gap-1.5 transition-[gap] duration-300 ${isScrolled ? "md:gap-3" : "md:gap-3"}`}>
 
+  {/* موبايل: الإشعارات + البروفايل */}
+  <div className="nb-actions flex items-center gap-1 md:hidden">
+    {user && (
+      <button
+        type="button"
+        onClick={() => navigate("/dashboard/announcements")}
+        aria-label="الإشعارات"
+        className="nb-ib relative flex items-center justify-center"
+      >
+        <PiBellBold size={23} />
+        {unreadCount > 0 && <span className="nb-dot absolute top-[9px] right-[10px] h-2.5 w-2.5 rounded-full" />}
+      </button>
+    )}
+    <button
+      type="button"
+      onClick={() => navigate(user ? "/profile" : "/login")}
+      aria-label={user ? "ملفي الشخصي" : "تسجيل الدخول"}
+      className="nb-ib relative flex items-center justify-center"
+    >
+      {user ? <PiUserBold size={23} /> : <PiSignInBold size={23} />}
+    </button>
+  </div>
+
+
   {user ? (
     <>
 {/* Notification */}
@@ -400,6 +472,7 @@ const handleScroll = () => {
         aria-label="الإشعارات"
         className={`
           nb-icon
+          max-md:hidden
           relative
           flex
           items-center
@@ -417,7 +490,7 @@ const handleScroll = () => {
           w-10 h-10 ${isScrolled ? "md:w-10 md:h-10" : "md:w-12 md:h-12"}
         `}
       >
-        <Bell className="w-5 h-5" />
+        <Bell className="w-5 h-5" strokeWidth={2.1} fill="currentColor" fillOpacity={0.14} />
 
         {/* Badge */}
         {unreadCount > 0 && (
@@ -438,21 +511,6 @@ const handleScroll = () => {
         )}
       </button>
 
-      {/* صورة الطالب على الموبايل: بتفتح ملفه الشخصي */}
-      <button
-        type="button"
-        onClick={() => navigate("/profile")}
-        aria-label="ملفي الشخصي"
-        className={`nb-avatar md:hidden shrink-0 overflow-hidden rounded-full ring-2 ring-[#EDE7F6] dark:ring-[#2A2A2A] active:scale-95 transition-transform w-10 h-10`}
-      >
-        <img
-          src={user.avatar_url || "/images/default-avatar.png"}
-          alt=""
-          className="h-full w-full object-cover"
-          onError={(e) => { (e.currentTarget as HTMLImageElement).src = "/images/default-avatar.png"; }}
-        />
-      </button>
-
       <div className="hidden md:block">
         <UserMenu />
       </div>
@@ -463,17 +521,6 @@ const handleScroll = () => {
     </>
   )}
 
-            {/* زائر على الموبايل: أيقونة دخول قصاد القايمة */}
-            {!user && (
-              <button
-                type="button"
-                onClick={() => navigate("/login")}
-                aria-label="تسجيل الدخول"
-                className="nb-icon md:hidden flex h-10 w-10 items-center justify-center rounded-full text-[#5800a9] dark:text-white active:scale-95 transition-transform"
-              >
-                <CircleUserRound className="w-6 h-6" />
-              </button>
-            )}
           </div>
         </div>
       </div>
@@ -500,6 +547,7 @@ const handleScroll = () => {
       w-full
       h-[5px]
       bg-[#B348FE]/15
+      max-md:hidden
     "
   >
     <motion.div

@@ -3,7 +3,8 @@ import { StudentSidebarHeader } from "@/features/student/layout/StudentSidebarHe
 import { StudentSidebarNavigation } from "@/features/student/layout/StudentSidebarNavigation";
 import { cn } from "@/lib/cn";
 import { usePageTransition } from "@/context/PageTransitionContext";
-import { BookOpen, FileText, ClipboardList, Trophy, Bell, User, MessageCircle, Home, AlertCircle, FlaskConical } from "lucide-react";
+import { BookOpen, FileText, ClipboardList, Trophy, Bell, User, MessageCircle, Home, AlertCircle, FlaskConical, CalendarCheck } from "lucide-react";
+import { useApp } from "@/context/AppContext";
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 
@@ -40,6 +41,7 @@ export function StudentDashboardSidebar({
   const navigate = useNavigate();
   const location = useLocation();
   const transitionTo = usePageTransition();
+  const { user } = useApp();
   const [collapsed, setCollapsed] = useState(false);
 
   const isCollapsed = mobileOpen ? false : collapsed;
@@ -82,7 +84,11 @@ export function StudentDashboardSidebar({
       <StudentSidebarHeader collapsed={isCollapsed} setCollapsed={setCollapsed} />
 
       <StudentSidebarNavigation
-        navItems={studentNavItems}
+        navItems={
+          user?.studyType === "center"
+            ? [...studentNavItems.slice(0, 4), { label: "حضوري", path: "/dashboard/attendance", icon: <CalendarCheck size={20} /> }, ...studentNavItems.slice(4)]
+            : studentNavItems
+        }
         collapsed={isCollapsed}
         currentPath={location.pathname}
         onNavigate={handleNav}

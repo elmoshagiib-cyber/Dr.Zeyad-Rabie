@@ -1,4 +1,5 @@
 import { useParams } from "react-router-dom";
+import { LayoutGrid } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import GradeCoursesContent from "@/features/home/pages/GradeCoursesContent";
@@ -7,13 +8,23 @@ export default function GradeCoursesPage() {
   const { grade } = useParams();
 
   return (
-    <div className="page-doodles min-h-screen bg-white dark:bg-[#09090B]" dir="rtl">
-      <Navbar brand />
+    <div className="page-doodles min-h-screen bg-white dark:bg-[#09090B] max-md:dark:bg-black" dir="rtl">
+      <Navbar />
 
       <div className="pt-0 md:pt-28">
         {/* Hero */}
         <div className="gc-band relative overflow-hidden">
-          <div className="max-w-5xl mx-auto px-4 sm:px-8 pt-3 pb-7 sm:py-20 lg:py-28 text-center relative z-10">
+          {/* موبايل: هيدر بنفس ستايل باقي الصفحات */}
+          <div className="gc-head mx-4 flex items-center justify-between gap-4 md:hidden">
+            <div className="min-w-0">
+              
+              <h1 className="pgh-title"><span className="max-md:hidden">الكورسات</span><span className="pb-k md:hidden">الكورســـات</span></h1>
+              <p className="pgh-sub truncate">{grade ? `كل كورسات ${decodeURIComponent(grade)}` : "كل الكورسات المتاحة"}</p>
+            </div>
+            <span className="pgh-tile" aria-hidden><LayoutGrid size={24} /></span>
+          </div>
+
+          <div className="max-w-5xl mx-auto px-4 sm:px-8 pt-3 pb-7 sm:py-20 lg:py-28 text-center relative z-10 max-md:hidden">
             <img
               src="/typography/courses-title.png"
               alt="الكورسات المتاحة"
@@ -41,9 +52,11 @@ export default function GradeCoursesPage() {
         .gc-band { padding-top: 96px; }
         @media (min-width: 768px) { .gc-band { padding-top: 0; } }
         @media (max-width: 767px) {
-          .gc-band { padding-top: 84px; background: #5800a9; border-radius: 0 0 34px 34px; margin-bottom: 4px; }
-          html.dark .gc-band { background: #2A0A50; }
-          .gc-band::before { content: ""; position: absolute; width: 220px; height: 220px; left: -80px; bottom: -120px; border-radius: 999px; border: 30px solid rgba(255,255,255,.05); pointer-events: none; }
+          .gc-band { padding-top: 78px; background: transparent; overflow: visible; }
+          .gc-head { display: none !important; }
+          .gc-band::after { display: none !important; }
+          .gc-head { padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid #EAEAEC; }
+          html.dark .gc-head { border-bottom-color: #1F1F24; }
         }
       `}</style>
     </div>

@@ -14,6 +14,7 @@ import { Download } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import { HiArrowPath } from "react-icons/hi2";
 import GradeCoursesContent from "@/features/home/pages/GradeCoursesContent";
+import HomeFeed from "@/features/home/components/HomeFeed";
 import toast from "react-hot-toast";
 import {
   ChevronRight,
@@ -42,7 +43,7 @@ import {
 import InstallToast from "@/components/ui/InstallToast";
 import { ParentAccessModal } from "@/components/layout/navbar/ParentAccessModal";
 import { OPEN_NOTES_EVENT } from "@/components/layout/StudentDrawer";
-import { StudentOverview } from "@/features/student/components/StudentOverview";
+
 import { NotebookPen, X as CloseIcon, Loader2, Save, Plus, Trash2, ListChecks, StickyNote } from "lucide-react";
 
 export function HomePage() {
@@ -189,7 +190,7 @@ const activateSuggestedSubscription = async () => {
 
 const formatSuggestedDate = (date: string) => {
   if (!date) return "";
-  return new Date(date).toLocaleDateString("ar-EG", {
+  return new Date(date).toLocaleDateString("ar-EG-u-nu-latn", {
     weekday: "long",
     year: "numeric",
     month: "long",
@@ -578,10 +579,10 @@ return (
   initial={{ opacity: 0 }}
   animate={{ opacity: 1 }}
   transition={{ duration: .5 }}
-  className={`min-h-screen bg-white dark:bg-[#0b0715] ${user ? "page-doodles" : ""}`}
+  className={`min-h-screen bg-white dark:bg-[#0b0715] max-md:dark:bg-black ${user ? "page-doodles" : ""}`}
   dir="rtl"
 >
-     <Navbar brand={!!user} />
+     <Navbar />
 
       <section
 className={`
@@ -1045,8 +1046,9 @@ const coloredFlags = [false, true, false, true, true, false];
   <section id="courses" className={`relative scroll-mt-24 ${user ? "pt-[88px] md:pt-[120px] lg:pt-28 pb-4" : "pt-14 sm:pt-20 lg:pt-28 pb-14"} sm:pb-20 lg:pb-28 bg-white dark:bg-[#09090B] ${user ? "max-lg:bg-transparent dark:max-lg:bg-transparent" : ""}`}>
     <div className="max-w-[1150px] mx-auto px-4 sm:px-6 lg:px-8">
 
-{/* الموبايل: ملخص تقدّم الطالب أول حاجة يشوفها */}
-{user && (<div className="lg:hidden"><StudentOverview /></div>)}
+{/* الموبايل: كورسات مقترحة + كمّل من آخر فيديو */}
+{user && (<div className="lg:hidden"><HomeFeed /></div>)}
+
 
 
 {/* Title */}
@@ -1877,7 +1879,7 @@ duration-300
       fixed inset-0 z-[10000]
       flex items-center justify-center
       bg-black/60 backdrop-blur-sm
-      p-4
+      p-4 max-md:items-end max-md:p-0
     "
     onClick={() => setShowNotesModal(false)}
   >
@@ -1889,6 +1891,7 @@ duration-300
       onClick={(e) => e.stopPropagation()}
       dir="rtl"
 className="
+        zn
         w-full
         max-w-[92%]
         sm:max-w-xl
@@ -1935,21 +1938,22 @@ className="
 
       {/* Right Panel: header + tabs + body + footer */}
       <div className="flex-1 min-w-0 flex flex-col overflow-hidden">
+      <span className="zn-grab md:hidden mx-auto mt-2.5 block h-1.5 w-11 rounded-full" />
 
       {/* Header */}
-<div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-gray-100 dark:border-[#262626] flex-shrink-0">
+<div className="zn-head flex items-center justify-between px-5 sm:px-6 py-4 border-b border-gray-100 dark:border-[#262626] flex-shrink-0">
         <div className="flex items-center gap-2.5">
-          <div className="w-10 h-10 rounded-xl bg-[#B348FE]/10 flex items-center justify-center">
+          <div className="zn-hico w-10 h-10 rounded-xl bg-[#B348FE]/10 flex items-center justify-center">
             <NotebookPen className="text-[#B348FE] w-5 h-5" />
           </div>
           <div>
-            <h3 className="font-black text-[16px] sm:text-[18px] text-slate-900 dark:text-white">
-              نوتة
+            <h3 className="zn-title font-black text-[16px] sm:text-[18px] text-slate-900 dark:text-white">
+              <span className="max-md:hidden">نوتة</span><span className="md:hidden">نوتتي</span>
             </h3>
             {noteSavedAt && (
               <p className="text-[11px] text-gray-400">
                 آخر حفظ:{" "}
-                {new Date(noteSavedAt).toLocaleString("ar-EG", {
+                {new Date(noteSavedAt).toLocaleString("ar-EG-u-nu-latn", {
                   hour: "2-digit",
                   minute: "2-digit",
                   day: "numeric",
@@ -1962,17 +1966,18 @@ className="
 
         <button
           onClick={() => setShowNotesModal(false)}
-          className="w-9 h-9 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-100 dark:hover:bg-[#232323] hover:text-red-500 transition-all"
+          className="zn-x w-9 h-9 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-100 dark:hover:bg-[#232323] hover:text-red-500 transition-all"
         >
           <CloseIcon size={18} />
         </button>
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 px-5 sm:px-6 pt-3">
+      <div className="zn-tabs flex items-center gap-2 px-5 sm:px-6 pt-3">
         <button
           onClick={() => setActiveNotebookTab("notes")}
           className={`
+            zn-tab ${activeNotebookTab === "notes" ? "zn-on" : ""}
             flex-1 flex items-center justify-center gap-1.5
             py-2.5 rounded-xl text-[13px] sm:text-sm font-bold
             transition-all duration-200
@@ -1988,6 +1993,7 @@ className="
         <button
           onClick={() => setActiveNotebookTab("tasks")}
           className={`
+            zn-tab ${activeNotebookTab === "tasks" ? "zn-on" : ""}
             flex-1 flex items-center justify-center gap-1.5
             py-2.5 rounded-xl text-[13px] sm:text-sm font-bold
             transition-all duration-200
@@ -2020,6 +2026,7 @@ className="
             onChange={(e) => setNoteContent(e.target.value)}
             placeholder="اكتب ملاحظاتك هنا... (مراجعة، تذكيرات، أفكار)"
             className="
+              zn-paper
               w-full
               min-h-[220px]
               sm:min-h-[280px]
@@ -2060,6 +2067,7 @@ className="
                 }}
                 placeholder="مثال: مراجعة الفصل الثالث بكرا"
                 className="
+                  zn-in
                   flex-1 min-w-0
                   rounded-xl
                   border border-gray-200 dark:border-[#262626]
@@ -2077,6 +2085,7 @@ className="
                 onClick={addTask}
                 disabled={addingTask || !newTaskText.trim()}
                 className="
+                  zn-add
                   w-10 h-10 flex-shrink-0 rounded-xl
                   bg-[#B348FE] hover:bg-[#9E2FFF]
                   text-white flex items-center justify-center
@@ -2097,6 +2106,7 @@ className="
                 value={newTaskPriority}
                 onChange={(e) => setNewTaskPriority(e.target.value as any)}
                 className="
+                  zn-in
                   rounded-xl
                   border border-gray-200 dark:border-[#262626]
                   bg-gray-50 dark:bg-[#0b0b0b]
@@ -2117,6 +2127,7 @@ className="
                 value={newTaskDueDate}
                 onChange={(e) => setNewTaskDueDate(e.target.value)}
                 className="
+                  zn-in
                   flex-1
                   rounded-xl
                   border border-gray-200 dark:border-[#262626]
@@ -2151,6 +2162,7 @@ className="
                   onChange={(e) => setTaskSearch(e.target.value)}
                   placeholder="ابحث في مهامك..."
                   className="
+                    zn-in
                     flex-1 min-w-0
                     rounded-xl
                     border border-gray-200 dark:border-[#262626]
@@ -2192,6 +2204,7 @@ className="
                   <div
                     key={task.id}
                     className={`
+                      zn-task ${isOverdue ? "zn-late" : ""}
                       flex items-center gap-2
                       rounded-xl border
                       bg-gray-50 dark:bg-[#0b0b0b]
@@ -2220,6 +2233,7 @@ className="
                     <button
                       onClick={() => toggleTask(task.id, task.is_done)}
                       className={`
+                        zn-chk ${task.is_done ? "zn-chk-on" : ""}
                         w-5 h-5 flex-shrink-0 rounded-md border-2
                         flex items-center justify-center
                         transition-all duration-200
@@ -2293,7 +2307,7 @@ className="
                         {task.due_date && (
                           <span className={`text-[10px] ${isOverdue ? "text-red-500 font-bold" : "text-gray-400"}`}>
                             {isOverdue && "متأخرة • "}
-                            {new Date(task.due_date).toLocaleDateString("ar-EG", {
+                            {new Date(task.due_date).toLocaleDateString("ar-EG-u-nu-latn", {
                               day: "numeric",
                               month: "short",
                             })}
@@ -2321,12 +2335,13 @@ className="
 
 {/* Footer */}
       {activeNotebookTab === "notes" && (
-      <div className="px-5 sm:px-6 py-4 border-t border-gray-100 dark:border-[#262626] flex-shrink-0">
+      <div className="zn-foot px-5 sm:px-6 py-4 border-t border-gray-100 dark:border-[#262626] flex-shrink-0">
         <button
 
           onClick={saveNote}
           disabled={noteSaving || noteLoading}
           className="
+            zn-save
             w-full
             py-3
             rounded-xl
@@ -2360,6 +2375,41 @@ className="
     </motion.div>
   </div>
 )}
+<style>{`
+  @media (max-width: 767px) {
+    .zn { max-width: 100% !important; height: 90vh !important; max-height: 90vh !important; border-radius: 28px 28px 0 0 !important; border: 0 !important; background: #FFFFFF !important; }
+    html.dark .zn { background: #0E0E11 !important; }
+    .zn-grab { background: #D9D9DC; } html.dark .zn-grab { background: #2A2A30; }
+    .zn-head { border-bottom: 0 !important; padding-top: 10px !important; padding-bottom: 6px !important; }
+    .zn-hico { width: 44px !important; height: 44px !important; border-radius: 15px !important; background: #5800a9 !important; }
+    .zn .zn-hico svg.lucide { color: #fff !important; }
+    html.dark .zn-hico { background: #EACD2C !important; } html.dark .zn .zn-hico svg.lucide { color: #1A1033 !important; }
+    .zn-title { font-size: 19px !important; color: #5800a9 !important; } html.dark .zn-title { color: #F5F5F7 !important; }
+    .zn-x { background: #FFFFFF !important; box-shadow: inset 0 0 0 1px #EAEAEC; color: #5800a9 !important; } html.dark .zn-x { background: #1A1A1F !important; box-shadow: none; color: #E4E4E7 !important; }
+    .zn-tabs { margin: 6px 20px 0; padding: 4px !important; gap: 4px !important; border-radius: 16px; background: #F6F6F7; } html.dark .zn-tabs { background: #18181C; }
+    .zn-tab { background: transparent !important; color: #6B6B73 !important; border-radius: 12px !important; height: 42px; font-weight: 900 !important; }
+    html.dark .zn-tab { color: #8E8E98 !important; }
+    .zn-tab.zn-on { background: #FFFFFF !important; color: #5800a9 !important; box-shadow: 0 1px 0 rgba(0,0,0,.04), inset 0 0 0 1px #EAEAEC; }
+    html.dark .zn-tab.zn-on { background: #EACD2C !important; color: #1A1033 !important; box-shadow: none; }
+    .zn-paper { min-height: calc(90vh - 250px) !important; border: 0 !important; border-radius: 22px !important; background-color: #FFFDF7 !important; box-shadow: inset 0 0 0 1px #EFE7D2;
+      background-image: linear-gradient(to left, transparent 30px, rgba(225,29,72,.18) 30px, rgba(225,29,72,.18) 31.5px, transparent 31.5px), repeating-linear-gradient(to bottom, transparent 0 31px, rgba(88,0,169,.09) 31px 32px) !important;
+      background-attachment: local; line-height: 32px !important; padding: 8px 44px 16px 16px !important; font-size: 15px !important; font-weight: 700; color: #2A2140 !important; }
+    html.dark .zn-paper { background-color: #141417 !important; box-shadow: inset 0 0 0 1px #232327; color: #EDEDF1 !important;
+      background-image: linear-gradient(to left, transparent 30px, rgba(234,205,44,.22) 30px, rgba(234,205,44,.22) 31.5px, transparent 31.5px), repeating-linear-gradient(to bottom, transparent 0 31px, rgba(255,255,255,.06) 31px 32px) !important; }
+    .zn-in { background: #FFFFFF !important; border: 0 !important; box-shadow: inset 0 0 0 1px #EAEAEC; border-radius: 14px !important; min-height: 44px; }
+    html.dark .zn-in { background: #141417 !important; box-shadow: inset 0 0 0 1px #232327; }
+    .zn-add { width: 44px !important; height: 44px !important; border-radius: 14px !important; background: #5800a9 !important; }
+    html.dark .zn-add { background: #EACD2C !important; color: #1A1033 !important; }
+    .zn-task { background: #FFFFFF !important; border: 0 !important; box-shadow: inset 0 0 0 1px #EAEAEC; border-radius: 16px !important; padding: 12px !important; }
+    html.dark .zn-task { background: #141417 !important; box-shadow: inset 0 0 0 1px #232327; }
+    .zn-task.zn-late { box-shadow: inset 0 0 0 1.5px rgba(225,29,72,.45); }
+    .zn-chk { width: 22px !important; height: 22px !important; border-radius: 999px !important; border-color: #D9D9DC !important; }
+    .zn-chk.zn-chk-on { background: #5800a9 !important; border-color: #5800a9 !important; }
+    html.dark .zn-chk.zn-chk-on { background: #EACD2C !important; border-color: #EACD2C !important; } html.dark .zn-chk.zn-chk-on path { stroke: #1A1033; }
+    .zn-foot { border-top: 0 !important; padding-bottom: max(16px, env(safe-area-inset-bottom)) !important; }
+    .zn-save { height: 52px; border-radius: 16px !important; font-weight: 900 !important; background: #5800a9 !important; }
+  }
+`}</style>
 <Footer />
 
 <ParentAccessModal open={showParentModal} onClose={() => setShowParentModal(false)} />

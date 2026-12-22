@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { FlaskConical, X, GraduationCap, Settings, Scale, Calculator, Droplets, Atom, Plus, RotateCcw, Pencil, Lightbulb, ArrowLeft } from "lucide-react";
 import StudentLayout from "@/features/student/layout/StudentLayout";
+import { AnimatePresence, motion } from "framer-motion";
+import { kashida } from "@/components/ui/KTitle";
+import { PiMagnifyingGlassBold, PiXBold, PiGridFourDuotone, PiAtomDuotone, PiFlaskDuotone } from "react-icons/pi";
 
 // ============================================================
 // الجدول الدوري - البيانات
@@ -225,7 +228,7 @@ const specialOrganicIons: Ion[] = [
 function IonCard({ ion }: { ion: Ion }) {
   return (
     <div
-      className="rounded-xl px-3 py-3 flex flex-col items-center justify-center min-w-[90px] border border-black/5"
+      className="rounded-xl max-md:rounded-[16px] px-3 py-3 flex flex-col items-center justify-center min-w-[90px] max-md:min-w-0 border border-black/5 max-md:border-0"
       style={{ backgroundColor: ION_COLORS[ion.colorGroup] }}
     >
       <p className="text-lg sm:text-xl font-black text-gray-900 flex items-start" dir="ltr">
@@ -316,6 +319,7 @@ export default function ChemistryLabPage() {
   const [filter, setFilter] = useState<Category | "all">("all");
   const [hoverFilter, setHoverFilter] = useState<Category | null>(null);
   const [selected, setSelected] = useState<Elem | null>(null);
+  const [mq, setMq] = useState("");
 
   // ── المختبر الافتراضي ──
   const [labOpen, setLabOpen] = useState(false);
@@ -342,7 +346,7 @@ export default function ChemistryLabPage() {
         <div className="page-band relative overflow-hidden rounded-2xl sm:rounded-3xl px-4 sm:px-6 md:px-8 py-5 sm:py-6 md:py-7 flex items-center justify-between gap-4 bg-[#5800a9] dark:bg-[#b600d7]">
           <div className="relative z-10 text-right">
             <h1 className="text-lg xs:text-xl sm:text-2xl md:text-3xl font-black text-white mb-1 sm:mb-1.5">
-              معمل الكيميائي
+              <span className="max-md:hidden">معمل الكيميائي</span><span className="pb-k md:hidden">معمل الكيميـــائي</span>
             </h1>
             <p className="text-white text-[11px] xs:text-xs sm:text-sm">
               الجدول الدوري التفاعلي لكل العناصر الكيميائية
@@ -354,7 +358,19 @@ export default function ChemistryLabPage() {
         </div>
 
         {/* شريط التابس */}
-        <div className="bg-gray-100 dark:bg-[#1A1A1A] rounded-2xl p-1.5 inline-flex flex-wrap gap-1">
+        <div className="lab-seg grid grid-cols-3 gap-1 rounded-[18px] p-1 md:hidden">
+          {[
+            { id: "table" as Tab, label: "الجدول", I: PiGridFourDuotone },
+            { id: "ions" as Tab, label: "الأيونات", I: PiAtomDuotone },
+            { id: "tools" as Tab, label: "المختبر", I: PiFlaskDuotone },
+          ].map((t) => (
+            <button key={t.id} onClick={() => setActiveTab(t.id)} className={`relative flex h-11 items-center justify-center gap-1.5 rounded-[14px] text-[13px] font-black ${activeTab === t.id ? "lab-seg-on" : "lab-seg-off"}`}>
+              {activeTab === t.id && <motion.span layoutId="lab-seg" className="lab-seg-pill absolute inset-0 rounded-[14px]" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+              <t.I size={19} className="relative" /><span className="relative">{t.label}</span>
+            </button>
+          ))}
+        </div>
+        <div className="max-md:hidden bg-gray-100 dark:bg-[#1A1A1A] rounded-2xl p-1.5 inline-flex flex-wrap gap-1">
           {TABS.map((tab) => (
             <button
               key={tab.id}
@@ -373,7 +389,82 @@ export default function ChemistryLabPage() {
 
         {/* ── تاب الجدول ── */}
         {activeTab === "table" && (
-          <div className="bg-white dark:bg-[#111111] border border-gray-100 dark:border-[#2A2A2A] rounded-2xl p-4 sm:p-5">
+          <div className="flex flex-col gap-3 md:hidden">
+            <label className="lab-search flex h-12 items-center gap-2 rounded-[16px] px-4">
+              <PiMagnifyingGlassBold size={18} className="lab-muted shrink-0" />
+              <input value={mq} onChange={(e) => setMq(e.target.value)} placeholder="دوّر باسم العنصر أو رمزه أو عدده الذري…" className="lab-input h-full w-full bg-transparent text-[13.5px] font-bold outline-none" />
+            </label>
+            <div className="no-scrollbar -mx-2.5 flex gap-1.5 overflow-x-auto px-2.5">
+              <button onClick={() => setFilter("all")} className={`lab-chip flex h-9 shrink-0 items-center rounded-full px-3.5 text-[12px] font-black ${filter === "all" ? "lab-chip-on" : ""}`}>الكل · {ELEMENTS.length}</button>
+              {(Object.keys(CATEGORY_INFO) as Category[]).map((cat) => (
+                <button key={cat} onClick={() => setFilter((prev) => (prev === cat ? "all" : cat))}
+                  className={`lab-chip flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-[12px] font-black ${filter === cat ? "lab-chip-on" : ""}`}>
+                  <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: CATEGORY_INFO[cat].bg }} />
+                  {CATEGORY_INFO[cat].label}
+                </button>
+              ))}
+            </div>
+            {(() => {
+              const q = mq.trim().toLowerCase();
+              const list = ELEMENTS.filter((el) => (filter === "all" || el.category === filter) && (!q || el.name.includes(mq.trim()) || el.symbol.toLowerCase().startsWith(q) || String(el.number) === q))
+                .slice().sort((a, b) => a.number - b.number);
+              return list.length === 0 ? (
+                <p className="lab-muted py-10 text-center text-[13px] font-bold">مفيش عنصر بالاسم ده</p>
+              ) : (
+                <div dir="ltr" className="grid grid-cols-5 gap-1.5">
+                  {list.map((el) => (
+                    <motion.button key={el.number} whileTap={{ scale: 0.92 }} onClick={() => setSelected(el)}
+                      className="lab-el relative flex aspect-[1/1.12] flex-col items-center justify-center rounded-[14px]"
+                      style={{ backgroundColor: CATEGORY_INFO[el.category].bg }}>
+                      <span className="absolute left-1.5 top-1 text-[9.5px] font-black text-black/55 tabular-nums">{el.number}</span>
+                      <span className="mt-1.5 text-[17px] font-black leading-none text-[#14101F]">{el.symbol}</span>
+                      <span dir="rtl" className="mt-1 w-full truncate px-0.5 text-center text-[9.5px] font-bold text-black/60">{el.name}</span>
+                    </motion.button>
+                  ))}
+                </div>
+              );
+            })()}
+            <AnimatePresence>
+              {selected && (
+                <div className="fixed inset-0 z-[150] md:hidden" dir="rtl">
+                  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-black/45" onClick={() => setSelected(null)} />
+                  <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", stiffness: 380, damping: 38 }}
+                    className="lab-sheet absolute inset-x-0 bottom-0 rounded-t-[28px] px-5 pt-3" style={{ paddingBottom: "max(24px, env(safe-area-inset-bottom))" }}>
+                    <span className="lab-grab mx-auto mb-4 block h-1.5 w-11 rounded-full" />
+                    <div className="flex items-center gap-4">
+                      <span className="relative flex h-[92px] w-[84px] shrink-0 flex-col items-center justify-center rounded-[22px]" style={{ backgroundColor: CATEGORY_INFO[selected.category].bg }}>
+                        <span className="absolute left-2 top-1.5 text-[11px] font-black text-black/55">{selected.number}</span>
+                        <span className="text-[30px] font-black leading-none text-[#14101F]">{selected.symbol}</span>
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="lab-title text-[22px] font-black leading-[1.5]">{kashida(selected.name, 1)}</p>
+                        <span className="lab-chip mt-1 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] font-black">
+                          <span className="h-2 w-2 rounded-full" style={{ backgroundColor: CATEGORY_INFO[selected.category].bg }} />
+                          {CATEGORY_INFO[selected.category].label}
+                        </span>
+                      </div>
+                      <button onClick={() => setSelected(null)} className="lab-chip flex h-10 w-10 shrink-0 items-center justify-center self-start rounded-full"><PiXBold size={16} /></button>
+                    </div>
+                    <div className="mt-5 grid grid-cols-3 gap-2">
+                      {[
+                        { k: "العدد الذري", v: selected.number },
+                        { k: "الدورة", v: selected.row > 7 ? (selected.number < 72 ? 6 : 7) : selected.row },
+                        { k: "المجموعة", v: selected.row > 7 ? "—" : selected.col },
+                      ].map((x) => (
+                        <div key={x.k} className="lab-stat rounded-[16px] px-2 py-3 text-center">
+                          <p className="lab-title text-[19px] font-black leading-none tabular-nums">{x.v}</p>
+                          <p className="lab-muted mt-1.5 text-[11px] font-bold">{x.k}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </motion.div>
+                </div>
+              )}
+            </AnimatePresence>
+          </div>
+        )}
+        {activeTab === "table" && (
+          <div className="max-md:hidden bg-white dark:bg-[#111111] border border-gray-100 dark:border-[#2A2A2A] rounded-2xl p-4 sm:p-5">
             <div className="bg-gray-50 dark:bg-[#1A1A1A] rounded-2xl p-3 sm:p-4 mb-4 inline-flex flex-wrap gap-2">
               {(Object.keys(CATEGORY_INFO) as Category[]).map((cat) => {
                 const active = (hoverFilter ?? filter) === cat;
@@ -464,32 +555,32 @@ export default function ChemistryLabPage() {
 
         {/* ── تاب الأيونات ── */}
         {activeTab === "ions" && (
-          <div className="space-y-8">
+          <div className="space-y-8 max-md:space-y-6">
 
             <div>
-              <h2 className="text-base sm:text-lg font-black text-gray-900 dark:text-white mb-3">أحادي الذرة أساسي</h2>
-              <div dir="ltr" className="flex flex-wrap gap-2.5">
+              <h2 className="text-base sm:text-lg font-black text-gray-900 dark:text-white max-md:text-[#5800a9] max-md:dark:text-white mb-3">أحادي الذرة أساسي</h2>
+              <div dir="ltr" className="flex flex-wrap gap-2.5 max-md:grid max-md:grid-cols-3 max-md:gap-2">
                 {monoatomicIons.map((ion, i) => <IonCard key={i} ion={ion} />)}
               </div>
             </div>
 
             <div>
-              <h2 className="text-base sm:text-lg font-black text-gray-900 dark:text-white mb-3">متعدد الذرات أساسي</h2>
-              <div dir="ltr" className="flex flex-wrap gap-2.5">
+              <h2 className="text-base sm:text-lg font-black text-gray-900 dark:text-white max-md:text-[#5800a9] max-md:dark:text-white mb-3">متعدد الذرات أساسي</h2>
+              <div dir="ltr" className="flex flex-wrap gap-2.5 max-md:grid max-md:grid-cols-3 max-md:gap-2">
                 {polyatomicBasicIons.map((ion, i) => <IonCard key={i} ion={ion} />)}
               </div>
             </div>
 
             <div>
-              <h2 className="text-base sm:text-lg font-black text-gray-900 dark:text-white mb-3">الفلزات الانتقالية</h2>
-              <div dir="ltr" className="flex flex-wrap gap-2.5">
+              <h2 className="text-base sm:text-lg font-black text-gray-900 dark:text-white max-md:text-[#5800a9] max-md:dark:text-white mb-3">الفلزات الانتقالية</h2>
+              <div dir="ltr" className="flex flex-wrap gap-2.5 max-md:grid max-md:grid-cols-3 max-md:gap-2">
                 {transitionIons.map((ion, i) => <IonCard key={i} ion={ion} />)}
               </div>
             </div>
 
             <div>
-              <h2 className="text-base sm:text-lg font-black text-gray-900 dark:text-white mb-3">خاص وعضوي</h2>
-              <div dir="ltr" className="flex flex-wrap gap-2.5">
+              <h2 className="text-base sm:text-lg font-black text-gray-900 dark:text-white max-md:text-[#5800a9] max-md:dark:text-white mb-3">خاص وعضوي</h2>
+              <div dir="ltr" className="flex flex-wrap gap-2.5 max-md:grid max-md:grid-cols-3 max-md:gap-2">
                 {specialOrganicIons.map((ion, i) => <IonCard key={i} ion={ion} />)}
               </div>
             </div>
@@ -546,6 +637,23 @@ export default function ChemistryLabPage() {
           </div>
         )}
 
+
+        <style>{`
+          .lab-seg { background: #F6F6F7; } html.dark .lab-seg { background: #141417; }
+          .lab-seg-off { color: #6B6B73; } html.dark .lab-seg-off { color: #8E8E98; }
+          .lab-seg-on { color: #5800a9; } html.dark .lab-seg-on { color: #1A1033; }
+          .lab-seg-pill { background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,.04), inset 0 0 0 1px #EAEAEC; } html.dark .lab-seg-pill { background: #EACD2C; box-shadow: none; }
+          .lab-search { background: #FFFFFF; box-shadow: inset 0 0 0 1px #EAEAEC; } html.dark .lab-search { background: #141417; box-shadow: inset 0 0 0 1px #232327; }
+          .lab-input { color: #14101F; } html.dark .lab-input { color: #F5F5F7; } .lab-input::placeholder { color: #A1A1AA; }
+          .lab-muted { color: #74747C; } html.dark .lab-muted { color: #8E8E98; }
+          .lab-chip { background: #FFFFFF; color: #45454B; box-shadow: inset 0 0 0 1px #EAEAEC; } html.dark .lab-chip { background: #141417; color: #C9C9D1; box-shadow: inset 0 0 0 1px #232327; }
+          .lab-chip-on { background: #5800a9; color: #fff; box-shadow: none; } html.dark .lab-chip-on { background: #EACD2C; color: #1A1033; }
+          .lab-el { box-shadow: inset 0 -3px 0 rgba(0,0,0,.06), inset 0 0 0 1px rgba(0,0,0,.04); }
+          .lab-sheet { background: #FFFFFF; } html.dark .lab-sheet { background: #141417; }
+          .lab-grab { background: #D9D9DC; } html.dark .lab-grab { background: #2A2A30; }
+          .lab-title { color: #14101F; } html.dark .lab-title { color: #F5F5F7; }
+          .lab-stat { background: #F6F6F7; } html.dark .lab-stat { background: #1C1C21; }
+        `}</style>
 
         {/* ── مودال المختبر الافتراضي ── */}
         {labOpen && (

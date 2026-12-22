@@ -200,7 +200,7 @@ export function MistakesReviewQuizPage() {
                               : "bg-gray-50 border-gray-200 text-gray-600"
                           }`}
                         >
-                          <span>{choice.text}</span>
+                          <span dir="auto" className="text-right">{choice.text}</span>
                           {isCorrectChoice && <CheckCircle size={16} />}
                           {isSelectedWrong && <XCircle size={16} />}
                         </div>
@@ -243,7 +243,7 @@ export function MistakesReviewQuizPage() {
                           : "border-gray-200 dark:border-[#2A2A2A] bg-white dark:bg-[#111111]"
                       }`}
                     >
-                      {choice.text}
+                      <span dir="auto" className="text-right">{choice.text}</span>
                     </button>
                   );
                 })}

@@ -1,10 +1,12 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
+import { flushSync } from "react-dom";
 
 type Theme = "light" | "dark";
 
 interface ThemeContextType {
   theme: Theme;
-  toggleTheme: () => void; // بيبدأ الستارة، مش بيبدل الثيم فورًا
+  /** origin: الزرار اللي اتداس عليه — الوضع الجديد بيفتح كدايرة من مكانه */
+  toggleTheme: (origin?: Element | null) => void;
   isDark: boolean;
   isWiping: boolean;
   finishWipe: () => void; // بتتنده لما الستارة تخلص عشان تبدل الثيم فعليًا
@@ -48,9 +50,45 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
     localStorage.setItem("theme", theme);
   }, [theme]);
 
-  const toggleTheme = () => {
+  const toggleTheme = (origin?: Element | null) => {
     if (isWiping) return;
-    setIsWiping(true);
+    const next: Theme = theme === "light" ? "dark" : "light";
+    const root = document.documentElement;
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void>; finished: Promise<void> } };
+
+    // المتصفحات القديمة: الستارة القديمة
+    if (!doc.startViewTransition) {
+      setIsWiping(true);
+      return;
+    }
+    if (reduce) {
+      setTheme(next);
+      return;
+    }
+
+    // الوضع الجديد بيفتح دايرة من مكان الزرار لحد ما يغطي الصفحة (زي صيدلية العطار)
+    const b = origin?.getBoundingClientRect();
+    const x = b ? b.left + b.width / 2 : window.innerWidth / 2;
+    const y = b ? b.top + b.height / 2 : 0;
+    const r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+
+    root.dataset.theming = "1";
+    const vt = doc.startViewTransition(() => {
+      flushSync(() => setTheme(next));
+      if (!window.location.pathname.startsWith("/instructor")) root.classList.toggle("dark", next === "dark");
+    });
+    vt.ready
+      .then(() => {
+        root.animate(
+          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+          { duration: 620, easing: "cubic-bezier(.45,0,.2,1)", pseudoElement: "::view-transition-new(root)" } as KeyframeAnimationOptions
+        );
+      })
+      .catch(() => {});
+    vt.finished.finally(() => {
+      delete root.dataset.theming;
+    });
   };
 
   const finishWipe = () => {

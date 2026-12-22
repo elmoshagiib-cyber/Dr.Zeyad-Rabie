@@ -9,7 +9,7 @@ type Props = {
   brand?: boolean;
 };
 
-export default function StudentLayout({ children, brand = true }: Props) {
+export default function StudentLayout({ children, brand = false }: Props) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
 
@@ -39,11 +39,14 @@ export default function StudentLayout({ children, brand = true }: Props) {
     <div
       dir="rtl"
       className="
+        st-root
         flex
         h-screen
         overflow-hidden
         bg-[#FCFCFD]
         dark:bg-[#09090B]
+        max-md:bg-white
+        max-md:dark:bg-black
         transition-colors
         duration-300
       "
@@ -72,7 +75,7 @@ export default function StudentLayout({ children, brand = true }: Props) {
         <StudentDashboardSidebar />
       </div>
 
-      <main ref={mainRef} className="page-doodles flex-1 overflow-y-auto pt-24 pb-[110px] lg:pb-0">
+      <main ref={mainRef} className="page-doodles flex-1 overflow-y-auto pt-[70px] md:pt-24 pb-[110px] lg:pb-0">
         {/* زرار فتح السايدبار — موبايل/تابلت بس */}
         <div className="hidden lg:block xl:hidden px-4 sm:px-6 pt-4">
           <button

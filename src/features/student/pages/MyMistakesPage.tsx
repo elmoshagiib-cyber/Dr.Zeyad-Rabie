@@ -5,6 +5,9 @@ import StudentLayout from "@/features/student/layout/StudentLayout";
 import { Button } from "@/components/ui/Button";
 import { supabase } from "@/lib/supabase";
 import { useApp } from "@/context/AppContext";
+import { MFeatureHero, MFeatureList, MArt } from "@/components/mobile/MFeature";
+import { MSummary } from "@/components/mobile/MKit";
+import { PiSealCheckFill, PiArrowsCounterClockwiseFill, PiListChecksDuotone, PiSlidersHorizontalDuotone, PiTargetDuotone, PiWarningCircleBold, PiExamBold, PiNotePencilBold, PiSparkleFill } from "react-icons/pi";
 
 type WrongQuestion = { id: number; type: "exam" | "homework" };
 
@@ -142,14 +145,14 @@ export function MyMistakesPage() {
           >
             <div className="relative z-10 text-right">
               <h1 className="text-lg xs:text-xl sm:text-2xl md:text-3xl font-black text-white mb-1 sm:mb-1.5">
-                أخطائي
+                <span className="max-md:hidden">أخطائي</span><span className="pb-k md:hidden">أخطـــائي</span>
               </h1>
               <p className="text-white text-[11px] xs:text-xs sm:text-sm leading-5">
                 راجع أسئلتك اللي غلطت فيها في امتحان خاص بيك
               </p>
             </div>
 
-            <div
+            <div data-sym="Er" data-num="68"
               className="
                 page-band-icon relative z-10 flex-shrink-0
                 w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11
@@ -162,7 +165,77 @@ export function MyMistakesPage() {
             </div>
           </div>
 
-          <div className="bg-white dark:bg-[#111111] rounded-2xl sm:rounded-3xl shadow-lg border border-gray-100 dark:border-[#2A2A2A] p-6 sm:p-10">
+          {/* ═══ الموبايل ═══ */}
+          <div className="flex flex-col gap-4 md:hidden">
+            {loading ? (
+              <div className="mf-hero h-[300px] animate-pulse rounded-[28px]" />
+            ) : wrongQuestionIds.length === 0 ? (
+              <MFeatureHero
+                art={<MArt c="#16A34A"><PiSealCheckFill size={38} /></MArt>}
+                badge="مفيش أخطاء"
+                title="عاش، مفيش غلط دلوقتي"
+                text="هنا هتلاقي كل سؤال غلطت فيه في الامتحانات والواجبات، وتقدر تعمل امتحان خاص بيك تراجعهم فيه"
+              >
+                <button onClick={() => navigate("/dashboard/exams")} className="mf-btn flex h-12 w-full items-center justify-center rounded-[15px] text-[14px] font-black">
+                  روح للامتحانات
+                </button>
+              </MFeatureHero>
+            ) : (
+              <>
+                <MSummary
+                  stats={[
+                    { label: "سؤال غلط", value: wrongQuestionIds.length, icon: <PiWarningCircleBold size={17} />, c: "#E11D48" },
+                    { label: "من الامتحانات", value: wrongQuestionIds.filter((q) => q.type === "exam").length, icon: <PiExamBold size={17} />, c: "#5800a9" },
+                    { label: "من الواجبات", value: wrongQuestionIds.filter((q) => q.type === "homework").length, icon: <PiNotePencilBold size={17} />, c: "#D97706" },
+                  ]}
+                />
+                <MFeatureHero
+                  art={<MArt><PiArrowsCounterClockwiseFill size={36} /></MArt>}
+                  title="امتحان من أخطائك"
+                  text="اختار عدد الأسئلة، وهنعملك امتحان من غير وقت من الأسئلة اللي غلطت فيها"
+                >
+                  <div className="grid grid-cols-3 gap-2">
+                    {[5, 10, 15, 20, wrongQuestionIds.length]
+                      .filter((n, i, arr) => n > 0 && n <= wrongQuestionIds.length && arr.indexOf(n) === i)
+                      .sort((a, b) => a - b)
+                      .map((n) => (
+                        <button
+                          key={n}
+                          onClick={() => setSelectedCount(n)}
+                          className={`mm-pick h-12 rounded-[14px] text-[14px] font-black tabular-nums ${selectedCount === n ? "mm-pick--on" : ""}`}
+                        >
+                          {n === wrongQuestionIds.length ? `الكل · ${n}` : `${n} أسئلة`}
+                        </button>
+                      ))}
+                  </div>
+                  <button
+                    onClick={startReview}
+                    disabled={selectedCount === 0}
+                    className="mf-btn mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-[15px] text-[14px] font-black disabled:opacity-45"
+                  >
+                    <PiSparkleFill size={17} /> {selectedCount ? `ابدأ المراجعة (${selectedCount} سؤال)` : "اختار عدد الأسئلة"}
+                  </button>
+                </MFeatureHero>
+              </>
+            )}
+
+            <MFeatureList
+              title="بتشتغل إزاي؟"
+              items={[
+                { icon: <PiListChecksDuotone size={24} />, title: "بنجمع أخطاءك", sub: "كل سؤال غلطت فيه في امتحان أو واجب", c: "#5800a9" },
+                { icon: <PiSlidersHorizontalDuotone size={24} />, title: "تختار العدد", sub: "5 أو 10 أو كل الأسئلة مرة واحدة", c: "#0891B2" },
+                { icon: <PiTargetDuotone size={24} />, title: "تحل من غير وقت", sub: "واللي تحله صح بيتشال من قايمة أخطائك", c: "#16A34A" },
+              ]}
+            />
+            <style>{`
+              .mm-pick { background: #FFFFFF; color: #5F5F66; box-shadow: inset 0 0 0 1px #EAEAEC; }
+              html.dark .mm-pick { background: #1A1A1F; color: #B4B4BE; box-shadow: inset 0 0 0 1px #2A2A30; }
+              .mm-pick--on { background: #F2F2F3; color: #5800a9; box-shadow: inset 0 0 0 2px #5800a9; }
+              html.dark .mm-pick--on { background: rgba(234,205,44,.1); color: #EACD2C; box-shadow: inset 0 0 0 2px #EACD2C; }
+            `}</style>
+          </div>
+
+          <div className="max-md:hidden bg-white dark:bg-[#111111] rounded-2xl sm:rounded-3xl shadow-lg border border-gray-100 dark:border-[#2A2A2A] p-6 sm:p-10">
             <div className="text-center mb-6">
               <h2 className="text-lg sm:text-xl font-black text-[#5800a9] dark:text-white mb-2">
                  مفيش عندك أي أسئلة غلط دلوقتي.

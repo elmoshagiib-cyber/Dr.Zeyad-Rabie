@@ -28,7 +28,7 @@ import {
   Sun,
   Moon,
   Layers,
-  Receipt,
+  Receipt, CalendarCheck
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { useInstructorTheme } from "@/features/instructor/layout/instructorTheme";
@@ -106,6 +106,7 @@ const instructorNavGroups: NavGroup[] = [
     items: [
       { label: "تسليمات الطلاب", path: "/instructor/submissions", icon: <CheckCircle size={20} /> },
       { label: "الطلاب", path: "/instructor/students", icon: <Users size={20} /> },
+      { label: "الحضور والغياب", path: "/instructor/attendance", icon: <CalendarCheck size={20} /> },
       { label: "متابعة المشاهدة", path: "/instructor/watch-progress", icon: <TrendingUp size={20} /> },
       { label: "التقارير والإحصائيات", path: "/instructor/reports", icon: <BarChart3 size={20} /> },
     ],

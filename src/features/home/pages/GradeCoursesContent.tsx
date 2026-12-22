@@ -149,7 +149,7 @@ const activateSubscription = async () => {
 const formatDate = (date: string) => {
   if (!date) return "";
 
-  return new Date(date).toLocaleDateString("ar-EG", {
+  return new Date(date).toLocaleDateString("ar-EG-u-nu-latn", {
     weekday: "long",
     year: "numeric",
     month: "long",
@@ -568,7 +568,7 @@ className="
                 : "bg-black/65 text-white"
             }`}
           >
-            {course.is_free ? "مجاني" : hasAccess ? "✓ مشترك" : `${Number(course.price || 0).toLocaleString("ar-EG")} جنيه`}
+            {course.is_free ? "مجاني" : hasAccess ? "✓ مشترك" : `${Number(course.price || 0).toLocaleString("ar-EG-u-nu-latn")} جنيه`}
           </span>
         </div>
 
@@ -768,7 +768,7 @@ return (
         <div className="h-1 w-full bg-gray-100 dark:bg-[#2A2A2A] overflow-hidden">
           <div
             key={toast.id}
-            className="h-full bg-gradient-to-r from-emerald-400 via-blue-500 to-pink-500"
+            className="h-full bg-[#5800a9] dark:bg-[#EACD2C]"
             style={{
               animation: "toast-shrink 4s linear forwards",
             }}
@@ -778,15 +778,15 @@ return (
     )}
 
     <style>{`
-      .mcc { background: #FFFFFF; box-shadow: inset 0 0 0 1px #EEEAF3, 0 6px 18px -12px rgba(30,0,60,.18); }
+      .mcc { background: #FFFFFF; box-shadow: inset 0 0 0 1px #EAEAEC, 0 6px 18px -12px rgba(30,0,60,.18); }
       html.dark .mcc { background: #141417; box-shadow: inset 0 0 0 1px #232327; }
       .mcc-title { color: #1A1033; }
       html.dark .mcc-title { color: #F5F3F7; }
-      .mcc-muted { color: #8A8A99; }
+      .mcc-muted { color: #74747C; }
       html.dark .mcc-muted { color: #8E8E98; }
-      .mcc-ghost { background: #F4EEFB; color: #5800a9; }
+      .mcc-ghost { background: #F2F2F3; color: #5800a9; }
       html.dark .mcc-ghost { background: #1F1F24; color: #E9D5FF; }
-      .mcc-count { background: #F4EEFB; color: #5800a9; }
+      .mcc-count { background: #F2F2F3; color: #5800a9; }
       html.dark .mcc-count { background: #1F1F24; color: #D8B4FE; }
       .no-scrollbar::-webkit-scrollbar { display: none; }
       .no-scrollbar { scrollbar-width: none; }
@@ -796,7 +796,7 @@ return (
       }
     `}</style>
 
-    <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 pt-2 pb-6 sm:py-12 lg:py-16">
+    <div className="max-w-[1400px] mx-auto px-2.5 sm:px-6 lg:px-10 pt-2 pb-6 sm:py-12 lg:py-16">
 
       {loading && (
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">

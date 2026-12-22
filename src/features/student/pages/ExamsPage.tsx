@@ -3,7 +3,11 @@ import { Button } from "@/components/ui/Button";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import StudentLayout from "@/features/student/layout/StudentLayout";
+import { KTitle } from "@/components/ui/KTitle";
 import { ClipboardList } from "lucide-react";
+import { MSummary, MSecTitle, MRing, MEmpty, MWorkList } from "@/components/mobile/MKit";
+import { activeCourseIds, byDue, pendingExams, type WorkItem } from "@/lib/studentWork";
+import { PiExamBold, PiChartLineUpBold, PiTrophyBold, PiClipboardTextBold, PiCalendarBlankBold, PiArrowCounterClockwiseBold, PiCheckBold } from "react-icons/pi";
 
 export function ExamsPage() {
   const navigate = useNavigate();
@@ -11,6 +15,7 @@ export function ExamsPage() {
   const [exams, setExams] = useState<any[]>([]);
 
   const [mShow, setMShow] = useState(10);
+  const [todo, setTodo] = useState<WorkItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [attempts, setAttempts] = useState<any[]>([]);
   const [attemptsPage, setAttemptsPage] = useState(1);
@@ -44,6 +49,8 @@ export function ExamsPage() {
         setLoading(false);
         return;
       }
+
+      activeCourseIds(student.id).then((ids) => pendingExams(student.id, ids)).then((l) => setTodo(l.sort(byDue))).catch(() => setTodo([]));
 
       const { data: examsData, error: examsError } = await supabase
         .from("course_items")
@@ -106,7 +113,7 @@ export function ExamsPage() {
           ...r,
           examTitle: examMatch?.title || `امتحان #${r.exam_id}`,
           courseTitle: examMatch?.courseTitle || "-",
-          totalQ: examMatch?.exam_questions?.length ?? r.total_questions ?? 0,
+          totalQ: r.total_questions || examMatch?.exam_questions?.length || 0,
         };
       });
 
@@ -124,7 +131,7 @@ export function ExamsPage() {
   };
 
   return (
-    <StudentLayout brand>
+    <StudentLayout>
       <main className="flex-1 md:overflow-y-auto">
         <div className="px-4 sm:px-6 lg:px-8 py-5 sm:py-6 lg:py-8">
           {/* Header */}
@@ -142,14 +149,14 @@ export function ExamsPage() {
           >
             <div className="relative z-10 text-right">
               <h1 className="text-lg xs:text-xl sm:text-2xl md:text-3xl lg:text-4xl font-black text-white mb-1 sm:mb-1.5">
-                الامتحانات
+                <span className="max-md:hidden">الامتحانات</span><span className="pb-k md:hidden">الامتحـــانات</span>
               </h1>
               <p className="text-white text-[11px] xs:text-xs sm:text-sm md:text-sm lg:text-base">
                 جميع الاختبارات والنتائج الخاصة بك
               </p>
             </div>
 
-            <div
+            <div data-sym="Es" data-num="99"
               className="
                 page-band-icon
                 relative z-10 flex-shrink-0
@@ -165,45 +172,65 @@ export function ExamsPage() {
 
 
           {/* سجل محاولات الامتحانات */}
-          <div className="mt-8 sm:mt-10">
-            <h2 className="text-base sm:text-lg md:text-xl lg:text-2xl font-black text-[#5800a9] dark:text-white mb-3.5 sm:mb-4">
-              سجل نتائج الامتحانات
-            </h2>
+          <div className="md:mt-8 lg:mt-10">
+            <h2 className="max-md:hidden text-base sm:text-lg md:text-xl lg:text-2xl font-black text-[#5800a9] dark:text-white mb-3.5 sm:mb-4"><KTitle text="سجل نتائج الامتحانات" /></h2>
 
-            {/* الموبايل: كروت بدل الجدول */}
-            <div className="flex flex-col gap-2.5 md:hidden">
-              {attempts.length === 0 ? (
-                <div className="pb-card rounded-[20px] py-10 text-center text-[13px] font-bold pb-muted">لسه مفيش امتحانات اتحلت</div>
-              ) : (
-                <>
-                  {attempts.slice(0, mShow).map((a: any) => (
-                    <div key={a.id} className="pb-card rounded-[20px] p-3.5">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="pb-title line-clamp-2 text-[14.5px] font-black leading-[1.45]">{a.examTitle}</p>
-                          <p className="pb-muted mt-0.5 truncate text-[12px] font-bold">{a.courseTitle}</p>
-                        </div>
-                        <span className="shrink-0 rounded-[12px] bg-[#5800a9] px-3 py-1.5 text-[14px] font-black text-white dark:bg-[#6D28D9]">
-                          {a.score ?? "-"}
-                        </span>
-                      </div>
-                      <div className="mt-3 flex flex-wrap gap-1.5">
-                        <span className="pb-chip rounded-full px-2.5 py-1 text-[11.5px] font-black">✓ {a.correct_answers ?? "-"} صح من {a.totalQ}</span>
-                        <span className="pb-chip rounded-full px-2.5 py-1 text-[11.5px] font-black">محاولة {a.attempt_number ?? "-"}</span>
-                        <span className="pb-muted rounded-full px-1 py-1 text-[11.5px] font-bold">
-                          {(a.completed_at || a.submitted_at || a.started_at) ? new Date(a.completed_at || a.submitted_at || a.started_at).toLocaleDateString("ar-EG", { day: "numeric", month: "short" }) : ""}
-                        </span>
-                      </div>
+            {/* الموبايل: ملخّص + كروت بدايرة النسبة */}
+            {(() => {
+              const pct = (a: any) => (a.percentage != null ? Math.round(Number(a.percentage)) : a.totalQ ? Math.round(((Number(a.correct_answers) || 0) / a.totalQ) * 100) : a.score != null ? Math.round(Number(a.score)) : null);
+              const ps = attempts.map(pct).filter((x): x is number => x != null);
+              const avg = ps.length ? Math.round(ps.reduce((x, y) => x + y, 0) / ps.length) : null;
+              const best = ps.length ? Math.max(...ps) : null;
+              return (
+                <div className="flex flex-col gap-3 md:hidden">
+                  <MSummary
+                    stats={[
+                      { label: "امتحان اتحل", value: attempts.length, icon: <PiExamBold size={17} />, c: "#5800a9" },
+                      { label: "متوسط درجاتك", value: avg == null ? "—" : `${avg}%`, icon: <PiChartLineUpBold size={17} />, c: "#0891B2" },
+                      { label: "أعلى درجة", value: best == null ? "—" : `${best}%`, icon: <PiTrophyBold size={17} />, c: "#CA8A04" },
+                    ]}
+                  />
+                  {todo.length > 0 && (
+                    <div className="mt-1">
+                      <MSecTitle text="امتحانات مستنياك" count={todo.length} />
+                      <MWorkList items={todo} />
                     </div>
-                  ))}
-                  {mShow < attempts.length && (
-                    <button onClick={() => setMShow((n) => n + 10)} className="pb-more h-11 rounded-[16px] text-[13.5px] font-black">
-                      عرض المزيد
-                    </button>
                   )}
-                </>
-              )}
-            </div>
+                  <div className="mt-1"><MSecTitle text="سجل النتائج" count={attempts.length} /></div>
+                  {loading ? (
+                    [0, 1, 2].map((i) => <div key={i} className="pb-card h-[92px] animate-pulse rounded-[22px]" />)
+                  ) : attempts.length === 0 ? (
+                    <MEmpty icon={<PiClipboardTextBold size={30} />} title="لسه مفيش امتحانات اتحلت" text="الامتحانات بتلاقيها جوه دروس الكورس، أول ما تحل واحد نتيجتك هتظهر هنا" cta="افتح كورساتي" to="/dashboard/courses" />
+                  ) : (
+                    <>
+                      {attempts.slice(0, mShow).map((a: any) => {
+                        const p = pct(a);
+                        const d = a.completed_at || a.submitted_at || a.started_at;
+                        return (
+                          <div key={a.id} className="pb-card flex items-center gap-3 rounded-[22px] p-3.5">
+                            <div className="min-w-0 flex-1">
+                              <p className="pb-title line-clamp-2 text-[14.5px] font-black leading-[1.5]">{a.examTitle}</p>
+                              <p className="pb-muted mt-0.5 truncate text-[12px] font-bold">{a.courseTitle}</p>
+                              <div className="pb-muted mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] font-bold">
+                                <span className="flex items-center gap-1 whitespace-nowrap"><PiCheckBold size={12} /> {a.correct_answers ?? 0} من {a.totalQ}</span>
+                                <span className="flex items-center gap-1 whitespace-nowrap"><PiArrowCounterClockwiseBold size={12} /> محاولة {a.attempt_number ?? 1}</span>
+                                {d && <span className="flex items-center gap-1 whitespace-nowrap"><PiCalendarBlankBold size={12} /> {new Date(d).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short" })}</span>}
+                              </div>
+                            </div>
+                            <MRing value={p} size={54} />
+                          </div>
+                        );
+                      })}
+                      {mShow < attempts.length && (
+                        <button onClick={() => setMShow((n) => n + 10)} className="pb-more h-11 rounded-[16px] text-[13.5px] font-black">
+                          عرض المزيد
+                        </button>
+                      )}
+                    </>
+                  )}
+                </div>
+              );
+            })()}
 
             <div className="hidden md:block bg-white dark:bg-[#111111] border border-gray-100 dark:border-[#2A2A2A] rounded-2xl sm:rounded-3xl overflow-hidden">
               {attempts.length === 0 ? (
@@ -255,13 +282,13 @@ export function ExamsPage() {
                               <td className="px-3 sm:px-4 py-2.5 sm:py-3 font-bold text-[#5800a9] dark:text-white">{a.score ?? "-"}</td>
                               
                               <td className="px-3 sm:px-4 py-2.5 sm:py-3 text-gray-600 dark:text-gray-300 whitespace-nowrap">
-                                {a.started_at ? new Date(a.started_at).toLocaleString("ar-EG") : "-"}
+                                {a.started_at ? new Date(a.started_at).toLocaleString("ar-EG-u-nu-latn") : "-"}
                               </td>
                               <td className="px-3 sm:px-4 py-2.5 sm:py-3 text-gray-600 dark:text-gray-300 whitespace-nowrap">
                                 {a.completed_at
-                                  ? new Date(a.completed_at).toLocaleString("ar-EG")
+                                  ? new Date(a.completed_at).toLocaleString("ar-EG-u-nu-latn")
                                   : a.submitted_at
-                                  ? new Date(a.submitted_at).toLocaleString("ar-EG")
+                                  ? new Date(a.submitted_at).toLocaleString("ar-EG-u-nu-latn")
                                   : "-"}
                               </td>
                             </tr>
