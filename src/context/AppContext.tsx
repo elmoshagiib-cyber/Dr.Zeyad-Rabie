@@ -94,6 +94,14 @@ useEffect(() => {
 
 
     if (savedUser) {
+      // الطالب بيشوف صفحته فورًا، والتأكيد من الداتابيز بيكمل وراه (الطالب بس: صلاحية المدرس لازم تتأكد الأول)
+      try {
+        const known: AppUser = JSON.parse(savedUser);
+        if (known.role === "student" && known.studentId && known.id === session.user.id) {
+          setUser(known);
+          setLoading(false);
+        }
+      } catch { /* هيكمل عادي */ }
       const savedToken = localStorage.getItem("session_token");
 
 const { data: student } = await supabase
@@ -159,7 +167,7 @@ if (
         : parsedUser;
 
       localStorage.setItem("user", JSON.stringify(freshUser));
-      setUser(freshUser);
+      setUser((prev) => (prev && JSON.stringify(prev) === JSON.stringify(freshUser) ? prev : freshUser));
     }
 
     setLoading(false);

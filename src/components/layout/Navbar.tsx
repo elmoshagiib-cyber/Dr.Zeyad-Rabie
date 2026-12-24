@@ -11,6 +11,7 @@ import { supabase } from "@/lib/supabase";
 import { ModeIcon } from "@/components/ui/ModeIcon";
 import { ModeSwitch } from "@/components/ui/ModeSwitch";
 import { LiquidEdge } from "@/components/ui/Liquid";
+import { NotebookHost } from "@/features/notebook/NotebookHost";
 import { WebNav } from "@/components/layout/WebNav";
 import { useBarColor } from "@/lib/systemBars";
 import { GuestMenu, MenuGlyph } from "@/components/layout/navbar/GuestMenu";
@@ -317,6 +318,7 @@ useEffect(() => {
 
     {guest && <ParentAccessModal open={parentOpen} onClose={() => setParentOpen(false)} />}
     {!guest && <StudentDrawer open={drawerOpen} onClose={closeDrawer} />}
+    {!guest && <NotebookHost />}
     </>
   );
 }

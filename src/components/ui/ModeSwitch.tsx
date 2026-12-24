@@ -5,20 +5,19 @@
 import { motion, MotionConfig, type TargetAndTransition } from "framer-motion";
 import { useTheme } from "@/context/ThemeContext";
 
-const W = 56;
-const KNOB = 24;
-const PAD = 3;
-const FAR = W - KNOB - PAD;
+/** المقاس العادي للموبايل، والكبير بارتفاع زراير نافبار الويب */
+const SIZE = { m: { W: 56, H: 30, KNOB: 24, PAD: 3 }, l: { W: 80, H: 44, KNOB: 36, PAD: 4 } };
 const MOVE = { duration: 0.65, ease: [0.45, 0, 0.15, 1] } as const;
 
-export function ModeSwitch({ className = "" }: { className?: string }) {
+export function ModeSwitch({ className = "", size = "m" }: { className?: string; size?: "m" | "l" }) {
+  const { W, H, KNOB, PAD } = SIZE[size], FAR = W - KNOB - PAD;
   const { isDark, toggleTheme } = useTheme();
   const go = (light: TargetAndTransition, dark: TargetAndTransition) => ({ initial: false as const, animate: isDark ? dark : light, transition: MOVE });
   return (
     <MotionConfig reducedMotion="user">
       <motion.button type="button" role="switch" aria-checked={isDark} aria-label="الوضع الداكن" onClick={(e) => toggleTheme(e.currentTarget)} whileTap={{ scale: 0.95 }} dir="ltr"
         style={{ width: W }} className={`mode-sw relative block h-11 shrink-0 rounded-full outline-none [-webkit-tap-highlight-color:transparent] ${className}`}>
-        <span aria-hidden className="mode-track absolute inset-x-0 top-[7px] block h-[30px] overflow-hidden rounded-full">
+        <span aria-hidden className="mode-track absolute inset-x-0 block overflow-hidden rounded-full" style={{ height: H, top: (44 - H) / 2 }}>
           <svg viewBox="0 0 66 34" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 block h-full w-full" fill="none">
             <motion.rect width="66" height="34" {...go({ fill: "#EACD2C" }, { fill: "#2A1170" })} />
             {/* الشمس */}
@@ -32,8 +31,8 @@ export function ModeSwitch({ className = "" }: { className?: string }) {
             <motion.path d="M-12 36V27L2 20L10 24L22 15L31 22L42 15.500L52 23L62 17L80 26V36Z" {...go({ x: 0, fill: "#6323E6" }, { x: -4, fill: "#4E18BF" })} />
             <motion.path d="M-16 36V28Q-4 23 8 27T32 27.500T56 25.500T84 28V36Z" {...go({ x: 0, fill: "#4814B0" }, { x: -9, fill: "#170A3D" })} />
           </svg>
-          <motion.span className="mode-disc absolute left-0 top-[3px] block h-[24px] rounded-full" initial={false}
-            animate={{ x: isDark ? FAR : PAD, width: [KNOB, KNOB + 7, KNOB], marginLeft: isDark ? [0, -7, 0] : 0 }}
+          <motion.span className="mode-disc absolute left-0 block rounded-full" style={{ top: PAD, height: KNOB }} initial={false}
+            animate={{ x: isDark ? FAR : PAD, width: [KNOB, KNOB * 1.3, KNOB], marginLeft: isDark ? [0, -KNOB * 0.3, 0] : 0 }}
             transition={{ x: MOVE, width: { duration: MOVE.duration, ease: "easeInOut" }, marginLeft: { duration: MOVE.duration, ease: "easeInOut" } }} />
           <span className="mode-rim absolute inset-0 rounded-full" />
         </span>

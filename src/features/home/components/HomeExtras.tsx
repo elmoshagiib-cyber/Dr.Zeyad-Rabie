@@ -4,54 +4,46 @@
  *  اللي موجود في الشريط اللي تحت أو النافبار (واجبات، امتحانات، كورسات، إشعارات) مش بيتكرر هنا.
  */
 import { coursePeek } from "@/features/home/components/CourseSkeleton";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { PiCaretLeftBold, PiQrCodeBold, PiHourglassMediumFill, PiCheckBold, PiCaretDownBold, PiLightbulbFill, PiXBold, PiExamFill, PiNotePencilFill, PiPlayFill, PiFireFill, PiCrownSimpleFill } from "react-icons/pi";
 import { ExamTrend, FocusTimer, WhatsNew } from "@/features/home/components/HomeStudy";
 import { useApp } from "@/context/AppContext";
 import { supabase } from "@/lib/supabase";
+import { useCached } from "@/lib/cached";
+import { NotesPeek } from "@/features/notebook/NotesPeek";
 import { kashida } from "@/components/ui/KTitle";
 import { TaalaAfhemak } from "@/components/ui/TaalaAfhemak";
 import { Flask } from "@/components/ui/ChemDoodles";
 import { FEATURE_SCENES, FeatureSceneStyles } from "@/features/home/components/FeatureScenes";
 import { LabBeaker } from "@/features/student/lab/LabBeaker";
-import { activeCourseIds, byDue, dueLabel, pendingExams, pendingHomeworks, type WorkItem } from "@/lib/studentWork";
+import { activeCourseIds, studentSubs, byDue, dueLabel, pendingExams, pendingHomeworks, type WorkItem } from "@/lib/studentWork";
 
 export type HomeStats = { courses: number; homeworks: WorkItem[]; exams: WorkItem[]; expiring: { id: string; title: string; days: number }[] } | null;
 
 export function useHomeStats(): HomeStats {
   const { user } = useApp();
-  const [st, setSt] = useState<HomeStats>(null);
-  useEffect(() => {
-    let alive = true;
-    (async () => {
-      const sid = user?.studentId;
-      if (!sid) return;
-      const ids = await activeCourseIds(sid);
-      const [homeworks, exams, subs] = await Promise.all([
-        pendingHomeworks(sid, ids).catch(() => [] as WorkItem[]),
-        pendingExams(sid, ids).catch(() => [] as WorkItem[]),
-        supabase.from("student_courses").select("course_id, active, expires_at, courses(title)").eq("student_id", sid),
-      ]);
-      const expiring = (subs.data || [])
-        .filter((r: any) => r.active && r.expires_at)
-        .map((r: any) => ({ id: String(r.course_id), title: r.courses?.title || "الكورس", days: Math.ceil((new Date(r.expires_at).getTime() - Date.now()) / 864e5) }))
-        .filter((r) => r.days > 0 && r.days <= 7)
-        .sort((a, b) => a.days - b.days);
-      if (alive) setSt({ courses: ids.length, homeworks, exams, expiring });
-    })();
-    return () => {
-      alive = false;
-    };
-  }, [user?.studentId]);
-  return st;
+  const sid = user?.studentId;
+  return useCached<NonNullable<HomeStats>>(sid ? `stats:${sid}` : null, async () => {
+    const [ids, subs] = await Promise.all([activeCourseIds(sid!), studentSubs(sid!)]);
+    const [homeworks, exams] = await Promise.all([
+      pendingHomeworks(sid!, ids).catch(() => [] as WorkItem[]),
+      pendingExams(sid!, ids).catch(() => [] as WorkItem[]),
+    ]);
+    const expiring = subs
+      .filter((r) => r.active && r.expires_at)
+      .map((r) => ({ id: String(r.course_id), title: r.courses?.title || "الكورس", days: Math.ceil((new Date(r.expires_at!).getTime() - Date.now()) / 864e5) }))
+      .filter((r) => r.days > 0 && r.days <= 7)
+      .sort((x, y) => x.days - y.days);
+    return { courses: ids.length, homeworks, exams, expiring };
+  }) ?? null;
 }
 
 const EASE = [0.22, 0.8, 0.24, 1] as const;
 
 export const Section = ({ title, action, children }: { title?: string; action?: { label: string; onClick: () => void }; children: ReactNode }) => (
-  <motion.section className="mt-9 px-4" initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.1 }} transition={{ duration: 0.45, ease: EASE }}>
+  <section className="mt-9 px-4">
     {title && (
       <div className="mb-3 flex items-end justify-between">
         <h2 className="hf-title text-[18px] font-black leading-[1.6]">{kashida(title, 2)}</h2>
@@ -59,7 +51,7 @@ export const Section = ({ title, action, children }: { title?: string; action?: 
       </div>
     )}
     {children}
-  </motion.section>
+  </section>
 );
 
 /** الوقت اللي فاضل زي مربع في الجدول الدوري: رقم كبير، أو كلمة لو يوم أو يومين */
@@ -107,7 +99,8 @@ export function HomeMore({ stats }: { stats: HomeStats }) {
     <>
       <HomeWork stats={stats} />
       <WhatsNew />
-      {!!stats?.courses && <WeekTubes />}
+      <NotesPeek />
+      {(!stats || stats.courses > 0) && <WeekTubes />}
       <ExamTrend />
       <FocusTimer />
       <DailyQuestion />
@@ -249,17 +242,12 @@ export const HomeStyle = () => (
 
 /** ترتيب الطالب على صفّه، لو ليه ترتيب */
 function useRank(sid?: number | string | null) {
-  const [r, setR] = useState<number | null>(null);
-  useEffect(() => {
-    if (!sid) return;
-    let alive = true;
-    supabase.from("leaderboard_view").select("rank_in_grade, points").eq("student_id", sid).limit(1).then(({ data }: any) => {
-      const x = data?.[0];
-      if (alive) setR(x && Number(x.points) > 0 ? Number(x.rank_in_grade) || null : null);
-    });
-    return () => { alive = false; };
-  }, [sid]);
-  return r;
+  return useCached<number | null>(sid ? `rank:${sid}` : null, async () => {
+    const { data, error } = await supabase.from("leaderboard_view").select("rank_in_grade, points").eq("student_id", sid).limit(1);
+    if (error) return undefined;
+    const x: any = data?.[0];
+    return x && Number(x.points) > 0 ? Number(x.rank_in_grade) || null : null;
+  }) ?? null;
 }
 
 /** طالب سنتر وفيه حصة مفتوحة دلوقتي → زرار تسجيل الحضور */
@@ -297,35 +285,33 @@ function OpenSessionBanner() {
 export function WeekTubes() {
   const navigate = useNavigate();
   const { user } = useApp();
-  const [d, setD] = useState<{ days: { key: string; n: number; label: string; today: boolean }[]; week: number; done: number; streak: number } | null>(null);
-  useEffect(() => {
-    if (!user?.studentId) return;
-    let alive = true;
-    (async () => {
-      const since = new Date(Date.now() - 30 * 864e5).toISOString();
-      const { data } = await supabase.from("lesson_progress").select("last_watched_at, is_completed")
-        .eq("student_id", user.studentId).gte("last_watched_at", since).limit(500);
-      const rows: any[] = data || [];
-      const k = (x: Date) => `${x.getFullYear()}-${x.getMonth()}-${x.getDate()}`;
-      const per: Record<string, number> = {};
-      rows.forEach((r) => { if (r.last_watched_at) { const kk = k(new Date(r.last_watched_at)); per[kk] = (per[kk] || 0) + 1; } });
-      const names = ["ح", "ن", "ث", "ر", "خ", "ج", "س"];
-      const days = Array.from({ length: 7 }, (_, i) => {
-        const x = new Date(Date.now() - (6 - i) * 864e5);
-        return { key: k(x), n: per[k(x)] || 0, label: names[x.getDay()], today: i === 6 };
-      });
-      const weekAgo = Date.now() - 7 * 864e5;
-      const wk = rows.filter((r) => new Date(r.last_watched_at).getTime() >= weekAgo);
-      let streak = 0;
-      for (let i = 0; i < 30; i++) {
-        const has = per[k(new Date(Date.now() - i * 864e5))];
-        if (has) streak++; else if (i > 0) break;
-      }
-      if (alive) setD({ days, week: wk.length, done: wk.filter((r) => r.is_completed).length, streak });
-    })();
-    return () => { alive = false; };
-  }, [user?.studentId]);
-  if (!d) return null;
+  const sid = user?.studentId;
+  const rows = useCached<{ last_watched_at: string; is_completed: boolean }[]>(sid ? `week:${sid}` : null, async () => {
+    const { data, error } = await supabase.from("lesson_progress").select("last_watched_at, is_completed")
+      .eq("student_id", sid).gte("last_watched_at", new Date(Date.now() - 30 * 864e5).toISOString()).limit(500);
+    return error ? undefined : data || [];
+  });
+  const d = useMemo(() => {
+    if (!rows) return null;
+    const k = (x: Date) => `${x.getFullYear()}-${x.getMonth()}-${x.getDate()}`;
+    const per: Record<string, number> = {};
+    rows.forEach((r) => { if (r.last_watched_at) { const kk = k(new Date(r.last_watched_at)); per[kk] = (per[kk] || 0) + 1; } });
+    const names = ["ح", "ن", "ث", "ر", "خ", "ج", "س"];
+    const days = Array.from({ length: 7 }, (_, i) => {
+      const x = new Date(Date.now() - (6 - i) * 864e5);
+      return { key: k(x), n: per[k(x)] || 0, label: names[x.getDay()], today: i === 6 };
+    });
+    const weekAgo = Date.now() - 7 * 864e5;
+    const wk = rows.filter((r) => new Date(r.last_watched_at).getTime() >= weekAgo);
+    let streak = 0;
+    for (let i = 0; i < 30; i++) {
+      const has = per[k(new Date(Date.now() - i * 864e5))];
+      if (has) streak++; else if (i > 0) break;
+    }
+    return { days, week: wk.length, done: wk.filter((r) => r.is_completed).length, streak };
+  }, [rows]);
+  // المكان محجوز من الأول عشان اللي تحته ما يتحركش
+  if (!d) return <Section title="أسبوعك"><div className="hx-soft h-[190px] rounded-[30px]" /></Section>;
   const s = d.streak;
   // الأيام اللي ورا بعض بتتوصل في كبسولة واحدة
   return (

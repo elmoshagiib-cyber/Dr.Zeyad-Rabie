@@ -1,3 +1,4 @@
+import { openNotebook } from "@/features/notebook/open";
 import { useNavigate, useLocation } from "react-router-dom";
 import { StudentSidebarHeader } from "@/features/student/layout/StudentSidebarHeader";
 import { StudentSidebarNavigation } from "@/features/student/layout/StudentSidebarNavigation";
@@ -49,12 +50,7 @@ export function StudentDashboardSidebar({
 
   const handleNav = (path: string) => {
     onClose?.();
-    // النوتة شباك في الرئيسية
-    if (path === "#notes") {
-      navigate("/");
-      setTimeout(() => window.dispatchEvent(new Event("open-student-notes")), 700);
-      return;
-    }
+    if (path === "#notes") return openNotebook();
     transitionTo(path);
   };
 

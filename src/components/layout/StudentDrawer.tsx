@@ -4,6 +4,7 @@
  * للزائر: دخول/حساب جديد، صفحات الموقع، الإعدادات، الدعم.
  * وتحت: حسابات المستر على السوشيال + الحقوق (الفوتر مش ظاهر على الموبايل).
  */
+import { openNotebook } from "@/features/notebook/open";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -59,7 +60,6 @@ const isStandalone = () =>
   (window.matchMedia?.("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true);
 
 /** بيفتح نوتة الطالب اللي في الصفحة الرئيسية */
-export const OPEN_NOTES_EVENT = "open-student-notes";
 
 const GUEST_PAGES = [
   { label: "الرئيسية", icon: PiHouseDuotone, to: "/", tint: "#6323e6" },
@@ -123,12 +123,7 @@ export function StudentDrawer({ open, onClose }: { open: boolean; onClose: () =>
 
   const openNotes = () => {
     onClose();
-    if (location.pathname === "/") {
-      window.dispatchEvent(new Event(OPEN_NOTES_EVENT));
-    } else {
-      navigate("/");
-      setTimeout(() => window.dispatchEvent(new Event(OPEN_NOTES_EVENT)), 600);
-    }
+    openNotebook();
   };
 
   const install = async () => {

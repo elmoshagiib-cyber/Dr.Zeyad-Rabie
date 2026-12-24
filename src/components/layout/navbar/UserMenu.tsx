@@ -1,3 +1,4 @@
+import { openNotebook } from "@/features/notebook/open";
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { User, LogOut, NotebookPen, MessageCircle, FlaskConical } from "lucide-react";
@@ -27,13 +28,9 @@ export function UserMenu() {
     setIsOpen(false);
   };
 
-  // النوتة شباك في الرئيسية
   const openNotes = () => {
     setIsOpen(false);
-    const go = () => window.dispatchEvent(new Event('open-student-notes'));
-    if (window.location.pathname === '/') return go();
-    navigate('/');
-    setTimeout(go, 700);
+    openNotebook();
   };
 
   const handleHintClose = async () => {

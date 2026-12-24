@@ -9,6 +9,7 @@ import { kashida } from "@/components/ui/KTitle";
 import { shortGrade, useHomeFeed, type LastLesson } from "@/features/home/components/HomeFeed";
 import { DailyQuestion, HomeStyle, HomeTools, HomeWork, useHomeStats, WeekTubes } from "@/features/home/components/HomeExtras";
 import { ExamTrend, FocusTimer, WhatsNew } from "@/features/home/components/HomeStudy";
+import { NotesPeek } from "@/features/notebook/NotesPeek";
 import { Flask } from "@/components/ui/ChemDoodles";
 import CourseTile, { EASE } from "@/features/web/CourseTile";
 import { WebStyle } from "@/features/web/WebStyle";
@@ -18,7 +19,7 @@ const hello = () => { const h = new Date().getHours(); return h >= 5 && h < 12 ?
 function Lesson({ v, big, i }: { v: LastLesson; big?: boolean; i: number }) {
   const navigate = useNavigate();
   return (
-    <motion.button type="button" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1 + i * 0.08, ease: EASE }} onClick={() => navigate(v.courseId ? `/courses/${v.courseId}?lesson=${v.lessonId}` : `/dashboard/lesson/${v.lessonId}`)}
+    <motion.button type="button" initial={{ y: 14 }} animate={{ y: 0 }} transition={{ duration: 0.45, delay: i * 0.04, ease: EASE }} onClick={() => navigate(v.courseId ? `/courses/${v.courseId}?lesson=${v.lessonId}` : `/dashboard/lesson/${v.lessonId}`)}
       className={`group block cursor-pointer text-right ${big ? "" : "flex items-center gap-4"}`}>
       <span className={`wt-img relative block aspect-[16/9] shrink-0 overflow-hidden ${big ? "w-full rounded-[28px]" : "w-[46%] rounded-[18px]"}`}>
         <span aria-hidden className="absolute inset-0 m-auto h-16 w-16"><Flask /></span>
@@ -52,11 +53,14 @@ export default function WebStudent() {
       <main dir="rtl" className="wb ws min-h-screen pb-24 pt-[calc(118px+var(--nb-banner,0px))]">
         <div className="mx-auto grid max-w-[1320px] grid-cols-[minmax(0,1fr)_372px] items-start gap-12 px-8 xl:gap-16">
           <div>
-            <motion.header initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }} className="mb-9">
+            <motion.header initial={{ y: 12 }} animate={{ y: 0 }} transition={{ duration: 0.45, ease: EASE }} className="mb-9">
               <h1 className="wb-h text-[clamp(36px,3.6vw,52px)] font-black leading-[1.45]">{hello()} يا {first || "بطل"}</h1>
               <p className="wb-m text-[19px] font-bold leading-[1.8]">{!stats ? "\u00A0" : !stats.courses ? "اختار كورسك الأول وابدأ" : n === 0 ? "مفيش حاجة متأخرة عليك، كمّل من مكان ما وقفت" : n === 1 ? "عليك حاجة واحدة بس النهارده" : n === 2 ? "عليك حاجتين تخلّصهم" : `عليك ${n} حاجات تخلّصها`}</p>
             </motion.header>
 
+            {last === undefined && (
+              <section aria-hidden className="mb-14"><div className="wt-img mb-5 h-[45px] w-[260px] animate-pulse rounded-[14px]" /><div className="grid grid-cols-[1.45fr_1fr] gap-7"><div><div className="wt-img aspect-[16/9] animate-pulse rounded-[28px]" /><div className="h-[84px]" /></div><div className="space-y-5">{[0, 1, 2].map((i) => <div key={i} className="wt-img aspect-[16/9] w-[46%] animate-pulse rounded-[18px]" />)}</div></div></section>
+            )}
             {last && (
               <section className="mb-14">
                 <Head t="كمّل من آخر فيديو" link="كورساتي" onLink={() => navigate("/dashboard/courses")} />
@@ -74,12 +78,13 @@ export default function WebStudent() {
                 : <div className="grid grid-cols-2 gap-5">{courses.slice(0, 4).map((c, i) => <CourseTile key={c.id} c={c} i={i} owned={enrolledIds.has(String(c.id))} />)}</div>}
             </section>
             <WhatsNew />
+            <NotesPeek />
             <HomeTools />
           </div>
 
           <aside className="ws-side">
             <HomeWork stats={stats} />
-            {!!stats?.courses && <WeekTubes />}
+            {(!stats || stats.courses > 0) && <WeekTubes />}
             <ExamTrend />
             <FocusTimer />
             <DailyQuestion />

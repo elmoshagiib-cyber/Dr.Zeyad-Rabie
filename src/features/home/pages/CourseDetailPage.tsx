@@ -45,6 +45,7 @@ import { WebStyle } from "@/features/web/WebStyle";
 import { Button } from "@/components/ui/Button";
 import { FaWhatsapp } from "react-icons/fa";
 import { openSafe } from "@/lib/safeUrl";
+import { NoteMarks, VideoNotes } from "@/features/notebook/VideoNotes";
 import {
   PiShareNetworkBold, PiArrowRightBold, PiPlayFill, PiClockBold, PiQuestionBold, PiVideoBold, PiClipboardTextBold, PiNotePencilBold,
   PiFilePdfBold, PiCalendarBlankBold, PiArrowsClockwiseBold,
@@ -211,6 +212,7 @@ useEffect(() => {
   const updateIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const lessonProgressRef = useRef<LessonProgress | null>(null);
   const hasIncrementedWatchedLessonsRef = useRef(false);
+  const startAtRef = useRef<number | null>(null);
 
   type VideoExtra = { watchedSeconds: number; progressPercent: number };
   type ExamExtra = {
@@ -419,7 +421,8 @@ useEffect(() => {
 
   useEffect(() => {
     const lessonIdFromUrl = searchParams.get("lesson");
-    if (!lessonIdFromUrl || videoPlayerOpen || units.length === 0) return;
+    // لازم نستنى التأكد من الاشتراك، وإلا الرابط بيتمسح والفيديو ما يفتحش
+    if (!lessonIdFromUrl || videoPlayerOpen || units.length === 0 || !enrollReady) return;
 
     const lesson = units.flatMap((u) => u.lessons).find((l: any) => l.id === lessonIdFromUrl);
 
@@ -435,9 +438,12 @@ useEffect(() => {
       return;
     }
 
+    // جاي من نوتة: يفتح على نفس الثانية من غير شاشة المقدمة
+    const at = Number(searchParams.get("t"));
+    startAtRef.current = at > 0 ? at : null;
     openVideoPlayer(lesson.id, lesson.title, lesson.description, lesson.chapters, lesson.thumbnail);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [units, isEnrolled]);
+  }, [units, isEnrolled, enrollReady]);
 
   const handleEnroll = async () => {
     if (!user) {
@@ -795,12 +801,13 @@ setVideoPlayerThumbnail(thumbnailUrl);
 
       setShowChapters(false);
       setPreviewPhase("image");
-      setPlayerStage("info");
+      setPlayerStage(startAtRef.current ? "playing" : "info");
       setVideoPlayerOpen(true);
 
       setSearchParams((prev) => {
         const next = new URLSearchParams(prev);
         next.set("lesson", lessonId);
+        next.delete("t");
         return next;
       }, { replace: true });
     } catch (error) {
@@ -1343,7 +1350,10 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
       setIsMuted(video.muted);
       setPlaybackRate(video.playbackRate);
 
-      if (lessonProgressRef.current && lessonProgressRef.current.last_position > 0) {
+      if (startAtRef.current) {
+        video.currentTime = startAtRef.current;
+        startAtRef.current = null;
+      } else if (lessonProgressRef.current && lessonProgressRef.current.last_position > 0) {
         video.currentTime = lessonProgressRef.current.last_position;
       }
     };
@@ -2171,7 +2181,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
 
       {videoPlayerOpen && (
         <div
-          className={`cdm-player fixed inset-0 z-50 max-md:z-[95] bg-black/95 backdrop-blur-md flex items-center justify-center ${
+          className={`cdm-player fixed inset-0 z-50 max-lg:z-[95] bg-black/95 backdrop-blur-md flex items-center justify-center ${
             playerStage === "info" ? "p-4" : "p-0"
           }`}
           onClick={closeVideoPlayer}
@@ -2357,6 +2367,8 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
                   </div>
                 </div>
 
+                <VideoNotes video={videoRef} courseId={String(course?.id || slug || "")} course={course?.title || ""} lessonId={currentLessonId} lesson={videoPlayerTitle} />
+
                 {/* شريط التحكم المخصص */}
                 <div
                   onClick={(e) => e.stopPropagation()}
@@ -2390,6 +2402,8 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
                             style={{ left: `${(chapter.time / videoDuration) * 100}%` }}
                           />
                         ))}
+
+                    <NoteMarks lessonId={currentLessonId} duration={videoDuration} onSeek={(t) => { if (videoRef.current) videoRef.current.currentTime = t; }} />
 
                     {seekPreview?.visible && (
                       <div

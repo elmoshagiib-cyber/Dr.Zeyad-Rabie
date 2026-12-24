@@ -71,7 +71,7 @@ export function WebNav({ unread }: { unread: number }) {
         </ul>
 
         <div className="flex shrink-0 items-center gap-2">
-          <ModeSwitch className="mx-1 cursor-pointer" />
+          <ModeSwitch size="l" className="cursor-pointer" />
           {user ? (
             <>
               <button type="button" onClick={() => navigate("/dashboard/announcements")} aria-label={unread ? `الإشعارات، ${unread} جديد` : "الإشعارات"} className="wn-b relative flex h-11 w-11 cursor-pointer items-center justify-center rounded-full transition-transform hover:-rotate-12">

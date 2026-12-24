@@ -1,5 +1,6 @@
 /** اللي على الطالب دلوقتي: واجبات متسلّمتش + امتحانات متحلّتش، بمواعيدها. */
 import { supabase } from "@/lib/supabase";
+import { once } from "@/lib/cached";
 
 export type WorkItem = {
   key: string;
@@ -31,10 +32,17 @@ export function dueLabel(due: string | null | undefined): { text: string; tone: 
   return { text: d.toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "long" }), tone: "ok" };
 }
 
+type Sub = { course_id: string; active: boolean; expires_at: string | null; courses?: { title?: string } | null };
+/** اشتراكات الطالب: كذا جزء في الرئيسية محتاجها، فبتتجاب مرة واحدة */
+export const studentSubs = (studentId: number | string): Promise<Sub[]> =>
+  once(`subs:${studentId}`, async () => {
+    const { data, error } = await supabase.from("student_courses").select("course_id, active, expires_at, courses(title)").eq("student_id", studentId);
+    if (error) throw error;
+    return (data || []) as unknown as Sub[];
+  });
 export async function activeCourseIds(studentId: number | string): Promise<string[]> {
-  const { data } = await supabase.from("student_courses").select("course_id, active, expires_at").eq("student_id", studentId);
   const now = Date.now();
-  return (data || []).filter((r: any) => r.active && (!r.expires_at || new Date(r.expires_at).getTime() > now)).map((r: any) => String(r.course_id));
+  return (await studentSubs(studentId)).filter((r) => r.active && (!r.expires_at || new Date(r.expires_at).getTime() > now)).map((r) => String(r.course_id));
 }
 
 /** امتحانات في كورسات الطالب ولسه محلّهاش (المتاح منها بس) */

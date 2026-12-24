@@ -6,6 +6,7 @@ import { PiCaretLeftBold, PiExamFill, PiFilePdfFill, PiNotePencilFill, PiPlayCir
 import toast from "react-hot-toast";
 import { useApp } from "@/context/AppContext";
 import { supabase } from "@/lib/supabase";
+import { useCached } from "@/lib/cached";
 import { kashida } from "@/components/ui/KTitle";
 import { activeCourseIds } from "@/lib/studentWork";
 import { Section } from "@/features/home/components/HomeExtras";
@@ -19,19 +20,15 @@ const when = (iso: string) => { const d = (x: Date) => new Date(x.getFullYear(),
 export function WhatsNew() {
   const navigate = useNavigate();
   const { user } = useApp();
-  const [list, setList] = useState<Item[]>([]);
-  useEffect(() => {
-    if (!user?.studentId) return;
-    let alive = true;
-    (async () => {
-      const ids = await activeCourseIds(user.studentId!);
-      if (!ids.length) return;
-      const { data } = await supabase.from("course_items").select("id, title, type, is_visible, created_at, course_sections!inner(course_id, courses(title))")
-        .in("course_sections.course_id", ids).gte("created_at", new Date(Date.now() - 14 * 864e5).toISOString()).order("created_at", { ascending: false }).limit(12);
-      if (alive) setList((data || []).filter((x: any) => x.is_visible !== false && KIND[x.type]).slice(0, 3).map((x: any) => ({ id: String(x.id), title: x.title, type: x.type, at: x.created_at, course: x.course_sections?.courses?.title || "", courseId: String(x.course_sections?.course_id || "") })));
-    })().catch(() => {});
-    return () => { alive = false; };
-  }, [user?.studentId]);
+  const sid = user?.studentId;
+  const list = useCached<Item[]>(sid ? `new:${sid}` : null, async () => {
+    const ids = await activeCourseIds(sid!);
+    if (!ids.length) return [];
+    const { data, error } = await supabase.from("course_items").select("id, title, type, is_visible, created_at, course_sections!inner(course_id, courses(title))")
+      .in("course_sections.course_id", ids).gte("created_at", new Date(Date.now() - 14 * 864e5).toISOString()).order("created_at", { ascending: false }).limit(12);
+    if (error) return undefined;
+    return (data || []).filter((x: any) => x.is_visible !== false && KIND[x.type]).slice(0, 3).map((x: any) => ({ id: String(x.id), title: x.title, type: x.type, at: x.created_at, course: x.course_sections?.courses?.title || "", courseId: String(x.course_sections?.course_id || "") }));
+  }) ?? [];
   if (!list.length) return null;
   return (
     <Section title="الجديد في كورساتك">
@@ -56,14 +53,11 @@ export function WhatsNew() {
 export function ExamTrend() {
   const navigate = useNavigate();
   const { user } = useApp();
-  const [rows, setRows] = useState<number[]>([]);
-  useEffect(() => {
-    if (!user?.studentId) return;
-    let alive = true;
-    supabase.from("exam_results").select("percentage, submitted_at").eq("student_id", user.studentId).not("submitted_at", "is", null).order("submitted_at", { ascending: false }).limit(6)
-      .then(({ data }: any) => alive && setRows((data || []).map((x: any) => Math.round(Number(x.percentage) || 0)).reverse()));
-    return () => { alive = false; };
-  }, [user?.studentId]);
+  const sid = user?.studentId;
+  const rows = useCached<number[]>(sid ? `trend:${sid}` : null, async () => {
+    const { data, error } = await supabase.from("exam_results").select("percentage, submitted_at").eq("student_id", sid).not("submitted_at", "is", null).order("submitted_at", { ascending: false }).limit(6);
+    return error ? undefined : (data || []).map((x: any) => Math.round(Number(x.percentage) || 0)).reverse();
+  }) ?? [];
   if (rows.length < 2) return null;
   const last = rows[rows.length - 1], diff = last - rows[rows.length - 2];
   return (

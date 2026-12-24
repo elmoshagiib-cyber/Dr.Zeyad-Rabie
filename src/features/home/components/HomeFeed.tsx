@@ -14,6 +14,8 @@ import {
 } from "react-icons/pi";
 import { useApp } from "@/context/AppContext";
 import { supabase } from "@/lib/supabase";
+import { useCached } from "@/lib/cached";
+import { activeCourseIds } from "@/lib/studentWork";
 import { KTitle } from "@/components/ui/KTitle";
 import { HomeMore, useHomeStats } from "./HomeExtras";
 
@@ -274,91 +276,72 @@ function CourseSheet({
 /* ───────── الداتا: كورسات صفّه، اللي مشترك فيه، وآخر الدروس (للفون والموقع) ───────── */
 export function useHomeFeed() {
   const { user } = useApp();
-  const [courses, setCourses] = useState<Course[] | null>(null);
-  const [enrolledIds, setEnrolledIds] = useState<Set<string>>(new Set());
-  const [last, setLast] = useState<LastLesson[] | null | undefined>(undefined);
-  useEffect(() => {
-    let alive = true;
-    (async () => {
-      let q = supabase
-        .from("courses")
-        .select("id,title,slug,description,thumbnail,cover_image,grade,price,is_free,is_featured,students_count,total_duration,created_at,updated_at")
-        .eq("is_published", true)
-        .eq("is_hidden", false)
-        .order("created_at", { ascending: false })
-        .limit(20);
-      if (user?.grade) q = q.eq("grade", user.grade);
-      const { data } = await q;
-      let enrolled = new Set<string>();
-      if (user?.studentId) {
-        const { data: sc } = await supabase.from("student_courses").select("course_id, active, expires_at").eq("student_id", user.studentId);
-        const now = new Date();
-        enrolled = new Set((sc || []).filter((r: any) => r.active && (!r.expires_at || new Date(r.expires_at) > now)).map((r: any) => String(r.course_id)));
-      }
-      if (!alive) return;
-      setEnrolledIds(enrolled);
-      // اللي لسه مش مشترك فيه الأول (المميّز قبل غيره)، والمشترك فيه في الآخر
-      const list = ((data as Course[]) || []).slice().sort((a, b) => {
-        const ea = enrolled.has(String(a.id)) ? 1 : 0, eb = enrolled.has(String(b.id)) ? 1 : 0;
-        if (ea !== eb) return ea - eb;
-        return (a.is_featured ? 0 : 1) - (b.is_featured ? 0 : 1);
-      });
-      setCourses(list);
-    })();
-    return () => {
-      alive = false;
-    };
-  }, [user?.grade, user?.studentId]);
+  const sid = user?.studentId ?? null;
+  const feed = useCached<{ courses: Course[]; enrolled: string[] }>(user ? `feed:${sid}:${user.grade || ""}` : null, async () => {
+    let q = supabase
+      .from("courses")
+      .select("id,title,slug,description,thumbnail,cover_image,grade,price,is_free,is_featured,students_count,total_duration,created_at,updated_at")
+      .eq("is_published", true)
+      .eq("is_hidden", false)
+      .order("created_at", { ascending: false })
+      .limit(20);
+    if (user?.grade) q = q.eq("grade", user.grade);
+    const [{ data, error }, ids] = await Promise.all([q, sid ? activeCourseIds(sid).catch(() => [] as string[]) : Promise.resolve([] as string[])]);
+    if (error) return undefined;
+    const own = new Set(ids);
+    // اللي لسه مش مشترك فيه الأول (المميّز قبل غيره)، والمشترك فيه في الآخر
+    const list = ((data as Course[]) || []).slice().sort((a, b) => {
+      const ea = own.has(String(a.id)) ? 1 : 0, eb = own.has(String(b.id)) ? 1 : 0;
+      if (ea !== eb) return ea - eb;
+      return (a.is_featured ? 0 : 1) - (b.is_featured ? 0 : 1);
+    });
+    return { courses: list, enrolled: ids };
+  });
+  const enrolledIds = useMemo(() => new Set(feed?.enrolled || []), [feed]);
 
-  useEffect(() => {
-    let alive = true;
-    (async () => {
-      if (!user?.studentId) return setLast(null);
-      const { data: lps } = await supabase
-        .from("lesson_progress")
-        .select("lesson_id, course_id, progress_percent, last_position, video_duration, last_watched_at, is_completed")
-        .eq("student_id", user.studentId)
-        .not("last_watched_at", "is", null)
-        .order("last_watched_at", { ascending: false })
-        .limit(8);
-      const rows = (lps || []).filter((r: any) => r.lesson_id);
-      if (!rows.length) return alive && setLast(null);
-      const lessonIds = rows.map((r: any) => r.lesson_id);
-      const courseIds = [...new Set(rows.map((r: any) => r.course_id).filter(Boolean))];
-      const [{ data: les }, { data: crs }] = await Promise.all([
-        supabase.from("course_items_public").select("id,title,thumbnail,duration").in("id", lessonIds),
-        courseIds.length ? supabase.from("courses").select("id,title,thumbnail").in("id", courseIds) : Promise.resolve({ data: [] } as any),
-      ]);
-      if (!alive) return;
-      const L = new Map((les || []).map((x: any) => [String(x.id), x]));
-      const C = new Map((crs || []).map((x: any) => [String(x.id), x]));
-      const list: LastLesson[] = rows
-        .map((r: any) => {
-          const l: any = L.get(String(r.lesson_id));
-          if (!l) return null;
-          const c: any = C.get(String(r.course_id));
-          const dur = Number(r.video_duration) || Number(l.duration) || 0;
-          const pos = Number(r.last_position) || 0;
-          return {
-            lessonId: l.id,
-            courseId: String(r.course_id || ""),
-            title: l.title,
-            courseTitle: c?.title || "",
-            thumb: img(l.thumbnail) || img(c?.thumbnail),
-            percent: Math.round(Number(r.progress_percent) || 0),
-            watchedAt: r.last_watched_at,
-            leftMin: dur ? Math.max(0, Math.round((dur - pos) / 60)) : 0,
-          };
-        })
-        .filter(Boolean) as LastLesson[];
-      setLast(list.length ? list : null);
-    })();
-    return () => {
-      alive = false;
-    };
-  }, [user?.studentId]);
+  // undefined = لسه بيتحمّل، null = مفيش
+  const last = useCached<LastLesson[] | null>(sid ? `last:${sid}` : null, async () => {
+    const { data: lps, error } = await supabase
+      .from("lesson_progress")
+      .select("lesson_id, course_id, progress_percent, last_position, video_duration, last_watched_at, is_completed")
+      .eq("student_id", sid)
+      .not("last_watched_at", "is", null)
+      .order("last_watched_at", { ascending: false })
+      .limit(8);
+    if (error) return undefined;
+    const rows = (lps || []).filter((r: any) => r.lesson_id);
+    if (!rows.length) return null;
+    const lessonIds = rows.map((r: any) => r.lesson_id);
+    const courseIds = [...new Set(rows.map((r: any) => r.course_id).filter(Boolean))];
+    const [{ data: les }, { data: crs }] = await Promise.all([
+      supabase.from("course_items_public").select("id,title,thumbnail,duration").in("id", lessonIds),
+      courseIds.length ? supabase.from("courses").select("id,title,thumbnail").in("id", courseIds) : Promise.resolve({ data: [] } as any),
+    ]);
+    const L = new Map((les || []).map((x: any) => [String(x.id), x]));
+    const C = new Map((crs || []).map((x: any) => [String(x.id), x]));
+    const list = rows
+      .map((r: any) => {
+        const l: any = L.get(String(r.lesson_id));
+        if (!l) return null;
+        const c: any = C.get(String(r.course_id));
+        const dur = Number(r.video_duration) || Number(l.duration) || 0;
+        const pos = Number(r.last_position) || 0;
+        return {
+          lessonId: l.id,
+          courseId: String(r.course_id || ""),
+          title: l.title,
+          courseTitle: c?.title || "",
+          thumb: img(l.thumbnail) || img(c?.thumbnail),
+          percent: Math.round(Number(r.progress_percent) || 0),
+          watchedAt: r.last_watched_at,
+          leftMin: dur ? Math.max(0, Math.round((dur - pos) / 60)) : 0,
+        };
+      })
+      .filter(Boolean) as LastLesson[];
+    return list.length ? list : null;
+  });
 
-  return { courses, enrolledIds, last };
+  return { courses: feed?.courses ?? null, enrolledIds, last: sid ? last : null };
 }
 
 /* ───────── الرئيسية ───────── */
@@ -457,6 +440,9 @@ export function HomeFeed() {
       </section>
 
       {/* كمّل من آخر فيديو */}
+      {last === undefined && (
+        <section aria-hidden className="mt-7 px-4"><div className="hf-skel mb-3 h-[24px] w-[150px] rounded-[9px]" /><div className="flex gap-3 overflow-hidden">{[0, 1].map((i) => <div key={i} className="w-[56%] shrink-0"><div className="hf-skel aspect-[16/9] rounded-[14px]" /><div className="hf-skel mt-2 h-[40px] rounded-[9px]" /></div>)}</div></section>
+      )}
       {last && (
         <section className="mt-7">
           <div className="mb-3 flex items-end justify-between px-4">
