@@ -1,6 +1,7 @@
 import { useEffect, useState, type MouseEvent } from "react";
 import { BellRing, Check, Loader2 } from "lucide-react";
 import { ChemBackground } from "@/components/ui/ChemDoodles";
+import { SocialLinks } from "@/components/ui/SocialLinks";
 import { syncSystemBars } from "@/lib/systemBars";
 
 /**
@@ -397,6 +398,10 @@ export function MaintenanceMode() {
         .mm-bubble { border: 1.5px solid #6F3FE0; animation: mm-bubble .75s ease-out forwards; opacity: 0; }
         .mm-social:hover { border-color: #3F3F46 !important; background: ${C.card2} !important; }
 
+        .mm-so { background: ${C.card2}; color: ${C.text}; transition: transform .15s; -webkit-tap-highlight-color: transparent; }
+        .mm-so:active { transform: scale(.94); } .mm-so:focus-visible { outline: 2px solid ${C.violet}; outline-offset: 3px; }
+        .mm-copy { color: #8E8E98; }
+
         /* الشريط */
         .mm-marquee { width: max-content; animation: mm-marquee 40s linear infinite; }
         .mm-marquee--rev { animation-direction: reverse; animation-duration: 48s; }
@@ -445,8 +450,8 @@ export function MaintenanceMode() {
 
       <ChemBackground />
 
-      <div className="relative flex min-h-[100dvh] flex-col overflow-hidden">
-        <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center px-5 py-[2vh] text-center">
+      <div className="relative flex min-h-[100dvh] flex-col overflow-hidden max-md:grid max-md:grid-rows-[1fr_auto_1fr]">
+        <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center px-5 py-[2vh] text-center max-md:row-start-2">
           {/* الوردمارك */}
           <h1 className="mm-up mm-wordmark" style={{ animationDelay: "140ms" }}>
             <img
@@ -473,6 +478,11 @@ export function MaintenanceMode() {
           {/* زرار الإشعار — بيختفي بعد ما الطالب يشترك */}
           <NotifyButton />
         </main>
+
+        {/* الموبايل: أيقونات التواصل تحت خالص */}
+        <footer className="mm-up row-start-3 self-end px-5 pb-[max(26px,env(safe-area-inset-bottom))] pt-6 text-center md:hidden" style={{ animationDelay: "480ms" }}>
+          <SocialLinks iconClass="mm-so" textClass="mm-copy" />
+        </footer>
 
         {/* شرايط قريبًا — على الشاشات الكبيرة بس */}
         <div className="mm-up max-md:hidden" style={{ animationDelay: "480ms" }}>

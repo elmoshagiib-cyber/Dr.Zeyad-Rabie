@@ -534,7 +534,7 @@ export function StudentOverview({ part = "home" }: { part?: "home" | "stats" | "
         .so-fill { background: #6323e6; transition: width 1s cubic-bezier(.2,.8,.2,1); }
         html.dark .so-fill { background: #6323E6; }
         .so-go { background: #F2F2F3; color: #6323e6; }
-        html.dark .so-go { background: #1F1F24; color: #E2D5FF; }
+        html.dark .so-go { background: #1F1F24; color: #F5F5F7; }
         .so-cta { background: #6323e6; }
         .so-skel { background: #F2F2F3; animation: so-pulse 1.2s ease-in-out infinite; }
         html.dark .so-skel { background: #1E1E22; }

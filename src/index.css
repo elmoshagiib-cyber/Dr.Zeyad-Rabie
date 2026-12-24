@@ -1254,9 +1254,14 @@ html.dark .pb-title { color: #F5F3F7; }
 .pb-muted { color: #74747C; }
 html.dark .pb-muted { color: #8E8E98; }
 .pb-chip { background: #F2F2F3; color: #6323e6; }
-html.dark .pb-chip { background: #1F1F24; color: #CBB8FE; }
+html.dark .pb-chip { background: #6323E6; color: #FFFFFF; }
 .pb-more { background: #F2F2F3; color: #6323e6; }
-html.dark .pb-more { background: #1A1A1F; color: #E2D5FF; }
+html.dark .pb-more { background: #1A1A1F; color: #F5F5F7; }
+
+/* الموبايل في الداكن: البنفسجي الفاتح القديم بقى من درجة المنصة */
+@media (max-width: 767px) {
+  html.dark :is(.dark\:text-\[\#9b78ff\], .dark\:text-\[\#c2aafb\]) { color: #7442F0; }
+}
 
 /* ══════════ رسومات الكيميا الشفافة (موبايل): في الهيدرات وفي خلفية الصفحات ══════════ */
 :root {

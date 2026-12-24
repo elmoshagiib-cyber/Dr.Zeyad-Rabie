@@ -162,7 +162,7 @@ export function StudentIdCard({ name, grade, studentId, code, type, avatarUrl, p
         .idc-strip { background: rgba(14,4,28,.55); backdrop-filter: blur(4px); }
         .idc-back { background: #F6F6F7; }
         html.dark .idc-back { background: #160B2C; box-shadow: inset 0 0 0 1px rgba(123,75,242,.25); }
-        .idc-k { color: #6323e6; } html.dark .idc-k { color: #CBB8FE; }
+        .idc-k { color: #6323e6; } html.dark .idc-k { color: #CBB8FE; } @media (max-width: 767px) { html.dark .idc-k { color: #A1A1AA; } }
         .idc-v { background: #F2F2F3; color: #1A1033; } html.dark .idc-v { background: rgba(255,255,255,.08); color: #F5F3F7; }
         .idc-qr { background: #FFFFFF; box-shadow: inset 0 0 0 1px #D9D9DC; }
         .idc-logo-d { display: none; } html.dark .idc-logo-l { display: none; } html.dark .idc-logo-d { display: block; }

@@ -2,13 +2,12 @@
  * الرئيسية على الموبايل للي لسه معملش حساب:
  * ترحيب (تسجيل، دخول، ولي أمر) → المراحل → كورسات متاحة → ليه المنصة → التطبيق → دعوة للتسجيل → تواصل.
  */
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, MotionConfig } from "framer-motion";
-import type { IconType } from "react-icons";
-import { FaFacebookF, FaInstagram, FaTiktok, FaYoutube } from "react-icons/fa";
 import { PiCaretLeftBold, PiDeviceMobileFill, PiUsersThreeFill, PiWhatsappLogoFill } from "react-icons/pi";
 import { kashida } from "@/components/ui/KTitle";
+import { SocialLinks } from "@/components/ui/SocialLinks";
 import FeatureSlider from "@/features/home/components/FeatureSlider";
 import { Atom, Benzene, Flask, Molecule } from "@/components/ui/ChemDoodles";
 
@@ -18,13 +17,6 @@ type Feature = { title: string; description: string };
 const R2 = import.meta.env.VITE_R2_PUBLIC_URL;
 const img = (t?: string | null) => (t ? (/^https?:\/\//i.test(t) ? t : `${R2}/${t}`) : "");
 const EASE = [0.22, 0.8, 0.24, 1] as const;
-
-const SOCIAL: { I: IconType; to: string; l: string }[] = [
-  { I: FaFacebookF, to: "https://www.facebook.com/zeyad.rabi3?locale=ar_AR", l: "فيسبوك" },
-  { I: FaYoutube, to: "https://www.youtube.com/@zeyadrabie10", l: "يوتيوب" },
-  { I: FaInstagram, to: "https://www.instagram.com/zeyad_rabi33/", l: "إنستجرام" },
-  { I: FaTiktok, to: "https://www.tiktok.com/@zeyadrabie172?lang=en", l: "تيك توك" },
-];
 
 /** بيظهر بهدوء لما يوصله الاسكرول */
 const Rise = ({ children, delay = 0, className = "" }: { children: ReactNode; delay?: number; className?: string }) => (
@@ -41,6 +33,15 @@ export default function GuestHome({ courses, features, onParent, onInstall }: {
   courses: Course[]; features: Feature[]; onParent: () => void; onInstall: () => void;
 }) {
   const navigate = useNavigate();
+
+  // صفحة الصف بتتحمّل في الخلفية عشان تفتح على طول أول ما يدوس
+  useEffect(() => {
+    const t = setTimeout(() => {
+      import("@/features/home/pages/GradeCoursesPage").catch(() => {});
+      import("@/features/home/pages/CourseDetailPage").catch(() => {});
+    }, 1200);
+    return () => clearTimeout(t);
+  }, []);
   return (
     <MotionConfig reducedMotion="user">
       <main className="gh page-doodles overflow-hidden pb-8" dir="rtl">
@@ -152,10 +153,7 @@ export default function GuestHome({ courses, features, onParent, onInstall }: {
         {/* ── التواصل ── */}
         <footer className="px-5 pt-9 text-center">
           <a href="https://wa.me/201109414585" target="_blank" rel="noopener noreferrer" className="gh-soft inline-flex h-12 items-center gap-2 rounded-full px-5 text-[14.5px] font-black"><PiWhatsappLogoFill size={21} /> عندك سؤال؟ كلّمنا</a>
-          <div className="mt-6 flex justify-center gap-2.5">
-            {SOCIAL.map((s) => <a key={s.l} href={s.to} target="_blank" rel="noopener noreferrer" aria-label={s.l} className="gh-so flex h-11 w-11 items-center justify-center rounded-[14px]"><s.I size={18} /></a>)}
-          </div>
-          <p className="gh-m mt-5 text-[12.5px] font-bold">منصة الكيميائي · مستر زياد ربيع · {new Date().getFullYear()}</p>
+          <div className="mt-6"><SocialLinks iconClass="gh-so" textClass="gh-m" /></div>
         </footer>
       </main>
       <style>{`

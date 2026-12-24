@@ -152,7 +152,7 @@ const [doneIds, setDoneIds] = useState<Set<string>>(new Set());
           .mc-title { color: #1A1033; }
           html.dark .mc-title { color: #F5F3F7; }
           .mc-chip { background: #F2F2F3; color: #6323e6; }
-          html.dark .mc-chip { background: #1F1F24; color: #CBB8FE; }
+          html.dark .mc-chip { background: #6323E6; color: #FFFFFF; }
           .mc-search { background: #FFFFFF; box-shadow: inset 0 0 0 1px #EAEAEC; }
           html.dark .mc-search { background: #141417; box-shadow: inset 0 0 0 1px #232327; }
           .mc-search-ico { color: #74747C; }
@@ -163,7 +163,7 @@ const [doneIds, setDoneIds] = useState<Set<string>>(new Set());
           .mc-track { background: #EAEAEC; } html.dark .mc-track { background: #26262B; }
           .mc-fill { background: #6323e6; transition: width .5s ease; } html.dark .mc-fill { background: #EACD2C; }
           .mc-go { background: #F2F2F3; color: #6323e6; }
-          html.dark .mc-go { background: #1F1F24; color: #E2D5FF; }
+          html.dark .mc-go { background: #1F1F24; color: #F5F5F7; }
           @media (max-width: 767px) {
             .mc-list { margin-top: 0; }
           }

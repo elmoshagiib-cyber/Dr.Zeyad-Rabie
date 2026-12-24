@@ -731,7 +731,7 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
             .pf-name { color: #14101F; } html.dark .pf-name { color: #FFFFFF; }
             .pf-meta { color: #3F3A4D; } html.dark .pf-meta { color: #E4E4EA; }
             .pf-chip { background: #F2F2F3; } html.dark .pf-chip { background: #18181C; box-shadow: inset 0 0 0 1px #26262C; }
-            .pf-chip-i { color: #6323e6; } html.dark .pf-chip-i { color: #BB9FFB; }
+            .pf-chip-i { color: #6323e6; } html.dark .pf-chip-i { color: #BB9FFB; } @media (max-width: 767px) { html.dark .pf-chip-i { color: #EACD2C; } }
             .pf-chip-y { color: #B8960F; } html.dark .pf-chip-y { color: #EACD2C; }
             .pf-bio { color: #74747C; } html.dark .pf-bio { color: #8E8E98; }
             .pf-seg { background: #F2F2F3; } html.dark .pf-seg { background: #141417; box-shadow: inset 0 0 0 1px #232327; }

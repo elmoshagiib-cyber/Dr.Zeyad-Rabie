@@ -640,14 +640,14 @@ className="
     const firstPart = words.join(" ");
 
     return (
-      <section key={title} className="mb-9 md:mb-16">
+      <section key={title} className="mcc-list mb-9 md:mb-16">
         {/* الموبايل: عنوان صغير + كروت بتتسحب بالعرض */}
         <div className="md:hidden">
           <div className="mb-3 flex items-end justify-between gap-3 px-0.5">
             <h2 className="flex items-center gap-2 text-[19px] font-black text-gray-900 dark:text-white">
               <span className="h-5 w-1.5 rounded-full bg-[#6323e6] dark:bg-[#6323e6]" />
               {firstPart && <>{firstPart} </>}
-              <span className="text-[#6323e6] dark:text-[#A682FA]">{lastWord}</span>
+              <span className="text-[#6323e6] dark:text-[#6323E6]">{lastWord}</span>
             </h2>
             <span className="mcc-count shrink-0 rounded-full px-2.5 py-1 text-[11.5px] font-black">
               {list.length === 1 ? "كورس واحد" : list.length === 2 ? "كورسين" : list.length <= 10 ? `${list.length} كورسات` : `${list.length} كورس`}
@@ -786,9 +786,14 @@ return (
       .mcc-muted { color: #74747C; }
       html.dark .mcc-muted { color: #8E8E98; }
       .mcc-ghost { background: #F2F2F3; color: #6323e6; }
-      html.dark .mcc-ghost { background: #1F1F24; color: #E2D5FF; }
+      html.dark .mcc-ghost { background: #1F1F24; color: #F5F5F7; }
       .mcc-count { background: #F2F2F3; color: #6323e6; }
-      html.dark .mcc-count { background: #1F1F24; color: #CBB8FE; }
+      html.dark .mcc-count { background: #6323E6; color: #FFFFFF; }
+      .mcc-sk { background: #F2F2F3; }
+      html.dark .mcc-sk { background: #1D1D21; }
+      .mcc-wait { opacity: 0; animation: mcc-in .4s ease-out .7s forwards; }
+      @media (max-width: 767px) { .mcc-list { animation: mcc-in .35s ease-out; } }
+      @keyframes mcc-in { from { opacity: 0; } to { opacity: 1; } }
       .no-scrollbar::-webkit-scrollbar { display: none; }
       .no-scrollbar { scrollbar-width: none; }
       @keyframes toast-shrink {
@@ -797,10 +802,21 @@ return (
       }
     `}</style>
 
-    <div className="max-w-[1400px] mx-auto px-2.5 sm:px-6 lg:px-10 pt-2 pb-6 sm:py-12 lg:py-16">
+    <div className="max-w-[1400px] mx-auto px-2.5 sm:px-6 lg:px-10 pt-2 pb-6 max-md:min-h-[72vh] sm:py-12 lg:py-16">
 
       {loading && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
+        <>
+        {/* الموبايل: بيظهر بس لو النت بطيء، عشان مايلمعش ويختفي */}
+        <div className="mcc-wait grid gap-4 md:hidden" aria-hidden>
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="mcc rounded-[22px] p-2">
+              <div className="mcc-sk aspect-[16/9] rounded-[16px]" />
+              <div className="mcc-sk mx-1.5 mt-4 h-4 w-3/5 rounded-full" />
+              <div className="mcc-sk mx-1.5 mb-1 mt-5 h-10 rounded-[13px]" />
+            </div>
+          ))}
+        </div>
+        <div className="max-md:hidden grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
           {[1, 2, 3, 4, 5, 6].map(i => (
             <div key={i} className="
               rounded-2xl overflow-hidden
@@ -821,11 +837,12 @@ return (
             </div>
           ))}
         </div>
+        </>
       )}
 
       {!loading && courses.length === 0 && (
         <>
-        <div className="md:hidden"><EmptyCourses grade={grade} /></div>
+        <div className="mcc-list md:hidden"><EmptyCourses grade={grade} /></div>
         <div className="max-md:hidden text-center py-20 sm:py-32">
           <div className="
             w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-6
@@ -863,7 +880,7 @@ return (
       ) : (
         !loading && courses.length > 0 && (
 <>
-<div className="grid grid-cols-1 gap-4 md:hidden">
+<div className="mcc-list grid grid-cols-1 gap-4 md:hidden">
   {courses.map(c => <MobileCourseCard key={c.id} course={c} />)}
 </div>
 <div className="
