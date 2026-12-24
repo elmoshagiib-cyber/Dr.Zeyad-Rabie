@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as PE, type TouchEvent as TE } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { PiArrowUUpLeftBold, PiCaretLeftBold, PiCaretRightBold, PiEraserFill, PiExportBold, PiFlaskFill, PiGridFourBold, PiHighlighterFill, PiPencilFill, PiPlusBold, PiTextTBold, PiTrashBold } from "react-icons/pi";
+import { createPortal } from "react-dom";
 import toast from "react-hot-toast";
 import { edit, editPage, newPage, removePage, useBook, type Paper, type Stroke } from "./store";
 import { useTheme } from "@/context/ThemeContext";
@@ -15,7 +16,9 @@ const SYMBOLS = ["→", "⇌", "₂", "₃", "₄", "⁺", "⁻", "²⁺", "³�
 const LINE = 64;
 const PAPERS: Paper[] = ["lines", "grid", "plain"];
 
-export default function PageEditor() {
+/** slot: مكان الأدوات جنب الورقة على اللاب. undefined = الأدوات تحت الورقة */
+export default function PageEditor({ slot }: { slot?: HTMLElement | null }) {
+  const wide = slot !== undefined;
   const { book } = useBook();
   const { isDark } = useTheme();
   const [i, setI] = useState(() => Math.max(0, book.pages.length - 1));
@@ -106,9 +109,41 @@ export default function PageEditor() {
   useEffect(() => { if (i > book.pages.length - 1) setI(book.pages.length - 1); }, [book.pages.length, i]);
 
   const T = ({ m, I, t }: { m: Mode; I: typeof PiPencilFill; t: string }) => (
-    <button type="button" aria-pressed={mode === m} aria-label={t} title={t} onClick={() => { setMode(m); if (m !== "text") ta.current?.blur(); }} className={`relative flex h-11 flex-1 items-center justify-center rounded-[14px] ${mode === m ? "nb-on" : "nb-t"}`}><I size={22} /></button>
+    <button type="button" aria-pressed={mode === m} aria-label={t} title={t} onClick={() => { setMode(m); if (m !== "text") ta.current?.blur(); }} className={`relative flex items-center justify-center ${wide ? "h-[68px] flex-col gap-1 rounded-[18px]" : "h-11 flex-1 rounded-[14px]"} ${mode === m ? "nb-on" : wide ? "nb-key" : "nb-t"}`}><I size={wide ? 24 : 22} />{wide && <span className="text-[13px] font-extrabold leading-[1.4]">{t}</span>}</button>
   );
   const at = Math.min(i, book.pages.length - 1);
+  const bar = (
+    <div className={wide ? "flex flex-1 flex-col" : "nb-bar shrink-0 px-3 pb-[max(10px,env(safe-area-inset-bottom))] pt-2"}>
+        <div className={wide ? "order-2 mt-4 flex flex-wrap items-center gap-2" : "no-scrollbar flex h-11 items-center gap-2 overflow-x-auto"}>
+          {mode === "text" ? SYMBOLS.map((s) => <button key={s} type="button" onPointerDown={(e) => e.preventDefault()} onClick={() => insert(s)} dir="ltr" className={`nb-key h-9 min-w-[38px] shrink-0 rounded-[11px] px-2 font-extrabold ${s.length < 3 ? "text-[21px]" : "text-[15.5px]"}`}>{s}</button>)
+            : mode === "stamp" ? Object.entries(STAMPS).map(([id, s]) => <button key={id} type="button" aria-pressed={stamp === id} aria-label={s.t} title={s.t} onClick={() => setStamp(id)} className={`flex h-10 w-11 shrink-0 items-center justify-center rounded-[12px] ${stamp === id ? "nb-on" : "nb-key"}`}><svg viewBox="0 0 100 100" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round">{s.l.map((l, q) => <polyline key={q} points={l.map((p) => p.join(",")).join(" ")} />)}</svg></button>)
+            : mode === "erase" ? <span className="nb-m px-1 text-[14.5px] font-bold">عدّي على أي خط يتمسح</span>
+            : (
+              <>
+                {(mode === "mark" ? MARKS : COLORS).map((c) => { const on = (mode === "mark" ? mark : color) === c; return <button key={c} type="button" aria-label="لون" aria-pressed={on} onClick={() => (mode === "mark" ? setMark(c) : setColor(c))} className={`h-8 w-8 shrink-0 rounded-full ${on ? "nb-ring" : ""}`} style={{ background: inkColor(c, isDark) }} />; })}
+                {mode === "pen" && <span className="mr-auto flex gap-1">{WIDTHS.map((x) => <button key={x} type="button" aria-label="سُمك الخط" aria-pressed={width === x} onClick={() => setWidth(x)} className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] ${width === x ? "nb-key" : ""}`}><i className="block rounded-full bg-current" style={{ width: 4 + x, height: 4 + x }} /></button>)}</span>}
+              </>
+            )}
+        </div>
+        <div className={wide ? "order-1 grid grid-cols-3 gap-2" : "nb-tools mt-1.5 flex items-center gap-0.5 rounded-[18px] p-1"}>
+          <T m="text" I={PiTextTBold} t="كتابة" /><T m="pen" I={PiPencilFill} t="قلم" /><T m="mark" I={PiHighlighterFill} t="هايلايتر" /><T m="erase" I={PiEraserFill} t="ممحاة" /><T m="stamp" I={PiFlaskFill} t={wide ? "رسومات" : "رسومات الكيميا"} />
+          <button type="button" onClick={back} aria-label="تراجع" title="تراجع" className={wide ? "nb-key flex h-[68px] flex-col items-center justify-center gap-1 rounded-[18px]" : "nb-t flex h-11 flex-1 items-center justify-center rounded-[14px]"}><PiArrowUUpLeftBold size={wide ? 24 : 21} />{wide && <span className="text-[13px] font-extrabold leading-[1.4]">تراجع</span>}</button>
+        </div>
+        <div className={wide ? "order-3 mt-auto flex flex-wrap items-center justify-between gap-y-2 pt-5" : "mt-1.5 flex items-center justify-between"}>
+          <span className="flex items-center">
+            <button type="button" onClick={() => go(at - 1)} disabled={at === 0} aria-label="الصفحة اللي قبلها" className="nb-t flex h-10 w-10 items-center justify-center disabled:opacity-30"><PiCaretRightBold size={18} /></button>
+            <b className="min-w-[52px] text-center text-[14.5px] font-black tabular-nums"><bdi>{at + 1} / {book.pages.length}</bdi></b>
+            <button type="button" onClick={() => go(at + 1)} disabled={at >= book.pages.length - 1} aria-label="الصفحة اللي بعدها" className="nb-t flex h-10 w-10 items-center justify-center disabled:opacity-30"><PiCaretLeftBold size={18} /></button>
+          </span>
+          <span className="flex items-center">
+            <button type="button" onClick={() => editPage(page.id, (p) => ({ ...p, paper: PAPERS[(PAPERS.indexOf(p.paper) + 1) % 3] }))} aria-label="شكل الورق" title="شكل الورق" className="nb-t flex h-10 w-10 items-center justify-center"><PiGridFourBold size={20} /></button>
+            <button type="button" onClick={share} aria-label="ابعت الصفحة صورة" title="ابعت الصفحة صورة" className="nb-t flex h-10 w-10 items-center justify-center"><PiExportBold size={20} /></button>
+            <button type="button" onClick={del} aria-label="امسح الصفحة" title="امسح الصفحة" className="nb-t flex h-10 w-10 items-center justify-center"><PiTrashBold size={20} /></button>
+            <button type="button" onClick={add} className="mr-1 flex h-10 items-center gap-1.5 rounded-[13px] bg-[#EACD2C] px-3.5 text-[14.5px] font-black text-[#17112B]"><PiPlusBold size={16} /> صفحة</button>
+          </span>
+        </div>
+      </div>
+  );
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div ref={scroll} className="nb-scroll relative min-h-0 flex-1 overflow-y-auto overscroll-contain" style={{ perspective: 1400 }}>
@@ -123,37 +158,7 @@ export default function PageEditor() {
         </AnimatePresence>
       </div>
 
-      {/* الأدوات */}
-      <div className="nb-bar shrink-0 px-3 pb-[max(10px,env(safe-area-inset-bottom))] pt-2">
-        <div className="no-scrollbar flex h-11 items-center gap-2 overflow-x-auto">
-          {mode === "text" ? SYMBOLS.map((s) => <button key={s} type="button" onPointerDown={(e) => e.preventDefault()} onClick={() => insert(s)} dir="ltr" className={`nb-key h-9 min-w-[38px] shrink-0 rounded-[11px] px-2 font-extrabold ${s.length < 3 ? "text-[21px]" : "text-[15.5px]"}`}>{s}</button>)
-            : mode === "stamp" ? Object.entries(STAMPS).map(([id, s]) => <button key={id} type="button" aria-pressed={stamp === id} aria-label={s.t} title={s.t} onClick={() => setStamp(id)} className={`flex h-10 w-11 shrink-0 items-center justify-center rounded-[12px] ${stamp === id ? "nb-on" : "nb-key"}`}><svg viewBox="0 0 100 100" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round">{s.l.map((l, q) => <polyline key={q} points={l.map((p) => p.join(",")).join(" ")} />)}</svg></button>)
-            : mode === "erase" ? <span className="nb-m px-1 text-[14.5px] font-bold">عدّي على أي خط يتمسح</span>
-            : (
-              <>
-                {(mode === "mark" ? MARKS : COLORS).map((c) => { const on = (mode === "mark" ? mark : color) === c; return <button key={c} type="button" aria-label="لون" aria-pressed={on} onClick={() => (mode === "mark" ? setMark(c) : setColor(c))} className={`h-8 w-8 shrink-0 rounded-full ${on ? "nb-ring" : ""}`} style={{ background: inkColor(c, isDark) }} />; })}
-                {mode === "pen" && <span className="mr-auto flex gap-1">{WIDTHS.map((x) => <button key={x} type="button" aria-label="سُمك الخط" aria-pressed={width === x} onClick={() => setWidth(x)} className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] ${width === x ? "nb-key" : ""}`}><i className="block rounded-full bg-current" style={{ width: 4 + x, height: 4 + x }} /></button>)}</span>}
-              </>
-            )}
-        </div>
-        <div className="nb-tools mt-1.5 flex items-center gap-0.5 rounded-[18px] p-1">
-          <T m="text" I={PiTextTBold} t="كتابة" /><T m="pen" I={PiPencilFill} t="قلم" /><T m="mark" I={PiHighlighterFill} t="هايلايتر" /><T m="erase" I={PiEraserFill} t="ممحاة" /><T m="stamp" I={PiFlaskFill} t="أختام الكيميا" />
-          <button type="button" onClick={back} aria-label="تراجع" title="تراجع" className="nb-t flex h-11 flex-1 items-center justify-center rounded-[14px]"><PiArrowUUpLeftBold size={21} /></button>
-        </div>
-        <div className="mt-1.5 flex items-center justify-between">
-          <span className="flex items-center">
-            <button type="button" onClick={() => go(at - 1)} disabled={at === 0} aria-label="الصفحة اللي قبلها" className="nb-t flex h-10 w-10 items-center justify-center disabled:opacity-30"><PiCaretRightBold size={18} /></button>
-            <b className="min-w-[52px] text-center text-[14.5px] font-black tabular-nums"><bdi>{at + 1} / {book.pages.length}</bdi></b>
-            <button type="button" onClick={() => go(at + 1)} disabled={at >= book.pages.length - 1} aria-label="الصفحة اللي بعدها" className="nb-t flex h-10 w-10 items-center justify-center disabled:opacity-30"><PiCaretLeftBold size={18} /></button>
-          </span>
-          <span className="flex items-center">
-            <button type="button" onClick={() => editPage(page.id, (p) => ({ ...p, paper: PAPERS[(PAPERS.indexOf(p.paper) + 1) % 3] }))} aria-label="شكل الورق" title="شكل الورق" className="nb-t flex h-10 w-10 items-center justify-center"><PiGridFourBold size={20} /></button>
-            <button type="button" onClick={share} aria-label="ابعت الصفحة صورة" title="ابعت الصفحة صورة" className="nb-t flex h-10 w-10 items-center justify-center"><PiExportBold size={20} /></button>
-            <button type="button" onClick={del} aria-label="امسح الصفحة" title="امسح الصفحة" className="nb-t flex h-10 w-10 items-center justify-center"><PiTrashBold size={20} /></button>
-            <button type="button" onClick={add} className="mr-1 flex h-10 items-center gap-1.5 rounded-[13px] bg-[#EACD2C] px-3.5 text-[14.5px] font-black text-[#17112B]"><PiPlusBold size={16} /> صفحة</button>
-          </span>
-        </div>
-      </div>
+      {wide ? slot && createPortal(bar, slot) : bar}
     </div>
   );
 }

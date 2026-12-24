@@ -1,4 +1,5 @@
 /** غلاف النوتة: وش برسمة كيميا واسم الطالب، وضهر سادة بيبان وهو بيتقلب لفوق */
+import type { ReactNode } from "react";
 import { kashida } from "@/components/ui/KTitle";
 
 import { COVERS } from "./covers";
@@ -13,29 +14,23 @@ const Molecule = ({ c, a }: { c: string; a: string }) => (
     <g fill={a} stroke="none"><circle cx="164.700" cy="86" r="17" /><circle cx="310" cy="170" r="17" /></g>
   </svg>
 );
-export function CoverFront({ i, name, grade }: { i: number; name: string; grade: string }) {
+/** picks: «ارفع الغلاف» والألوان. الكلام مكتوب على الغلاف نفسه من غير بوكس */
+export function CoverFront({ i, name, grade, picks }: { i: number; name: string; grade: string; picks: ReactNode }) {
   const c = COVERS[i] || COVERS[0];
-  if (c.img) return (
-    <div className="absolute inset-0 flex flex-col overflow-hidden px-0 pb-[152px] pt-[34px]" style={{ background: c.bg, color: c.ink }}>
-      {/* الصورة كاملة من غير قص، وأطرافها بتدوب في لون الغلاف */}
-      <div className="flex min-h-0 flex-1 items-end justify-center"><img src={c.img} alt="" draggable={false} fetchPriority="high" className="nb-photo block h-auto max-h-full w-auto max-w-full" /></div>
-      <div className="relative z-[1] mx-auto -mt-[46px] w-[86%] max-w-[520px] rounded-[26px] px-6 py-4" style={{ background: c.label, color: c.on }}>
-        <b className="block text-[clamp(28px,8.4vw,40px)] font-black leading-[1.45]">نوتة {kashida("الكيميا", 2)}</b>
-        <span className="flex flex-wrap items-baseline gap-x-3 text-[16.5px] font-extrabold leading-[1.75]"><span className="max-w-full truncate">{name}</span>{grade && <span className="text-[14.5px] font-bold">{grade}</span>}</span>
-      </div>
-      <style>{`.nb-photo { -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 90%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 90%, transparent); mask-composite: intersect; }`}</style>
+  const words = (
+    <div className="min-w-0 md:text-right">
+      <b className="block whitespace-nowrap text-[clamp(36px,10.6vw,48px)] font-black leading-[1.4] md:text-[clamp(27px,5vh,44px)]" style={{ color: c.img ? "#6323E6" : c.ink }}>نوتة {kashida("الكيميا", 2)}</b>
+      <span className="block truncate text-[17px] font-extrabold leading-[1.7] md:text-[clamp(14px,2vh,17px)]">{name}{grade ? `، ${grade}` : ""}</span>
     </div>
   );
   return (
-    <div className="absolute inset-0 overflow-hidden" style={{ background: c.bg, color: c.ink }}>
-      <Molecule c={c.line} a={c.label} />
-      <div className="absolute inset-x-0 bottom-[24%] px-[9%]">
-        <div className="nb-label rounded-[26px] px-6 py-5" style={{ background: c.label, color: c.on }}>
-          <b className="block text-[clamp(30px,9vw,46px)] font-black leading-[1.45]">نوتة {kashida("الكيميا", 2)}</b>
-          <span className="mt-1 block truncate text-[17px] font-extrabold leading-[1.7]">{name}</span>
-          {grade && <span className="block truncate text-[14.5px] font-bold leading-[1.7]">{grade}</span>}
-        </div>
-      </div>
+    <div className="absolute inset-0 flex flex-col overflow-hidden" style={{ background: c.bg, color: c.ink }}>
+      {c.img ? (
+        // الموبايل: الصورة كاملة وأطرافها بتدوب. الأكبر: الغلاف بنفس نسبة الصورة فبتملاه من غير قص
+        <div className="flex min-h-0 flex-1 items-end justify-center pt-[34px] md:absolute md:inset-0 md:pt-0"><img src={c.img} alt="" draggable={false} fetchPriority="high" className="nb-photo block h-auto max-h-full w-auto max-w-full md:h-full md:max-h-none md:w-full md:object-cover md:object-bottom" /></div>
+      ) : <><Molecule c={c.line} a={c.label} /><div className="flex-1" /></>}
+      <div className="relative z-[1] flex shrink-0 flex-col items-center gap-5 px-6 pb-[max(26px,env(safe-area-inset-bottom))] text-center max-md:-mt-9 md:mt-auto md:flex-row md:items-end md:justify-between md:gap-4 md:px-[5%] md:pb-[2.4%]">{words}{picks}</div>
+      <style>{`@media (max-width: 767px) { .nb-photo { -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 90%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 90%, transparent); mask-composite: intersect; } }`}</style>
     </div>
   );
 }

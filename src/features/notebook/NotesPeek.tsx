@@ -22,7 +22,7 @@ export function NotesPeek() {
           <span className="np-in absolute inset-x-0 bottom-0 top-[7px] rounded-[15px]" />
           <span className="np-cv absolute inset-x-0 bottom-0 top-[7px] flex origin-top items-center justify-center overflow-hidden rounded-[15px]" style={{ background: c.bg }}>
             {c.small ? <img src={c.small} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" /> : <svg aria-hidden viewBox="0 0 94 115" className="absolute inset-0 h-full w-full" fill="none" stroke={c.line} strokeWidth="5" strokeLinejoin="round"><path d="M20 8L44 22V50L20 64L-4 50V22ZM68 -6L92 8V36L68 50L44 36V8ZM68 50V82L92 96" /></svg>}
-            <span className={`relative w-[74px] ${c.small ? "mb-2 self-end" : "mt-9"} rounded-[9px] text-center text-[14px] font-black leading-[2.1]`} style={{ background: c.label, color: c.on }}>{kashida("نوتتي", 2)}</span>
+            {!c.small && <span className="relative text-[21px] font-black leading-[1.6]" style={{ color: c.ink }}>{kashida("نوتتي", 2)}</span>}
           </span>
           <span aria-hidden className="absolute inset-x-3 top-0 flex justify-between">{[0, 1, 2, 3, 4].map((i) => <i key={i} className="np-r block h-[14px] w-[4px] rounded-full" />)}</span>
         </button>
