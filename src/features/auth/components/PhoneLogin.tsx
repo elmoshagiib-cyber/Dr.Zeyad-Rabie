@@ -32,24 +32,16 @@ export default function PhoneLogin({ form, errors, loading, success, onChange, o
   // الرقم بيملا نص الدورق، وكلمة السر بتكمّله
   const fill = 0.16 + (form.phone.length / 11) * 0.42 + (Math.min(form.password.length, 8) / 8) * 0.36;
 
-  const flask = <LiveFlask fill={fill} corked={secret} done={success} shake={shake} drop={form.phone.length} />;
-
   return (
     <MotionConfig reducedMotion="user">
-      <AuthShell panel={
-        <div className="relative flex h-full flex-col items-center justify-center px-10 pb-[70px] text-center">
-          <div className="h-[min(44vh,390px)] w-[min(41vh,363px)]">{flask}</div>
-          <p className="mt-7 text-[clamp(38px,3.6vw,54px)] font-black leading-[1.4]">أهلاً {kashida("تاني!", 2)}</p>
-          <p className="text-[19px] font-bold leading-[1.8] text-white/90">جاهز تكمّل من مكان ما وقفت؟</p>
-        </div>
-      }>
+      <AuthShell>
       <form dir="rtl" noValidate onSubmit={onSubmit} className="rw rw-body relative flex min-h-[100dvh] flex-col px-5 pb-[max(14px,env(safe-area-inset-bottom))] pt-[max(8px,env(safe-area-inset-top))] md:min-h-0 md:p-0">
         <span className="md:hidden"><ChemLayer /></span>
         <div className="relative z-30 -mx-2 md:hidden"><AuthTop /></div>
 
         <div className="relative flex flex-1 flex-col justify-center py-2">
           <div className="mx-auto h-[clamp(104px,30dvh_-_66px,186px)] w-[clamp(97px,28dvh_-_62px,173px)] lg:hidden">
-            {flask}
+            <LiveFlask fill={fill} corked={secret} done={success} shake={shake} drop={form.phone.length} />
           </div>
           <h1 className="rw-h mt-3 text-center text-[27px] font-black leading-[1.5] lg:text-right lg:text-[clamp(44px,3.9vw,58px)]"><span className="lg:hidden">أهلاً {kashida("تاني!", 2)} جاهز {kashida("تذاكر؟", 2)}</span><span className="max-lg:hidden">تسجيل {kashida("الدخول", 2)}</span></h1>
           <p className="rw-m mt-0.5 text-center text-[14.5px] font-bold leading-6 md:text-[18px] md:leading-8 lg:text-right">ادخل برقم موبايلك وكلمة السر اللي سجلت بيهم</p>

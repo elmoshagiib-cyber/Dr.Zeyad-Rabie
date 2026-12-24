@@ -8,7 +8,7 @@ const wave = (color: string) =>
 export function Wave({ color, w = 160, h = 12, dur = 8, back = false, hang = false, className = "" }: { color: string; w?: number; h?: number; dur?: number; back?: boolean; hang?: boolean; className?: string }) {
   return (
     <span aria-hidden className={`pointer-events-none absolute inset-x-0 block overflow-hidden ${className}`} style={{ height: h, transform: hang ? undefined : "scaleY(-1)" }}>
-      <i className="lq-run absolute inset-y-0 left-0 block" style={{ width: `calc(100% + ${w}px)`, backgroundImage: wave(color), backgroundSize: `${w}px 100%`, ["--lq" as string]: `${-w}px`, animationDuration: `${dur}s`, animationDirection: back ? "reverse" : "normal" }} />
+      <i className="lq-run absolute inset-y-0 left-0 block" style={{ width: `calc(100% + ${w}px)`, backgroundImage: wave(color), backgroundSize: `${w}px 100%`, backgroundRepeat: "repeat-x", ["--lq" as string]: `${-w}px`, animationDuration: `${dur}s`, animationDirection: back ? "reverse" : "normal" }} />
     </span>
   );
 }
@@ -38,9 +38,9 @@ export function LiquidEdge() {
         <Wave hang back color="#4814B0" w={210} h={15} dur={11} className="top-0" />
         <Wave hang color="#6323E6" w={170} h={11} dur={7} className="top-0" />
       </span>
-      {/* الداكن: الشريط غامق، والبنفسجي بيبان في الموجة اللي ورا */}
+      {/* الداكن: الشريط غامق، والأصفر بيبان في الموجة اللي ورا */}
       <span className="hidden dark:block">
-        <Wave hang back color="#6323E6" w={210} h={15} dur={11} className="top-0" />
+        <Wave hang back color="#EACD2C" w={210} h={15} dur={11} className="top-0" />
         <Wave hang color="#17171B" w={170} h={11} dur={7} className="top-0" />
       </span>
     </motion.span>

@@ -7,13 +7,12 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion, MotionConfig, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion";
 import { PiArrowLeftBold, PiDownloadSimpleBold, PiUsersThreeFill, PiWhatsappLogoFill } from "react-icons/pi";
 import { kashida } from "@/components/ui/KTitle";
-import heroDark from "@/assets/hero-dark.webp";
-import heroLight from "@/assets/hero-light.webp";
 import StagePicker from "@/features/home/components/StagePicker";
 import { GuestFaq, useFreeCourse } from "@/features/home/components/GuestStart";
 import { FEATURE_ART, FeatureArtStyles } from "@/features/home/components/FeatureArt";
 import { PhoneBody, PhoneStyle } from "@/features/home/components/AppShowcase";
 import CourseTile, { EASE } from "@/features/web/CourseTile";
+import TeacherArt from "@/features/web/TeacherArt";
 import { WebStyle } from "@/features/web/WebStyle";
 
 type Course = { id: string; title: string; thumbnail?: string | null; cover_image?: string | null; grade?: string | null; price?: number | null; is_free?: boolean | null };
@@ -23,20 +22,6 @@ const Box = ({ children, className = "" }: { children: ReactNode; className?: st
 const Title = ({ children, className = "" }: { children: ReactNode; className?: string }) => (
   <motion.span initial="off" whileInView="on" viewport={{ once: true, amount: 0.5 }} className="block overflow-hidden"><motion.h2 variants={{ off: { y: "105%" }, on: { y: 0 } }} transition={{ duration: 0.8, ease: EASE }} className={`wb-h text-[clamp(40px,4.6vw,66px)] font-black leading-[1.45] ${className}`}>{children}</motion.h2></motion.span>
 );
-
-/** عناصر حقيقية من الجدول الدوري: [الرمز، العدد الذري، من الشمال%، من فوق%، العمق، الميل، أصفر؟، المقاس] */
-const TILES: [string, number, number, number, number, number, boolean, number][] = [["Zr", 40, 3, 24, 34, -9, true, 112], ["C", 6, 83, 15, 22, 10, false, 82], ["O", 8, 87, 61, 42, -7, true, 74], ["H", 1, 1, 66, 18, 8, false, 66]];
-function Tile({ t: [s, n, x, y, depth, tilt, yellow, size], mx, my, i }: { t: (typeof TILES)[number]; mx: MotionValue<number>; my: MotionValue<number>; i: number }) {
-  const tx = useTransform(mx, (v) => v * depth), ty = useTransform(my, (v) => v * depth);
-  return (
-    <motion.span aria-hidden className="absolute z-10 max-lg:origin-center max-lg:[scale:.62]" style={{ left: `${x}%`, top: `${y}%`, x: tx, y: ty }}>
-      <motion.span initial={{ scale: 0, rotate: tilt * 5 }} animate={{ scale: 1, rotate: tilt }} transition={{ type: "spring", stiffness: 160, damping: 14, delay: 0.5 + i * 0.12 }} className={`wh-float relative block rounded-[24%] ${yellow ? "bg-[#EACD2C] text-[#17112B]" : "bg-[#6323E6] text-white"}`} style={{ width: size, height: size, animationDelay: `-${i * 1.3}s` }}>
-        <span dir="ltr" className="absolute left-[13%] top-[9%] font-extrabold leading-none" style={{ fontSize: size * 0.17, fontFamily: "'Geist Variable', Arial, sans-serif" }}>{n}</span>
-        <span dir="ltr" className="absolute inset-0 flex items-center justify-center pt-[12%] font-extrabold leading-none" style={{ fontSize: size * 0.46, fontFamily: "'Geist Variable', Arial, sans-serif" }}>{s}</span>
-      </motion.span>
-    </motion.span>
-  );
-}
 
 const QUOTE = "M34 0H20V14H27C27 19 24.500 21.500 20 22V26C29 25.500 34 21 34 12ZM14 0H0V14H7C7 19 4.500 21.500 0 22V26C9 25.500 14 21 14 12Z";
 
@@ -48,19 +33,19 @@ function Hero({ onParent }: { onParent: () => void }) {
   const box = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: box, offset: ["start start", "end start"] });
   const up = useTransform(scrollYProgress, [0, 1], [0, still ? 0 : 130]);
-  const px = useTransform(mx, (v) => v * -10), py = useTransform(my, (v) => v * -6);
   const spin = useTransform(scrollYProgress, [0, 1], [0, still ? 0 : 70]);
   const rise = (d: number) => ({ initial: { opacity: 0, y: 34 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.8, delay: d, ease: EASE } });
   return (
     <section ref={box} onPointerMove={(e) => { if (still || e.pointerType === "touch") return; rx.set((e.clientX / window.innerWidth - 0.5) * 2); ry.set((e.clientY / window.innerHeight - 0.5) * 2); }} className="relative overflow-hidden">
       <Box className="grid min-h-[640px] items-center lg:min-h-[min(100svh,920px)] gap-4 pb-6 pt-[calc(96px+var(--nb-banner,0px))] md:grid-cols-[1.02fr_1fr]">
         <div className="relative z-20">
-          <motion.p {...rise(0.05)} className="wb-t text-[clamp(26px,2.5vw,36px)] font-black leading-[1.6]">مرحـــبًا بيـك في</motion.p>
-          <motion.h1 {...rise(0.12)} className="font-black">
-            <span className="wh-name block whitespace-nowrap text-[clamp(43px,5.75vw,86px)] leading-[1.45]">منــصة الكيميــائي</span>
-            <span className="wb-t block text-[clamp(28px,3.3vw,50px)] leading-[1.5]">مستر زيــاد ربيــع</span>
+          {/* السطرين بنفس الحجم ونفس العرض، والكشيدة هي اللي بتظبطهم على بعض */}
+          <motion.h1 {...rise(0.08)} className="wh-title font-black">
+            <span className="wb-t block text-[.42em] leading-[1.7]">مرحـــبًا بيك في</span>
+            <span className="wh-name block">منصة الكيميـــائي</span>
+            <span className="wb-t block">مستر زيــــاد ربيــــع</span>
           </motion.h1>
-          <motion.blockquote {...rise(0.2)} className="relative mt-5 max-w-[540px] pr-[52px]">
+          <motion.blockquote {...rise(0.2)} className="relative mt-6 max-w-[540px] pr-[52px]">
             <svg aria-hidden viewBox="0 0 34 26" fill="#EACD2C" className="absolute right-0 top-[7px] w-[35px]"><path d={QUOTE} /></svg>
             <p className="wb-t inline text-[clamp(18px,1.55vw,22px)] font-bold leading-[1.95]">لا تستعجل النتيجة، فبعض التفاعلات تحتاج وقتًا، لكنها في النهاية تعطي أقوى النتائج.</p>
             <svg aria-hidden viewBox="0 0 34 26" fill="#EACD2C" className="mr-2.5 inline-block w-[22px] rotate-180 align-middle"><path d={QUOTE} /></svg>
@@ -73,27 +58,14 @@ function Hero({ onParent }: { onParent: () => void }) {
         </div>
 
         <motion.div style={{ y: up }} className="relative mx-auto w-full max-w-[min(640px,76svh)]">
-          {/* حلقات بتلف ورا المستر */}
-          <motion.svg aria-hidden viewBox="0 0 600 600" className="wh-rings absolute left-1/2 top-[45%] w-[118%] -translate-x-1/2 -translate-y-1/2" style={{ rotate: spin }} fill="none">
-            <circle cx="300" cy="300" r="292" strokeWidth="2" strokeDasharray="2 16" strokeLinecap="round" />
-            <path d="M300 40L525 170V430L300 560L75 430V170Z" strokeWidth="2.5" />
-            <circle cx="525" cy="170" r="9" className="wh-dot" /><circle cx="75" cy="430" r="9" className="wh-dot" />
-          </motion.svg>
-          <motion.div initial={{ opacity: 0, y: 60, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 1, ease: EASE }}>
-            <motion.div style={{ x: px, y: py }}>
-              <img src={heroLight} alt="مستر زياد ربيع، مدرس مادة الكيمياء" width={900} height={1051} fetchPriority="high" className="relative block h-auto w-full mix-blend-multiply dark:hidden" draggable={false} />
-              <img src={heroDark} alt="مستر زياد ربيع، مدرس مادة الكيمياء" width={900} height={1051} fetchPriority="high" className="relative hidden h-auto w-full dark:block" draggable={false} />
-            </motion.div>
-          </motion.div>
-          {TILES.map((t, i) => <Tile key={t[0]} t={t} mx={mx} my={my} i={i} />)}
+          <TeacherArt mx={mx} my={my} spin={spin} />
         </motion.div>
       </Box>
       <style>{`
+        .wh-title { width: max-content; white-space: nowrap; font-size: clamp(41px, 5.6vw, 83px); line-height: 1.36; }
         .wh-name { color: #6323E6; } html.dark .wh-name { color: #FFFFFF; }
-        .wh-rings { stroke: #E3E3E7; } html.dark .wh-rings { stroke: #2B2B31; } .wh-dot { fill: #EACD2C; stroke: none; }
         .wh-parent { color: #14101F; } html.dark .wh-parent { color: #F5F5F7; } .wh-ic { color: #6323E6; } html.dark .wh-ic { color: #EACD2C; }
         .wh-arr { transition: transform .3s; } .wh-parent:hover .wh-arr { transform: translateX(-6px); }
-        @media (prefers-reduced-motion: no-preference) { .wh-float { animation: wh-float 6s ease-in-out infinite; } } @keyframes wh-float { 50% { translate: 0 -12px; } }
       `}</style>
     </section>
   );

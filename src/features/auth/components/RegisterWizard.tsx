@@ -257,14 +257,7 @@ export default function RegisterWizard({ form, setForm, loading, takenPhone, onS
 
   return (
     <MotionConfig reducedMotion="user">
-      <AuthShell wide panel={
-        <div className="relative flex h-full flex-col items-center justify-center px-10 pb-[70px] text-center">
-          <motion.div animate={{ y: [0, -9, 0], rotate: [-3, -1, -3] }} transition={{ duration: 6, ease: "easeInOut", repeat: Infinity }}><ElementTile form={form} big /></motion.div>
-          <p className="mt-9 text-[clamp(34px,3.2vw,48px)] font-black leading-[1.45]">{form.firstName.trim() ? <>أهلاً يا {form.firstName.trim()}</> : <>كوّن {kashida("عنصرك", 2)}</>}</p>
-          <p className="max-w-[400px] text-[18.5px] font-bold leading-[1.8] text-white/90">{percent === 100 ? "عنصرك اكتمل، فاضل تأكيد بس" : "كل خانة بتملاها بتكمّل عنصرك في المنصة"}</p>
-          <a href="https://youtu.be/tHmKJQjkcXI" target="_blank" rel="noopener noreferrer" className="absolute inset-x-0 bottom-6 mx-auto flex h-[46px] w-fit items-center gap-2.5 text-[17px] font-extrabold underline decoration-[#EACD2C] decoration-2 underline-offset-[7px]"><PiPlayCircleFill size={26} className="text-[#EACD2C]" /> شوف إزاي تعمل حساب</a>
-        </div>
-      }>
+      <AuthShell wide under={<a href="https://youtu.be/tHmKJQjkcXI" target="_blank" rel="noopener noreferrer" className="rw-t relative z-10 mt-2 flex h-[46px] items-center gap-2.5 text-[17px] font-extrabold underline decoration-[#EACD2C] decoration-2 underline-offset-[7px]"><PiPlayCircleFill size={26} className="text-[#6323E6] dark:text-[#EACD2C]" /> شوف إزاي تعمل حساب</a>}>
       <form dir="rtl" onSubmit={next} noValidate className="rw flex min-h-[100dvh] flex-col md:min-h-0">
         {/* فوق: الشريط ومكان الطالب في الخطوات */}
         <header className="rw-top sticky top-0 z-20 px-5 pb-1 pt-[max(8px,env(safe-area-inset-top))] md:static md:p-0">
