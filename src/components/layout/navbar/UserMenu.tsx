@@ -123,19 +123,17 @@ const avatar = user.avatar_url || "/images/default-avatar.png";
     h-12
     rounded-full
     overflow-hidden
+    cursor-pointer
     hover:scale-105
     transition-all
     duration-200
   "
 >
-  <img
-    src={avatar}
-    alt={user.name}
-    className="w-full h-full object-cover"
-    onError={(e) => {
-      e.currentTarget.src = "/images/default-avatar.png";
-    }}
-  />
+  {user.avatar_url ? (
+    <img src={avatar} alt={user.name} className="h-full w-full object-cover" onError={(e) => { e.currentTarget.src = "/images/default-avatar.png"; }} />
+  ) : (
+    <span className="flex h-full w-full items-center justify-center bg-[#EACD2C] text-[19px] font-black leading-none text-[#17112B]">{(user.name || "ط").trim().charAt(0)}</span>
+  )}
 </button>
     
       <AnimatePresence>

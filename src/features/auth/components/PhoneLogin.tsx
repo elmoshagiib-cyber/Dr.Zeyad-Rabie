@@ -33,9 +33,9 @@ export default function PhoneLogin({ form, errors, loading, success, onChange, o
 
   return (
     <MotionConfig reducedMotion="user">
-      <form dir="rtl" noValidate onSubmit={onSubmit} className="rw rw-body relative flex min-h-[100dvh] flex-col px-5 pb-[max(14px,env(safe-area-inset-bottom))] pt-[max(6px,env(safe-area-inset-top))]">
+      <form dir="rtl" noValidate onSubmit={onSubmit} className="rw rw-body relative flex min-h-[100dvh] flex-col px-5 pb-[max(14px,env(safe-area-inset-bottom))] pt-[max(8px,env(safe-area-inset-top))]">
         <ChemLayer />
-        <AuthTop onBack={() => navigate("/")} />
+        <div className="relative z-30 -mx-2"><AuthTop /></div>
 
         <div className="relative flex flex-1 flex-col justify-center py-2">
           <div className="mx-auto h-[clamp(104px,30dvh_-_66px,186px)] w-[clamp(97px,28dvh_-_62px,173px)]">

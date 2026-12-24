@@ -257,16 +257,8 @@ export default function RegisterWizard({ form, setForm, loading, takenPhone, onS
     <MotionConfig reducedMotion="user">
       <form dir="rtl" onSubmit={next} noValidate className="rw flex min-h-[100dvh] flex-col">
         {/* فوق: الشريط ومكان الطالب في الخطوات */}
-        <header className="rw-top sticky top-0 z-20 px-5 pb-1 pt-[max(6px,env(safe-area-inset-top))]">
-          <AuthTop
-            onBack={step === 0 ? () => navigate("/") : undefined}
-            extra={
-              <button type="button" onClick={openTour} aria-label="اشرحلي الصفحة" className="rw-ic relative">
-                <PiQuestionBold size={20} />
-                {fresh && <span className="absolute -left-[2px] -top-[2px] h-[11px] w-[11px] rounded-full bg-[#EACD2C] ring-2 ring-white dark:ring-[#0C0C0E]" />}
-              </button>
-            }
-          />
+        <header className="rw-top sticky top-0 z-20 px-5 pb-1 pt-[max(8px,env(safe-area-inset-top))]">
+          <div className="-mx-2"><AuthTop /></div>
           <div className="mt-3" data-tour="progress" role="progressbar" aria-label={`الخطوة ${ORDINAL[step]}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
             <div className="flex items-center justify-between text-[13.5px] font-black">
               <span className="rw-ac">الخطوة {ORDINAL[step]}</span>
@@ -284,10 +276,13 @@ export default function RegisterWizard({ form, setForm, loading, takenPhone, onS
           <AnimatePresence mode="wait" custom={dir.current} initial={false}>
             <motion.div key={step} className="relative" custom={dir.current} variants={slide} initial="from" animate="center" exit="to" transition={{ duration: 0.24, ease: EASE }}>
               <div className="mb-5">
-                <div>
-                  <h1 className="rw-h text-[29px] font-black leading-[1.5]">{kashida(STEPS[step].title, 2)}</h1>
-                  <p className="rw-m mt-0.5 text-[14.5px] font-bold leading-6">{STEPS[step].hint}</p>
+                <div className="flex items-center justify-between gap-2">
+                  <h1 className="rw-h text-[clamp(26px,7.6vw,29px)] font-black leading-[1.5]">{kashida(STEPS[step].title, 2)}</h1>
+                  <button type="button" onClick={openTour} aria-label="اشرحلي الصفحة" className="rw-soft relative flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13.5px] font-black"><PiQuestionBold size={16} /> اشرحلي
+                    {fresh && <span className="absolute -top-[2px] left-[5px] h-[10px] w-[10px] rounded-full bg-[#EACD2C] dark:bg-white" />}
+                  </button>
                 </div>
+                <p className="rw-m mt-0.5 text-[14.5px] font-bold leading-6">{STEPS[step].hint}</p>
               </div>
 
               {step === 0 && (

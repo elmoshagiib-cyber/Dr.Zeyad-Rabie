@@ -19,7 +19,7 @@ export function SocialLinks({ iconClass, textClass }: { iconClass: string; textC
           </a>
         ))}
       </div>
-      <p className={`${textClass} mt-5 text-[12.5px] font-bold`}>منصة الكيميائي · مستر زياد ربيع · {new Date().getFullYear()}</p>
+      <p className={`${textClass} mt-5 text-[12.5px] font-bold`}>منصة الكيميائي · مستر زياد ربيع · {Math.max(2027, new Date().getFullYear())}</p>
     </>
   );
 }

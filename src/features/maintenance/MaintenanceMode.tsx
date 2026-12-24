@@ -361,7 +361,7 @@ export function MaintenanceMode() {
   return (
     <div
       dir="rtl"
-      className="fixed inset-0 z-[99999] overflow-y-auto overflow-x-hidden"
+      className="mm-root fixed inset-0 z-[99999] overflow-y-auto overflow-x-hidden"
       style={{ background: C.ink, color: C.text, fontFamily: "'Thmanyah Sans', sans-serif" }}
     >
       <style>{`
@@ -398,6 +398,13 @@ export function MaintenanceMode() {
         .mm-bubble { border: 1.5px solid #6F3FE0; animation: mm-bubble .75s ease-out forwards; opacity: 0; }
         .mm-social:hover { border-color: #3F3F46 !important; background: ${C.card2} !important; }
 
+        /* الموبايل: شاشة ثابتة من غير اسكرول (إلا لو الشاشة قصيرة جدًا زي الفون بالعرض) */
+        @media (max-width: 767px) and (min-height: 540px) { .mm-root { overflow: hidden !important; overscroll-behavior: none; touch-action: none; } html:has(.mm-root), html:has(.mm-root) body { overflow: hidden !important; } }
+        @media (max-width: 767px) { .mm-root { scrollbar-width: none; } .mm-root::-webkit-scrollbar { display: none; } }
+        @media (max-width: 767px) and (max-height: 660px) {
+          .mm-wordmark img { max-height: 15vh !important; } .mm-flip { --fs: 34px !important; }
+          .mm-foot { padding-top: 10px; padding-bottom: 14px; } .mm-foot .mm-so { width: 40px; height: 40px; } .mm-foot .mm-copy { margin-top: 10px; }
+        }
         .mm-so { background: ${C.card2}; color: ${C.text}; transition: transform .15s; -webkit-tap-highlight-color: transparent; }
         .mm-so:active { transform: scale(.94); } .mm-so:focus-visible { outline: 2px solid ${C.violet}; outline-offset: 3px; }
         .mm-copy { color: #8E8E98; }
@@ -450,7 +457,7 @@ export function MaintenanceMode() {
 
       <ChemBackground />
 
-      <div className="relative flex min-h-[100dvh] flex-col overflow-hidden max-md:grid max-md:grid-rows-[1fr_auto_1fr]">
+      <div className="relative flex min-h-[100dvh] flex-col overflow-hidden max-md:min-h-full max-md:grid max-md:grid-cols-[minmax(0,1fr)] max-md:grid-rows-[1fr_auto_1fr]">
         <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center px-5 py-[2vh] text-center max-md:row-start-2">
           {/* الوردمارك */}
           <h1 className="mm-up mm-wordmark" style={{ animationDelay: "140ms" }}>
@@ -464,7 +471,7 @@ export function MaintenanceMode() {
           </h1>
 
           <p
-            className="mm-up mt-[2.2vh] whitespace-nowrap text-[clamp(13px,3.8vw,23px)] font-bold"
+            className="mm-up mt-[2.2vh] whitespace-nowrap text-[clamp(11.5px,3.8vw,23px)] font-bold"
             style={{ color: C.muted, animationDelay: "220ms" }}
           >
             راجعين مع بداية <span style={{ color: C.text }}>2027</span> بمحتوى جديد وشكل جديد بالكامل
@@ -480,7 +487,7 @@ export function MaintenanceMode() {
         </main>
 
         {/* الموبايل: أيقونات التواصل تحت خالص */}
-        <footer className="mm-up row-start-3 self-end px-5 pb-[max(26px,env(safe-area-inset-bottom))] pt-6 text-center md:hidden" style={{ animationDelay: "480ms" }}>
+        <footer className="mm-up mm-foot row-start-3 self-end px-5 pb-[max(26px,env(safe-area-inset-bottom))] pt-6 text-center md:hidden" style={{ animationDelay: "480ms" }}>
           <SocialLinks iconClass="mm-so" textClass="mm-copy" />
         </footer>
 

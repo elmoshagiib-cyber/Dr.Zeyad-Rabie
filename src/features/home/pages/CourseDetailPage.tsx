@@ -33,17 +33,20 @@ import {
 } from "react-icons/hi2";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import CourseSkeleton, { Bone, BoneStyle, UnitBones } from "@/features/home/components/CourseSkeleton";
 import { useApp } from "@/context/AppContext";
 import { supabase } from "@/lib/supabase";
 import { useEffect, useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ShieldCheck } from "lucide-react";
-import { KTitle } from "@/components/ui/KTitle";
+import { kashida, KTitle } from "@/components/ui/KTitle";
+import { BarPattern } from "@/components/layout/BarArt";
+import { WebStyle } from "@/features/web/WebStyle";
 import { Button } from "@/components/ui/Button";
 import { FaWhatsapp } from "react-icons/fa";
 import { openSafe } from "@/lib/safeUrl";
 import {
-  PiShareNetworkBold, PiPlayFill, PiClockBold, PiQuestionBold, PiVideoBold, PiClipboardTextBold, PiNotePencilBold,
+  PiShareNetworkBold, PiArrowRightBold, PiPlayFill, PiClockBold, PiQuestionBold, PiVideoBold, PiClipboardTextBold, PiNotePencilBold,
   PiFilePdfBold, PiCalendarBlankBold, PiArrowsClockwiseBold,
 } from "react-icons/pi";
 
@@ -107,10 +110,14 @@ export function CourseDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   
   const navigate = useNavigate();
-  const { user } = useApp();
+  const { user, loading: userLoading } = useApp();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [isEnrolled, setIsEnrolled] = useState(false);
+  // للتحميل على الموبايل: منعرضش "اشترك" ولا أصفار قبل ما نعرف الحقيقة
+  const [enrollReady, setEnrollReady] = useState(false);
+  const [unitsReady, setUnitsReady] = useState(false);
+  const [loadFail, setLoadFail] = useState<null | "missing" | "net">(null);
   const [openUnit, setOpenUnit] = useState<string | null>(null);
   const [toast, setToast] = useState<{ id: number; message: string } | null>(null);
   const toastTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -235,9 +242,11 @@ useEffect(() => {
 
     if (error) {
       console.error("Error loading course:", error);
+      setLoadFail(error.code === "PGRST116" || error.code === "22P02" ? "missing" : "net");
       return;
     }
 
+    if (!data) setLoadFail("missing");
     if (data) {
       setCourse(data);
 
@@ -260,21 +269,18 @@ useEffect(() => {
 
     if (!sections?.length) return;
 
-    const units = [];
+    // كل الأجزاء مع بعض بدل واحد ورا التاني، عشان المحتوى يظهر أسرع
+    const units = await Promise.all(
+      sections.map(async (section: any) => {
+        const { data: items } = await supabase
+          .from("course_items_public")
+          .select("*")
+          .eq("section_id", section.id)
+          .order("sort_order");
 
-    for (const section of sections) {
-      const { data: items, error: itemsError } = await supabase
-        .from("course_items_public")
-        .select("*")
-        .eq("section_id", section.id)
-        .order("sort_order");
-
-      units.push({
-        id: section.id,
-        title: section.title,
-        lessons: items || [],
-      });
-    }
+        return { id: section.id, title: section.title, lessons: items || [] };
+      })
+    );
 
     setUnits(units);
   };
@@ -323,14 +329,14 @@ useEffect(() => {
 
   useEffect(() => {
     loadCourse();
-    loadUnits();
+    loadUnits().finally(() => setUnitsReady(true));
   }, [slug]);
 
   useEffect(() => {
-    if (course) {
-      checkEnrollment();
+    if (course && !userLoading) {
+      checkEnrollment().finally(() => setEnrollReady(true));
     }
-  }, [user, course]);
+  }, [user, course, userLoading]);
 
   const loadContentExtras = async () => {
     const studentId = getStudentId();
@@ -1428,14 +1434,37 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
 
   if (!course) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-[#0b0715]">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 border-4 border-rose-500 border-t-transparent rounded-full animate-spin" />
-          <p className="text-gray-600 dark:text-gray-300 font-medium">
-            جاري تحميل الكورس...
-          </p>
-        </div>
+      <>
+      <div className="cd-still md:hidden">
+        <Navbar />
+        {loadFail ? (
+          <div dir="rtl" className="flex min-h-[100dvh] flex-col items-center justify-center bg-white px-8 text-center dark:bg-black">
+            <h1 className="text-[22px] font-black leading-[1.6] text-[#6323E6] dark:text-white">{loadFail === "missing" ? "الكورس ده مش موجود" : "الكورس مفتحش"}</h1>
+            <p className="mt-1 text-[14.5px] font-bold leading-7 text-[#74747C] dark:text-[#9A9AA4]">{loadFail === "missing" ? "ممكن يكون اتشال أو اللينك ناقص." : "اتأكد من النت وجرّب تاني."}</p>
+            <button type="button" onClick={() => (loadFail === "missing" ? navigate("/") : window.location.reload())} className="mt-6 h-[54px] w-full max-w-[280px] rounded-[18px] bg-[#6323E6] text-[16px] font-black text-white active:scale-[.98] dark:bg-[#EACD2C] dark:text-[#17112B]">{loadFail === "missing" ? "ارجع للرئيسية" : "جرّب تاني"}</button>
+          </div>
+        ) : (
+          <CourseSkeleton />
+        )}
       </div>
+      <div dir="rtl" className="min-h-screen bg-white px-5 pt-[100px] dark:bg-black max-md:hidden">
+        <Navbar />
+        {loadFail ? (
+          <div className="flex min-h-[70vh] flex-col items-center justify-center text-center">
+            <h1 className="text-[40px] font-black leading-[1.5] text-[#6323E6] dark:text-white">{loadFail === "missing" ? "الكورس ده مش موجود" : "الكورس مفتحش"}</h1>
+            <p className="text-[19px] font-bold text-[#63636B] dark:text-[#A0A0AA]">{loadFail === "missing" ? "ممكن يكون اتشال أو اللينك ناقص." : "اتأكد من النت وجرّب تاني."}</p>
+            <button type="button" onClick={() => (loadFail === "missing" ? navigate("/") : window.location.reload())} className="mt-7 h-[62px] cursor-pointer rounded-full bg-[#6323E6] px-10 text-[19px] font-black text-white dark:bg-[#EACD2C] dark:text-[#17112B]">{loadFail === "missing" ? "ارجع للرئيسية" : "جرّب تاني"}</button>
+          </div>
+        ) : (
+          <div role="status" aria-label="الكورس بيتحمّل" className="mx-auto max-w-[1320px]">
+            <div className="grid animate-pulse grid-cols-[1.1fr_1fr] items-center gap-14 rounded-[48px] bg-[#6323E6] p-14">
+              <div><span className="block h-14 w-3/4 rounded-full bg-white/25" /><span className="mt-6 block h-5 w-1/2 rounded-full bg-white/20" /><span className="mt-9 block h-4 w-full rounded-full bg-white/15" /><span className="mt-4 block h-4 w-4/5 rounded-full bg-white/15" /><span className="mt-10 block h-[66px] w-[260px] rounded-full bg-white/25" /></div>
+              <span className="block aspect-[16/9] rounded-[34px] bg-white/15" />
+            </div>
+          </div>
+        )}
+      </div>
+      </>
     );
   }
 
@@ -1476,7 +1505,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
   })();
 
   return (
-    <div className="min-h-screen bg-white dark:bg-[#09090B] max-md:dark:bg-black" dir="rtl">
+    <div className="cd-still min-h-screen bg-white dark:bg-black" dir="rtl">
       {toast && (
         <div
           key={toast.id}
@@ -1552,16 +1581,18 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
           </div>
 
           <div className="cdm-meta mt-2 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-[12px] font-bold">
-            <span className={`cdm-badge rounded-md px-1.5 py-0.5 text-[10.5px] font-black ${isEnrolled ? "cdm-badge--on" : ""}`}>
-              {isEnrolled ? "مشترك" : course.is_free ? "مجاني" : course.price ? `${Number(course.price).toFixed(0)} ج` : "كورس"}
-            </span>
+            {enrollReady ? (
+              <span className={`cdm-badge rounded-md px-1.5 py-0.5 text-[10.5px] font-black ${isEnrolled ? "cdm-badge--on" : ""}`}>
+                {isEnrolled ? "مشترك" : course.is_free ? "مجاني" : course.price ? `${Number(course.price).toFixed(0)} ج` : "كورس"}
+              </span>
+            ) : <Bone className="h-5 w-11 rounded-md" />}
             {course.grade && <span>{String(course.grade).replace("الصف ", "")}</span>}
             {totalContentHours > 0 && <span className="flex items-center gap-1"><PiClockBold size={13} /> +{totalContentHours} ساعة</span>}
             {totalQuestionsCount > 0 && <span className="flex items-center gap-1"><PiQuestionBold size={13} /> {totalQuestionsCount} سؤال</span>}
             <span className="flex items-center gap-1"><PiArrowsClockwiseBold size={13} /> {new Date(course.updated_at || course.created_at || Date.now()).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "long", year: "numeric" })}</span>
           </div>
 
-          <button
+          {!enrollReady ? <Bone className="mt-5 h-[54px] w-full rounded-[18px]" /> : <button
             onClick={mobilePrimary}
             className="cdm-cta mt-5 flex h-[54px] w-full items-center justify-center gap-2 rounded-[18px] text-[16px] font-black text-white active:scale-[.99]"
           >
@@ -1572,7 +1603,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
             ) : (
               <>اشترك في الكورس · {Number(course.price).toFixed(0)} ج</>
             )}
-          </button>
+          </button>}
 
         {course.description && (
           <div className="mt-5">
@@ -1594,7 +1625,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
             ].map((x) => (
               <div key={x.l} className="cdm-stat flex flex-col items-center rounded-[16px] py-3" style={{ ["--c" as string]: x.c }}>
                 <x.I size={20} className="cdm-stat-i" />
-                <span className="cdm-title mt-1.5 text-[16px] font-black leading-none tabular-nums">{x.n}</span>
+                {unitsReady ? <span className="cdm-title mt-1.5 text-[16px] font-black leading-none tabular-nums">{x.n}</span> : <Bone className="mt-1.5 h-4 w-5 rounded-md" />}
                 <span className="cdm-muted mt-1 text-[11px] font-bold">{x.l}</span>
               </div>
             ))}
@@ -1633,285 +1664,80 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
         `}</style>
       </div>
 
-      <div className="relative overflow-hidden pt-24 sm:pt-28 lg:pt-32 pb-40 sm:pb-48 lg:pb-56 max-md:hidden">
-        <img
-          src={
-            courseThumbnailUrl ||
-            course.cover_image ||
-            "https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=1600"
-          }
-          alt={course.title}
-          className="absolute inset-0 w-full h-full object-cover object-center select-none pointer-events-none"
-        />
-
-        <div className="absolute inset-0 bg-black/65" />
-        <div className="absolute inset-0 bg-black/55" />
-
-        <div className="relative z-10 max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col items-start">
-            <button
-              onClick={() => navigate(-1)}
-              className="flex items-center gap-2 rounded-full bg-[#6323e6] hover:bg-[#4e18bf] dark:bg-[#6323e6] dark:hover:bg-[#5219c8] text-white font-bold text-sm sm:text-base px-5 py-2.5 shadow-lg transition-all duration-300 mb-6 sm:mb-8"
-            >
-              <span>العودة</span>
-              <ChevronRight size={18} />
-            </button>
-
-            <div className="flex flex-wrap justify-start gap-3 mb-8">
-              {[
-                {
-                  label: "فيديوهات",
-                  value: videosCount,
-                  icon: <Play size={14} />,
-                },
-                {
-                  label: "امتحانات",
-                  value: examsCount,
-                  icon: <ClipboardList size={14} />,
-                },
-                {
-                  label: "واجبات",
-                  value: homeworksCount,
-                  icon: <ClipboardCheck size={14} />,
-                },
-                {
-                  label: "ملفات",
-                  value: filesCount,
-                  icon: <FileText size={14} />,
-                },
-              ].map((item) => (
-                <div
-                  key={item.label}
-                  className="flex items-center gap-2 rounded-full bg-white/10 backdrop-blur-md border border-white/10 px-4 py-2 text-white shadow-lg"
-                >
-                  <span className="text-sm font-bold">{item.label}</span>
-                  <span className="text-[#FFD54A]">{item.icon}</span>
-                  <span className="rounded-full bg-[#6323e6] dark:bg-[#6323e6] text-white px-2.5 py-1 text-[11px] font-black">
-                    +{item.value}
-                  </span>
+      {/* ═══ الموقع (تابلت وكمبيوتر): لوح بنفسجي فيه الكلام وصورة الكورس كاملة ═══ */}
+      <div className="cdw px-5 pt-[calc(100px+var(--nb-banner,0px))] max-md:hidden">
+        <motion.section initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: [0.22, 0.8, 0.24, 1] }} className="relative mx-auto max-w-[1320px] overflow-hidden rounded-[48px] bg-[#6323E6] text-white">
+          <svg aria-hidden className="absolute inset-0 h-full w-full"><defs><BarPattern id="cd-art" /></defs><rect width="100%" height="100%" fill="url(#cd-art)" opacity=".55" /></svg>
+          <div className="relative grid items-center gap-10 p-10 md:grid-cols-[1.1fr_1fr] lg:gap-14 lg:p-14">
+            <div>
+              <button type="button" onClick={() => navigate(-1)} className="cdw-back flex cursor-pointer items-center gap-2 text-[16px] font-extrabold text-white/85 hover:text-white"><PiArrowRightBold size={18} /> رجوع</button>
+              <h1 className="mt-5 text-[clamp(34px,4vw,58px)] font-black leading-[1.4]">{course.title}</h1>
+              <p className="mt-2 text-[17px] font-bold text-white/85">
+                {[course.grade && String(course.grade).replace("الصف ", ""), `آخر تحديث ${new Date(course.updated_at || course.created_at || Date.now()).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "long", year: "numeric" })}`].filter(Boolean).join(" · ")}
+              </p>
+              {course.description && (
+                <div className="mt-5 max-w-[560px]">
+                  <p className={`whitespace-pre-line text-[18px] font-bold leading-[1.95] ${isDescriptionExpanded ? "" : "line-clamp-3"}`}>{course.description}</p>
+                  {String(course.description).length > 170 && <button type="button" onClick={() => setIsDescriptionExpanded((v) => !v)} className="mt-1 cursor-pointer text-[16px] font-black text-[#EACD2C]">{isDescriptionExpanded ? "أقل" : "اقرأ المزيد"}</button>}
                 </div>
-              ))}
-            </div>
-
-            <div className="text-right mb-7 w-full">
-              <h1 className="text-[2rem] sm:text-[2.8rem] lg:text-[3.8rem] xl:text-[4.5rem] font-black leading-[1] tracking-tight text-white drop-shadow-[0_6px_20px_rgba(0,0,0,.35)]">
-                {course.title}
-              </h1>
-
-              {course.description ? (
-                <div className="mt-6 max-w-3xl mr-0 ml-auto">
-                  <p
-                    className={`text-lg sm:text-xl font-bold text-right text-white leading-relaxed ${
-                      isDescriptionExpanded ? "" : "line-clamp-2"
-                    }`}
-                  >
-                    {course.description}
-                  </p>
-
-                  <button
-                    onClick={() => setIsDescriptionExpanded((prev) => !prev)}
-                    className="mt-2 text-sm sm:text-base font-black text-[#FFD54A] hover:text-white transition-colors"
-                  >
-                    {isDescriptionExpanded ? "عرض أقل" : "عرض المزيد"}
-                  </button>
-                </div>
-              ) : (
-                <p className="mt-6 text-lg sm:text-xl font-bold text-right text-white">
-                  {course.grade}
-                </p>
               )}
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                {enrollReady ? (
+                  <button type="button" onClick={mobilePrimary} className="cdw-btn flex h-[66px] items-center gap-3 rounded-full bg-[#EACD2C] px-10 text-[20px] font-black text-[#17112B]">
+                    {isEnrolled ? <><PiPlayFill size={22} /> ابدأ المذاكرة</> : course.is_free ? <><PiPlayFill size={22} /> ابدأ مجانًا</> : <>اشترك في الكورس · {Number(course.price).toFixed(0)} جنيه</>}
+                  </button>
+                ) : <span aria-hidden className="block h-[66px] w-[280px] animate-pulse rounded-full bg-white/20" />}
+                {course.intro_video && <button type="button" onClick={() => openSafe(course.intro_video)} className="cdw-btn flex h-[66px] items-center gap-2.5 rounded-full bg-[#4814B0] px-8 text-[18px] font-black"><PiPlayFill size={19} /> شوف المقدمة</button>}
+              </div>
             </div>
-
-            <div className="flex flex-wrap justify-start gap-5">
-              <div className="flex items-center gap-3">
-                <span className="text-white font-bold">تاريخ الإنشاء</span>
-                <span className="rounded-full bg-[#6323e6] dark:bg-[#6323e6] text-white px-4 py-1.5 text-sm font-black">
-                  {new Date(course.created_at || Date.now()).toLocaleDateString(
-                    "ar-EG-u-nu-latn",
-                    {
-                      weekday: "long",
-                      day: "numeric",
-                      month: "long",
-                      year: "numeric",
-                    }
-                  )}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <span className="text-white font-bold">آخر تحديث</span>
-                <span className="rounded-full bg-white/15 backdrop-blur-md text-white border border-white/15 px-4 py-1.5 text-sm font-black">
-                  {new Date(course.updated_at || Date.now()).toLocaleDateString(
-                    "ar-EG-u-nu-latn",
-                    {
-                      weekday: "long",
-                      day: "numeric",
-                      month: "long",
-                      year: "numeric",
-                    }
-                  )}
-                </span>
-              </div>
+            <div className="cdw-pic relative">
+              <span aria-hidden className="cdw-under absolute inset-0 rounded-[34px] bg-[#EACD2C]" />
+              <span className="cdw-img relative flex min-h-[200px] items-center justify-center overflow-hidden rounded-[34px] bg-[#4814B0]">
+                {(courseThumbnailUrl || course.cover_image) && <img src={courseThumbnailUrl || course.cover_image} alt={course.title} className="block h-auto w-full" onError={(e) => (e.currentTarget.style.visibility = "hidden")} />}
+              </span>
             </div>
           </div>
+        </motion.section>
+
+        <div className="mx-auto mt-4 grid max-w-[1320px] grid-cols-3 gap-3 lg:grid-cols-6">
+          {([[PiVideoBold, videosCount, "فيديو"], [PiClipboardTextBold, examsCount, "امتحان"], [PiNotePencilBold, homeworksCount, "واجب"], [PiFilePdfBold, filesCount, "ملف"], [PiClockBold, totalContentHours, "ساعة شرح"], [PiQuestionBold, totalQuestionsCount, "سؤال"]] as [typeof PiVideoBold, number, string][]).map(([I, n, l], i) => (
+            <motion.div key={l} initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.25 + i * 0.06 }} className="cdw-stat flex items-center gap-3.5 rounded-[26px] px-5 py-4">
+              <I size={27} className="cdw-ic shrink-0" />
+              <span>{unitsReady ? <b className="wb-t block text-[25px] font-black leading-[1.3] tabular-nums">{n}</b> : <Bone className="mb-1 h-7 w-8 rounded-lg" />}<span className="wb-m block text-[15px] font-bold leading-6">{l}</span></span>
+            </motion.div>
+          ))}
         </div>
+        <WebStyle />
+        <style>{`
+          .cdw-btn { cursor: pointer; transition: transform .35s cubic-bezier(.34,1.56,.64,1); } .cdw-btn:hover { transform: translateY(-3px) scale(1.02); } .cdw-btn:active { transform: scale(.97); }
+          .cdw :is(button, a):focus-visible { outline: 3px solid #EACD2C; outline-offset: 3px; }
+          .cdw-back svg { transition: transform .3s; } .cdw-back:hover svg { transform: translateX(5px); }
+          .cdw-img { transform: rotate(-2.5deg); } .cdw-under { transform: rotate(4deg); } .cdw-img, .cdw-under { transition: transform .6s cubic-bezier(.22,.8,.24,1); } .cdw-pic:hover :is(.cdw-img, .cdw-under) { transform: rotate(0); }
+          @media (min-width: 768px) {
+            .cdm-unit { background: #F4F4F5 !important; border: 0 !important; box-shadow: none !important; border-radius: 26px !important; } html.dark .cdm-unit { background: #131316 !important; }
+            .cdm-unit > button { background: transparent !important; cursor: pointer; padding: 24px 28px !important; } .cdm-unit > button h3 { font-size: 23px; line-height: 1.6; }
+            .cdm-unit > div { background: transparent !important; border-top: 0 !important; }
+            .cdm-unit > button > svg { width: 24px; height: 24px; } .cdm-unit.is-open { box-shadow: inset 0 0 0 2px #6323E6 !important; } html.dark .cdm-unit.is-open { box-shadow: inset 0 0 0 2px #EACD2C !important; }
+          }
+          .cdw-stat { background: #F4F4F5; } html.dark .cdw-stat { background: #131316; } .cdw-ic { color: #6323E6; } html.dark .cdw-ic { color: #EACD2C; }
+        `}</style>
       </div>
 
-      <div className="relative z-20 max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 -mt-6 sm:-mt-32 lg:-mt-56 max-md:hidden">
-        <div className="flex justify-between items-start">
-          <div className="max-w-[430px] w-full ml-0 mr-auto">
-            <div className="bg-white dark:bg-[#151515] rounded-2xl sm:rounded-3xl overflow-hidden shadow-[0_20px_60px_rgba(15,23,42,.12)] dark:shadow-[0_25px_70px_rgba(0,0,0,.75)] border border-gray-100 dark:border-[#2A2A2A]">
-              <div className="relative w-full aspect-[16/9] overflow-hidden">
-                <img
-                  src={
-                    courseThumbnailUrl ||
-                    course.cover_image ||
-                    "https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800"
-                  }
-                  alt={course.title}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-
-              <div className="p-6 bg-white dark:bg-[#1A1A1A]">
-                {course.is_free ? (
-                  <button
-                    onClick={handleEnroll}
-                    className="w-full py-3 sm:py-4 rounded-xl sm:rounded-2xl text-white text-lg sm:text-xl font-black bg-[#6323e6] dark:bg-[#6323e6] border-2 border-[#6323e6] dark:border-[#6323e6] hover:bg-transparent hover:text-[#6323e6] dark:hover:text-[#9b78ff] shadow-none cursor-pointer transition-all duration-300 mb-3 sm:mb-4"
-                  >
-                    {isEnrolled ? "مشترك" : "اشترك مجانًا"}
-                  </button>
-                ) : (
-                  <>
-                    {isEnrolled ? (
-                      <div className="text-center mb-4"></div>
-                    ) : (
-                      <div className="flex justify-center mb-3 sm:mb-4">
-                        <div
-                          className="
-                            inline-flex
-                            items-center
-                            gap-1
-                            rounded-lg
-                            p-1
-                            shrink-0
-                            bg-[#6323e6]
-                            dark:bg-[#6323e6]
-                          "
-                        >
-                          <span
-                            className="
-                              bg-white
-                              text-[#111111]
-                              rounded-md
-                              px-3
-                              py-1
-                              min-w-[46px]
-                              text-center
-                              text-[13px]
-                              font-black
-                            "
-                          >
-                            {Number(course.price).toFixed(2)}
-                          </span>
-
-                          <span className="px-2 text-[13px] font-black text-white">
-                            جنيهًا
-                          </span>
-                        </div>
-                      </div>
-                    )}
-
-                    <button
-                      onClick={async () => {
-                        if (isEnrolled) {
-                          const firstLesson = units[0]?.lessons[0];
-
-                          if (!firstLesson) {
-                            showToast("لا يوجد دروس متاحة");
-                            return;
-                          }
-
-                          if (firstLesson.type === "video") {
-                            await openVideoPlayer(firstLesson.id, firstLesson.title, firstLesson.description, firstLesson.chapters, firstLesson.thumbnail);
-                          }
-
-                          return;
-                        }
-
-                        handleEnroll();
-                      }}
-                      className="w-full py-3 sm:py-4 rounded-xl sm:rounded-2xl text-white text-lg sm:text-xl font-black bg-[#6323e6] dark:bg-[#6323e6] border-2 border-[#6323e6] dark:border-[#6323e6] hover:bg-transparent hover:text-[#6323e6] dark:hover:text-[#9b78ff] shadow-none cursor-pointer transition-all duration-300 mb-3"
-                    >
-                      {isEnrolled ? "مشترك" : "اشترك الآن"}
-                    </button>
-                  </>
-                )}
-
-                <div className="mt-4 pt-4 border-t border-gray-100 dark:border-gray-700 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 text-gray-700 dark:text-gray-200 font-black text-sm sm:text-base">
-                      <Clock size={16} className="text-[#6323e6] dark:text-[#9b78ff]" />
-                      <span>المحتوى</span>
-                    </div>
-                    <div className="flex items-center gap-1 text-sm sm:text-base text-gray-400 dark:text-gray-500 font-bold">
-                      <span>+{totalContentHours}</span>
-                      <span>ساعات</span>
-                    </div>
-                  </div>
-
-                  <div className="h-px w-full bg-gray-100 dark:bg-gray-700" />
-
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 text-gray-700 dark:text-gray-200 font-bold text-sm sm:text-base">
-                      <HelpCircle size={16} className="text-[#6323e6] dark:text-[#9b78ff]" />
-                      <span>اجمالي الاسئلة</span>
-                    </div>
-                    <div className="flex items-center gap-1 text-sm sm:text-base text-gray-400 dark:text-gray-500 font-bold">
-                      <span>+{totalQuestionsCount}</span>
-                      <span>سؤال</span>
-                    </div>
-                  </div>
-                </div>
-
-                {course.intro_video && (
-                  <button
-                    onClick={() => openSafe(course.intro_video)}
-                    className="w-full py-2.5 sm:py-3 rounded-xl sm:rounded-2xl text-gray-700 dark:text-gray-200 font-bold text-sm sm:text-base border-2 border-gray-200 dark:border-gray-600 hover:border-[#6323e6] dark:hover:border-[#6323e6] flex items-center justify-center gap-2 hover:bg-[#F3EEFF] dark:hover:bg-[#1E103D] transition-all duration-300 mb-3 sm:mb-4 cursor-pointer"
-                  >
-                    <Play size={16} className="text-[#6323e6] dark:text-[#9b78ff]" />
-                    <span>مشاهدة المقدمة</span>
-                  </button>
-                )}
-
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div id="course-content" className="bg-white dark:bg-[#09090B] max-md:bg-transparent max-md:dark:bg-transparent pt-10 max-md:pt-6 pb-8 sm:pt-14 sm:pb-10">
-        <div className="max-w-7xl mx-auto px-4 max-md:px-5 sm:px-6 lg:px-8">
-          <div className="bg-white dark:bg-[#111111] rounded-2xl sm:rounded-3xl shadow-sm border border-gray-200 dark:border-gray-700 p-4 sm:p-6 lg:p-8 max-md:!p-0 max-md:!border-0 max-md:!shadow-none max-md:!bg-transparent">
+      <div id="course-content" className="scroll-mt-24 max-md:bg-transparent max-md:dark:bg-transparent pt-10 max-md:pt-6 pb-8 sm:pt-14 sm:pb-10">
+        <div className="mx-auto max-w-[1080px] px-5">
+          <div>
           <div className="md:hidden mb-3 flex items-center justify-between">
             <h2 className="cdm-title text-[18px] font-black leading-[1.6]"><KTitle text="محتوى الكورس" /></h2>
-            <span className="cdm-muted text-[12px] font-bold">{units.length} جزء</span>
+            {unitsReady && <span className="cdm-muted text-[12px] font-bold">{units.length} جزء</span>}
           </div>
-         <div className="max-md:hidden group relative py-6 px-5 sm:py-8 sm:px-7 mb-4 sm:mb-6 transition-all duration-500">
-
-  {/* Title */}
-  <h2 className="relative z-10 text-2xl sm:text-3xl xl:text-4xl font-black text-right transition-all duration-500 group-hover:translate-x-1">
-
-    <span className="font-black text-gray-900 dark:text-white transition-colors duration-500 group-hover:text-[#6323e6] dark:group-hover:text-[#9b78ff]">
-      محتوى
-    </span>
-
-    <span className="font-black text-[#6323e6] dark:text-[#9b78ff] transition-colors duration-500 group-hover:text-gray-900 dark:group-hover:text-white">
-      {" "}الكورس
-    </span>
-
-  </h2>
-</div>
+          {!unitsReady && <div className="md:hidden"><UnitBones /></div>}
+          <BoneStyle />
+          <style>{`.cd-still :is(.cdm, #course-content, .nb-ptitle) { animation: none !important; }`}</style>
+          <div className="mb-7 flex items-baseline gap-3.5 max-md:hidden">
+            <h2 className="text-[clamp(34px,3.2vw,46px)] font-black leading-[1.5] text-[#6323E6] dark:text-white">{kashida("محتوى الكورس", 2)}</h2>
+            {unitsReady && <span className="wb-m text-[19px] font-bold">{units.length} جزء</span>}
+          </div>
+          {!unitsReady && <div className="max-md:hidden"><UnitBones /></div>}
 
           <div className="space-y-3 max-md:space-y-2 sm:space-y-4">
             {units.map((unit, unitIdx) => {

@@ -1,20 +1,17 @@
 /**
- * شريط التنقل اللي تحت على الموبايل (ستايل التطبيقات زي تطبيق الصيدلية):
- *  - شريط مصمت (أبيض في الفاتح، رمادي غامق في الداكن) بتجويف في النص.
- *  - زرار بارز في النص للأكشن الأهم:
- *      طالب سنتر  → مسح الحضور بالـ QR
- *      طالب أونلاين → الكورسات
- *  - الرئيسية دايمًا أول زرار على اليمين.
+ * شريط التنقل اللي تحت على الموبايل: شريط بنفسجي بعرض الشاشة، وفيه تجويف قاعدة فيه دايرة صفرا بأيقونة الصفحة المفتوحة.
+ * التجويف والدايرة بيتزحلقوا مع بعض للتاب اللي اتداس عليه. صفحة مش في الشريط (زي البروفايل) = الشريط سادة.
  * بيظهر على الشاشات الصغيرة بس (أقل من lg)، ويستخبى في لوحة المدرس وصفحات الدخول وجوه الفيديو/الامتحان والماسح.
  */
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
+import { animate, AnimatePresence, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
 import type { IconType } from "react-icons";
 import {
-  PiHouseBold, PiHouseFill, PiGraduationCapBold, PiGraduationCapFill, PiSquaresFourFill,
+  PiHouseBold, PiHouseFill, PiGraduationCapBold, PiGraduationCapFill, PiSquaresFourBold, PiSquaresFourFill,
   PiClipboardTextBold, PiClipboardTextFill, PiScanBold, PiNotePencilBold, PiNotePencilFill,
 } from "react-icons/pi";
+import { BarPattern } from "@/components/layout/BarArt";
 import { useApp } from "@/context/AppContext";
 
 type Tab = {
@@ -46,9 +43,17 @@ const HW: Tab = { key: "hw", label: "الواجبات", icon: PiNotePencilBold, 
 const EXAMS: Tab = { key: "exams", label: "الامتحانات", icon: PiClipboardTextBold, iconOn: PiClipboardTextFill, to: "/dashboard/exams", match: (p) => p === "/dashboard/exams" };
 const coursesMatch = (p: string, h: string) => (p === "/" && h === "#courses") || p.startsWith("/courses/") || p.startsWith("/grade/") || p.startsWith("/stage/");
 
-// [يمين، يمين، الزرار البارز، شمال، شمال] — البروفايل في النافبار فوق
-const ONLINE: Tab[] = [HOME, MINE, { key: "courses", label: "الكورسات", icon: PiSquaresFourFill, to: "@courses", match: coursesMatch }, HW, EXAMS];
+// من اليمين للشمال — البروفايل في النافبار فوق
+const ONLINE: Tab[] = [HOME, MINE, { key: "courses", label: "الكورسات", icon: PiSquaresFourBold, iconOn: PiSquaresFourFill, to: "@courses", match: coursesMatch }, HW, EXAMS];
 const CENTER: Tab[] = [HOME, MINE, { key: "scan", label: "الحضور", icon: PiScanBold, to: "/attendance/scan", match: (p) => p === "/dashboard/attendance" }, HW, EXAMS];
+
+/** ارتفاع الشريط، والهامش اللي على الجنبين عشان تجويف أول وآخر تاب ميخرجش من الشاشة */
+const H = 72, PAD = 14;
+/** حافة الشريط من فوق: k = عمق التجويف (0 سادة، 1 كامل) */
+const edge = (x: number, w: number, k: number) => {
+  const p = (dx: number, y: number) => `${(x + dx).toFixed(2)} ${(y * k).toFixed(2)}`;
+  return `M-4 0L${p(-43.3, 0)}C${p(-38.4, 0)} ${p(-34.3, 3.4)} ${p(-33.4, 8.2)}C${p(-30.5, 24.3)} ${p(-16.4, 36)} ${p(0, 36)}C${p(16.4, 36)} ${p(30.5, 24.3)} ${p(33.4, 8.2)}C${p(34.3, 3.4)} ${p(38.4, 0)} ${p(43.3, 0)}L${w + 4} 0V200H-4Z`;
+};
 
 export function MobileTabBar() {
   const location = useLocation();
@@ -67,6 +72,38 @@ export function MobileTabBar() {
     document.body.classList.toggle("has-tabbar", !hidden);
     return () => document.body.classList.remove("has-tabbar");
   }, [hidden]);
+
+  const on = tabs.findIndex((t) => t.match(path, hash));
+  const bar = useRef<HTMLDivElement>(null);
+  const [w, setW] = useState(0);
+  const x = useMotionValue(0);
+  const k = useMotionValue(0);
+  const d = useTransform([x, k], ([a, b]: number[]) => edge(a, w, b));
+  const still = useReducedMotion();
+  const last = useRef({ w: 0, on: -1 });
+
+  useLayoutEffect(() => {
+    const el = bar.current;
+    if (!el) return;
+    const read = () => setW(el.offsetWidth);
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [hidden]);
+
+  useLayoutEffect(() => {
+    if (!w) return;
+    const inner = Math.min(w, 560) - PAD * 2;
+    const to = (w + inner) / 2 - ((on < 0 ? 0 : on) + 0.5) * (inner / tabs.length);
+    // أول ظهور، تغيير مقاس، أو راجع من صفحة مش في الشريط: يقف في مكانه على طول
+    const jump = still || last.current.w !== w || last.current.on < 0;
+    const fresh = last.current.w === 0;
+    last.current = { w, on };
+    const a = on < 0 ? null : jump ? (x.set(to), null) : animate(x, to, { type: "spring", stiffness: 260, damping: 27 });
+    const b = still || fresh ? (k.set(on < 0 ? 0 : 1), null) : animate(k, on < 0 ? 0 : 1, { duration: 0.28, ease: [0.22, 0.8, 0.24, 1] });
+    return () => { a?.stop(); b?.stop(); };
+  }, [w, on, tabs.length, still, x, k]);
 
   if (hidden) return null;
 
@@ -91,69 +128,39 @@ export function MobileTabBar() {
     navigate(to);
   };
 
+  const Now = on < 0 ? null : tabs[on].iconOn || tabs[on].icon;
   return (
-    <nav
-      aria-label="التنقل الرئيسي"
-      dir="rtl"
-      className="fixed inset-x-0 bottom-0 z-[90] px-3 lg:hidden"
-      style={{ paddingBottom: "max(10px, env(safe-area-inset-bottom))" }}
-    >
-      {/* شريط عايم مصمت بحواف مدوّرة */}
-      <div className="dock-bar relative mx-auto h-[66px] max-w-[460px] rounded-[24px]">
-        <div className="relative flex h-full items-stretch">
+    <nav aria-label="التنقل الرئيسي" dir="rtl" className="dock fixed inset-x-0 bottom-0 z-[90] lg:hidden" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+      <div ref={bar} className="relative w-full" style={{ height: H }}>
+        <svg aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[calc(100%+env(safe-area-inset-bottom))] w-full" style={{ clipPath: "inset(-12px 0 0 0)", overflow: "visible" }}>
+          <defs><BarPattern id="dock-art" /></defs>
+          <motion.path d={d} className="dock-shape" />
+          <motion.path d={d} fill="url(#dock-art)" opacity=".7" />
+        </svg>
+
+        {/* الدايرة اللي قاعدة في التجويف */}
+        <motion.span aria-hidden className="pointer-events-none absolute left-0 top-0 z-10" style={{ x, scale: k }}>
+          <span className="dock-ball absolute -left-[27px] -top-[25px] flex h-[54px] w-[54px] items-center justify-center rounded-full">
+            <AnimatePresence initial={false} mode="popLayout">
+              {Now && (
+                <motion.span key={tabs[on].key} initial={{ y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 14, opacity: 0 }} transition={{ duration: 0.22 }} className="flex">
+                  <Now size={27} />
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </span>
+        </motion.span>
+
+        <div className="relative mx-auto flex h-full max-w-[560px]" style={{ paddingInline: PAD }}>
           {tabs.map((t, i) => {
             const Icon = t.icon;
-            const active = t.match(path, hash);
-            if (i === 2) {
-              return (
-                <button
-                  key={t.key}
-                  onClick={() => goTo(t.to)}
-                  aria-label={t.label}
-                  aria-current={active ? "page" : undefined}
-                  className="dock-btn relative flex flex-1 flex-col items-center justify-end pb-[11px]"
-                >
-                  <motion.span
-                    whileTap={{ scale: 0.9 }}
-                    className={`dock-fab absolute -top-[20px] left-1/2 flex h-[54px] w-[54px] -translate-x-1/2 items-center justify-center rounded-full ${active ? "dock-fab--on" : ""}`}
-                  >
-                    <Icon size={27} />
-                  </motion.span>
-                  <span className={`dock-label ${active ? "dock-label--on" : "dock-label--fab"}`}>{t.label}</span>
-                </button>
-              );
-            }
+            const active = i === on;
             return (
-              <button
-                key={t.key}
-                onClick={() => goTo(t.to)}
-                aria-label={t.label}
-                aria-current={active ? "page" : undefined}
-                className={`dock-btn relative flex flex-1 flex-col items-center justify-center gap-[5px] ${active ? "dock-btn--on" : ""}`}
-              >
-                <span className="dock-ico-wrap relative flex h-[30px] w-[50px] items-center justify-center">
-                  {active && <motion.span layoutId="dock-pill" className="dock-pill absolute inset-0 rounded-full" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
-                  {t.key === "profile" ? (
-                    <span className={`dock-avatar relative h-[24px] w-[24px] overflow-hidden rounded-full ${active ? "dock-avatar--on" : ""}`}>
-                      <img
-                        src={user?.avatar_url || "/images/default-avatar.png"}
-                        alt=""
-                        className="h-full w-full object-cover"
-                        onError={(e) => ((e.currentTarget as HTMLImageElement).src = "/images/default-avatar.png")}
-                      />
-                    </span>
-                  ) : (
-                    (() => {
-                      const I = active && t.iconOn ? t.iconOn : Icon;
-                      return (
-                        <motion.span key={active ? "on" : "off"} initial={active ? { scale: 0.7, y: 2 } : false} animate={{ scale: 1, y: 0 }} transition={{ type: "spring", stiffness: 500, damping: 22 }} className="relative flex">
-                          <I size={24} />
-                        </motion.span>
-                      );
-                    })()
-                  )}
-                </span>
-                <span className={`dock-label ${active ? "dock-label--on" : ""}`}>{t.label}</span>
+              <button key={t.key} type="button" onClick={() => goTo(t.to)} aria-label={t.label} aria-current={active ? "page" : undefined} className={`dock-btn relative flex min-w-0 flex-1 flex-col items-center justify-end pb-[10px] ${active ? "dock-btn--on" : ""}`}>
+                {/* مساحة لمس الدايرة اللي طالعة فوق الشريط */}
+                {active && <span aria-hidden className="absolute inset-x-1 -top-[26px] h-[26px]" />}
+                <span className="dock-ico mb-[5px] flex"><Icon size={25} /></span>
+                <span className="dock-label whitespace-nowrap">{t.label}</span>
               </button>
             );
           })}
@@ -161,32 +168,18 @@ export function MobileTabBar() {
       </div>
 
       <style>{`
-        .dock-bar { background: #FFFFFF; box-shadow: inset 0 0 0 1px #EAEAEC, 0 8px 24px -12px rgba(0,0,0,.18); }
-        html.dark .dock-bar { background: #17171B; box-shadow: inset 0 0 0 1px #26262C, 0 10px 30px -10px rgba(0,0,0,.9); }
-        .dock-pill { background: #F2F2F3; } html.dark .dock-pill { background: rgba(234,205,44,.12); }
-        .dock-btn { color: #8E8A99; -webkit-tap-highlight-color: transparent; }
-        html.dark .dock-btn { color: #8A8A93; }
-        .dock-btn--on { color: #6323e6; }
-        html.dark .dock-btn--on { color: #EACD2C; }
-        .dock-dot { background: #6323e6; }
-        html.dark .dock-dot { background: #EACD2C; }
-        .dock-btn:active .dock-ico-wrap { transform: scale(.9); }
-        .dock-avatar { box-shadow: 0 0 0 1.5px rgba(142,138,153,.55); }
-        .dock-avatar--on { box-shadow: 0 0 0 2px #6323e6; }
-        html.dark .dock-avatar--on { box-shadow: 0 0 0 2px #EACD2C; }
-        .dock-ico-wrap { transition: transform .15s; }
-        .dock-fab { background: #6323e6; color: #FFFFFF; box-shadow: 0 0 0 5px #FFFFFF; }
-        html.dark .dock-fab { background: #EACD2C; color: #1A1033; box-shadow: 0 0 0 5px #17171B; }
-        .dock-fab--on { box-shadow: 0 0 0 5px #FFFFFF, 0 0 0 7px rgba(99,35,230,.25); }
-        html.dark .dock-fab--on { box-shadow: 0 0 0 5px #17171B, 0 0 0 7px rgba(234,205,44,.3); }
-        .dock-label { font-size: 10.5px; font-weight: 700; line-height: 1; }
-        .dock-label--fab { color: #1A1033; font-weight: 900; }
-        html.dark .dock-label--fab { color: #F5F5F7; }
-        .dock-label--on { font-weight: 900; color: #6323e6; }
-        html.dark .dock-label--on { color: #EACD2C; }
-        .dock-btn:focus-visible { outline: 2px solid #6323E6; outline-offset: -4px; border-radius: 16px; }
+        .dock-shape { fill: #6323E6; stroke: #FFFFFF; stroke-width: 6; paint-order: stroke; }
+        html.dark .dock-shape { stroke: #000000; }
+        .dock-ball { background: #EACD2C; color: #17112B; }
+        .dock-btn { color: #FFFFFF; -webkit-tap-highlight-color: transparent; }
+        .dock-ico { transition: transform .3s cubic-bezier(.22,.8,.24,1), opacity .18s; }
+        .dock-btn--on .dock-ico { transform: translateY(-16px) scale(.6); opacity: 0; }
+        .dock-btn:active .dock-ico { transform: scale(.88); }
+        .dock-label { font-size: 12px; font-weight: 700; line-height: 1.35; opacity: .88; transition: opacity .2s; }
+        .dock-btn--on .dock-label { font-weight: 900; opacity: 1; }
+        .dock-btn:focus-visible { outline: 2.5px solid #EACD2C; outline-offset: -4px; border-radius: 16px; }
         @media (max-width: 1023px) {
-          body.has-tabbar { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+          body.has-tabbar { padding-bottom: calc(108px + env(safe-area-inset-bottom)); }
         }
       `}</style>
     </nav>

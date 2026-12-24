@@ -20,6 +20,9 @@ import {
 import { Card, CardContent } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { toPng } from "html-to-image";
+import { supabase } from "@/lib/supabase";
+import { useIsPhone } from "@/features/auth/components/AuthKit";
+import ParentPhone from "@/features/parent/components/ParentPhone";
 
 export default function ParentDashboardPage() {
   const navigate = useNavigate();
@@ -32,6 +35,21 @@ export default function ParentDashboardPage() {
   const [downloadingImage, setDownloadingImage] = useState(false);
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [idFlipped, setIdFlipped] = useState(false);
+  const isPhone = useIsPhone();
+  const [refreshing, setRefreshing] = useState(false);
+
+  /** البيانات بتتجاب من الأول من غير ما ولي الأمر يكتب الأرقام تاني */
+  const refresh = async (phone?: string) => {
+    const parent = sessionStorage.getItem("parent_phone");
+    if (!parent || !phone || refreshing) return;
+    setRefreshing(true);
+    const { data, error } = await supabase.rpc("get_parent_dashboard", { p_parent_phone: parent, p_student_phone: phone });
+    if (!error && Array.isArray(data) && data.length) {
+      setStudents(data);
+      sessionStorage.setItem("parent_students", JSON.stringify(data));
+    }
+    setRefreshing(false);
+  };
 
   useEffect(() => {
     const raw = sessionStorage.getItem("parent_students");
@@ -48,7 +66,7 @@ export default function ParentDashboardPage() {
 
   if (!student) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center max-md:bg-white max-md:dark:bg-black">
         <div className="w-10 h-10 border-4 border-[#6323e6] border-t-transparent rounded-full animate-spin" />
       </div>
     );
@@ -149,9 +167,17 @@ export default function ParentDashboardPage() {
     }
   };
 
+  const exit = () => {
+    sessionStorage.removeItem("parent_students");
+    sessionStorage.removeItem("parent_phone");
+    navigate("/");
+  };
+
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-[#09090B] pt-28 pb-16" dir="rtl">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6">
+    <>
+    {isPhone && <ParentPhone students={students} student={student} onPick={setSelectedId} onExit={exit} onRefresh={() => refresh(student.phone)} refreshing={refreshing} onInvoice={(p) => { setSelectedInvoice(p); setShowInvoiceModal(true); }} />}
+    <div className={isPhone ? "" : "min-h-screen bg-gray-50 dark:bg-[#09090B] pt-28 pb-16"} dir="rtl">
+      {!isPhone && <div className="max-w-5xl mx-auto px-4 sm:px-6">
         {students.length > 1 && (
           <div className="flex gap-2 mb-6 overflow-x-auto pb-2">
             {students.map((s) => (
@@ -599,7 +625,7 @@ export default function ParentDashboardPage() {
           <ArrowRight size={16} className="ml-1" />
           خروج
         </Button>
-      </div>
+      </div>}
 
       {showInvoiceModal && selectedInvoice && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
@@ -745,6 +771,7 @@ export default function ParentDashboardPage() {
         </div>
       )}
     </div>
+    </>
   );
 }
 

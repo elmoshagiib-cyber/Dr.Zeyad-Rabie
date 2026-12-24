@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import CourseSkeleton from "@/features/home/components/CourseSkeleton";
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { AppProvider, useApp } from "@/context/AppContext";
@@ -12,7 +13,7 @@ import { useVisitTracker } from "@/hooks/useVisitTracker";
 import StudentLayout from "@/features/student/layout/StudentLayout";
 
 // غيّر true/false هنا عشان تشغّل أو توقف وضع الصيانة
-const MAINTENANCE_MODE = true;
+const MAINTENANCE_MODE = false;
 
 // ============================================================
 // LAZY-LOADED PAGES (Code Splitting)
@@ -162,6 +163,18 @@ function PageLoader() {
   );
 }
 
+/** صفحة الكورس ليها شكل تحميل بنفس أماكن الصفحة على الموبايل، والباقي بالدايرة */
+function RouteFallback() {
+  const { pathname } = useLocation();
+  if (!/^\/courses\/./.test(pathname)) return <PageLoader />;
+  return (
+    <>
+      <CourseSkeleton bar />
+      <div className="max-md:hidden"><PageLoader /></div>
+    </>
+  );
+}
+
 function ProtectedRoute({
   children,
   roles,
@@ -306,7 +319,7 @@ function AppRoutes() {
   usePreloadPages(user?.role === "student");
   const area = location.pathname.startsWith("/instructor") || location.pathname === "/staff-login" ? "staff" : "student";
   return (
-    <Suspense fallback={<PageLoader />}>
+    <Suspense fallback={<RouteFallback />}>
       {/* الحركة في index.css: المحتوى بس اللي بيتحرك، والنافبار والشريط ثابتين */}
       <div key={location.pathname} className="route-enter" data-nav={nav.current} data-area={area}>
       <Routes location={location}>
@@ -663,7 +676,7 @@ export default function App() {
           <VisitTracker />
 
           <PageTransitionProvider>
-            <div className="overflow-x-hidden w-full">
+            <div className="overflow-x-hidden max-md:has-[.fs-card]:overflow-x-clip md:has-[.wb-pin]:overflow-x-clip w-full">
               <AppRoutes />
             </div>
             <MobileTabBar />

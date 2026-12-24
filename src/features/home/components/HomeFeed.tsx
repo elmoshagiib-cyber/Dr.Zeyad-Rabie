@@ -3,7 +3,8 @@
  *  1) كورسات مقترحة — صور مصغّرة بتتعمل لها اسكرول بالعرض، والضغط بيفتح تفاصيل الكورس (CourseSheet).
  *  2) كمّل من آخر فيديو — آخر درس اتفرج عليه بنسبة التقدّم.
  */
-import { useEffect, useMemo, useState } from "react";
+import { coursePeek } from "@/features/home/components/CourseSkeleton";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -16,7 +17,7 @@ import { supabase } from "@/lib/supabase";
 import { KTitle } from "@/components/ui/KTitle";
 import { HomeMore, useHomeStats } from "./HomeExtras";
 
-type Course = {
+export type Course = {
   id: string;
   title: string;
   slug?: string | null;
@@ -32,7 +33,7 @@ type Course = {
   created_at?: string | null;
   updated_at?: string | null;
 };
-type LastLesson = {
+export type LastLesson = {
   lessonId: string;
   courseId: string;
   title: string;
@@ -44,8 +45,8 @@ type LastLesson = {
 };
 
 const R2 = import.meta.env.VITE_R2_PUBLIC_URL;
-const img = (t?: string | null) => (t ? (/^https?:\/\//i.test(t) ? t : `${R2}/${t}`) : "");
-const shortGrade = (g?: string | null) => (g || "").replace("الصف ", "");
+export const img = (t?: string | null) => (t ? (/^https?:\/\//i.test(t) ? t : `${R2}/${t}`) : "");
+export const shortGrade = (g?: string | null) => (g || "").replace("الصف ", "");
 const fmtDuration = (sec?: number | null) => {
   if (!sec) return "";
   const h = Math.floor(sec / 3600);
@@ -124,7 +125,7 @@ function CourseSheet({
     };
   }, []);
 
-  const go = () => navigate(`/courses/${course.id}`);
+  const go = () => navigate(`/courses/${course.id}`, coursePeek(course));
   const share = async () => {
     const url = `${location.origin}/courses/${course.id}`;
     try {
@@ -270,17 +271,12 @@ function CourseSheet({
   );
 }
 
-/* ───────── الرئيسية ───────── */
-export function HomeFeed() {
-  const navigate = useNavigate();
+/* ───────── الداتا: كورسات صفّه، اللي مشترك فيه، وآخر الدروس (للفون والموقع) ───────── */
+export function useHomeFeed() {
   const { user } = useApp();
   const [courses, setCourses] = useState<Course[] | null>(null);
   const [enrolledIds, setEnrolledIds] = useState<Set<string>>(new Set());
   const [last, setLast] = useState<LastLesson[] | null | undefined>(undefined);
-  const [slide, setSlide] = useState(0);
-  const [open, setOpen] = useState<Course | null>(null);
-  const stats = useHomeStats();
-
   useEffect(() => {
     let alive = true;
     (async () => {
@@ -362,6 +358,36 @@ export function HomeFeed() {
     };
   }, [user?.studentId]);
 
+  return { courses, enrolledIds, last };
+}
+
+/* ───────── الرئيسية ───────── */
+export function HomeFeed() {
+  const navigate = useNavigate();
+  const { user } = useApp();
+  const { courses, enrolledIds, last } = useHomeFeed();
+  const [slide, setSlide] = useState(0);
+  const [open, setOpen] = useState<Course | null>(null);
+  const stats = useHomeStats();
+
+  // الكورسات المقترحة بتتقلب لوحدها بهدوء، وبتقف أول ما الطالب يلمسها أو تخرج من الشاشة
+  const rail = useRef<HTMLDivElement>(null);
+  const touched = useRef(0);
+  const count = courses?.length ?? 0;
+  useEffect(() => {
+    if (count < 2 || open || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setInterval(() => {
+      const el = rail.current;
+      if (!el || document.hidden || Date.now() - touched.current < 9000) return;
+      const r = el.getBoundingClientRect();
+      if (r.bottom < 90 || r.top > window.innerHeight - 90) return;
+      const step = (el.firstElementChild as HTMLElement).offsetWidth + 12;
+      const at = Math.round(Math.abs(el.scrollLeft) / step);
+      el.scrollTo({ left: at >= count - 1 ? 0 : -(at + 1) * step, behavior: "smooth" });
+    }, 4200);
+    return () => clearInterval(t);
+  }, [count, open]);
+
   const others = useMemo(() => (open && courses ? courses.filter((c) => c.id !== open.id).slice(0, 8) : []), [open, courses]);
   const allCourses = user?.grade ? `/grade/${user.grade}` : "/#courses";
 
@@ -380,7 +406,11 @@ export function HomeFeed() {
         </div>
 
         <div
-          className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto px-[9%] pb-1"
+          ref={rail}
+          onTouchStart={() => (touched.current = Date.now())}
+          onTouchEnd={() => (touched.current = Date.now())}
+          onPointerDown={() => (touched.current = Date.now())}
+          className="no-scrollbar flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1"
           onScroll={(e) => {
             const el = e.currentTarget;
             const w = el.firstElementChild ? (el.firstElementChild as HTMLElement).offsetWidth + 12 : 1;
@@ -388,7 +418,7 @@ export function HomeFeed() {
           }}
         >
           {!courses
-            ? [0, 1].map((i) => <div key={i} className="hf-skel aspect-[16/9] w-full shrink-0 rounded-[22px]" />)
+            ? [0, 1].map((i) => <div key={i} className="hf-skel aspect-[16/9] w-[90%] shrink-0 rounded-[22px]" />)
             : courses.length === 0
             ? <p className="hf-muted w-full py-8 text-center text-[13px] font-bold">لسه مفيش كورسات لصفّك</p>
             : courses.map((c, i) => {
@@ -398,7 +428,7 @@ export function HomeFeed() {
                     key={c.id}
                     whileTap={{ scale: 0.97 }}
                     onClick={() => setOpen(c)}
-                    className="hf-thumb relative aspect-[16/9] w-full shrink-0 snap-center overflow-hidden rounded-[22px] text-right"
+                    className={`hf-thumb relative aspect-[16/9] shrink-0 snap-start overflow-hidden rounded-[22px] text-right ${count === 1 ? "w-full" : "w-[90%]"}`}
                   >
                     <Img src={img(c.thumbnail)} eager={i < 2} />
                     <span className="hf-shade pointer-events-none absolute inset-x-0 bottom-0 h-[58%]" />

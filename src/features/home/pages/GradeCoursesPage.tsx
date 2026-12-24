@@ -1,4 +1,6 @@
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
+import { motion } from "framer-motion";
+import { kashida } from "@/components/ui/KTitle";
 import { LayoutGrid } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -6,9 +8,10 @@ import GradeCoursesContent from "@/features/home/pages/GradeCoursesContent";
 
 export default function GradeCoursesPage() {
   const { grade } = useParams();
+  const navigate = useNavigate();
 
   return (
-    <div className="page-doodles min-h-screen bg-white dark:bg-[#09090B] max-md:dark:bg-black" dir="rtl">
+    <div className="page-doodles min-h-screen bg-white dark:bg-black" dir="rtl">
       <Navbar />
 
       <div className="pt-0 md:pt-28">
@@ -24,23 +27,18 @@ export default function GradeCoursesPage() {
             <span className="pgh-tile" aria-hidden><LayoutGrid size={24} /></span>
           </div>
 
-          <div className="max-w-5xl mx-auto px-4 sm:px-8 pt-3 pb-7 sm:py-20 lg:py-28 text-center relative z-10 max-md:hidden">
-            <img
-              src="/typography/courses-title.png"
-              alt="الكورسات المتاحة"
-              draggable={false}
-              className="
-                mx-auto
-                w-[280px]
-                sm:w-[420px]
-                md:w-[560px]
-                lg:w-[700px]
-                xl:w-[820px]
-                h-auto
-                select-none
-                pointer-events-none
-              "
-            />
+          <div className="relative mx-auto max-w-[1240px] px-6 pt-10 max-md:hidden lg:px-8">
+            <motion.h1 initial={{ opacity: 0, y: 36 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: [0.22, 0.8, 0.24, 1] }} className="gc-h text-[clamp(44px,5vw,72px)] font-black leading-[1.4]">{kashida(grade ? decodeURIComponent(grade) : "كل الكورسات", 2)}</motion.h1>
+            {/* الصفوف التانية في نفس المرحلة */}
+            {grade && (
+              <nav aria-label="صفوف المرحلة" className="mt-4 flex flex-wrap gap-2.5">
+                {["الأول", "الثاني", "الثالث"].map((n) => {
+                  const g = `الصف ${n} ${decodeURIComponent(grade).includes("عدادي") ? "الإعدادي" : "الثانوي"}`;
+                  const on = g === decodeURIComponent(grade);
+                  return <button key={g} type="button" aria-current={on ? "page" : undefined} onClick={() => navigate(`/grade/${encodeURIComponent(g)}`)} className={`h-12 cursor-pointer rounded-full px-6 text-[16.5px] font-extrabold transition-colors ${on ? "bg-[#6323E6] text-white" : "gc-tab"}`}>{g.replace("الصف ", "")}</button>;
+                })}
+              </nav>
+            )}
           </div>
         </div>
 
@@ -50,6 +48,8 @@ export default function GradeCoursesPage() {
       <Footer />
       <style>{`
         .gc-band { padding-top: 96px; }
+        .gc-h { color: #6323E6; } html.dark .gc-h { color: #FFFFFF; }
+        .gc-tab { background: #F2F2F3; color: #14101F; } .gc-tab:hover { background: #E6E6E9; } html.dark .gc-tab { background: #1C1C20; color: #F5F5F7; } html.dark .gc-tab:hover { background: #29292F; }
         @media (min-width: 768px) { .gc-band { padding-top: 0; } }
         @media (max-width: 767px) {
           .gc-band { padding-top: 78px; background: transparent; overflow: visible; }

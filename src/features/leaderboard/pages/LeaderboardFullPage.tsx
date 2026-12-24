@@ -113,7 +113,7 @@ export function LeaderboardFullPage() {
                 onClick={() => setGradeFilter(tab.key)}
                 className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 whitespace-nowrap ${
                   gradeFilter === tab.key
-                    ? "bg-slate-900 dark:bg-white text-white dark:text-slate-900"
+                    ? "bg-slate-900 max-md:bg-[#6323e6] dark:bg-white text-white dark:text-slate-900"
                     : "bg-gray-100 dark:bg-[#1c1c1c] text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-[#252525]"
                 }`}
               >

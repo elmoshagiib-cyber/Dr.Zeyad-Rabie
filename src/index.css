@@ -1228,6 +1228,11 @@ html.ins-dark .border-l-emerald-600 { border-left-color: #059669; }
 :root[data-theming]::view-transition-old(root),
 :root[data-theming]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 :root[data-theming]::view-transition-new(root) { z-index: 2; }
+/* زرار المود بيفضل لايف فوق الدايرة، فالقرص بيتزحلق قدامك بدل ما يقفز */
+:root[data-theming] .mode-sw { view-transition-name: mode-sw; }
+::view-transition-group(mode-sw) { animation: none; z-index: 3; }
+::view-transition-old(mode-sw) { display: none; }
+::view-transition-new(mode-sw) { animation: none; mix-blend-mode: normal; }
 
 /* ══════════ الموبايل: هيدر الصفحات المتصل بالنافبار (Navbar brand) ══════════
    حط على الهيدر class="page-band" ولو المسافة اللي فوقه مختلفة حدد --band-top */
@@ -1281,28 +1286,33 @@ html.dark .pb-more { background: #1A1A1F; color: #F5F5F7; }
 
 /* ══════════ نافبار الموبايل: نظيف ومسطح — القايمة يمين، الشعار في النص، الإشعارات والوضع شمال ══════════ */
 @media (max-width: 767px) {
-  /* كبسولة عايمة، وفوقها لون الصفحة عشان المحتوى ميبانش من الفتحة */
-  .nb-holder::before { content: ""; position: absolute; inset: 0 0 auto; height: 36px; background: #FFFFFF; z-index: -1; } html.dark .nb-holder::before { background: #000000; }
-  .nav-app { z-index: 1; background: #FFFFFF !important; border: 0 !important; border-radius: 22px !important; box-shadow: inset 0 0 0 1px #EAEAEC, 0 8px 22px -14px rgba(0,0,0,.2) !important; }
-  html.dark .nav-app { background: #17171B !important; box-shadow: inset 0 0 0 1px #26262C, 0 10px 26px -12px rgba(0,0,0,.9) !important; }
-  .nb-track { background: rgba(99,35,230,.12); } html.dark .nb-track { background: rgba(234,205,44,.16); }
+  /* شريط بنفسجي سادة، وحافته من تحت سايل (LiquidEdge) */
+  .nav-app { z-index: 1; background: #6323E6; }
   .nb-prog { background: #6323e6; } html.dark .nb-prog { background: #EACD2C; }
+  /* الزائر: كبسولة صغيرة زي أنبوبة الاختبار، بتتملي وهو نازل */
+  .nb-holder .nav-app { transition: width .5s cubic-bezier(.45,0,.15,1), height .5s cubic-bezier(.45,0,.15,1), transform .5s cubic-bezier(.45,0,.15,1), border-radius .5s, background-color .3s !important; width: 100%; height: 62px; margin-inline: auto; }
+  .nb-holder[data-mini] .nav-app { width: 212px; height: 46px; transform: translateY(8px); border-radius: 23px !important; background: #FFFFFF !important; box-shadow: inset 0 0 0 1px #EAEAEC, 0 8px 22px -14px rgba(0,0,0,.2) !important; }
+  html.dark .nb-holder[data-mini] .nav-app { background: #17171B !important; box-shadow: inset 0 0 0 1px #26262C, 0 10px 26px -12px rgba(0,0,0,.9) !important; }
+  .nb-edge { transition: opacity .2s; } .nb-holder[data-mini] .nb-edge, .nb-holder[data-open] .nb-edge, .nb-cap[data-open] .nb-edge { opacity: 0; }
+  .nb-holder .nav-app > .nb-row { transition: opacity .25s .15s; } .nb-holder[data-mini] .nav-app > .nb-row { opacity: 0; pointer-events: none; transition-delay: 0s; }
+  .nb-tube { border-radius: inherit; opacity: 0; pointer-events: none; transition: opacity .2s; -webkit-tap-highlight-color: transparent; } .nb-holder[data-mini] .nb-tube { opacity: 1; pointer-events: auto; transition: opacity .3s .18s; }
+  .nb-tt { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; white-space: nowrap; font-size: 16px; line-height: 1.7; } .nb-tt b { font-weight: 900; }
+  .nb-tt--a { color: #14101F; } html.dark .nb-tt--a { color: #F5F5F7; }
+  .nb-tt--b { color: #FFFFFF; } html.dark .nb-tt--b { color: #1F1A05; }
+  .nb-liq { position: absolute; inset: 0; background: #6323E6; } html.dark .nb-liq { background: #EACD2C; }
+  .nb-head { position: absolute; top: -48px; height: 144px; width: 9px; fill: #6323E6; animation: nb-head 2.6s linear infinite; } html.dark .nb-head { fill: #EACD2C; }
+  @keyframes nb-head { to { transform: translateY(48px); } }
+  @media (prefers-reduced-motion: reduce) { .nb-head { animation: none; } }
+  /* نفس الشريط في صفحات الدخول والتسجيل وولي الأمر: بيلغي هوامش الهيدر عشان ياخد العرض كله */
+  .nb-cap { height: calc(62px + env(safe-area-inset-top)); margin: calc(-1 * max(8px, env(safe-area-inset-top))) -12px 0; padding-top: env(safe-area-inset-top); background: #6323E6; }
+  /* الأيقونات بيضا على البنفسجي من غير أي خلفية، والذرات صفرا */
+  .nb-round { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; color: #FFFFFF; transition: transform .15s, background-color .15s; -webkit-tap-highlight-color: transparent; }
+  .nb-round:active { transform: scale(.92); background: rgba(255,255,255,.16); } .nb-round:focus-visible { outline: 2.5px solid #EACD2C; outline-offset: -2px; }
+  .nb-atom { fill: #EACD2C; }
   .nb-guest { background: #6323e6; }
   .nb-g1 { background: #EACD2C; color: #1F1A05; } .nb-g2 { background: #4814b0; color: #FFFFFF; }
   .nb-guest button { -webkit-tap-highlight-color: transparent; transition: transform .15s; } .nb-guest button:active { transform: scale(.98); } .nb-guest button:focus-visible { outline: 2.5px solid #FFFFFF; outline-offset: 2px; }
-  .nb-ib.nb-ib {
-    width: 40px !important; height: 40px !important; border-radius: 999px !important; border: 0 !important;
-    background: transparent !important; color: #6323e6 !important; box-shadow: none !important;
-    transition: background .2s, transform .15s; -webkit-tap-highlight-color: transparent;
-  }
-  .nb-ib.nb-ib:active { transform: scale(.9); background: rgba(99,35,230,.08) !important; }
-  html.dark .nb-ib.nb-ib { color: #F5F5F7 !important; }
-  html.dark .nb-ib.nb-ib:active { background: rgba(255,255,255,.08) !important; }
-  .nb-menu.nb-menu { margin-inline-start: -8px; }
-  .nb-actions { gap: 2px !important; margin-inline-end: -8px; }
   .pb-k { letter-spacing: 0; }
-  .nb-dot { background: #EF4444; box-shadow: 0 0 0 2px #FFFFFF; }
-  html.dark .nb-dot { box-shadow: 0 0 0 2px #000000; }
 }
 /* ══════════ الموبايل: هيدر الصفحات — كارت بريميم بلون المنصة ══════════
    ورق مربعات خفيف (أكاديمي) + حلقة بنزين كبيرة شفافة + أيقونة زجاجية + العنوان المرسوم أبيض */
@@ -1397,12 +1407,12 @@ html.dark .pb-more { background: #1A1A1F; color: #F5F5F7; }
   *::-webkit-scrollbar { display: none; width: 0; height: 0; }
 }
 
-/* الموبايل — نافبار الصفحات الداخلية: رجوع + اسم الصفحة + القايمة */
+/* الموبايل — اسم الصفحة في النافبار */
+@keyframes lq-run { to { transform: translateX(var(--lq)); } }
+.lq-run { animation: lq-run linear infinite; } @media (prefers-reduced-motion: reduce) { .lq-run { animation: none; } }
 @media (max-width: 767px) {
   .nav-inner .nb-menu, .nav-inner .nb-mode, .nav-inner .nb-logo, .nav-inner .nb-actions { display: none !important; }
-  .nb-ptitle { color: #6323e6; } html.dark .nb-ptitle { color: #FFFFFF; }
-  .nb-back.nb-back { left: -8px !important; }
-  .nb-imenu.nb-imenu { right: -8px !important; }
+  .nb-ptitle { color: #FFFFFF; }
 }
 
 /* الموبايل: اسم الصفحة بقى في النافبار — الهيدر الكبير مش محتاجينه */

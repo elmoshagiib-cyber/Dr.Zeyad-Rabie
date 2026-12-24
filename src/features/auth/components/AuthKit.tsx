@@ -1,10 +1,7 @@
 /** القطع المشتركة بين إنشاء الحساب وتسجيل الدخول على الموبايل */
 import { useEffect, useState, type ReactNode } from "react";
-import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Atom, Benzene, Flask, Formula, Molecule, Tile } from "@/components/ui/ChemDoodles";
-import { PiCaretRightBold } from "react-icons/pi";
-import { ModeSwitch } from "@/components/ui/ModeSwitch";
 
 export const useIsPhone = () => {
   const [phone, setPhone] = useState(() => window.matchMedia("(max-width: 767px)").matches);
@@ -73,28 +70,8 @@ export function EyeButton({ open, onToggle }: { open: boolean; onToggle: () => v
   );
 }
 
-/* ───────── الشريط اللي فوق ─────────
-   يمين: رجوع (لو موجود) وزرار الشرح · في النص: اللوجو · شمال: المود */
-export function AuthTop({ onBack, extra }: { onBack?: () => void; extra?: ReactNode }) {
-  const navigate = useNavigate();
-  return (
-    <div className="relative flex h-14 items-center">
-      <AnimatePresence initial={false}>
-        {onBack && (
-          <motion.span key="back" initial={{ width: 0, opacity: 0 }} animate={{ width: 50, opacity: 1 }} exit={{ width: 0, opacity: 0 }} transition={{ duration: 0.28, ease: [0.22, 0.8, 0.24, 1] }} className="block shrink-0 overflow-hidden">
-            <button type="button" onClick={onBack} aria-label="رجوع للرئيسية" className="rw-ic"><PiCaretRightBold size={19} /></button>
-          </motion.span>
-        )}
-      </AnimatePresence>
-      {extra}
-      <button type="button" onClick={() => navigate("/")} aria-label="منصة الكيميائي، الرئيسية" className="absolute left-1/2 top-1/2 flex h-11 -translate-x-1/2 -translate-y-1/2 items-center">
-        <img src="/images/brand/alkemiaei-brand.svg?v=3" alt="" className="h-[32px] w-auto max-w-none dark:hidden" draggable={false} />
-        <img src="/images/brand/alkemiaei-white.svg?v=2" alt="" className="hidden h-[32px] w-auto max-w-none dark:block" draggable={false} />
-      </button>
-      <ModeSwitch className="mr-auto" />
-    </div>
-  );
-}
+/** الشريط اللي فوق: نفس كبسولة الرئيسية */
+export { CapBar as AuthTop } from "@/components/layout/CapBar";
 
 /* ───────── رسومات الكيميا ورا الصفحة ───────── */
 const CHEM: { el: ReactNode; top: string; left: string; size: number; rot: number; delay: number }[] = [

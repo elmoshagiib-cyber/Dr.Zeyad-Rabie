@@ -1,11 +1,23 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { PiDeviceMobileFill, PiPhoneFill, PiXBold } from "react-icons/pi";
+import { PiBellRingingFill, PiBookOpenTextFill, PiCheckBold, PiDeviceMobileFill, PiExamFill, PiPhoneFill, PiXBold } from "react-icons/pi";
+import { LiveFlask } from "@/features/auth/components/AuthFlask";
+import { kashida } from "@/components/ui/KTitle";
 import { AuthStyles, cleanPhone, Field, useIsPhone } from "@/features/auth/components/AuthKit";
 import { useNavigate } from "react-router-dom";
 import { Users, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { supabase } from "@/lib/supabase";
+
+/** الرقمين على الموبايل ده بس، ولو ولي الأمر اختار كده */
+const KEEP = "parent_numbers";
+const kept = (): { p: string; s: string } | null => {
+  try {
+    return JSON.parse(localStorage.getItem(KEEP) || "null");
+  } catch {
+    return null;
+  }
+};
 
 interface Props {
   open: boolean;
@@ -20,6 +32,14 @@ export function ParentAccessModal({ open, onClose }: Props) {
   const [error, setError] = useState("");
 
   const isPhone = useIsPhone();
+  const childBox = useRef<HTMLInputElement>(null);
+  const [keep, setKeep] = useState(() => !!kept());
+  useEffect(() => {
+    const k = kept();
+    if (!open || !isPhone || !k) return;
+    setPhone(k.p || "");
+    setStudentPhone(k.s || "");
+  }, [open, isPhone]);
   useEffect(() => {
     if (!open || !isPhone) return;
     const old = document.body.style.overflow;
@@ -64,6 +84,13 @@ export function ParentAccessModal({ open, onClose }: Props) {
       sessionStorage.setItem("parent_phone", cleanPhone);
       sessionStorage.setItem("parent_students", JSON.stringify(data));
 
+      try {
+        if (isPhone && keep) localStorage.setItem(KEEP, JSON.stringify({ p: cleanPhone, s: cleanStudentPhone }));
+        else if (isPhone) localStorage.removeItem(KEEP);
+      } catch {
+        /* التخزين مقفول */
+      }
+
       setLoading(false);
       setPhone("");
       setStudentPhone("");
@@ -82,25 +109,43 @@ export function ParentAccessModal({ open, onClose }: Props) {
           <div className="rw fixed inset-0 z-[120]" dir="rtl" role="dialog" aria-modal="true" aria-label="متابعة ولي الأمر">
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} onClick={onClose} className="absolute inset-0 bg-black/55" />
             <motion.form noValidate onSubmit={(e) => { e.preventDefault(); if (!loading) handleSubmit(); }} initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", stiffness: 360, damping: 36 }}
-              className="rw-body absolute inset-x-0 bottom-0 max-h-[94dvh] overflow-y-auto rounded-t-[28px] px-5 pb-[max(16px,env(safe-area-inset-bottom))] pt-6">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h2 className="rw-h text-[24px] font-black leading-[1.5]">تابع مستوى ابنك</h2>
-                  <p className="rw-m mt-0.5 text-[14.5px] font-bold leading-6">اكتب رقمك المسجّل عندنا ورقم الطالب</p>
+              className="rw-body pa absolute inset-x-0 bottom-0 max-h-[96dvh] overflow-y-auto rounded-t-[30px] p-3 pb-[max(14px,env(safe-area-inset-bottom))]">
+              {/* إيه اللي هيشوفه */}
+              <div className="relative overflow-hidden rounded-[24px] bg-[#6323E6] p-5 text-white">
+                <button type="button" onClick={onClose} aria-label="قفل" className="absolute left-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-[#4E18BF]"><PiXBold size={16} /></button>
+                <div className="flex items-end justify-between gap-2">
+                  <div className="min-w-0">
+                    <h2 className="text-[clamp(27px,8.4vw,33px)] font-black leading-[1.35]">اطمّن على<br />{kashida("ولادك", 2)}</h2>
+                    <p className="mt-1.5 text-[14px] font-bold leading-6 text-white/90">من غير حساب ولا كلمة سر</p>
+                  </div>
+                  {/* بيتملي مع كل رقم */}
+                  <span aria-hidden className="ml-7 block h-[112px] w-[104px] shrink-0"><LiveFlask fill={0.1 + ((phone.length + studentPhone.length) / 22) * 0.75} corked={false} done={loading} shake={0} drop={phone.length + studentPhone.length} /></span>
                 </div>
-                <button type="button" onClick={onClose} aria-label="قفل" className="rw-ic shrink-0"><PiXBold size={16} /></button>
+                <ul className="mt-4 grid grid-cols-3 gap-2 text-center">
+                  {[[PiExamFill, "النتايج"], [PiBookOpenTextFill, "المحاضرات"], [PiBellRingingFill, "التنبيهات"]].map(([I, t]: any) => (
+                    <li key={t} className="rounded-[16px] bg-[#4E18BF] px-1 py-2.5"><I size={21} className="mx-auto text-[#EACD2C]" /><b className="mt-1 block text-[13.5px] font-black leading-5">{t}</b></li>
+                  ))}
+                </ul>
               </div>
-              <div className="mt-5 space-y-3">
-                <Field icon={<PiPhoneFill />} label="رقم ولي الأمر" value={phone}>
-                  <input type="tel" inputMode="numeric" dir="ltr" autoComplete="tel-national" placeholder="01x xxxx xxxx" enterKeyHint="next" value={phone} onChange={(e) => { setPhone(cleanPhone(e.target.value)); setError(""); }} className="af-num" />
+              <div className="mt-4 space-y-2.5 px-1">
+                <Field icon={<PiPhoneFill />} label="رقمك (ولي الأمر)" value={phone} ok={phone.length === 11}>
+                  <input type="tel" inputMode="numeric" dir="ltr" autoComplete="tel-national" placeholder="01x xxxx xxxx" enterKeyHint="next" value={phone} onChange={(e) => { const v = cleanPhone(e.target.value); if (v.length === 11 && phone.length < 11 && !studentPhone) childBox.current?.focus(); setPhone(v); setError(""); }} className="af-num" />
                 </Field>
-                <Field icon={<PiDeviceMobileFill />} label="رقم الطالب" value={studentPhone} error={error}>
-                  <input type="tel" inputMode="numeric" dir="ltr" autoComplete="off" placeholder="01x xxxx xxxx" enterKeyHint="go" value={studentPhone} onChange={(e) => { setStudentPhone(cleanPhone(e.target.value)); setError(""); }} className="af-num" />
+                <Field icon={<PiDeviceMobileFill />} label="رقم الطالب" value={studentPhone} error={error} ok={!error && studentPhone.length === 11}>
+                  <input ref={childBox} type="tel" inputMode="numeric" dir="ltr" autoComplete="off" placeholder="01x xxxx xxxx" enterKeyHint="go" value={studentPhone} onChange={(e) => { setStudentPhone(cleanPhone(e.target.value)); setError(""); }} className="af-num" />
                 </Field>
+                <button type="button" role="checkbox" aria-checked={keep} onClick={() => setKeep(!keep)} className="flex min-h-[44px] w-full items-center gap-2.5 px-1 text-right">
+                  <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-[8px] ${keep ? "pa-on" : "pa-off"}`}>{keep && <PiCheckBold size={14} />}</span>
+                  <span className="rw-t text-[14px] font-bold">افتكر الرقمين على الموبايل ده</span>
+                </button>
               </div>
-              <button type="submit" disabled={loading} className="rw-cta mt-5 flex h-[56px] w-full items-center justify-center gap-2 rounded-[18px] text-[16.5px] font-black active:scale-[.985] disabled:opacity-80">
-                {loading ? <><span className="h-5 w-5 animate-spin rounded-full border-[2.5px] border-current border-t-transparent" /> بندوّر</> : "افتح المتابعة"}
-              </button>
+              <div className="px-1"><button type="submit" disabled={loading} className="rw-cta mt-1.5 flex h-[58px] w-full items-center justify-center gap-2 rounded-[19px] text-[17px] font-black active:scale-[.985] disabled:opacity-80">
+                {loading ? <><span className="h-5 w-5 animate-spin rounded-full border-[2.5px] border-current border-t-transparent" /> بنجيب التقرير</> : "افتح التقرير"}
+              </button></div>
+              <style>{`
+                .pa .fl-glass { fill: rgba(255,255,255,.14) !important; } .pa .fl-line { stroke: #FFFFFF !important; stroke-width: 5; } .pa .fl-back { fill: #B89F17 !important; } .pa :is(.fl-liquid, .fl-done, .fl-drop) { fill: #EACD2C !important; } .pa .fl-bubble { fill: #FFFFFF !important; } .pa .fl-mark { stroke: #FFFFFF !important; }
+                .pa-on { background: #6323E6; color: #FFFFFF; } html.dark .pa-on { background: #EACD2C; color: #1F1A05; } .pa-off { box-shadow: inset 0 0 0 2px #C9C9D0; } html.dark .pa-off { box-shadow: inset 0 0 0 2px #45454E; }
+              `}</style>
               <AuthStyles />
             </motion.form>
           </div>

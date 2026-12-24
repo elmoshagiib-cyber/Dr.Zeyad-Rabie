@@ -1,6 +1,7 @@
 /** "ليه تختار مستر زياد": كارتين في كل صفحة، بتقلب لوحدها، وتحتها نقط توضّح إن فيه غيرهم */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
+import { FEATURE_ART, FeatureArtStyles } from "@/features/home/components/FeatureArt";
 
 const EVERY = 4500;
 
@@ -44,16 +45,20 @@ export default function FeatureSlider({ features }: { features: { title: string;
         onScroll={(e) => setPage(Math.min(pages.length - 1, Math.round(Math.abs(e.currentTarget.scrollLeft) / e.currentTarget.clientWidth)))}>
         {pages.map((two, p) => (
           <div key={p} className="grid w-full shrink-0 snap-center grid-cols-2 gap-2.5 px-5 pb-1">
-            {two.map((f, i) => (
+            {two.map((f, i) => {
+              const Art = FEATURE_ART[p * 2 + i];
+              return (
               <article key={f.title} className="gh-card flex flex-col rounded-[24px] p-2">
-                <span className="gh-fi flex h-[108px] items-center justify-center rounded-[18px] p-2.5"><img src={`/images/m/feature-${p * 2 + i + 1}.webp`} alt="" loading="lazy" className="max-h-full max-w-full" /></span>
+                <span className={`block aspect-[160/128] overflow-hidden rounded-[18px] ${seen && p === page ? "fa-live" : ""}`}>{Art && <Art />}</span>
                 <h3 className="gh-t mt-3 px-1.5 text-[14.5px] font-black leading-6">{f.title}</h3>
                 <p className="gh-m mt-0.5 px-1.5 pb-2 text-[12.5px] font-bold leading-[21px]">{f.description}</p>
               </article>
-            ))}
+              );
+            })}
           </div>
         ))}
       </div>
+      <FeatureArtStyles />
       <div className="mt-2 flex justify-center">
         {pages.map((_, p) => (
           <button key={p} type="button" aria-label={`صفحة ${p + 1} من ${pages.length}`} aria-current={p === page || undefined} onClick={() => { pause(); go(p); resume(); }} className="flex h-9 items-center px-[5px]">
