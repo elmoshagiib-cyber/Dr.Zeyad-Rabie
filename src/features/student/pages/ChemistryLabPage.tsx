@@ -1,5 +1,7 @@
-import { useState } from "react";
-import { FlaskConical, X, GraduationCap, Settings, Scale, Calculator, Droplets, Atom, Plus, RotateCcw, Pencil, Lightbulb, ArrowLeft } from "lucide-react";
+import { lazy, Suspense, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { FlaskConical, X, Scale, Calculator, Droplets, Atom } from "lucide-react";
+import { LabBeaker } from "@/features/student/lab/LabBeaker";
 import StudentLayout from "@/features/student/layout/StudentLayout";
 import { AnimatePresence, motion } from "framer-motion";
 import { kashida } from "@/components/ui/KTitle";
@@ -249,9 +251,9 @@ function IonCard({ ion }: { ion: Ion }) {
 type Tab = "table" | "ions" | "tools";
 
 const TABS: { id: Tab; label: string; icon: React.ReactNode; ready: boolean }[] = [
+  { id: "tools", label: "المختبر", icon: null, ready: false },
   { id: "table", label: "الجدول", icon: null, ready: true },
   { id: "ions", label: "الأيونات", icon: null, ready: true },
-  { id: "tools", label: "المختبر", icon: null, ready: false },
 ];
 
 interface ToolItem {
@@ -312,31 +314,20 @@ const TOOLS: ToolItem[] = [
   },
 ];
 
-const MAX_WATER = 100;
+const VirtualLab = lazy(() => import("@/features/student/lab/VirtualLab"));
 
 export default function ChemistryLabPage() {
-  const [activeTab, setActiveTab] = useState<Tab>("table");
+  const [activeTab, setActiveTab] = useState<Tab>("tools");
   const [filter, setFilter] = useState<Category | "all">("all");
   const [hoverFilter, setHoverFilter] = useState<Category | null>(null);
   const [selected, setSelected] = useState<Elem | null>(null);
   const [mq, setMq] = useState("");
 
-  // ── المختبر الافتراضي ──
-  const [labOpen, setLabOpen] = useState(false);
-  const [waterLevel, setWaterLevel] = useState(0);
-  const [heaterOn, setHeaterOn] = useState(false);
-  const [temp, setTemp] = useState(20);
-  const [labElement, setLabElement] = useState("Na");
-
-  const handleAddWater = () => {
-    setWaterLevel((prev) => Math.min(MAX_WATER, prev + 20));
-  };
-
-  const handleResetLab = () => {
-    setWaterLevel(0);
-    setHeaterOn(false);
-    setTemp(20);
-  };
+  // ── المختبر الافتراضي (?lab=1 بيفتحه على طول) ──
+  const [params, setParams] = useSearchParams();
+  const labOpen = params.get("lab") === "1";
+  const openLab = () => setParams({ lab: "1" });
+  const closeLab = () => setParams({}, { replace: true });
 
   return (
     <StudentLayout>
@@ -349,7 +340,7 @@ export default function ChemistryLabPage() {
               <span className="max-md:hidden">معمل الكيميائي</span><span className="pb-k md:hidden">معمل الكيميـــائي</span>
             </h1>
             <p className="text-white text-[11px] xs:text-xs sm:text-sm">
-              الجدول الدوري التفاعلي لكل العناصر الكيميائية
+              المختبر، والجدول الدوري، والأيونات في مكان واحد
             </p>
           </div>
           <div className="relative z-10 w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-white/10 backdrop-blur border border-white/10 flex items-center justify-center flex-shrink-0">
@@ -360,9 +351,9 @@ export default function ChemistryLabPage() {
         {/* شريط التابس */}
         <div className="lab-seg grid grid-cols-3 gap-1 rounded-[18px] p-1 md:hidden">
           {[
+            { id: "tools" as Tab, label: "المختبر", I: PiFlaskDuotone },
             { id: "table" as Tab, label: "الجدول", I: PiGridFourDuotone },
             { id: "ions" as Tab, label: "الأيونات", I: PiAtomDuotone },
-            { id: "tools" as Tab, label: "المختبر", I: PiFlaskDuotone },
           ].map((t) => (
             <button key={t.id} onClick={() => setActiveTab(t.id)} className={`relative flex h-11 items-center justify-center gap-1.5 rounded-[14px] text-[13px] font-black ${activeTab === t.id ? "lab-seg-on" : "lab-seg-off"}`}>
               {activeTab === t.id && <motion.span layoutId="lab-seg" className="lab-seg-pill absolute inset-0 rounded-[14px]" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
@@ -591,49 +582,23 @@ export default function ChemistryLabPage() {
         {/* ── تاب الأدوات ── */}
         {activeTab === "tools" && (
           <div>
-            <div className="text-center mb-6 sm:mb-8">
-              <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white mb-1.5">مختبر الكيميائي</h2>
-              <p className="text-gray-500 dark:text-gray-400 text-sm sm:text-base">أدوات ومختبرات الكيمياء للصفوف 9-12</p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-              {TOOLS.map((tool) => (
-                <button
-                  key={tool.id}
-                  onClick={() => tool.ready && setLabOpen(true)}
-                  className={`text-right rounded-2xl border p-5 sm:p-6 transition-all duration-200 ${
-                    tool.ready
-                      ? "border-[#6323e6]/30 dark:border-[#6323e6]/40 bg-white dark:bg-[#111111] hover:shadow-lg cursor-pointer"
-                      : "border-gray-100 dark:border-[#2A2A2A] bg-gray-50/60 dark:bg-[#151515] cursor-not-allowed opacity-80"
-                  }`}
-                >
-                  <div className="flex items-start justify-between mb-6 sm:mb-8">
-                    <div className={`relative w-11 h-11 rounded-xl flex items-center justify-center ${tool.iconBg}`}>
-                      {tool.icon}
-                      <span className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-white dark:bg-[#111111] border border-gray-200 dark:border-[#2A2A2A] text-[9px] font-black text-gray-500 flex items-center justify-center">
-                        {tool.number}
-                      </span>
-                    </div>
-                    <span
-                      className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
-                        tool.ready ? "bg-[#6323e6] dark:bg-[#6323e6] text-white" : "bg-gray-100 dark:bg-[#1A1A1A] text-gray-400"
-                      }`}
-                    >
-                      <ArrowLeft size={14} />
-                    </span>
-                  </div>
-
-                  <h3 className="text-base sm:text-lg font-black text-gray-900 dark:text-white mb-2">{tool.title}</h3>
-                  <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 leading-6">{tool.desc}</p>
-
-                  {!tool.ready && (
-                    <span className="inline-block mt-4 px-2.5 py-1 rounded-full text-[10px] font-black bg-gray-100 dark:bg-[#1A1A1A] text-gray-400">
-                      قريبًا
-                    </span>
-                  )}
-                </button>
+            <button type="button" onClick={openLab} className="group relative block h-[clamp(300px,42vw,400px)] w-full cursor-pointer overflow-hidden rounded-[32px] bg-[#6323E6] text-right text-white active:scale-[.99] md:rounded-[44px]">
+              <span aria-hidden className="absolute bottom-0 left-0 block h-[62%] w-full md:h-full md:w-[56%]"><LabBeaker /></span>
+              <span className="absolute right-6 top-6 md:right-12 md:top-12">
+                <b className="block text-[clamp(28px,4.4vw,52px)] font-black leading-[1.4]">المختبر {kashida("الافتراضي", 2)}</b>
+                <span className="block max-w-[340px] text-[clamp(15px,1.6vw,20px)] font-bold leading-[1.8] max-md:max-w-[250px]">ارمي فلز في الميه، سخّن، ميّل الكاس، واكتشف كل التفاعلات</span>
+                <span className="mt-6 hidden h-[60px] w-fit items-center rounded-full bg-[#EACD2C] px-9 text-[19px] font-black text-[#17112B] transition-transform duration-300 group-hover:scale-[1.05] md:flex">{kashida("ادخل", 3)}</span>
+              </span>
+            </button>
+            <p className="lab-title mb-3 mt-7 text-[18px] font-black">أدوات جاية قريب</p>
+            <ul className="grid grid-cols-1 gap-x-10 md:grid-cols-2">
+              {TOOLS.filter((t) => t.id !== "virtual-lab").map((tool) => (
+                <li key={tool.id} className="lab-soon flex items-center gap-4 py-4">
+                  <span className="lab-stat flex h-[50px] w-[50px] shrink-0 items-center justify-center rounded-[16px]">{tool.icon}</span>
+                  <span><b className="lab-title block text-[16.5px] font-black leading-[1.6]">{tool.title}</b><span className="lab-muted block text-[14px] font-bold leading-[1.7]">{tool.desc}</span></span>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         )}
 
@@ -652,107 +617,11 @@ export default function ChemistryLabPage() {
           .lab-sheet { background: #FFFFFF; } html.dark .lab-sheet { background: #141417; }
           .lab-grab { background: #D9D9DC; } html.dark .lab-grab { background: #2A2A30; }
           .lab-title { color: #14101F; } html.dark .lab-title { color: #F5F5F7; }
+          .lab-soon { border-top: 1px solid #ECECEF; } html.dark .lab-soon { border-top-color: #232327; }
           .lab-stat { background: #F6F6F7; } html.dark .lab-stat { background: #1C1C21; }
         `}</style>
 
-        {/* ── مودال المختبر الافتراضي ── */}
-        {labOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-            <div className="bg-white dark:bg-[#111111] rounded-3xl w-full max-w-3xl shadow-2xl overflow-hidden">
-
-              {/* Modal header */}
-              <div className="flex items-center justify-between px-5 sm:px-7 py-4 sm:py-5 border-b border-gray-100 dark:border-[#2A2A2A]">
-                <h3 className="text-lg sm:text-xl font-black text-gray-900 dark:text-white">المختبر الافتراضي</h3>
-                <button
-                  onClick={() => setLabOpen(false)}
-                  className="w-9 h-9 rounded-xl bg-gray-100 dark:bg-[#1A1A1A] text-gray-500 hover:bg-gray-200 dark:hover:bg-[#232323] flex items-center justify-center transition-colors"
-                >
-                  <X size={16} />
-                </button>
-              </div>
-
-              {/* Lab scene */}
-              <div className="relative px-5 sm:px-7 py-8 sm:py-10 min-h-[340px] flex flex-col items-center justify-end bg-gradient-to-b from-gray-50 to-white dark:from-[#151515] dark:to-[#0d0d0d]">
-
-                {/* Hint bubble */}
-                <div className="absolute top-4 left-4 sm:left-7 flex items-center gap-2 bg-white dark:bg-[#1A1A1A] border border-gray-100 dark:border-[#2A2A2A] rounded-xl px-3 py-2 shadow-sm">
-                  <Lightbulb size={14} className="text-amber-400" />
-                  <span className="text-[11px] sm:text-xs font-bold text-gray-500 dark:text-gray-400">
-                    استخدم زرار "إضافة ماء" عشان تملأ الكأس
-                  </span>
-                </div>
-
-                {/* Temp gauge */}
-                <div className="absolute right-4 sm:right-7 top-1/3 -translate-y-1/2 bg-white dark:bg-[#1A1A1A] border border-gray-100 dark:border-[#2A2A2A] rounded-2xl w-16 sm:w-20 py-3 flex flex-col items-center gap-2 shadow-sm">
-                  <div className="w-2 h-16 sm:h-20 rounded-full bg-gray-100 dark:bg-[#232323] relative overflow-hidden">
-                    <div
-                      className="absolute bottom-0 w-full bg-blue-400 rounded-full transition-all duration-500"
-                      style={{ height: `${Math.min(100, ((temp - 0) / 100) * 100)}%` }}
-                    />
-                  </div>
-                  <p className="text-xs sm:text-sm font-black text-gray-800 dark:text-gray-200">{temp}°</p>
-                  <p className="text-[9px] font-bold text-gray-400">TEMP</p>
-                </div>
-
-                {/* Beaker */}
-                <div className="relative w-24 sm:w-28 h-40 sm:h-48 border-2 border-gray-200 dark:border-[#2A2A2A] border-t-0 rounded-b-2xl overflow-hidden bg-white/40 dark:bg-white/5 mb-4">
-                  <div
-                    className="absolute bottom-0 left-0 w-full bg-blue-300/80 transition-all duration-500"
-                    style={{ height: `${waterLevel}%` }}
-                  />
-                  {/* stand */}
-                  <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 w-1.5 h-8 bg-gray-700 dark:bg-gray-400" />
-                </div>
-                <div className="w-20 h-2 bg-gray-700 dark:bg-gray-500 rounded-full mb-8" />
-
-                {/* Selected element chip */}
-                <div className="absolute bottom-8 left-4 sm:left-10 w-14 h-14 rounded-xl bg-red-100 border border-red-200 flex flex-col items-center justify-center shadow-sm">
-                  <span className="text-sm font-black text-red-600">{labElement}</span>
-                </div>
-              </div>
-
-              {/* Controls */}
-              <div className="flex flex-wrap items-center gap-3 px-5 sm:px-7 py-4 sm:py-5 border-t border-gray-100 dark:border-[#2A2A2A]">
-                <div className="flex items-center gap-2 bg-gray-50 dark:bg-[#1A1A1A] rounded-xl px-3 py-2">
-                  <button
-                    onClick={() => setHeaterOn((prev) => !prev)}
-                    className={`text-[11px] font-black px-2 py-1 rounded-lg ${
-                      heaterOn ? "bg-red-500 text-white" : "bg-white dark:bg-[#232323] text-gray-400"
-                    }`}
-                  >
-                    {heaterOn ? "ON" : "OFF"}
-                  </button>
-                  <span className="text-xs font-bold text-gray-500 dark:text-gray-400">سخان</span>
-                </div>
-
-                <button
-                  onClick={handleAddWater}
-                  className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-xs sm:text-sm font-bold hover:opacity-90 transition-all"
-                >
-                  <Plus size={14} />
-                  إضافة ماء
-                </button>
-
-                <button
-                  onClick={handleResetLab}
-                  className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gray-100 dark:bg-[#1A1A1A] text-gray-600 dark:text-gray-300 text-xs sm:text-sm font-bold hover:bg-gray-200 dark:hover:bg-[#232323] transition-all"
-                >
-                  <RotateCcw size={14} />
-                  إعادة تعيين
-                </button>
-
-                <button
-                  className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gray-100 dark:bg-[#1A1A1A] text-gray-600 dark:text-gray-300 text-xs sm:text-sm font-bold hover:bg-gray-200 dark:hover:bg-[#232323] transition-all"
-                >
-                  <Pencil size={14} />
-                  عنصر
-                </button>
-              </div>
-
-            </div>
-          </div>
-        )}
-
+        <AnimatePresence>{labOpen && <Suspense fallback={null}><VirtualLab onClose={closeLab} /></Suspense>}</AnimatePresence>
       </div>
     </StudentLayout>
   );

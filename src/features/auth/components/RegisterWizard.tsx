@@ -9,7 +9,7 @@ import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import {
   PiBuildingsFill, PiCaretDownBold, PiCaretLeftBold, PiCaretRightBold, PiCheckBold, PiDeviceMobileFill, PiGlobeHemisphereEastFill,
-  PiGraduationCapFill, PiHouseLineFill, PiLockKeyFill, PiMapPinFill, PiPencilSimpleBold, PiPhoneFill, PiPlayCircleFill, PiQuestionBold,
+  PiGraduationCapFill, PiHouseLineFill, PiLockKeyFill, PiMapPinFill, PiPencilSimpleBold, PiPhoneFill, PiQuestionBold,
   PiShieldCheckFill, PiUserFill, PiUsersFill, PiUsersThreeFill,
 } from "react-icons/pi";
 import { Atom, Benzene, Flask, Molecule } from "@/components/ui/ChemDoodles";
@@ -257,7 +257,7 @@ export default function RegisterWizard({ form, setForm, loading, takenPhone, onS
 
   return (
     <MotionConfig reducedMotion="user">
-      <AuthShell wide under={<a href="https://youtu.be/tHmKJQjkcXI" target="_blank" rel="noopener noreferrer" className="rw-t relative z-10 mt-2 flex h-[46px] items-center gap-2.5 text-[17px] font-extrabold underline decoration-[#EACD2C] decoration-2 underline-offset-[7px]"><PiPlayCircleFill size={26} className="text-[#6323E6] dark:text-[#EACD2C]" /> شوف إزاي تعمل حساب</a>}>
+      <AuthShell wide>
       <form dir="rtl" onSubmit={next} noValidate className="rw flex min-h-[100dvh] flex-col md:min-h-0">
         {/* فوق: الشريط ومكان الطالب في الخطوات */}
         <header className="rw-top sticky top-0 z-20 px-5 pb-1 pt-[max(8px,env(safe-area-inset-top))] md:static md:p-0">

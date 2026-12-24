@@ -1,16 +1,18 @@
 /**
  * رئيسية الموقع للزائر (تابلت وكمبيوتر):
- * أول شاشة بتتحرك مع الماوس → حلقة المراحل التفاعلية → الكورسات → المميزات بتتبدل مع النزول → التطبيق → الأسئلة. والدعوة في الفوتر.
+ * أول شاشة بتتحرك مع الماوس → حلقة المراحل التفاعلية → الكورسات → المميزات كروت بتتكوّم مع النزول → التطبيق → الأسئلة. والدعوة في الفوتر.
  */
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { AnimatePresence, motion, MotionConfig, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion";
+import { motion, MotionConfig, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion";
 import { PiArrowLeftBold, PiDownloadSimpleBold, PiUsersThreeFill, PiWhatsappLogoFill } from "react-icons/pi";
 import { kashida } from "@/components/ui/KTitle";
 import StagePicker from "@/features/home/components/StagePicker";
 import { GuestFaq, useFreeCourse } from "@/features/home/components/GuestStart";
-import { FEATURE_ART, FeatureArtStyles } from "@/features/home/components/FeatureArt";
-import { PhoneBody, PhoneStyle } from "@/features/home/components/AppShowcase";
+import FeatureStack from "@/features/home/components/FeatureStack";
+import { AppQr } from "@/components/ui/AppQr";
+import { BarPattern } from "@/components/layout/BarArt";
+import { AppSystems, PhoneBody, PhoneStyle } from "@/features/home/components/AppShowcase";
 import CourseTile, { EASE } from "@/features/web/CourseTile";
 import TeacherArt from "@/features/web/TeacherArt";
 import { WebStyle } from "@/features/web/WebStyle";
@@ -82,62 +84,23 @@ function Stages() {
   );
 }
 
-/** المميزات: القسم بيثبت، والرسمة والكلام بيتبدلوا مع النزول */
-function Why({ features }: { features: Feature[] }) {
-  const box = useRef<HTMLElement>(null);
-  const [at, setAt] = useState(0);
-  const n = features.length;
-  const { scrollYProgress } = useScroll({ target: box, offset: ["start start", "end end"] });
-  useMotionValueEvent(scrollYProgress, "change", (v) => setAt(Math.max(0, Math.min(n - 1, Math.floor(v * n * 0.999)))));
-  const jump = (i: number) => {
-    const el = box.current;
-    if (el) window.scrollTo({ top: el.offsetTop + ((el.offsetHeight - window.innerHeight) * (i + 0.5)) / n, behavior: "smooth" });
-  };
-  const Art = FEATURE_ART[at];
-  const purple = at % 2 === 0;
-  return (
-    <section ref={box} id="why" className="wb-pin relative" style={{ height: `${100 + n * 48}vh` }}>
-      <div className="sticky top-0 flex h-screen items-center overflow-hidden pt-[70px]">
-        <Box className="grid items-center gap-8 md:grid-cols-[1fr_1.1fr] lg:gap-14">
-          <div>
-            <h2 className="wb-h text-[clamp(34px,3.7vw,54px)] font-black leading-[1.4]">ليه تختار مستر زياد؟</h2>
-            <ul className="mt-5">
-              {features.map((f, i) => (
-                <li key={f.title}>
-                  <button type="button" onClick={() => jump(i)} aria-current={i === at} className="block w-full cursor-pointer py-2 text-right">
-                    <span className={`flex items-center gap-3.5 text-[clamp(20px,1.85vw,27px)] font-black leading-[1.5] transition-colors duration-300 ${i === at ? "wb-t" : "wy-off"}`}>
-                      <i aria-hidden className={`block h-3 shrink-0 rounded-full transition-all duration-500 ${i === at ? "w-10 bg-[#EACD2C]" : "wy-dot w-3"}`} />{f.title}
-                    </span>
-                    <AnimatePresence initial={false}>
-                      {i === at && <motion.span initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.4, ease: EASE }} className="block overflow-hidden"><span className="wb-m block max-w-[430px] pb-1 pr-[54px] pt-1 text-[17.5px] font-bold leading-[1.85]">{f.description}</span></motion.span>}
-                    </AnimatePresence>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="relative h-[min(66vh,560px)] overflow-hidden rounded-[44px]">
-            <AnimatePresence initial={false}>
-              <motion.div key={at} initial={{ clipPath: "circle(0% at 50% 100%)" }} animate={{ clipPath: "circle(145% at 50% 100%)" }} exit={{ opacity: 1, transition: { duration: 0.75 } }} transition={{ duration: 0.8, ease: [0.45, 0, 0.15, 1] }} className={`fa-live absolute inset-0 ${purple ? "bg-[#6323E6]" : "bg-[#EACD2C]"}`}>
-                <motion.div initial={{ y: 70, scale: 0.92 }} animate={{ y: 0, scale: 1 }} transition={{ duration: 0.8, delay: 0.08, ease: EASE }} className="absolute inset-x-[7%] bottom-0 top-[10%]">{Art && <Art />}</motion.div>
-              </motion.div>
-            </AnimatePresence>
-          </div>
-        </Box>
-      </div>
-      <FeatureArtStyles />
-      <style>{`.wy-off { color: #A7A7AF; } .wy-off:hover { color: #6323E6; } html.dark .wy-off { color: #6C6C75; } html.dark .wy-off:hover { color: #EACD2C; } .wy-dot { background: #DEDEE2; } html.dark .wy-dot { background: #303036; }`}</style>
-    </section>
-  );
-}
+/** المميزات: كروت بعرض الصفحة بتتكوّم فوق بعض، وكل كارت فيه مشهد من جوه المنصة */
+const Why = ({ features }: { features: Feature[] }) => (
+  <section id="why" className="wb-pin scroll-mt-20 py-14 lg:py-16">
+    <Box>
+      <div className="mb-8 text-center"><Title>ليه تختار مستر {kashida("زياد؟", 2)}</Title></div>
+      <FeatureStack features={features} web />
+    </Box>
+  </section>
+);
 
-/** التليفونات بتتفرد زي المروحة وانت نازل */
-const FAN = [["exams", -2], ["grade", -1], ["home", 0], ["course", 1], ["profile", 2]] as const;
+/** تلات تليفونات بتتفرد وانت نازل */
+const FAN = [["grade", -1], ["home", 0], ["course", 1]] as const;
 function FanPhone({ k, d, open }: { k: string; d: number; open: MotionValue<number> }) {
-  const x = useTransform(open, (v) => `${d * 78 * v}%`), rotate = useTransform(open, (v) => d * 7.5 * v), y = useTransform(open, (v) => Math.abs(d) ** 1.7 * 17 * v + (1 - v) * 90);
+  const x = useTransform(open, (v) => `${d * 55 * v}%`), rotate = useTransform(open, (v) => d * 8 * v), y = useTransform(open, (v) => Math.abs(d) * 62 * v + (1 - v) * 110);
   return (
-    <motion.div style={{ x, rotate, y, zIndex: 3 - Math.abs(d), scale: 1 - Math.abs(d) * 0.05 }} className="absolute inset-x-0 top-0 mx-auto w-[196px]">
-      <motion.div whileHover={{ y: -16 }} transition={{ type: "spring", stiffness: 260, damping: 18 }} className="as-phone relative rounded-[36px] p-[7px]"><PhoneBody k={k} /></motion.div>
+    <motion.div style={{ x, rotate, y, zIndex: 3 - Math.abs(d), scale: 1 - Math.abs(d) * 0.08 }} className="absolute inset-x-0 top-0 mx-auto w-[290px] lg:-bottom-[48px] lg:top-auto lg:w-[min(330px,50%)]">
+      <motion.div whileHover={{ y: -16 }} transition={{ type: "spring", stiffness: 260, damping: 18 }} className="as-phone relative rounded-[42px] p-[7px]"><PhoneBody k={k} /></motion.div>
     </motion.div>
   );
 }
@@ -148,15 +111,29 @@ function App({ onInstall }: { onInstall: () => void }) {
   const spring = useSpring(scrollYProgress, { stiffness: 90, damping: 22 });
   const full = useMotionValue(1);
   return (
-    <section id="app" className="scroll-mt-24 px-4 py-20 lg:px-6">
-      <div ref={box} className="relative mx-auto max-w-[1400px] overflow-hidden rounded-[52px] bg-[#EACD2C] px-8 pt-14 text-[#17112B] lg:pt-16">
-        <div className="text-center">
-          <h2 className="text-[clamp(38px,4.5vw,64px)] font-black leading-[1.4]">المنصة كلها في {kashida("موبايلك", 2)}</h2>
-          <p className="mt-1 text-[20px] font-bold leading-[1.8]">نزّل التطبيق وافتحها بدوسة واحدة</p>
-          <button type="button" onClick={onInstall} className="wb-btn mt-6 inline-flex h-[62px] items-center gap-3 rounded-full bg-[#6323E6] px-10 text-[19px] font-black text-white"><PiDownloadSimpleBold size={23} /> {kashida("نزّل التطبيق", 1)}</button>
+    <section id="app" className="scroll-mt-24 px-4 pb-20 pt-24 lg:px-6 lg:pt-32">
+      {/* التليفون اللي في النص طالع من فوق اللوح، والتلاتة بيتقصوا مع حافته اللي تحت */}
+      <div ref={box} className="wa-box relative mx-auto max-w-[1320px] text-[#17112B]">
+        <span aria-hidden className="absolute inset-0 overflow-hidden rounded-[44px] bg-[#EACD2C] lg:rounded-[60px]"><svg className="absolute inset-0 h-full w-full"><defs><BarPattern id="wa-art" color="#17112B" /></defs><rect width="100%" height="100%" fill="url(#wa-art)" opacity=".34" /></svg></span>
+        <div className="relative grid lg:grid-cols-[1fr_1.12fr] lg:items-center lg:pr-[clamp(48px,6vw,92px)]">
+          <div className="px-8 pt-14 text-center lg:px-0 lg:py-12 lg:text-right">
+            <h2 className="text-[clamp(56px,5.3vw,78px)] font-black leading-[1.32]">المنصة كلها <br className="max-lg:hidden" />في {kashida("موبايلك", 2)}</h2>
+            <p className="mt-2 text-[clamp(20px,1.6vw,23px)] font-bold leading-[1.8]">نزّل التطبيق وافتحها بدوسة واحدة</p>
+            {/* على الكمبيوتر: الكود بيوصّله لموبايله. على التابلت بينزّل على طول */}
+            <div className="mt-8 flex items-center gap-6 max-lg:hidden">
+              <motion.div initial={{ opacity: 0, scale: 0.7, rotate: -14 }} whileInView={{ opacity: 1, scale: 1, rotate: -3 }} viewport={{ once: true, amount: 0.6 }} transition={{ duration: 0.8, ease: EASE }} className="shrink-0 rounded-[28px] bg-white p-4"><AppQr className="block w-[clamp(112px,9.500vw,140px)]" /></motion.div>
+              <div>
+                <b className="block text-[clamp(19px,1.65vw,23px)] font-black leading-[1.6]">صوّر الكود بموبايلك</b>
+                <AppSystems className="mt-1 whitespace-nowrap text-[clamp(14.500px,1.15vw,16.500px)]" />
+              </div>
+            </div>
+            <button type="button" onClick={onInstall} className="wb-btn mt-8 inline-flex h-[66px] items-center gap-3 rounded-full bg-[#6323E6] px-10 text-[20px] font-black text-white"><PiDownloadSimpleBold size={25} /> <span className="lg:hidden">{kashida("نزّل التطبيق", 1)}</span><span className="max-lg:hidden">نزّله على الجهاز ده</span></button>
+            <AppSystems className="mt-4 justify-center text-[17px] lg:hidden" />
+          </div>
+          <div className="relative mx-auto mt-9 h-[470px] w-full max-w-[640px] lg:mt-0 lg:h-auto lg:translate-x-6 lg:self-stretch xl:translate-x-16">{FAN.map(([k, d]) => <FanPhone key={k} k={k} d={d} open={still ? full : spring} />)}</div>
         </div>
-        <div className="relative mx-auto mt-14 h-[372px] max-w-[1000px]">{FAN.map(([k, d]) => <FanPhone key={k} k={k} d={d} open={still ? full : spring} />)}</div>
       </div>
+      <style>{`.wa-box { clip-path: inset(-90px 0 0 0 round 44px); } @media (min-width: 1024px) { .wa-box { clip-path: inset(-90px 0 0 0 round 60px); } }`}</style>
       <PhoneStyle />
     </section>
   );

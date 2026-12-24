@@ -3,7 +3,7 @@ import { StudentSidebarHeader } from "@/features/student/layout/StudentSidebarHe
 import { StudentSidebarNavigation } from "@/features/student/layout/StudentSidebarNavigation";
 import { cn } from "@/lib/cn";
 import { usePageTransition } from "@/context/PageTransitionContext";
-import { BookOpen, FileText, ClipboardList, Trophy, Bell, User, MessageCircle, Home, AlertCircle, FlaskConical, CalendarCheck } from "lucide-react";
+import { BookOpen, FileText, ClipboardList, Trophy, Bell, User, MessageCircle, Home, AlertCircle, FlaskConical, CalendarCheck, NotebookPen } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
@@ -22,6 +22,7 @@ const studentNavItems: NavItem[] = [
   { label: "نتائج الواجبات", path: "/dashboard/homework", icon: <FileText size={20} /> },
   { label: "نتائج الامتحانات", path: "/dashboard/exams", icon: <ClipboardList size={20} /> },
   { label: "أخطائي", path: "/dashboard/mistakes", icon: <AlertCircle size={20} /> },
+  { label: "نوتتي", path: "#notes", icon: <NotebookPen size={20} /> },
   { label: "المسابقة", path: "/dashboard/forum", icon: <MessageCircle size={20} /> },
   { label: "ابطال المنصه", path: "/dashboard/leaderboard", icon: <Trophy size={20} /> },
   { label: "معمل الكيميائي", path: "/dashboard/chemistry-lab", icon: <FlaskConical size={20} /> },
@@ -48,6 +49,12 @@ export function StudentDashboardSidebar({
 
   const handleNav = (path: string) => {
     onClose?.();
+    // النوتة شباك في الرئيسية
+    if (path === "#notes") {
+      navigate("/");
+      setTimeout(() => window.dispatchEvent(new Event("open-student-notes")), 700);
+      return;
+    }
     transitionTo(path);
   };
 

@@ -8,6 +8,7 @@ import { useApp } from "@/context/AppContext";
 import { kashida } from "@/components/ui/KTitle";
 import { shortGrade, useHomeFeed, type LastLesson } from "@/features/home/components/HomeFeed";
 import { DailyQuestion, HomeStyle, HomeTools, HomeWork, useHomeStats, WeekTubes } from "@/features/home/components/HomeExtras";
+import { ExamTrend, FocusTimer, WhatsNew } from "@/features/home/components/HomeStudy";
 import { Flask } from "@/components/ui/ChemDoodles";
 import CourseTile, { EASE } from "@/features/web/CourseTile";
 import { WebStyle } from "@/features/web/WebStyle";
@@ -72,12 +73,15 @@ export default function WebStudent() {
                 : courses.length === 0 ? <p className="wb-m text-[18px] font-bold">لسه مفيش كورسات لصفّك</p>
                 : <div className="grid grid-cols-2 gap-5">{courses.slice(0, 4).map((c, i) => <CourseTile key={c.id} c={c} i={i} owned={enrolledIds.has(String(c.id))} />)}</div>}
             </section>
+            <WhatsNew />
             <HomeTools />
           </div>
 
           <aside className="ws-side">
             <HomeWork stats={stats} />
             {!!stats?.courses && <WeekTubes />}
+            <ExamTrend />
+            <FocusTimer />
             <DailyQuestion />
           </aside>
         </div>
@@ -88,8 +92,6 @@ export default function WebStudent() {
         .ws section { padding-inline: 0; } .ws-side > section:first-child { margin-top: 0; } .ws .hf-title { color: #6323E6; } html.dark .ws .hf-title { color: #FFFFFF; } .ws .hf-link { color: #6323E6; } html.dark .ws .hf-link { color: #EACD2C; }
         .ws-side .hf-title { font-size: 22px; } .ws > div > div .hf-title { font-size: 30px; } .ws button { cursor: pointer; }
         .ws .hf-skel { background: #F2F2F3; animation: hf-pulse 1.2s ease-in-out infinite; } html.dark .ws .hf-skel { background: #18181C; } @keyframes hf-pulse { 50% { opacity: .55; } }
-        .ws .hx-tools { grid-template-columns: 1.35fr 1fr 1fr; } .ws .hx-tools > button { grid-column: auto; height: 236px; transition: transform .45s cubic-bezier(.22,.8,.24,1); } .ws .hx-tools > button:hover { transform: translateY(-7px); }
-        .ws .hx-tools > button:first-child > span:first-child { width: 78%; top: 34%; } .ws .hx-tools > button:first-child > span:last-child { width: auto; left: 20px; }
       `}</style>
     </MotionConfig>
   );

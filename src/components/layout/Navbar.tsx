@@ -57,9 +57,6 @@ export function Navbar(_: { brand?: boolean } = {}) {
   const guest = !user && !authLoading;
 // الموبايل: النافبار بيستخبى وانت نازل، ويرجع أول ما تطلع لفوق
 const [navHidden, setNavHidden] = useState(false);
-const [phoneProgress, setPhoneProgress] = useState(0);
-// اسم الجزء اللي الزائر واقف عنده (من data-nav في الصفحة) — بيظهر في الكبسولة الصغيرة
-const [spot, setSpot] = useState("");
 const menuBox = useRef<HTMLDivElement>(null);
 useEffect(() => {
   let last = 0;
@@ -69,17 +66,6 @@ useEffect(() => {
     const t = e.target as any;
     const page = t === document || t === window;
     const y = page ? window.scrollY : t?.scrollTop ?? 0;
-    // شريط التقدّم: الصفحة نفسها أو أي صفحة بتتحرك جوه صندوق كبير
-    const box = page ? document.documentElement : t;
-    if (page || (box?.clientHeight || 0) > window.innerHeight * 0.6) {
-      const range = box.scrollHeight - box.clientHeight;
-      setPhoneProgress(range > 80 ? Math.min(100, Math.max(0, (y / range) * 100)) : 0);
-    }
-    if (page) {
-      let name = "";
-      document.querySelectorAll<HTMLElement>("[data-nav]:not(.route-enter)").forEach((el) => { if (el.getBoundingClientRect().top < window.innerHeight * 0.45) name = el.dataset.nav || ""; });
-      setSpot(name);
-    }
     if (t !== lastEl) { lastEl = t; last = y; return; }
     const d = y - last;
     if (Math.abs(d) < 6) return;
@@ -89,7 +75,7 @@ useEffect(() => {
   document.addEventListener("scroll", onScroll, { capture: true, passive: true });
   return () => document.removeEventListener("scroll", onScroll, { capture: true } as any);
 }, []);
-useEffect(() => { setNavHidden(false); setPhoneProgress(0); setMobileOpen(false); }, [pathname]);
+useEffect(() => { setNavHidden(false); setMobileOpen(false); }, [pathname]);
 // قايمة الزائر بتقفل لما يدوس بره أو Escape
 useEffect(() => {
   if (!mobileOpen) return;
@@ -221,18 +207,11 @@ useEffect(() => {
 
 
 
-  // الزائر وهو نازل: النافبار بيتلم لكبسولة صغيرة بتتملي مع القراءة، وأول ما يطلع لفوق ترجع كاملة
-  const mini = guest && navHidden && !mobileOpen;
   useBarColor();
-  const tube = spot || pageTitle || "منصة الكيميائي";
 
   return (
     <>
-    {/* النافبار مستخبي؟ شريط التقدّم يفضل باين فوق */}
-    <div aria-hidden className={`fixed inset-x-0 top-0 z-50 h-[3px] transition-opacity duration-300 md:hidden ${navHidden && !drawerOpen && user ? "opacity-100" : "opacity-0"}`}>
-      <span className="nb-prog block h-full" style={{ width: `${phoneProgress}%` }} />
-    </div>
-    <div className={`fixed top-0 left-0 right-0 z-50 w-full flex flex-col transition-transform duration-300 ease-out ${navHidden && !drawerOpen && user ? "max-md:-translate-y-full" : ""}`}>
+    <div className={`fixed top-0 left-0 right-0 z-50 w-full flex flex-col transition-transform duration-300 ease-out ${navHidden && !drawerOpen && !mobileOpen ? "max-md:-translate-y-[calc(100%+20px)]" : ""}`}>
 
       <AnimatePresence>
         {bannerVisible && bannerNotif && (
@@ -292,7 +271,7 @@ useEffect(() => {
 
 <WebNav unread={unreadCount} />
 
-<div ref={menuBox} data-guest={guest || undefined} data-mini={mini || undefined} data-open={(guest && mobileOpen) || undefined} className="nb-holder relative md:hidden">
+<div ref={menuBox} data-guest={guest || undefined} data-open={(guest && mobileOpen) || undefined} className="nb-holder relative md:hidden">
   <nav aria-label="النافبار" className="nav-app relative">
     <div className="nb-row relative flex h-[62px] items-center justify-between px-3">
       <div className="flex items-center">
@@ -330,17 +309,6 @@ useEffect(() => {
       )}
     </div>
     <LiquidEdge />
-
-    {guest && (
-  <button type="button" onClick={() => setNavHidden(false)} tabIndex={mini ? 0 : -1} aria-hidden={!mini} aria-label={`${tube}، افتح النافبار`} className="nb-tube absolute inset-0 overflow-hidden md:hidden">
-    <span className="nb-tt nb-tt--a"><AnimatePresence initial={false} mode="popLayout"><motion.b key={tube} initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -16, opacity: 0 }} transition={{ duration: 0.3 }}>{tube}</motion.b></AnimatePresence></span>
-    {/* السائل، ونفس الكلام فوقه بلون تاني */}
-    <span aria-hidden className="nb-liq" style={{ clipPath: `inset(0 0 0 ${100 - Math.max(phoneProgress, 7)}%)` }}>
-      <span className="nb-tt nb-tt--b"><AnimatePresence initial={false} mode="popLayout"><motion.b key={tube} initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -16, opacity: 0 }} transition={{ duration: 0.3 }}>{tube}</motion.b></AnimatePresence></span>
-    </span>
-    <svg aria-hidden viewBox="0 0 10 96" preserveAspectRatio="none" className="nb-head" style={{ right: `calc(${Math.max(phoneProgress, 7)}% - 1px)` }}><path d="M10 -24Q0 -12 10 0T10 24Q0 36 10 48T10 72Q0 84 10 96T10 120" /></svg>
-  </button>
-    )}
   </nav>
 
     {guest && <GuestMenu open={mobileOpen} onClose={() => setMobileOpen(false)} onParent={() => setParentOpen(true)} className="inset-x-0 top-[36px]" />}

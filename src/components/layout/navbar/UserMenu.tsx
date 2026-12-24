@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { User, LogOut } from "lucide-react";
+import { User, LogOut, NotebookPen, MessageCircle, FlaskConical } from "lucide-react";
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '@/context/AppContext';
 import { supabase } from '@/lib/supabase';
@@ -25,6 +25,15 @@ export function UserMenu() {
   const handleNavigate = (path: string) => {
     navigate(path);
     setIsOpen(false);
+  };
+
+  // النوتة شباك في الرئيسية
+  const openNotes = () => {
+    setIsOpen(false);
+    const go = () => window.dispatchEvent(new Event('open-student-notes'));
+    if (window.location.pathname === '/') return go();
+    navigate('/');
+    setTimeout(go, 700);
   };
 
   const handleHintClose = async () => {
@@ -111,7 +120,12 @@ const avatar = user.avatar_url || "/images/default-avatar.png";
       action: () => handleNavigate('/dashboard'),
       color: 'text-gray-700 dark:text-gray-300',
       hoverColor: 'hover:bg-gray-50 dark:hover:bg-gray-800'
-    }
+    },
+    ...(user.role === 'student' ? [
+      { icon: NotebookPen, label: 'نوتتي', action: openNotes, color: 'text-gray-700 dark:text-gray-300', hoverColor: 'hover:bg-gray-50 dark:hover:bg-gray-800' },
+      { icon: MessageCircle, label: 'المسابقة', action: () => handleNavigate('/dashboard/forum'), color: 'text-gray-700 dark:text-gray-300', hoverColor: 'hover:bg-gray-50 dark:hover:bg-gray-800' },
+      { icon: FlaskConical, label: 'المعمل', action: () => handleNavigate('/dashboard/chemistry-lab'), color: 'text-gray-700 dark:text-gray-300', hoverColor: 'hover:bg-gray-50 dark:hover:bg-gray-800' },
+    ] : []),
   ];
 
  return (

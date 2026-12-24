@@ -1,10 +1,10 @@
 /**
  * نافبار الموقع (تابلت وكمبيوتر): كبسولة عايمة بتلم نفسها وانت نازل.
- * العلامة البنفسجي بتمشي ورا الماوس وترجع لمكان الصفحة، وخط أصفر رفيع تحت بيمشي مع القراءة.
+ * العلامة البنفسجي بتمشي ورا الماوس وترجع لمكان الصفحة.
  */
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { motion, useMotionValue, useSpring } from "framer-motion";
+import { motion } from "framer-motion";
 import { PiBellBold } from "react-icons/pi";
 import { useApp } from "@/context/AppContext";
 import { ModeSwitch } from "@/components/ui/ModeSwitch";
@@ -30,8 +30,6 @@ export function WebNav({ unread }: { unread: number }) {
   const { user, loading } = useApp();
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const read = useMotionValue(0);
-  const bar = useSpring(read, { stiffness: 140, damping: 28 });
   const [small, setSmall] = useState(false);
   const [hover, setHover] = useState(-1);
   const links = user ? STUDENT : GUEST;
@@ -39,15 +37,11 @@ export function WebNav({ unread }: { unread: number }) {
   const at = hover >= 0 ? hover : here;
 
   useEffect(() => {
-    const on = () => {
-      const range = document.documentElement.scrollHeight - window.innerHeight;
-      read.set(range > 200 ? Math.min(1, window.scrollY / range) : 0);
-      setSmall(window.scrollY > 60);
-    };
+    const on = () => setSmall(window.scrollY > 60);
     on();
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
-  }, [read, pathname]);
+  }, [pathname]);
 
   const go = (to: string) => {
     const id = to.split("#")[1];
@@ -93,7 +87,6 @@ export function WebNav({ unread }: { unread: number }) {
             </>
           )}
         </div>
-        <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-full"><motion.i className="absolute inset-x-0 bottom-0 block h-[3px] origin-right bg-[#EACD2C]" style={{ scaleX: bar }} /></span>
       </nav>
       <style>{`
         .wn { height: 68px; max-width: 1240px; background: rgba(255,255,255,.9); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: inset 0 0 0 1px #E6E6E9, 0 14px 34px -22px rgba(0,0,0,.35); transition: max-width .6s cubic-bezier(.45,0,.15,1), height .5s cubic-bezier(.45,0,.15,1), background-color .3s; }

@@ -1288,21 +1288,10 @@ html.dark .pb-more { background: #1A1A1F; color: #F5F5F7; }
 @media (max-width: 767px) {
   /* شريط بنفسجي سادة، وحافته من تحت سايل (LiquidEdge) */
   .nav-app { z-index: 1; background: #6323E6; }
-  .nb-prog { background: #6323e6; } html.dark .nb-prog { background: #EACD2C; }
   /* الزائر: كبسولة صغيرة زي أنبوبة الاختبار، بتتملي وهو نازل */
   .nb-holder .nav-app { transition: width .5s cubic-bezier(.45,0,.15,1), height .5s cubic-bezier(.45,0,.15,1), transform .5s cubic-bezier(.45,0,.15,1), border-radius .5s, background-color .3s !important; width: 100%; height: 62px; margin-inline: auto; }
-  .nb-holder[data-mini] .nav-app { width: 212px; height: 46px; transform: translateY(8px); border-radius: 23px !important; background: #FFFFFF !important; box-shadow: inset 0 0 0 1px #EAEAEC, 0 8px 22px -14px rgba(0,0,0,.2) !important; }
-  html.dark .nb-holder[data-mini] .nav-app { background: #17171B !important; box-shadow: inset 0 0 0 1px #26262C, 0 10px 26px -12px rgba(0,0,0,.9) !important; }
-  .nb-edge { transition: opacity .2s; } .nb-holder[data-mini] .nb-edge, .nb-holder[data-open] .nb-edge, .nb-cap[data-open] .nb-edge { opacity: 0; }
-  .nb-holder .nav-app > .nb-row { transition: opacity .25s .15s; } .nb-holder[data-mini] .nav-app > .nb-row { opacity: 0; pointer-events: none; transition-delay: 0s; }
-  .nb-tube { border-radius: inherit; opacity: 0; pointer-events: none; transition: opacity .2s; -webkit-tap-highlight-color: transparent; } .nb-holder[data-mini] .nb-tube { opacity: 1; pointer-events: auto; transition: opacity .3s .18s; }
-  .nb-tt { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; white-space: nowrap; font-size: 16px; line-height: 1.7; } .nb-tt b { font-weight: 900; }
-  .nb-tt--a { color: #14101F; } html.dark .nb-tt--a { color: #F5F5F7; }
-  .nb-tt--b { color: #FFFFFF; } html.dark .nb-tt--b { color: #1F1A05; }
-  .nb-liq { position: absolute; inset: 0; background: #6323E6; } html.dark .nb-liq { background: #EACD2C; }
-  .nb-head { position: absolute; top: -48px; height: 144px; width: 9px; fill: #6323E6; animation: nb-head 2.6s linear infinite; } html.dark .nb-head { fill: #EACD2C; }
-  @keyframes nb-head { to { transform: translateY(48px); } }
-  @media (prefers-reduced-motion: reduce) { .nb-head { animation: none; } }
+  .nb-edge { transition: opacity .2s; } .nb-holder[data-open] .nb-edge, .nb-cap[data-open] .nb-edge { opacity: 0; }
+  .nb-holder .nav-app > .nb-row { transition: opacity .25s .15s; }
   /* نفس الشريط في صفحات الدخول والتسجيل وولي الأمر: بيلغي هوامش الهيدر عشان ياخد العرض كله */
   .nb-cap { height: calc(62px + env(safe-area-inset-top)); margin: calc(-1 * max(8px, env(safe-area-inset-top))) -12px 0; padding-top: env(safe-area-inset-top); background: #6323E6; }
   html.dark :is(.nav-app, .nb-cap) { background: #17171B; }
