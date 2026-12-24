@@ -403,7 +403,7 @@ export function HomeFeed() {
                     <Img src={img(c.thumbnail)} eager={i < 2} />
                     <span className="hf-shade pointer-events-none absolute inset-x-0 bottom-0 h-[58%]" />
                     {(enrolled || c.is_free) && (
-                      <span className={`absolute right-3 top-3 rounded-full px-2.5 py-1 text-[11px] font-black text-white ${enrolled ? "bg-[#5800a9]" : "bg-emerald-500"}`}>
+                      <span className={`absolute right-3 top-3 rounded-full px-2.5 py-1 text-[11px] font-black text-white ${enrolled ? "bg-[#6323e6]" : "bg-emerald-500"}`}>
                         {enrolled ? "مشترك" : "مجاني"}
                       </span>
                     )}
@@ -483,10 +483,10 @@ export function HomeFeed() {
       </AnimatePresence>
 
       <style>{`
-        .hf-title { color: #5800a9; } html.dark .hf-title { color: #F5F5F7; }
+        .hf-title { color: #6323e6; } html.dark .hf-title { color: #F5F5F7; }
         .hf-muted { color: #74747C; } html.dark .hf-muted { color: #8E8E98; }
         .hf-body { color: #45454B; } html.dark .hf-body { color: #B4B4BE; }
-        .hf-link { color: #5800a9; } html.dark .hf-link { color: #EACD2C; }
+        .hf-link { color: #6323e6; } html.dark .hf-link { color: #EACD2C; }
         .hf-thumb { background: #F2F2F3; } html.dark .hf-thumb { background: #1A1A1F; }
         .hf-skel { background: #F2F2F3; animation: hf-pulse 1.2s ease-in-out infinite; } html.dark .hf-skel { background: #18181C; }
         @keyframes hf-pulse { 50% { opacity: .55; } }
@@ -494,22 +494,22 @@ export function HomeFeed() {
         .hf-progress { background: #EACD2C; }
         .hf-shade { background: linear-gradient(to top, rgba(10,4,20,.82), rgba(10,4,20,0)); }
         .hf-dot { background: #D9D9DC; } html.dark .hf-dot { background: #2A2A30; }
-        .hf-dot--on { background: #5800a9; } html.dark .hf-dot--on { background: #EACD2C; }
-        .hf-icon { background: #F2F2F3; color: #5800a9; } html.dark .hf-icon { background: #18181C; color: #EACD2C; }
+        .hf-dot--on { background: #6323e6; } html.dark .hf-dot--on { background: #EACD2C; }
+        .hf-icon { background: #F2F2F3; color: #6323e6; } html.dark .hf-icon { background: #18181C; color: #EACD2C; }
         .hf-stat { background: #F6F6F7; } html.dark .hf-stat { background: #17171B; }
-        .hf-stat-i { color: #5800a9; } html.dark .hf-stat-i { color: #EACD2C; }
+        .hf-stat-i { color: #6323e6; } html.dark .hf-stat-i { color: #EACD2C; }
         .hf-divide > * + * { border-color: #EAEAEC; } html.dark .hf-divide > * + * { border-color: #26262B; }
         .hf-sheet { background: #FFFFFF; } html.dark .hf-sheet { background: #000000; }
         .hf-fade { background: linear-gradient(to top, #FFFFFF 0%, rgba(255,255,255,.85) 28%, rgba(255,255,255,0) 100%); }
         html.dark .hf-fade { background: linear-gradient(to top, #000000 0%, rgba(0,0,0,.85) 28%, rgba(0,0,0,0) 100%); }
         .hf-meta { color: #74747C; } html.dark .hf-meta { color: #9A9AA4; }
-        .hf-badge { color: #5800a9; box-shadow: inset 0 0 0 1px rgba(88,0,169,.35); } html.dark .hf-badge { color: #EACD2C; box-shadow: inset 0 0 0 1px rgba(234,205,44,.4); }
-        .hf-badge--on { background: #5800a9; color: #fff; box-shadow: none; } html.dark .hf-badge--on { background: #EACD2C; color: #1A1033; }
-        .hf-cta { background: #5800a9;  } html.dark .hf-cta { background: #5800a9; box-shadow: none; }
+        .hf-badge { color: #6323e6; box-shadow: inset 0 0 0 1px rgba(99,35,230,.35); } html.dark .hf-badge { color: #EACD2C; box-shadow: inset 0 0 0 1px rgba(234,205,44,.4); }
+        .hf-badge--on { background: #6323e6; color: #fff; box-shadow: none; } html.dark .hf-badge--on { background: #EACD2C; color: #1A1033; }
+        .hf-cta { background: #6323e6;  } html.dark .hf-cta { background: #6323e6; box-shadow: none; }
         .hf-actions { background: #F6F6F7; color: #14101F; } html.dark .hf-actions { background: #141417; color: #F5F5F7; }
         .hf-sep { border-right: 1px solid #EAEAEC; } html.dark .hf-sep { border-right-color: #26262B; }
         .hf-row { background: #F6F6F7; } html.dark .hf-row { background: #121215; }
-        .hf-num { background: #FFFFFF; color: #5800a9; } html.dark .hf-num { background: rgba(234,205,44,.12); color: #EACD2C; }
+        .hf-num { background: #FFFFFF; color: #6323e6; } html.dark .hf-num { background: rgba(234,205,44,.12); color: #EACD2C; }
         .hf-ok { color: #16A34A; }
       `}</style>
     </div>

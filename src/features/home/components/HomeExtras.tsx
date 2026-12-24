@@ -180,18 +180,18 @@ export function HomeMore({ stats }: { stats: HomeStats }) {
       </section>
 
       <style>{`
-        .hx-a { background: #5800a9; color: #FFFFFF; }
+        .hx-a { background: #6323e6; color: #FFFFFF; }
         .hx-b { background: #EACD2C; color: #1F1A05; }
         .hx-card { background: #FFFFFF; box-shadow: inset 0 0 0 1px #EAEAEC; } html.dark .hx-card { background: #141417; box-shadow: inset 0 0 0 1px #232327; }
-        .hx-ico { color: #5800a9; background: #F2F2F3; } html.dark .hx-ico { color: #EACD2C; background: #1A1A1E; }
+        .hx-ico { color: #6323e6; background: #F2F2F3; } html.dark .hx-ico { color: #EACD2C; background: #1A1A1E; }
         .hx-t { color: #14101F; } html.dark .hx-t { color: #F5F5F7; }
         .hx-m { color: #74747C; } html.dark .hx-m { color: #8E8E98; }
         .hx-bar { background: #F2F2F3; } html.dark .hx-bar { background: #222228; }
-        .hx-bar-on { background: #5800a9; } html.dark .hx-bar-on { background: #EACD2C; }
+        .hx-bar-on { background: #6323e6; } html.dark .hx-bar-on { background: #EACD2C; }
         .hx-pill { background: #F6F6F7; } html.dark .hx-pill { background: #1B1B20; }
-        .hx-pill-i { color: #5800a9; } html.dark .hx-pill-i { color: #EACD2C; }
+        .hx-pill-i { color: #6323e6; } html.dark .hx-pill-i { color: #EACD2C; }
         .hx-fact { background: #F6F6F7; } html.dark .hx-fact { background: #141417; }
-        .hx-fact-k { color: #5800a9; } html.dark .hx-fact-k { color: #EACD2C; }
+        .hx-fact-k { color: #6323e6; } html.dark .hx-fact-k { color: #EACD2C; }
       `}</style>
     </>
   );

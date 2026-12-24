@@ -217,7 +217,7 @@ export default function DashboardHomePage() {
             px-4 sm:px-6 md:px-8
             py-5 sm:py-6 md:py-7
             flex items-center justify-between gap-4
-            bg-[#5800a9] dark:bg-[#b600d7]
+            bg-[#6323e6] dark:bg-[#6323e6]
           "
         >
           <div className="relative z-10 text-right">
@@ -236,7 +236,7 @@ export default function DashboardHomePage() {
               flex items-center gap-2
               px-3.5 sm:px-4 py-2 sm:py-2.5
               rounded-xl
-              bg-[#b600d7] dark:bg-[#5800a9]
+              bg-[#6323e6] dark:bg-[#6323e6]
               text-white
               hover:opacity-90
               transition-all duration-300
@@ -255,13 +255,13 @@ export default function DashboardHomePage() {
               <Card className="bg-white dark:bg-[#111111] border border-gray-100 dark:border-[#2A2A2A] rounded-2xl shadow-sm">
                 <CardContent className="p-5 flex items-center justify-between">
                   <div>
-                    <p className="text-2xl font-black text-[#5800a9] dark:text-[#b600d7]">{videoWatchCount} مرة</p>
+                    <p className="text-2xl font-black text-[#6323e6] dark:text-[#9b78ff]">{videoWatchCount} مرة</p>
                     <p className="text-xs text-gray-500 dark:text-gray-400 font-bold mt-1">
                       إجمالي عدد مرات مشاهدة الفيديوهات على الموقع
                     </p>
                   </div>
-                  <div className="w-11 h-11 rounded-xl bg-[#F6EEFF] dark:bg-[#2B103D] flex items-center justify-center flex-shrink-0">
-                    <Clock3 className="text-[#5800a9] dark:text-[#b600d7]" size={22} />
+                  <div className="w-11 h-11 rounded-xl bg-[#F3EEFF] dark:bg-[#1E103D] flex items-center justify-center flex-shrink-0">
+                    <Clock3 className="text-[#6323e6] dark:text-[#9b78ff]" size={22} />
                   </div>
                 </CardContent>
               </Card>
@@ -269,13 +269,13 @@ export default function DashboardHomePage() {
               <Card className="bg-white dark:bg-[#111111] border border-gray-100 dark:border-[#2A2A2A] rounded-2xl shadow-sm">
                 <CardContent className="p-5 flex items-center justify-between">
                   <div>
-                    <p className="text-2xl font-black text-[#5800a9] dark:text-[#b600d7]" dir="ltr">{formatWatchTime(totalWatchSeconds)}</p>
+                    <p className="text-2xl font-black text-[#6323e6] dark:text-[#9b78ff]" dir="ltr">{formatWatchTime(totalWatchSeconds)}</p>
                     <p className="text-xs text-gray-500 dark:text-gray-400 font-bold mt-1">
                       إجمالي مدة فتح المحاضرات على الموقع
                     </p>
                   </div>
-                  <div className="w-11 h-11 rounded-xl bg-[#F6EEFF] dark:bg-[#2B103D] flex items-center justify-center flex-shrink-0">
-                    <Clock3 className="text-[#5800a9] dark:text-[#b600d7]" size={22} />
+                  <div className="w-11 h-11 rounded-xl bg-[#F3EEFF] dark:bg-[#1E103D] flex items-center justify-center flex-shrink-0">
+                    <Clock3 className="text-[#6323e6] dark:text-[#9b78ff]" size={22} />
                   </div>
                 </CardContent>
               </Card>
@@ -283,13 +283,13 @@ export default function DashboardHomePage() {
               <Card className="bg-white dark:bg-[#111111] border border-gray-100 dark:border-[#2A2A2A] rounded-2xl shadow-sm">
                 <CardContent className="p-5 flex items-center justify-between">
                   <div>
-                    <p className="text-2xl font-black text-[#5800a9] dark:text-[#b600d7]">{examOpenCount} مرة</p>
+                    <p className="text-2xl font-black text-[#6323e6] dark:text-[#9b78ff]">{examOpenCount} مرة</p>
                     <p className="text-xs text-gray-500 dark:text-gray-400 font-bold mt-1">
                       إجمالي عدد مرات فتح الاختبار
                     </p>
                   </div>
-                  <div className="w-11 h-11 rounded-xl bg-[#F6EEFF] dark:bg-[#2B103D] flex items-center justify-center flex-shrink-0">
-                    <CheckCircle2 className="text-[#5800a9] dark:text-[#b600d7]" size={22} />
+                  <div className="w-11 h-11 rounded-xl bg-[#F3EEFF] dark:bg-[#1E103D] flex items-center justify-center flex-shrink-0">
+                    <CheckCircle2 className="text-[#6323e6] dark:text-[#9b78ff]" size={22} />
                   </div>
                 </CardContent>
               </Card>
@@ -297,20 +297,20 @@ export default function DashboardHomePage() {
               <Card className="bg-white dark:bg-[#111111] border border-gray-100 dark:border-[#2A2A2A] rounded-2xl shadow-sm">
                 <CardContent className="p-5 flex items-center justify-between">
                   <div>
-                    <p className="text-2xl font-black text-[#5800a9] dark:text-[#b600d7]">{examFinishCount} مرة</p>
+                    <p className="text-2xl font-black text-[#6323e6] dark:text-[#9b78ff]">{examFinishCount} مرة</p>
                     <p className="text-xs text-gray-500 dark:text-gray-400 font-bold mt-1">
                       إجمالي عدد مرات إنهاء الاختبارات
                     </p>
                   </div>
-                  <div className="w-11 h-11 rounded-xl bg-[#F6EEFF] dark:bg-[#2B103D] flex items-center justify-center flex-shrink-0">
-                    <CheckCircle2 className="text-[#5800a9] dark:text-[#b600d7]" size={22} />
+                  <div className="w-11 h-11 rounded-xl bg-[#F3EEFF] dark:bg-[#1E103D] flex items-center justify-center flex-shrink-0">
+                    <CheckCircle2 className="text-[#6323e6] dark:text-[#9b78ff]" size={22} />
                   </div>
                 </CardContent>
               </Card>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="bg-[#5800a9] dark:bg-[#b600d7] rounded-2xl p-5 flex items-center justify-between text-white shadow-md">
+              <div className="bg-[#6323e6] dark:bg-[#6323e6] rounded-2xl p-5 flex items-center justify-between text-white shadow-md">
                 <div>
                   <p className="text-3xl font-black">0</p>
                   <p className="text-xs sm:text-sm font-bold mt-1">الفيديوهات المحفوظة</p>
@@ -320,7 +320,7 @@ export default function DashboardHomePage() {
                 </div>
               </div>
 
-              <div className="bg-[#5800a9] dark:bg-[#b600d7] rounded-2xl p-5 flex items-center justify-between text-white shadow-md">
+              <div className="bg-[#6323e6] dark:bg-[#6323e6] rounded-2xl p-5 flex items-center justify-between text-white shadow-md">
                 <div>
                   <p className="text-3xl font-black">{activeCoursesCount}</p>
                   <p className="text-xs sm:text-sm font-bold mt-1">كورساتك الحالية</p>
@@ -330,7 +330,7 @@ export default function DashboardHomePage() {
                 </div>
               </div>
 
-              <div className="bg-[#5800a9] dark:bg-[#b600d7] rounded-2xl p-5 flex items-center justify-between text-white shadow-md">
+              <div className="bg-[#6323e6] dark:bg-[#6323e6] rounded-2xl p-5 flex items-center justify-between text-white shadow-md">
                 <div>
                   <p className="text-3xl font-black">{completedCoursesCount}</p>
                   <p className="text-xs sm:text-sm font-bold mt-1">كورسات مكتملة</p>
@@ -342,7 +342,7 @@ export default function DashboardHomePage() {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-              <Card className="relative bg-[#5800a9] dark:bg-[#b600d7] text-white rounded-tr-3xl rounded-br-3xl rounded-bl-3xl rounded-tl-[70px] shadow-sm overflow-hidden">
+              <Card className="relative bg-[#6323e6] dark:bg-[#6323e6] text-white rounded-tr-3xl rounded-br-3xl rounded-bl-3xl rounded-tl-[70px] shadow-sm overflow-hidden">
                 <CardContent className="p-6 text-center flex flex-col items-center justify-center h-full">
                   <p className="text-sm font-bold text-white/80 mb-3">تقدمك</p>
                   <p className="text-4xl font-black text-white mb-4">% {overallProgress}</p>
@@ -362,7 +362,7 @@ export default function DashboardHomePage() {
                 <CardContent className="p-6">
                   <div className="flex items-center gap-4 mb-6">
                     <div className="flex items-center gap-1.5">
-                      <span className="w-3 h-3 rounded-full bg-[#5800a9] dark:bg-[#b600d7]" />
+                      <span className="w-3 h-3 rounded-full bg-[#6323e6] dark:bg-[#6323e6]" />
                       <span className="text-xs font-bold text-gray-500 dark:text-gray-400">الأسبوع الحالي</span>
                     </div>
                     <div className="flex items-center gap-1.5">
@@ -394,7 +394,7 @@ export default function DashboardHomePage() {
                         {weeklyData.map((d) => (
                           <div key={d.day} className="flex-1 h-full relative flex justify-center">
                             <span
-                              className="absolute w-2.5 h-2.5 rounded-full bg-[#5800a9] dark:bg-[#b600d7] -translate-x-1/2"
+                              className="absolute w-2.5 h-2.5 rounded-full bg-[#6323e6] dark:bg-[#6323e6] -translate-x-1/2"
                               style={{ bottom: `${(d.current / 100) * 100}%`, left: "50%" }}
                             />
                             <span
@@ -448,7 +448,7 @@ export default function DashboardHomePage() {
                   <div className="flex items-center justify-between mb-6">
                     <p className="text-sm font-bold text-gray-500 dark:text-gray-400">متوسط النتائج اللي جيبتها</p>
                     {!avgExamScores.some((d) => d.score > 0) && (
-                      <span className="text-lg font-black text-[#5800a9] dark:text-[#b600d7]">ممتحنتش خالص!</span>
+                      <span className="text-lg font-black text-[#6323e6] dark:text-[#9b78ff]">ممتحنتش خالص!</span>
                     )}
                   </div>
 
@@ -458,7 +458,7 @@ export default function DashboardHomePage() {
   fill="none"
   stroke="currentColor"
   strokeWidth="3"
-  className="text-[#5800a9] dark:text-[#b600d7]"
+  className="text-[#6323e6] dark:text-[#9b78ff]"
   points={avgExamScores
                           .map((d, i) => {
                             const x = (i / (avgExamScores.length - 1 || 1)) * 680 + 10;
@@ -470,7 +470,7 @@ export default function DashboardHomePage() {
                       {avgExamScores.map((d, i) => {
                         const x = (i / (avgExamScores.length - 1 || 1)) * 680 + 10;
                         const y = 150 - (d.score / 100) * 140;
-                        return <circle key={d.day} cx={x} cy={y} r="5" fill="currentColor" className="text-[#5800a9] dark:text-[#b600d7]" />;
+                        return <circle key={d.day} cx={x} cy={y} r="5" fill="currentColor" className="text-[#6323e6] dark:text-[#9b78ff]" />;
                       })}
                     </svg>
                   </div>
@@ -536,12 +536,12 @@ function DonutStat({
   strokeLinecap="round"
   strokeDasharray={circumference}
   strokeDashoffset={offset}
-  className="text-[#5800a9] dark:text-[#b600d7]"
+  className="text-[#6323e6] dark:text-[#9b78ff]"
 />
             )}
           </svg>
           <div className="absolute inset-0 flex items-center justify-center">
-            <span className="text-sm font-black text-[#5800a9] dark:text-[#b600d7]">{hasData ? `${percent}%` : "—"}</span>
+            <span className="text-sm font-black text-[#6323e6] dark:text-[#9b78ff]">{hasData ? `${percent}%` : "—"}</span>
           </div>
         </div>
       </CardContent>

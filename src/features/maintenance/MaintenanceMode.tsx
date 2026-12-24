@@ -25,8 +25,8 @@ const C = {
   text: "#F5F3F7",
   muted: "#A1A1AA",
   dim: "#5B5B63",
-  purple: "#5800a9",
-  violet: "#B348FE",
+  purple: "#6323e6",
+  violet: "#6323E6",
   yellow: "#EACD2C",
   yellowDark: "#D9BC1E",
   fb: "#0866FF",
@@ -376,7 +376,7 @@ export function MaintenanceMode() {
                 /* زرار الإشعار */
         .mm-notify { background: #F5F3F7; color: #09090B; transition: transform .25s cubic-bezier(.2,.8,.2,1), background .25s ease, box-shadow .25s ease; }
         .mm-notify-icon { background: ${C.purple}; color: #fff; transition: transform .25s ease; }
-        .mm-notify:hover:not(:disabled) { background: #FFFFFF; transform: translateY(-2px); box-shadow: 0 10px 30px -12px rgba(179,72,254,.55); }
+        .mm-notify:hover:not(:disabled) { background: #FFFFFF; transform: translateY(-2px); box-shadow: 0 10px 30px -12px rgba(123,75,242,.55); }
         .mm-notify:hover:not(:disabled) .mm-notify-icon { transform: rotate(-8deg); }
         .mm-notify:active:not(:disabled) { transform: scale(.97); }
         .mm-notify:focus-visible { outline: 2px solid ${C.violet}; outline-offset: 3px; }
@@ -388,9 +388,9 @@ export function MaintenanceMode() {
         @keyframes mm-leave { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(8px) scale(.96); } }
         .mm-notify--pop { animation: mm-pop .45s cubic-bezier(.2,.8,.2,1); }
         @keyframes mm-ripple { from { transform: translate(-50%,-50%) scale(0); opacity: .45; } to { transform: translate(-50%,-50%) scale(1); opacity: 0; } }
-        .mm-ripple { width: 360px; height: 360px; background: rgba(88,0,169,.35); animation: mm-ripple .7s ease-out forwards; }
+        .mm-ripple { width: 360px; height: 360px; background: rgba(99,35,230,.35); animation: mm-ripple .7s ease-out forwards; }
         @keyframes mm-bubble { 0% { transform: translate(-50%,-50%) scale(.4); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(1); opacity: 0; } }
-        .mm-bubble { border: 1.5px solid #8B3FE0; animation: mm-bubble .75s ease-out forwards; opacity: 0; }
+        .mm-bubble { border: 1.5px solid #6F3FE0; animation: mm-bubble .75s ease-out forwards; opacity: 0; }
         .mm-social:hover { border-color: #3F3F46 !important; background: ${C.card2} !important; }
 
         /* الشريط */
@@ -419,7 +419,7 @@ export function MaintenanceMode() {
         .mm-flap-top { z-index: 2; animation: mm-flip-top .28s ease-in forwards; }
         .mm-flap-bottom { z-index: 2; transform: rotateX(90deg); animation: mm-flip-bottom .28s ease-out .28s forwards; }
         .mm-flip--accent .mm-half { color: #fff; }
-        .mm-flip--accent .mm-top { background: #6410C0; }
+        .mm-flip--accent .mm-top { background: #6E30EA; }
         .mm-flip--accent .mm-bottom { background: ${C.purple}; }
 
         @media (max-height: 700px) { .mm-flip { --fs: 38px; } }

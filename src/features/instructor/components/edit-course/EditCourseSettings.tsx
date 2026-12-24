@@ -141,8 +141,8 @@ export function EditCourseSettings({
                     onClick={() => handleCategoryChange(c.value)}
                     className={`min-h-[40px] px-4 py-2 rounded-xl border-2 text-[13px] font-bold transition-all duration-200 ${
                       active
-                        ? "bg-[#5800A9] border-[#5800A9] text-white"
-                        : "bg-white border-slate-200 text-slate-700 hover:border-[#5800A9] hover:text-[#5800A9]"
+                        ? "bg-[#6323E6] border-[#6323E6] text-white"
+                        : "bg-white border-slate-200 text-slate-700 hover:border-[#6323E6] hover:text-[#6323E6]"
                     }`}
                   >
                     {c.label}

@@ -4,6 +4,7 @@ import { useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { AppProvider, useApp } from "@/context/AppContext";
 import { MaintenanceMode } from "@/features/maintenance/MaintenanceMode";
 import { MobileTabBar } from "@/components/layout/MobileTabBar";
+import CityPrompt from "@/features/student/components/CityPrompt";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { PageTransitionProvider } from "@/context/PageTransitionContext";
 import { Toaster } from "react-hot-toast";
@@ -11,7 +12,7 @@ import { useVisitTracker } from "@/hooks/useVisitTracker";
 import StudentLayout from "@/features/student/layout/StudentLayout";
 
 // غيّر true/false هنا عشان تشغّل أو توقف وضع الصيانة
-const MAINTENANCE_MODE = false;
+const MAINTENANCE_MODE = true;
 
 // ============================================================
 // LAZY-LOADED PAGES (Code Splitting)
@@ -156,7 +157,7 @@ const InstructorSubscriptions = lazy(() =>
 function PageLoader() {
   return (
     <div className="h-screen flex items-center justify-center bg-white dark:bg-[#09090B] max-md:dark:bg-black">
-      <div className="w-10 h-10 max-md:w-7 max-md:h-7 border-4 max-md:border-[3px] border-[#B348FE] max-md:border-[#5800a9] max-md:dark:border-[#EACD2C] border-t-transparent max-md:!border-t-transparent rounded-full animate-spin" />
+      <div className="w-10 h-10 max-md:w-7 max-md:h-7 border-4 max-md:border-[3px] border-[#6323E6] max-md:border-[#6323e6] max-md:dark:border-[#EACD2C] border-t-transparent max-md:!border-t-transparent rounded-full animate-spin" />
     </div>
   );
 }
@@ -645,7 +646,7 @@ export default function App() {
               },
               success: {
                 iconTheme: {
-                  primary: "#B348FE",
+                  primary: "#6323E6",
                   secondary: "#ffffff",
                 },
               },
@@ -666,6 +667,7 @@ export default function App() {
               <AppRoutes />
             </div>
             <MobileTabBar />
+            <CityPrompt />
           </PageTransitionProvider>
         </BrowserRouter>
       </ThemeProvider>

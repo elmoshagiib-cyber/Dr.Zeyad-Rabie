@@ -41,18 +41,18 @@ export function StudentSidebarItem({
 
         active
           ? `
-    bg-[#5800a9]
-    dark:bg-[#b600d7]
+    bg-[#6323e6]
+    dark:bg-[#6323e6]
     text-white
     scale-[1.02]
   `
           : `
 text-gray-700
 dark:text-gray-300
-hover:bg-[#F6EEFF]
+hover:bg-[#F3EEFF]
 dark:hover:bg-[#1A1A1A]
-hover:text-[#5800a9]
-dark:hover:text-[#b600d7]
+hover:text-[#6323e6]
+dark:hover:text-[#9b78ff]
 active:scale-[0.98]
           `
       )}
@@ -87,10 +87,10 @@ active:scale-[0.98]
     bg-white/20
   `
               : `
-    bg-[#F6EEFF]
-    text-[#5800a9]
-    dark:bg-[#2B103D]
-    dark:text-[#b600d7]
+    bg-[#F3EEFF]
+    text-[#6323e6]
+    dark:bg-[#1E103D]
+    dark:text-[#9b78ff]
     group-hover:opacity-90
     group-hover:scale-110
   `
@@ -123,8 +123,8 @@ active:scale-[0.98]
                 font-bold
                 `,
                 active
-                  ? "bg-white text-[#5800a9] dark:text-[#b600d7]"
-                  : "bg-[#5800a9] dark:bg-[#b600d7] text-white"
+                  ? "bg-white text-[#6323e6] dark:text-[#9b78ff]"
+                  : "bg-[#6323e6] dark:bg-[#6323e6] text-white"
               )}
             >
               {badge > 99 ? "99+" : badge}

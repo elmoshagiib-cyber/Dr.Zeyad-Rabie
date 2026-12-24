@@ -1497,7 +1497,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
           <div className="h-1 w-full bg-gray-100 dark:bg-[#2A2A2A] overflow-hidden">
             <div
               key={toast.id}
-              className="h-full bg-[#5800a9] dark:bg-[#EACD2C]"
+              className="h-full bg-[#6323e6] dark:bg-[#EACD2C]"
               style={{
                 animation: "toast-shrink 4s linear forwards",
               }}
@@ -1607,26 +1607,26 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
           .cdm-muted { color: #74747C; } html.dark .cdm-muted { color: #8E8E98; }
           .cdm-meta { color: #74747C; } html.dark .cdm-meta { color: #9A9AA4; }
           .cdm-body { color: #45454B; } html.dark .cdm-body { color: #B4B4BE; }
-          .cdm-link { color: #5800a9; } html.dark .cdm-link { color: #EACD2C; }
+          .cdm-link { color: #6323e6; } html.dark .cdm-link { color: #EACD2C; }
           .cdm-row { background: #F6F6F7; } html.dark .cdm-row { background: #121215; }
           .cdm-sep { border-right: 1px solid #EAEAEC; } html.dark .cdm-sep { border-right-color: #26262B; }
-          .cdm-cta { background: #5800a9;  } html.dark .cdm-cta { background: #5800a9; box-shadow: none; }
+          .cdm-cta { background: #6323e6;  } html.dark .cdm-cta { background: #6323e6; box-shadow: none; }
           .cdm-stat { background: #F6F6F7; } html.dark .cdm-stat { background: #17171B; }
-          .cdm-stat-i { color: #5800a9; } html.dark .cdm-stat-i { color: #EACD2C; }
+          .cdm-stat-i { color: #6323e6; } html.dark .cdm-stat-i { color: #EACD2C; }
           .cdm-fade { background: linear-gradient(to top, #FFFFFF 0%, rgba(255,255,255,.85) 28%, rgba(255,255,255,0) 100%); }
           html.dark .cdm-fade { background: linear-gradient(to top, #000000 0%, rgba(0,0,0,.85) 28%, rgba(0,0,0,0) 100%); }
-          .cdm-icon { background: #F2F2F3; color: #5800a9; } html.dark .cdm-icon { background: #18181C; color: #EACD2C; }
-          .cdm-badge { color: #5800a9; box-shadow: inset 0 0 0 1px rgba(88,0,169,.35); } html.dark .cdm-badge { color: #EACD2C; box-shadow: inset 0 0 0 1px rgba(234,205,44,.4); }
-          .cdm-badge--on { background: #5800a9; color: #fff; box-shadow: none; } html.dark .cdm-badge--on { background: #EACD2C; color: #1A1033; }
-          .cdm-title { color: #5800a9; } html.dark .cdm-title { color: #F5F5F7; }
-          .cdm-num { background: #FFFFFF; color: #5800a9; } html.dark .cdm-num { background: rgba(234,205,44,.12); color: #EACD2C; }
+          .cdm-icon { background: #F2F2F3; color: #6323e6; } html.dark .cdm-icon { background: #18181C; color: #EACD2C; }
+          .cdm-badge { color: #6323e6; box-shadow: inset 0 0 0 1px rgba(99,35,230,.35); } html.dark .cdm-badge { color: #EACD2C; box-shadow: inset 0 0 0 1px rgba(234,205,44,.4); }
+          .cdm-badge--on { background: #6323e6; color: #fff; box-shadow: none; } html.dark .cdm-badge--on { background: #EACD2C; color: #1A1033; }
+          .cdm-title { color: #6323e6; } html.dark .cdm-title { color: #F5F5F7; }
+          .cdm-num { background: #FFFFFF; color: #6323e6; } html.dark .cdm-num { background: rgba(234,205,44,.12); color: #EACD2C; }
           .cdm-ok { color: #16A34A; }
           @media (max-width: 767px) {
             .cdm-unit { background: #F6F6F7 !important; border: 0 !important; box-shadow: none !important; border-radius: 16px !important; }
             html.dark .cdm-unit { background: #121215 !important; }
             .cdm-unit > button { background: transparent !important; padding: 12px !important; }
             .cdm-unit > div svg { max-width: 20px; }
-            .cdm-unit.is-open { box-shadow: inset 0 0 0 1.5px rgba(88,0,169,.25) !important; }
+            .cdm-unit.is-open { box-shadow: inset 0 0 0 1.5px rgba(99,35,230,.25) !important; }
             html.dark .cdm-unit.is-open { box-shadow: inset 0 0 0 1.5px rgba(234,205,44,.3) !important; }
             .cdm-unit > div { background: transparent !important; border-top-color: rgba(127,127,140,.15) !important; }
           }
@@ -1651,7 +1651,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
           <div className="flex flex-col items-start">
             <button
               onClick={() => navigate(-1)}
-              className="flex items-center gap-2 rounded-full bg-[#5800a9] hover:bg-[#4a0089] dark:bg-[#b600d7] dark:hover:bg-[#9a00b5] text-white font-bold text-sm sm:text-base px-5 py-2.5 shadow-lg transition-all duration-300 mb-6 sm:mb-8"
+              className="flex items-center gap-2 rounded-full bg-[#6323e6] hover:bg-[#4e18bf] dark:bg-[#6323e6] dark:hover:bg-[#5219c8] text-white font-bold text-sm sm:text-base px-5 py-2.5 shadow-lg transition-all duration-300 mb-6 sm:mb-8"
             >
               <span>العودة</span>
               <ChevronRight size={18} />
@@ -1686,7 +1686,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
                 >
                   <span className="text-sm font-bold">{item.label}</span>
                   <span className="text-[#FFD54A]">{item.icon}</span>
-                  <span className="rounded-full bg-[#5800a9] dark:bg-[#b600d7] text-white px-2.5 py-1 text-[11px] font-black">
+                  <span className="rounded-full bg-[#6323e6] dark:bg-[#6323e6] text-white px-2.5 py-1 text-[11px] font-black">
                     +{item.value}
                   </span>
                 </div>
@@ -1725,7 +1725,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
             <div className="flex flex-wrap justify-start gap-5">
               <div className="flex items-center gap-3">
                 <span className="text-white font-bold">تاريخ الإنشاء</span>
-                <span className="rounded-full bg-[#5800a9] dark:bg-[#b600d7] text-white px-4 py-1.5 text-sm font-black">
+                <span className="rounded-full bg-[#6323e6] dark:bg-[#6323e6] text-white px-4 py-1.5 text-sm font-black">
                   {new Date(course.created_at || Date.now()).toLocaleDateString(
                     "ar-EG-u-nu-latn",
                     {
@@ -1777,7 +1777,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
                 {course.is_free ? (
                   <button
                     onClick={handleEnroll}
-                    className="w-full py-3 sm:py-4 rounded-xl sm:rounded-2xl text-white text-lg sm:text-xl font-black bg-[#5800a9] dark:bg-[#b600d7] border-2 border-[#5800a9] dark:border-[#b600d7] hover:bg-transparent hover:text-[#5800a9] dark:hover:text-[#b600d7] shadow-none cursor-pointer transition-all duration-300 mb-3 sm:mb-4"
+                    className="w-full py-3 sm:py-4 rounded-xl sm:rounded-2xl text-white text-lg sm:text-xl font-black bg-[#6323e6] dark:bg-[#6323e6] border-2 border-[#6323e6] dark:border-[#6323e6] hover:bg-transparent hover:text-[#6323e6] dark:hover:text-[#9b78ff] shadow-none cursor-pointer transition-all duration-300 mb-3 sm:mb-4"
                   >
                     {isEnrolled ? "مشترك" : "اشترك مجانًا"}
                   </button>
@@ -1795,8 +1795,8 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
                             rounded-lg
                             p-1
                             shrink-0
-                            bg-[#5800a9]
-                            dark:bg-[#b600d7]
+                            bg-[#6323e6]
+                            dark:bg-[#6323e6]
                           "
                         >
                           <span
@@ -1841,7 +1841,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
 
                         handleEnroll();
                       }}
-                      className="w-full py-3 sm:py-4 rounded-xl sm:rounded-2xl text-white text-lg sm:text-xl font-black bg-[#5800a9] dark:bg-[#b600d7] border-2 border-[#5800a9] dark:border-[#b600d7] hover:bg-transparent hover:text-[#5800a9] dark:hover:text-[#b600d7] shadow-none cursor-pointer transition-all duration-300 mb-3"
+                      className="w-full py-3 sm:py-4 rounded-xl sm:rounded-2xl text-white text-lg sm:text-xl font-black bg-[#6323e6] dark:bg-[#6323e6] border-2 border-[#6323e6] dark:border-[#6323e6] hover:bg-transparent hover:text-[#6323e6] dark:hover:text-[#9b78ff] shadow-none cursor-pointer transition-all duration-300 mb-3"
                     >
                       {isEnrolled ? "مشترك" : "اشترك الآن"}
                     </button>
@@ -1851,7 +1851,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
                 <div className="mt-4 pt-4 border-t border-gray-100 dark:border-gray-700 space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2 text-gray-700 dark:text-gray-200 font-black text-sm sm:text-base">
-                      <Clock size={16} className="text-[#5800a9] dark:text-[#b600d7]" />
+                      <Clock size={16} className="text-[#6323e6] dark:text-[#9b78ff]" />
                       <span>المحتوى</span>
                     </div>
                     <div className="flex items-center gap-1 text-sm sm:text-base text-gray-400 dark:text-gray-500 font-bold">
@@ -1864,7 +1864,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
 
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2 text-gray-700 dark:text-gray-200 font-bold text-sm sm:text-base">
-                      <HelpCircle size={16} className="text-[#5800a9] dark:text-[#b600d7]" />
+                      <HelpCircle size={16} className="text-[#6323e6] dark:text-[#9b78ff]" />
                       <span>اجمالي الاسئلة</span>
                     </div>
                     <div className="flex items-center gap-1 text-sm sm:text-base text-gray-400 dark:text-gray-500 font-bold">
@@ -1877,9 +1877,9 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
                 {course.intro_video && (
                   <button
                     onClick={() => openSafe(course.intro_video)}
-                    className="w-full py-2.5 sm:py-3 rounded-xl sm:rounded-2xl text-gray-700 dark:text-gray-200 font-bold text-sm sm:text-base border-2 border-gray-200 dark:border-gray-600 hover:border-[#5800a9] dark:hover:border-[#b600d7] flex items-center justify-center gap-2 hover:bg-[#F6EEFF] dark:hover:bg-[#2B103D] transition-all duration-300 mb-3 sm:mb-4 cursor-pointer"
+                    className="w-full py-2.5 sm:py-3 rounded-xl sm:rounded-2xl text-gray-700 dark:text-gray-200 font-bold text-sm sm:text-base border-2 border-gray-200 dark:border-gray-600 hover:border-[#6323e6] dark:hover:border-[#6323e6] flex items-center justify-center gap-2 hover:bg-[#F3EEFF] dark:hover:bg-[#1E103D] transition-all duration-300 mb-3 sm:mb-4 cursor-pointer"
                   >
-                    <Play size={16} className="text-[#5800a9] dark:text-[#b600d7]" />
+                    <Play size={16} className="text-[#6323e6] dark:text-[#9b78ff]" />
                     <span>مشاهدة المقدمة</span>
                   </button>
                 )}
@@ -1902,11 +1902,11 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
   {/* Title */}
   <h2 className="relative z-10 text-2xl sm:text-3xl xl:text-4xl font-black text-right transition-all duration-500 group-hover:translate-x-1">
 
-    <span className="font-black text-gray-900 dark:text-white transition-colors duration-500 group-hover:text-[#5800a9] dark:group-hover:text-[#b600d7]">
+    <span className="font-black text-gray-900 dark:text-white transition-colors duration-500 group-hover:text-[#6323e6] dark:group-hover:text-[#9b78ff]">
       محتوى
     </span>
 
-    <span className="font-black text-[#5800a9] dark:text-[#b600d7] transition-colors duration-500 group-hover:text-gray-900 dark:group-hover:text-white">
+    <span className="font-black text-[#6323e6] dark:text-[#9b78ff] transition-colors duration-500 group-hover:text-gray-900 dark:group-hover:text-white">
       {" "}الكورس
     </span>
 
@@ -1925,19 +1925,19 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
                   <button
                     onClick={() => setOpenUnit(isOpen ? null : unit.id)}
                     className={`w-full flex flex-row-reverse items-center justify-between px-4 sm:px-6 py-4 sm:py-5 transition-colors duration-300 ${
-  isOpen ? "bg-[#F6EEFF] dark:bg-[#2B103D]" : "bg-white dark:bg-[#111111]"
+  isOpen ? "bg-[#F3EEFF] dark:bg-[#1E103D]" : "bg-white dark:bg-[#111111]"
 }`}
                   >
                    <ChevronDown
   size={18}
-  className={`flex-shrink-0 transition-transform duration-300 text-[#5800a9] dark:text-[#b600d7] ${
+  className={`flex-shrink-0 transition-transform duration-300 text-[#6323e6] dark:text-[#9b78ff] ${
     isOpen ? "rotate-0" : "rotate-180"
   }`}
 />
 
                     <div className="flex flex-row-reverse items-center justify-start gap-3 min-w-0">
                       <div className="text-right min-w-0">
-                        <h3 className="text-base max-md:text-[14px] sm:text-xl xl:text-2xl font-black text-gray-900 dark:text-white truncate max-md:text-[#5800a9] max-md:dark:text-white">
+                        <h3 className="text-base max-md:text-[14px] sm:text-xl xl:text-2xl font-black text-gray-900 dark:text-white truncate max-md:text-[#6323e6] max-md:dark:text-white">
                           {unit.title}
                         </h3>
                         <p className="md:hidden cdm-muted mt-0.5 text-[11.5px] font-bold">{unit.lessons?.length || 0} عنصر</p>
@@ -1950,7 +1950,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
 
                       <LayoutGrid
                         size={20}
-                        className="max-md:hidden flex-shrink-0 text-[#5800a9] dark:text-[#b600d7]"
+                        className="max-md:hidden flex-shrink-0 text-[#6323e6] dark:text-[#9b78ff]"
                       />
                       <span className="cdm-num md:hidden flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] text-[13px] font-black tabular-nums">{unitIdx + 1}</span>
                     </div>
@@ -2004,7 +2004,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
                                             e.stopPropagation();
                                             openVideoPlayer(lesson.id, lesson.title, lesson.description, lesson.chapters, lesson.thumbnail);
                                           }}
-                                          className="flex items-center gap-1.5 sm:gap-2 bg-yellow-400 hover:bg-yellow-500 text-black max-md:bg-[#5800a9] max-md:text-white font-black text-xs sm:text-sm px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl transition-all duration-200 hover:scale-105 whitespace-nowrap"
+                                          className="flex items-center gap-1.5 sm:gap-2 bg-yellow-400 hover:bg-yellow-500 text-black max-md:bg-[#6323e6] max-md:text-white font-black text-xs sm:text-sm px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl transition-all duration-200 hover:scale-105 whitespace-nowrap"
                                         >
                                           <Play size={13} />
                                           <span>مشاهدة</span>
@@ -2017,7 +2017,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
                                             e.stopPropagation();
                                             openPdf(lesson.id);
                                           }}
-                                          className="flex items-center gap-1.5 sm:gap-2 bg-blue-500 hover:bg-blue-600 text-white max-md:bg-[#5800a9] max-md:text-white font-black text-xs sm:text-sm px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl transition-all duration-200 hover:scale-105 whitespace-nowrap"
+                                          className="flex items-center gap-1.5 sm:gap-2 bg-blue-500 hover:bg-blue-600 text-white max-md:bg-[#6323e6] max-md:text-white font-black text-xs sm:text-sm px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl transition-all duration-200 hover:scale-105 whitespace-nowrap"
                                         >
                                           <FileText size={13} />
                                           <span>تحميل الملف</span>
@@ -2035,7 +2035,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
                                               },
                                             });
                                           }}
-                                          className="flex items-center gap-1.5 sm:gap-2 bg-green-500 hover:bg-green-600 text-white max-md:bg-[#5800a9] max-md:text-white font-black text-xs sm:text-sm px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl transition-all duration-200 hover:scale-105 whitespace-nowrap"
+                                          className="flex items-center gap-1.5 sm:gap-2 bg-green-500 hover:bg-green-600 text-white max-md:bg-[#6323e6] max-md:text-white font-black text-xs sm:text-sm px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl transition-all duration-200 hover:scale-105 whitespace-nowrap"
                                         >
                                           <ClipboardCheck size={13} />
                                           <span>حل الواجب</span>
@@ -2060,7 +2060,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
 
                                             navigate(`/dashboard/exams/${data.id}`);
                                           }}
-                                          className="flex items-center gap-1.5 sm:gap-2 bg-red-500 hover:bg-red-600 text-white max-md:bg-[#5800a9] max-md:text-white font-black text-xs sm:text-sm px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl transition-all duration-200 hover:scale-105 whitespace-nowrap"
+                                          className="flex items-center gap-1.5 sm:gap-2 bg-red-500 hover:bg-red-600 text-white max-md:bg-[#6323e6] max-md:text-white font-black text-xs sm:text-sm px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl transition-all duration-200 hover:scale-105 whitespace-nowrap"
                                         >
                                           <ClipboardList size={13} />
                                           <span>ابدأ الكويز</span>
@@ -2077,7 +2077,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
                                             }
                                             openSafe(lesson.url);
                                           }}
-                                          className="flex items-center gap-1.5 sm:gap-2 bg-cyan-500 hover:bg-cyan-600 text-white max-md:bg-[#5800a9] max-md:text-white font-black text-xs sm:text-sm px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl transition-all duration-200 hover:scale-105 whitespace-nowrap"
+                                          className="flex items-center gap-1.5 sm:gap-2 bg-cyan-500 hover:bg-cyan-600 text-white max-md:bg-[#6323e6] max-md:text-white font-black text-xs sm:text-sm px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl transition-all duration-200 hover:scale-105 whitespace-nowrap"
                                         >
                                           <svg className="w-[13px] h-[13px]" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M13.828 10.172a4 4 0 010 5.656l-3 3a4 4 0 01-5.656-5.656l1.5-1.5M10.172 13.828a4 4 0 010-5.656l3-3a4 4 0 015.656 5.656l-1.5 1.5" /></svg>
                                           <span>فتح الرابط</span>
@@ -2138,7 +2138,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
                                 {isVideo && (
                                   <>
                                     <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-600 dark:text-gray-300">
-                                      <Info size={14} className="text-[#5800a9] dark:text-[#b600d7] max-md:!text-[#74747C] flex-shrink-0" />
+                                      <Info size={14} className="text-[#6323e6] dark:text-[#9b78ff] max-md:!text-[#74747C] flex-shrink-0" />
                                       <span className="font-bold text-gray-700 dark:text-gray-200">الوصف</span>
                                       <span className="text-gray-400">:</span>
                                       <span className="truncate">{lesson.description || "-"}</span>
@@ -2161,7 +2161,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
                                           initial={{ width: 0 }}
                                           animate={{ width: `${videoExtra?.progressPercent || 0}%` }}
                                           transition={{ duration: 0.6, ease: "easeOut" }}
-                                          className="h-full bg-gradient-to-r from-yellow-400 to-amber-500 max-md:bg-none max-md:bg-[#5800a9] max-md:dark:bg-[#EACD2C] rounded-full"
+                                          className="h-full bg-gradient-to-r from-yellow-400 to-amber-500 max-md:bg-none max-md:bg-[#6323e6] max-md:dark:bg-[#EACD2C] rounded-full"
                                         />
                                       </div>
                                     </div>
@@ -2282,8 +2282,8 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-6">
           <div className="w-full max-w-md rounded-[30px] bg-white dark:bg-[#111111] border border-gray-200 dark:border-[#2A2A2A] shadow-[0_25px_70px_rgba(15,23,42,.12)] dark:shadow-[0_30px_70px_rgba(0,0,0,.65)] p-8">
             <div className="text-center">
-              <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-[#F6EEFF] dark:bg-[#2B103D]">
-                <ShieldCheck size={36} className="text-[#5800a9] dark:text-[#b600d7]" />
+              <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-[#F3EEFF] dark:bg-[#1E103D]">
+                <ShieldCheck size={36} className="text-[#6323e6] dark:text-[#9b78ff]" />
               </div>
 
               <h2 className="text-3xl font-black text-gray-900 dark:text-white">
@@ -2294,8 +2294,8 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
                 أدخل كود الاشتراك الخاص بك لتفعيل الكورس.
               </p>
 
-              <div className="mt-5 rounded-2xl border border-[#EAD8FF] dark:border-[#2A2A2A] bg-[#F6EEFF] dark:bg-[#1A1A1A] px-5 py-4">
-                <h3 className="text-lg font-black text-[#5800a9] dark:text-[#b600d7] text-center">
+              <div className="mt-5 rounded-2xl border border-[#E4D8FF] dark:border-[#2A2A2A] bg-[#F3EEFF] dark:bg-[#1A1A1A] px-5 py-4">
+                <h3 className="text-lg font-black text-[#6323e6] dark:text-[#9b78ff] text-center">
                   {course?.title}
                 </h3>
               </div>
@@ -2306,7 +2306,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
               value={subscriptionCode}
               onChange={(e) => setSubscriptionCode(e.target.value.toUpperCase())}
               placeholder="XXXX-XXXX"
-              className="mt-7 w-full rounded-2xl border border-gray-200 dark:border-[#2A2A2A] bg-gray-50 dark:bg-[#181818] px-5 py-4 text-center text-lg tracking-[6px] font-black text-[#5800a9] dark:text-[#b600d7] outline-none transition-all duration-300 focus:border-[#5800a9] dark:focus:border-[#b600d7] focus:ring-4 focus:ring-[#5800a9]/20 dark:focus:ring-[#b600d7]/20"
+              className="mt-7 w-full rounded-2xl border border-gray-200 dark:border-[#2A2A2A] bg-gray-50 dark:bg-[#181818] px-5 py-4 text-center text-lg tracking-[6px] font-black text-[#6323e6] dark:text-[#9b78ff] outline-none transition-all duration-300 focus:border-[#6323e6] dark:focus:border-[#6323e6] focus:ring-4 focus:ring-[#6323e6]/20 dark:focus:ring-[#6323e6]/20"
             />
 
             <Button className="w-full mt-5" onClick={activateSubscription}>
@@ -2331,7 +2331,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
 
             <Button
               variant="ghost"
-              className="w-full mt-3 text-gray-500 dark:text-gray-400 hover:text-[#5800a9] dark:hover:text-[#b600d7]"
+              className="w-full mt-3 text-gray-500 dark:text-gray-400 hover:text-[#6323e6] dark:hover:text-[#9b78ff]"
               onClick={() => {
                 setShowSubscriptionModal(false);
                 setSubscriptionCode("");
@@ -2355,7 +2355,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
           <div
             className={
               playerStage === "info"
-                ? "relative w-full max-w-4xl xl:max-w-5xl bg-gray-900 rounded-2xl overflow-hidden shadow-[0_25px_90px_rgba(88,0,169,0.45)] ring-1 ring-white/10"
+                ? "relative w-full max-w-4xl xl:max-w-5xl bg-gray-900 rounded-2xl overflow-hidden shadow-[0_25px_90px_rgba(99,35,230,0.45)] ring-1 ring-white/10"
                 : "relative w-full h-full bg-black"
             }
             onClick={(e) => e.stopPropagation()}
@@ -2498,7 +2498,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
                       className="absolute top-6 sm:top-10 right-6 sm:right-10 z-20 pointer-events-none select-none"
                     >
                       <div className="flex items-center gap-3 sm:gap-4">
-                        <span className="w-[3px] sm:w-1 h-10 sm:h-14 bg-[#5800a9] dark:bg-[#b600d7] rounded-full flex-shrink-0" />
+                        <span className="w-[3px] sm:w-1 h-10 sm:h-14 bg-[#6323e6] dark:bg-[#6323e6] rounded-full flex-shrink-0" />
                         <div className="text-right">
                           <h3 className="text-white font-black text-lg sm:text-2xl leading-tight">
                             منصة الكيميائي
@@ -2546,7 +2546,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
                     className="relative w-full h-1.5 bg-white/25 rounded-full cursor-pointer mb-3 sm:mb-4"
                   >
                     <div
-                      className="absolute top-0 left-0 h-full bg-[#5800a9] dark:bg-[#b600d7] rounded-full"
+                      className="absolute top-0 left-0 h-full bg-[#6323e6] dark:bg-[#6323e6] rounded-full"
                       style={{ width: `${videoDuration ? (currentTime / videoDuration) * 100 : 0}%` }}
                     />
                     <div
@@ -2681,7 +2681,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
                                 key={rate}
                                 onClick={() => changeSpeed(rate)}
                                 className={`w-full text-center px-4 py-2 text-sm transition-colors ${
-                                  playbackRate === rate ? "text-[#5800a9] dark:text-[#b600d7] font-bold" : "text-white hover:bg-white/10"
+                                  playbackRate === rate ? "text-[#6323e6] dark:text-[#9b78ff] font-bold" : "text-white hover:bg-white/10"
                                 }`}
                               >
                                 {rate}x
@@ -2694,7 +2694,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
                       {videoChapters.length > 0 && (
                         <button
                           onClick={() => setShowChapters((prev) => !prev)}
-                          className={`transition-colors ${showChapters ? "text-[#5800a9] dark:text-[#b600d7]" : "text-white hover:text-gray-300"}`}
+                          className={`transition-colors ${showChapters ? "text-[#6323e6] dark:text-[#9b78ff]" : "text-white hover:text-gray-300"}`}
                           title="الفصول"
                         >
                           <ListVideo size={20} className="sm:w-6 sm:h-6" />
@@ -2749,7 +2749,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
                                 }
                               }}
                               className={`w-full flex items-start gap-3 px-3 sm:px-4 py-3 rounded-xl transition-colors text-right ${
-                                isActive ? "bg-[#5800a9]/25 dark:bg-[#b600d7]/25" : "hover:bg-white/5"
+                                isActive ? "bg-[#6323e6]/25 dark:bg-[#6323e6]/25" : "hover:bg-white/5"
                               }`}
                             >
                               <div className="relative w-24 h-14 sm:w-28 sm:h-16 flex-shrink-0 rounded-lg overflow-hidden bg-white/10">
@@ -2769,11 +2769,11 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
 
                               <span className="flex items-start gap-2 flex-1 min-w-0 justify-start pt-1">
                                 {isActive && (
-                                  <span className="w-1.5 h-1.5 mt-2 rounded-full bg-[#c9a6ff] dark:bg-[#e9c9ff] flex-shrink-0" />
+                                  <span className="w-1.5 h-1.5 mt-2 rounded-full bg-[#c2aafb] dark:bg-[#dacbfd] flex-shrink-0" />
                                 )}
                                 <span
                                   className={`text-sm sm:text-base font-bold leading-relaxed ${
-                                    isActive ? "text-[#c9a6ff] dark:text-[#e9c9ff]" : "text-white"
+                                    isActive ? "text-[#c2aafb] dark:text-[#dacbfd]" : "text-white"
                                   }`}
                                 >
                                   {chapter.title}

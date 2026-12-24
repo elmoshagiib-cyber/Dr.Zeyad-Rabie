@@ -26,8 +26,8 @@ export function StudentSidebarHeader({
             w-10 h-10
             rounded-xl
             border border-transparent
-            bg-[#5800a9]
-            dark:bg-[#b600d7]
+            bg-[#6323e6]
+            dark:bg-[#6323e6]
             flex items-center justify-center
             text-white
             hover:opacity-90

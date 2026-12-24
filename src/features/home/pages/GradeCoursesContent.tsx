@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
+import EmptyCourses from "@/features/home/components/EmptyCourses";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { BookOpen, Clock, Tag, X } from "lucide-react";
@@ -254,11 +255,11 @@ backdrop-blur-md backdrop-blur-sm text-white
     sm:text-[24px]
     leading-tight
     font-black
-    text-[#5800a9]
+    text-[#6323e6]
     dark:text-white
     line-clamp-2
-    group-hover:text-[#b600d7]
-    dark:group-hover:text-[#b600d7]
+    group-hover:text-[#9b78ff]
+    dark:group-hover:text-[#9b78ff]
     transition-colors
     duration-300
   "
@@ -267,9 +268,9 @@ backdrop-blur-md backdrop-blur-sm text-white
 </h3>
 
 <div className="flex items-center gap-0 mt-3">
-  <span className="w-[8px] h-[8px] rounded-full bg-[#5800a9] dark:bg-white group-hover:bg-[#b600d7] dark:group-hover:bg-[#b600d7] transition-colors duration-300 flex-shrink-0" />
-  <span className="flex-1 h-[3px] -mx-px bg-[#5800a9] dark:bg-white group-hover:bg-[#b600d7] dark:group-hover:bg-[#b600d7] transition-colors duration-300" />
-  <span className="w-[8px] h-[8px] rounded-full bg-[#5800a9] dark:bg-white group-hover:bg-[#b600d7] dark:group-hover:bg-[#b600d7] transition-colors duration-300 flex-shrink-0" />
+  <span className="w-[8px] h-[8px] rounded-full bg-[#6323e6] dark:bg-white group-hover:bg-[#6323e6] dark:group-hover:bg-[#6323e6] transition-colors duration-300 flex-shrink-0" />
+  <span className="flex-1 h-[3px] -mx-px bg-[#6323e6] dark:bg-white group-hover:bg-[#6323e6] dark:group-hover:bg-[#6323e6] transition-colors duration-300" />
+  <span className="w-[8px] h-[8px] rounded-full bg-[#6323e6] dark:bg-white group-hover:bg-[#6323e6] dark:group-hover:bg-[#6323e6] transition-colors duration-300 flex-shrink-0" />
 </div>
 
 <div className="mt-4">
@@ -303,7 +304,7 @@ backdrop-blur-md backdrop-blur-sm text-white
           leading-6
           sm:leading-7
           font-medium
-          text-[#5800a9]
+          text-[#6323e6]
           dark:text-white
           whitespace-pre-line
           break-words
@@ -319,10 +320,10 @@ backdrop-blur-md backdrop-blur-sm text-white
           }
           className="
             mt-2 inline-flex items-center gap-1
-            text-[12px] sm:text-[13px] font-bold text-[#5800a9]
+            text-[12px] sm:text-[13px] font-bold text-[#6323e6]
             dark:text-white
-            hover:text-[#b600d7]
-            dark:hover:text-[#b600d7]
+            hover:text-[#9b78ff]
+            dark:hover:text-[#9b78ff]
             transition-colors
           "
         >
@@ -350,11 +351,11 @@ backdrop-blur-md backdrop-blur-sm text-white
       font-black
       text-[15px]
       text-white
-      bg-[#b600d7]
+      bg-[#6323e6]
       border-2
-      border-[#b600d7]
+      border-[#6323e6]
       hover:bg-transparent
-      hover:text-[#b600d7]
+      hover:text-[#9b78ff]
       !shadow-none
       cursor-pointer
       transition-all
@@ -374,11 +375,11 @@ backdrop-blur-md backdrop-blur-sm text-white
         font-black
         text-[15px]
         text-white
-        bg-[#5800a9]
+        bg-[#6323e6]
         border-2
-        border-[#5800a9]
+        border-[#6323e6]
         hover:bg-transparent
-        hover:text-[#5800a9]
+        hover:text-[#6323e6]
         !shadow-none
         cursor-pointer
         transition-all
@@ -415,7 +416,7 @@ backdrop-blur-md backdrop-blur-sm text-white
     rounded-lg
     p-1
     shrink-0
-    ${hasAccess || course.is_free ? "" : "bg-[#5800a9] dark:bg-[#b600d7]"}
+    ${hasAccess || course.is_free ? "" : "bg-[#6323e6] dark:bg-[#6323e6]"}
   `}
 >
   
@@ -513,19 +514,19 @@ className="
   <div className="flex flex-col w-fit gap-2.5">
 
     <div className="flex items-center justify-between gap-2">
-      <span className="text-[12px] font-medium text-[#5800a9] dark:text-white whitespace-nowrap">
+      <span className="text-[12px] font-medium text-[#6323e6] dark:text-white whitespace-nowrap">
         {formatDate(course.updated_at)}
       </span>
-      <span className="flex items-center justify-center w-7 h-7 rounded-full shrink-0 bg-[#F6EEFF] text-[#5800a9] dark:bg-[#b600d7] dark:text-white">
+      <span className="flex items-center justify-center w-7 h-7 rounded-full shrink-0 bg-[#F3EEFF] text-[#6323e6] dark:bg-[#6323e6] dark:text-white">
         <HiArrowPath className="text-[14px]" />
       </span>
     </div>
 
     <div className="flex items-center justify-between gap-2">
-      <span className="text-[12px] font-medium text-[#5800a9] dark:text-white whitespace-nowrap">
+      <span className="text-[12px] font-medium text-[#6323e6] dark:text-white whitespace-nowrap">
         {formatDate(course.created_at)}
       </span>
-      <span className="flex items-center justify-center w-7 h-7 rounded-full shrink-0 bg-[#F6EEFF] text-[#5800a9] dark:bg-[#b600d7] dark:text-white">
+      <span className="flex items-center justify-center w-7 h-7 rounded-full shrink-0 bg-[#F3EEFF] text-[#6323e6] dark:bg-[#6323e6] dark:text-white">
         <HiDocumentPlus className="text-[14px]" />
       </span>
     </div>
@@ -564,7 +565,7 @@ className="
               course.is_free
                 ? "bg-emerald-500/90 text-white"
                 : hasAccess
-                ? "bg-white/90 text-[#5800a9]"
+                ? "bg-white/90 text-[#6323e6]"
                 : "bg-black/65 text-white"
             }`}
           >
@@ -588,7 +589,7 @@ className="
                   e.stopPropagation();
                   navigate(`/courses/${course.id}`);
                 }}
-                className="h-10 flex-1 rounded-[13px] bg-[#5800a9] text-[13.5px] font-black text-white active:bg-[#46008a]"
+                className="h-10 flex-1 rounded-[13px] bg-[#6323e6] text-[13.5px] font-black text-white active:bg-[#4e18bf]"
               >
                 ادخل الكورس
               </button>
@@ -599,7 +600,7 @@ className="
                     e.stopPropagation();
                     handleCourseAction(course);
                   }}
-                  className="h-10 flex-1 rounded-[13px] bg-[#5800a9] text-[13.5px] font-black text-white active:bg-[#46008a]"
+                  className="h-10 flex-1 rounded-[13px] bg-[#6323e6] text-[13.5px] font-black text-white active:bg-[#4e18bf]"
                 >
                   اشترك
                 </button>
@@ -644,9 +645,9 @@ className="
         <div className="md:hidden">
           <div className="mb-3 flex items-end justify-between gap-3 px-0.5">
             <h2 className="flex items-center gap-2 text-[19px] font-black text-gray-900 dark:text-white">
-              <span className="h-5 w-1.5 rounded-full bg-[#5800a9] dark:bg-[#b600d7]" />
+              <span className="h-5 w-1.5 rounded-full bg-[#6323e6] dark:bg-[#6323e6]" />
               {firstPart && <>{firstPart} </>}
-              <span className="text-[#5800a9] dark:text-[#C77DFF]">{lastWord}</span>
+              <span className="text-[#6323e6] dark:text-[#A682FA]">{lastWord}</span>
             </h2>
             <span className="mcc-count shrink-0 rounded-full px-2.5 py-1 text-[11.5px] font-black">
               {list.length === 1 ? "كورس واحد" : list.length === 2 ? "كورسين" : list.length <= 10 ? `${list.length} كورسات` : `${list.length} كورس`}
@@ -669,15 +670,15 @@ className="
         <div className="flex items-center flex-wrap gap-x-4 gap-y-3 mb-5 sm:mb-7">
           {/* العنوان بالخطوط */}
           <div className="flex flex-col items-start">
-            <span className="h-[3px] w-12 rounded-full bg-[#5800a9]/15 dark:bg-white/15" />
+            <span className="h-[3px] w-12 rounded-full bg-[#6323e6]/15 dark:bg-white/15" />
             <h2 className="my-2.5 text-2xl sm:text-3xl font-black text-gray-900 dark:text-white">
               {firstPart && <>{firstPart} </>}
-              <span className="text-[#5800a9] dark:text-[#b600d7]">
+              <span className="text-[#6323e6] dark:text-[#9b78ff]">
                 {lastWord}
               </span>
             </h2>
-            <span className="h-[3px] w-full rounded-full bg-[#5800a9]/15 dark:bg-white/15" />
-            <span className="mt-1 h-[3px] w-12 rounded-full bg-[#5800a9]/15 dark:bg-white/15" />
+            <span className="h-[3px] w-full rounded-full bg-[#6323e6]/15 dark:bg-white/15" />
+            <span className="mt-1 h-[3px] w-12 rounded-full bg-[#6323e6]/15 dark:bg-white/15" />
           </div>
 
           {/* زرار الإخفاء / العرض */}
@@ -688,8 +689,8 @@ className="
             className="
               inline-flex items-center gap-2 cursor-pointer
               text-[13px] sm:text-[14px] font-bold
-              text-[#5800a9] dark:text-white
-              hover:text-[#b600d7] dark:hover:text-[#b600d7]
+              text-[#6323e6] dark:text-white
+              hover:text-[#9b78ff] dark:hover:text-[#9b78ff]
               transition-colors
             "
           >
@@ -768,7 +769,7 @@ return (
         <div className="h-1 w-full bg-gray-100 dark:bg-[#2A2A2A] overflow-hidden">
           <div
             key={toast.id}
-            className="h-full bg-[#5800a9] dark:bg-[#EACD2C]"
+            className="h-full bg-[#6323e6] dark:bg-[#EACD2C]"
             style={{
               animation: "toast-shrink 4s linear forwards",
             }}
@@ -784,10 +785,10 @@ return (
       html.dark .mcc-title { color: #F5F3F7; }
       .mcc-muted { color: #74747C; }
       html.dark .mcc-muted { color: #8E8E98; }
-      .mcc-ghost { background: #F2F2F3; color: #5800a9; }
-      html.dark .mcc-ghost { background: #1F1F24; color: #E9D5FF; }
-      .mcc-count { background: #F2F2F3; color: #5800a9; }
-      html.dark .mcc-count { background: #1F1F24; color: #D8B4FE; }
+      .mcc-ghost { background: #F2F2F3; color: #6323e6; }
+      html.dark .mcc-ghost { background: #1F1F24; color: #E2D5FF; }
+      .mcc-count { background: #F2F2F3; color: #6323e6; }
+      html.dark .mcc-count { background: #1F1F24; color: #CBB8FE; }
       .no-scrollbar::-webkit-scrollbar { display: none; }
       .no-scrollbar { scrollbar-width: none; }
       @keyframes toast-shrink {
@@ -823,7 +824,9 @@ return (
       )}
 
       {!loading && courses.length === 0 && (
-        <div className="text-center py-20 sm:py-32">
+        <>
+        <div className="md:hidden"><EmptyCourses grade={grade} /></div>
+        <div className="max-md:hidden text-center py-20 sm:py-32">
           <div className="
             w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-6
             rounded-2xl bg-slate-100 dark:bg-white/10
@@ -841,6 +844,7 @@ return (
             سيتم إضافة الكورسات قريبًا...
           </p>
         </div>
+        </>
       )}
 
       {!loading && hasSections ? (
@@ -929,13 +933,13 @@ className="
     items-center
     justify-center
     rounded-full
-    bg-[#F6EEFF]
-    dark:bg-[#2B103D]
+    bg-[#F3EEFF]
+    dark:bg-[#1E103D]
   "
 >
   <ShieldCheck
     size={36}
-    className="text-[#5800a9] dark:text-[#c9a6ff]"
+    className="text-[#6323e6] dark:text-[#c2aafb]"
   />
 </div>
 
@@ -955,9 +959,9 @@ leading-7 leading-7">
     mt-5
     rounded-2xl
     border
-    border-[#EAD8FF]
+    border-[#E4D8FF]
     dark:border-[#2A2A2A]
-    bg-[#F6EEFF]
+    bg-[#F3EEFF]
     dark:bg-[#1A1A1A]
     px-5
     py-4
@@ -967,8 +971,8 @@ leading-7 leading-7">
     className="
       text-lg
       font-black
-      text-[#5800a9]
-      dark:text-[#c9a6ff]
+      text-[#6323e6]
+      dark:text-[#c2aafb]
       text-center
     "
   >
@@ -999,13 +1003,13 @@ className="
   text-lg
   tracking-[6px]
   font-black
-  text-[#5800a9]
+  text-[#6323e6]
   outline-none
   transition-all
   duration-300
-  focus:border-[#5800a9]
+  focus:border-[#6323e6]
   focus:ring-4
-  focus:ring-[#5800a9]/20
+  focus:ring-[#6323e6]/20
 "
       />
 
@@ -1053,7 +1057,7 @@ w-full
 mt-3
 text-gray-500
 dark:text-gray-400
-hover:text-[#5800a9]
+hover:text-[#6323e6]
 "
         onClick={() => {
           setShowSubscriptionModal(false);

@@ -16,7 +16,7 @@ const STATUS: Record<Row["status"], { label: string; c: string; icon: typeof Che
   present: { label: "حاضر", c: "#16A34A", icon: CheckCircle2 },
   late: { label: "متأخر", c: "#D97706", icon: Clock3 },
   absent: { label: "غايب", c: "#DC2626", icon: XCircle },
-  open: { label: "مفتوح دلوقتي", c: "#5800a9", icon: Radio },
+  open: { label: "مفتوح دلوقتي", c: "#6323e6", icon: Radio },
   upcoming: { label: "قادمة", c: "#64748B", icon: CalendarClock },
 };
 
@@ -64,7 +64,7 @@ export default function MyAttendancePage() {
     <StudentLayout>
       <main className="flex-1 md:overflow-y-auto">
         <div className="px-4 sm:px-6 lg:px-8 py-5 sm:py-6 lg:py-8">
-          <div className="page-band relative mb-6 flex items-center justify-between gap-4 overflow-hidden rounded-2xl bg-[#5800a9] px-4 py-5 sm:mb-8 sm:rounded-3xl sm:px-6 sm:py-6 md:px-8 md:py-7">
+          <div className="page-band relative mb-6 flex items-center justify-between gap-4 overflow-hidden rounded-2xl bg-[#6323e6] px-4 py-5 sm:mb-8 sm:rounded-3xl sm:px-6 sm:py-6 md:px-8 md:py-7">
             <div className="relative z-10 text-right">
               <h1 className="mb-1 text-lg font-black text-white sm:text-2xl md:text-3xl lg:text-4xl"><span className="max-md:hidden">حضوري</span><span className="pb-k md:hidden">حضـــوري</span></h1>
               <p className="text-[11px] text-white sm:text-sm lg:text-base">حضورك وغيابك في حصص السنتر</p>
@@ -82,7 +82,7 @@ export default function MyAttendancePage() {
             </div>
           ) : !isCenter ? (
             <div className="page-band-overlap ma-card mx-auto max-w-lg rounded-[24px] px-6 py-8 text-center">
-              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F4EEFB] text-[#5800a9] dark:bg-white/8 dark:text-[#E9D5FF]">
+              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F2EEFB] text-[#6323e6] dark:bg-white/8 dark:text-[#E2D5FF]">
                 <Wifi size={26} />
               </span>
               <p className="ma-val mt-4 text-[17px] font-black">حسابك أونلاين</p>
@@ -128,7 +128,7 @@ export default function MyAttendancePage() {
               {/* زرار التسجيل */}
               <button
                 onClick={() => navigate("/attendance/scan")}
-                className={`flex w-full items-center gap-3 rounded-[22px] p-4 text-right text-white active:scale-[.99] transition-transform ${open ? "ma-live" : "bg-[#5800a9] dark:bg-[#3B0A70]"}`}
+                className={`flex w-full items-center gap-3 rounded-[22px] p-4 text-right text-white active:scale-[.99] transition-transform ${open ? "ma-live" : "bg-[#6323e6] dark:bg-[#290A70]"}`}
               >
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px] bg-white/15">
                   <ScanLine size={24} />
@@ -152,7 +152,7 @@ export default function MyAttendancePage() {
                     <button
                       key={f.key}
                       onClick={() => setFilter(f.key)}
-                      className={`h-9 shrink-0 rounded-full px-4 text-[12.5px] font-black transition-colors ${filter === f.key ? "bg-[#5800a9] text-white" : "ma-chip"}`}
+                      className={`h-9 shrink-0 rounded-full px-4 text-[12.5px] font-black transition-colors ${filter === f.key ? "bg-[#6323e6] text-white" : "ma-chip"}`}
                     >
                       {f.label}
                     </button>
@@ -201,7 +201,7 @@ export default function MyAttendancePage() {
         .ma-ring-bg { stroke: #F2F2F3; } html.dark .ma-ring-bg { stroke: #24222B; }
         .ma-stat { background: #F6F6F7; } html.dark .ma-stat { background: #1D1D21; }
         .ma-stat-n { color: var(--c); } html.dark .ma-stat-n { color: color-mix(in srgb, var(--c) 65%, white); }
-        .ma-chip { background: #F2F2F3; color: #5800a9; } html.dark .ma-chip { background: #1F1F24; color: #D4D4DC; }
+        .ma-chip { background: #F2F2F3; color: #6323e6; } html.dark .ma-chip { background: #1F1F24; color: #D4D4DC; }
         .ma-row { background: #F6F6F7; } html.dark .ma-row { background: #1A1A1E; }
         .ma-ico { color: var(--c); background: #FFFFFF; }
         html.dark .ma-ico { color: color-mix(in srgb, var(--c) 60%, white); background: #26262B; }

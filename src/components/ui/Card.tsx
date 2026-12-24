@@ -20,9 +20,9 @@ export function Card({ children, className, hover, glass, onClick, style }: Card
   `
   cursor-pointer
   hover:-translate-y-1
-  hover:border-[#B348FE]/30
-  dark:hover:border-[#B348FE]/40
-  hover:shadow-[0_18px_40px_rgba(179,72,254,.10)]
+  hover:border-[#6323E6]/30
+  dark:hover:border-[#6323E6]/40
+  hover:shadow-[0_18px_40px_rgba(123,75,242,.10)]
   dark:hover:shadow-[0_20px_45px_rgba(0,0,0,.65)]
   `,
 glass &&

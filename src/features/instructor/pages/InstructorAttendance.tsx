@@ -116,7 +116,7 @@ function SessionForm({ initial, onClose, onSaved }: { initial: Session | null; o
     onSaved();
   };
 
-  const field = "h-12 w-full rounded-2xl border border-[#E7E2EE] bg-white px-4 text-[14px] font-bold text-[#1A1033] outline-none focus:border-[#7E22CE] dark:border-[#2A2A30] dark:bg-[#0F0F12] dark:text-white";
+  const field = "h-12 w-full rounded-2xl border border-[#E6E2EE] bg-white px-4 text-[14px] font-bold text-[#1A1033] outline-none focus:border-[#7A45F0] dark:border-[#2A2A30] dark:bg-[#0F0F12] dark:text-white";
   const label = "mb-1.5 block text-[12.5px] font-black text-[#6B6480] dark:text-[#A1A1AA]";
 
   return (
@@ -131,7 +131,7 @@ function SessionForm({ initial, onClose, onSaved }: { initial: Session | null; o
       >
         <div className="mb-5 flex items-center justify-between">
           <h3 className="text-[18px] font-black text-[#1A1033] dark:text-white">{initial ? "تعديل الحصة" : "حصة جديدة"}</h3>
-          <button onClick={onClose} className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F4EEFB] text-[#5800a9] dark:bg-white/8 dark:text-white"><X size={18} /></button>
+          <button onClick={onClose} className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F2EEFB] text-[#6323e6] dark:bg-white/8 dark:text-white"><X size={18} /></button>
         </div>
 
         <div className="space-y-4">
@@ -163,7 +163,7 @@ function SessionForm({ initial, onClose, onSaved }: { initial: Session | null; o
             <span className={label}>يتحسب متأخر بعد</span>
             <div className="flex flex-wrap gap-1.5">
               {LATE_OPTIONS.map((m) => (
-                <button key={m} onClick={() => setLate(m)} className={`h-10 rounded-full px-3.5 text-[12.5px] font-black ${late === m ? "bg-[#5800a9] text-white" : "bg-[#F4EEFB] text-[#5800a9] dark:bg-white/8 dark:text-[#D4D4DC]"}`}>
+                <button key={m} onClick={() => setLate(m)} className={`h-10 rounded-full px-3.5 text-[12.5px] font-black ${late === m ? "bg-[#6323e6] text-white" : "bg-[#F2EEFB] text-[#6323e6] dark:bg-white/8 dark:text-[#D4D4DC]"}`}>
                   {m === 0 ? "مفيش تأخير" : `${m} دقيقة`}
                 </button>
               ))}
@@ -173,7 +173,7 @@ function SessionForm({ initial, onClose, onSaved }: { initial: Session | null; o
             <span className={label}>الكود بيتغير</span>
             <div className="flex flex-wrap gap-1.5">
               {ROTATE_OPTIONS.map((r) => (
-                <button key={r.v} onClick={() => setRotate(r.v)} className={`h-10 rounded-full px-3.5 text-[12.5px] font-black ${rotate === r.v ? "bg-[#5800a9] text-white" : "bg-[#F4EEFB] text-[#5800a9] dark:bg-white/8 dark:text-[#D4D4DC]"}`}>
+                <button key={r.v} onClick={() => setRotate(r.v)} className={`h-10 rounded-full px-3.5 text-[12.5px] font-black ${rotate === r.v ? "bg-[#6323e6] text-white" : "bg-[#F2EEFB] text-[#6323e6] dark:bg-white/8 dark:text-[#D4D4DC]"}`}>
                   {r.label}
                 </button>
               ))}
@@ -184,7 +184,7 @@ function SessionForm({ initial, onClose, onSaved }: { initial: Session | null; o
           </div>
         </div>
 
-        <button onClick={save} disabled={saving} className="mt-6 flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[#5800a9] text-[15px] font-black text-white disabled:opacity-60">
+        <button onClick={save} disabled={saving} className="mt-6 flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[#6323e6] text-[15px] font-black text-white disabled:opacity-60">
           {saving && <Loader2 size={18} className="animate-spin" />} {initial ? "حفظ التعديل" : "اعمل الحصة"}
         </button>
       </motion.div>
@@ -259,7 +259,7 @@ function QrScreen({ session, onClose }: { session: Session; onClose: () => void 
   const ringPct = rot && left !== null ? Math.max(0, Math.min(1, left / rot)) : 1;
 
   return (
-    <motion.div ref={boxRef} dir="rtl" className="fixed inset-0 z-[95] flex flex-col bg-[#0B0612] text-white" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+    <motion.div ref={boxRef} dir="rtl" className="fixed inset-0 z-[95] flex flex-col bg-[#0A0612] text-white" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
       <div className="flex items-center justify-between gap-3 px-5 py-4 sm:px-8">
         <div className="min-w-0">
           <p className="truncate text-[18px] font-black sm:text-[24px]">{session.title}</p>
@@ -278,11 +278,11 @@ function QrScreen({ session, onClose }: { session: Session; onClose: () => void 
       <div className="flex flex-1 flex-col items-center justify-center gap-6 px-5 pb-8 lg:flex-row lg:gap-16">
         {phase === "open" ? (
           <>
-            <div className="relative rounded-[32px] bg-white p-5 shadow-[0_30px_80px_-30px_rgba(179,72,254,.6)] sm:p-7">
+            <div className="relative rounded-[32px] bg-white p-5 shadow-[0_30px_80px_-30px_rgba(123,75,242,.6)] sm:p-7">
               {token ? (
-                <QRCode value={token} size={512} level="M" className="h-[min(78vw,56vh)] w-[min(78vw,56vh)]" fgColor="#14001F" />
+                <QRCode value={token} size={512} level="M" className="h-[min(78vw,56vh)] w-[min(78vw,56vh)]" fgColor="#0A011E" />
               ) : (
-                <div className="flex h-[min(78vw,56vh)] w-[min(78vw,56vh)] items-center justify-center"><Loader2 size={40} className="animate-spin text-[#5800a9]" /></div>
+                <div className="flex h-[min(78vw,56vh)] w-[min(78vw,56vh)] items-center justify-center"><Loader2 size={40} className="animate-spin text-[#6323e6]" /></div>
               )}
             </div>
             <div className="flex flex-row items-center gap-8 lg:flex-col lg:items-stretch lg:gap-5">
@@ -295,7 +295,7 @@ function QrScreen({ session, onClose }: { session: Session; onClose: () => void 
                   <span className="relative flex h-14 w-14 items-center justify-center">
                     <svg viewBox="0 0 56 56" className="absolute inset-0 -rotate-90">
                       <circle cx="28" cy="28" r="24" fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="5" />
-                      <circle cx="28" cy="28" r="24" fill="none" stroke="#B348FE" strokeWidth="5" strokeLinecap="round" strokeDasharray={150.8} strokeDashoffset={150.8 * (1 - ringPct)} style={{ transition: "stroke-dashoffset 1s linear" }} />
+                      <circle cx="28" cy="28" r="24" fill="none" stroke="#7B4BF2" strokeWidth="5" strokeLinecap="round" strokeDasharray={150.8} strokeDashoffset={150.8 * (1 - ringPct)} style={{ transition: "stroke-dashoffset 1s linear" }} />
                     </svg>
                     <span className="text-[17px] font-black tabular-nums">{Math.max(0, left ?? 0)}</span>
                   </span>
@@ -401,14 +401,14 @@ function ReportPanel({ session, onClose }: { session: Session; onClose: () => vo
               <p className="mt-0.5 text-[12.5px] font-bold text-[#8A8A99]">{session.grade} · {fmtDay(session.opens_at)} · {fmtTime(session.opens_at)}</p>
             </div>
             <div className="flex shrink-0 gap-2">
-              <button onClick={load} className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F4EEFB] text-[#5800a9] dark:bg-white/8 dark:text-white" aria-label="تحديث"><RefreshCw size={17} /></button>
-              <button onClick={exportXlsx} disabled={!rows?.length} className="flex h-10 items-center gap-1.5 rounded-full bg-[#5800a9] px-4 text-[13px] font-black text-white disabled:opacity-50"><Download size={16} /> Excel</button>
-              <button onClick={onClose} className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F4EEFB] text-[#5800a9] dark:bg-white/8 dark:text-white" aria-label="قفل"><X size={18} /></button>
+              <button onClick={load} className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F2EEFB] text-[#6323e6] dark:bg-white/8 dark:text-white" aria-label="تحديث"><RefreshCw size={17} /></button>
+              <button onClick={exportXlsx} disabled={!rows?.length} className="flex h-10 items-center gap-1.5 rounded-full bg-[#6323e6] px-4 text-[13px] font-black text-white disabled:opacity-50"><Download size={16} /> Excel</button>
+              <button onClick={onClose} className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F2EEFB] text-[#6323e6] dark:bg-white/8 dark:text-white" aria-label="قفل"><X size={18} /></button>
             </div>
           </div>
           <div className="mt-4 grid grid-cols-4 gap-1.5">
             {(["all", "present", "late", "absent"] as const).map((k) => {
-              const c = k === "all" ? "#5800a9" : STATUS[k].c;
+              const c = k === "all" ? "#6323e6" : STATUS[k].c;
               const on = tab === k;
               return (
                 <button key={k} onClick={() => setTab(k)} className="rounded-2xl px-2 py-2.5 text-center transition-colors" style={{ background: on ? c : `color-mix(in srgb, ${c} 9%, transparent)`, color: on ? "#fff" : c }}>
@@ -426,7 +426,7 @@ function ReportPanel({ session, onClose }: { session: Session; onClose: () => vo
 
         <div className="flex-1 overflow-y-auto p-3">
           {!rows ? (
-            <div className="flex justify-center py-16"><Loader2 className="animate-spin text-[#5800a9]" /></div>
+            <div className="flex justify-center py-16"><Loader2 className="animate-spin text-[#6323e6]" /></div>
           ) : shown.length === 0 ? (
             <p className="py-16 text-center text-[13.5px] font-bold text-[#8A8A99]">{rows.length ? "مفيش طلاب هنا" : "مفيش طلاب سنتر في الصف ده"}</p>
           ) : (
@@ -529,7 +529,7 @@ export function InstructorAttendance() {
   return (
     <DashboardLayout type="instructor" sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen}>
       <div dir="rtl" className="min-h-screen bg-white pb-16 dark:bg-[#09090B]">
-        <div className="relative mx-4 mt-4 overflow-hidden rounded-[24px] bg-gradient-to-r from-[#46008A] to-[#7E22CE] px-4 py-5 text-white shadow-lg sm:mx-6 sm:mt-6 sm:rounded-[28px] sm:px-6 sm:py-6 lg:px-8">
+        <div className="relative mx-4 mt-4 overflow-hidden rounded-[24px] bg-gradient-to-r from-[#4E18BF] to-[#7A45F0] px-4 py-5 text-white shadow-lg sm:mx-6 sm:mt-6 sm:rounded-[28px] sm:px-6 sm:py-6 lg:px-8">
           <HeaderDoodles />
           <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
@@ -541,7 +541,7 @@ export function InstructorAttendance() {
                 <p className="mt-0.5 text-xs text-white/70 sm:text-sm">حصص السنتر بكود QR — {totalCenter} طالب سنتر</p>
               </div>
             </div>
-            <button onClick={() => setForm({ open: true, edit: null })} className="flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[14px] font-black text-[#5800a9] shadow-sm active:scale-[.98]">
+            <button onClick={() => setForm({ open: true, edit: null })} className="flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[14px] font-black text-[#6323e6] shadow-sm active:scale-[.98]">
               <Plus size={18} /> حصة جديدة
             </button>
           </div>
@@ -553,7 +553,7 @@ export function InstructorAttendance() {
               <button
                 key={g.k}
                 onClick={() => setGrade(g.k)}
-                className={`h-10 shrink-0 rounded-full px-4 text-[13px] font-black transition-colors ${grade === g.k ? "bg-[#5800a9] text-white" : "bg-[#F4EEFB] text-[#5800a9] dark:bg-[#18181C] dark:text-[#D4D4DC]"}`}
+                className={`h-10 shrink-0 rounded-full px-4 text-[13px] font-black transition-colors ${grade === g.k ? "bg-[#6323e6] text-white" : "bg-[#F2EEFB] text-[#6323e6] dark:bg-[#18181C] dark:text-[#D4D4DC]"}`}
               >
                 {g.l}
                 {g.k !== "all" && centerByGrade[g.k] ? <span className="mr-1.5 opacity-60">{centerByGrade[g.k]}</span> : null}
@@ -577,13 +577,13 @@ export function InstructorAttendance() {
           )}
 
           {!sessions ? (
-            <div className="flex justify-center py-20"><Loader2 className="animate-spin text-[#5800a9]" /></div>
+            <div className="flex justify-center py-20"><Loader2 className="animate-spin text-[#6323e6]" /></div>
           ) : filtered.length === 0 ? (
-            <div className="mt-6 rounded-[24px] border border-dashed border-[#E2DAEC] px-6 py-14 text-center dark:border-[#2A2A30]">
-              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F4EEFB] text-[#5800a9] dark:bg-white/8 dark:text-white"><QrCode size={26} /></span>
+            <div className="mt-6 rounded-[24px] border border-dashed border-[#DFDAEC] px-6 py-14 text-center dark:border-[#2A2A30]">
+              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F2EEFB] text-[#6323e6] dark:bg-white/8 dark:text-white"><QrCode size={26} /></span>
               <p className="mt-4 text-[17px] font-black text-[#1A1033] dark:text-white">لسه مفيش حصص</p>
               <p className="mt-1 text-[13px] font-bold text-[#8A8A99]">اعمل حصة، اختار الصف والمعاد، واعرض الكود على شاشة السنتر.</p>
-              <button onClick={() => setForm({ open: true, edit: null })} className="mx-auto mt-5 flex h-11 items-center gap-2 rounded-full bg-[#5800a9] px-5 text-[14px] font-black text-white"><Plus size={18} /> حصة جديدة</button>
+              <button onClick={() => setForm({ open: true, edit: null })} className="mx-auto mt-5 flex h-11 items-center gap-2 rounded-full bg-[#6323e6] px-5 text-[14px] font-black text-white"><Plus size={18} /> حصة جديدة</button>
             </div>
           ) : (
             <div className="mt-4 grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
@@ -594,7 +594,7 @@ export function InstructorAttendance() {
                 const of = centerByGrade[s.grade] || 0;
                 const pct = of ? Math.round((n / of) * 100) : 0;
                 return (
-                  <div key={s.id} className="rounded-[22px] border border-[#EEEAF3] bg-white p-4 dark:border-[#232327] dark:bg-[#141417]">
+                  <div key={s.id} className="rounded-[22px] border border-[#EDEAF3] bg-white p-4 dark:border-[#232327] dark:bg-[#141417]">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <p className="truncate text-[15.5px] font-black text-[#1A1033] dark:text-white">{s.title}</p>
@@ -611,17 +611,17 @@ export function InstructorAttendance() {
                     <div className="mt-3">
                       <div className="mb-1 flex items-center justify-between text-[12px] font-black">
                         <span className="flex items-center gap-1 text-[#1A1033] dark:text-white"><Users size={13} /> حضر {n} من {of}</span>
-                        <span className="text-[#5800a9] dark:text-[#C79BFF]">{pct}%</span>
+                        <span className="text-[#6323e6] dark:text-[#BB9FFB]">{pct}%</span>
                       </div>
                       <div className="h-[6px] overflow-hidden rounded-full bg-[#F1ECF7] dark:bg-[#24222B]">
-                        <div className="h-full rounded-full bg-[#5800a9] dark:bg-[#B348FE]" style={{ width: `${Math.min(100, pct)}%` }} />
+                        <div className="h-full rounded-full bg-[#6323e6] dark:bg-[#6323E6]" style={{ width: `${Math.min(100, pct)}%` }} />
                       </div>
                     </div>
                     <div className="mt-4 flex items-center gap-1.5">
-                      <button onClick={() => setQr(s)} className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#5800a9] text-[13px] font-black text-white"><QrCode size={16} /> الكود</button>
-                      <button onClick={() => setReport(s)} className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#F4EEFB] text-[13px] font-black text-[#5800a9] dark:bg-white/8 dark:text-white"><Users size={16} /> الكشف</button>
-                      <button onClick={() => setForm({ open: true, edit: s })} className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F4EEFB] text-[#5800a9] dark:bg-white/8 dark:text-white" title="تعديل"><Pencil size={15} /></button>
-                      <button onClick={() => toggleCancel(s)} className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F4EEFB] text-[#5800a9] dark:bg-white/8 dark:text-white" title={s.is_cancelled ? "رجّع الحصة" : "إلغاء الحصة"}><Ban size={15} /></button>
+                      <button onClick={() => setQr(s)} className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#6323e6] text-[13px] font-black text-white"><QrCode size={16} /> الكود</button>
+                      <button onClick={() => setReport(s)} className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#F2EEFB] text-[13px] font-black text-[#6323e6] dark:bg-white/8 dark:text-white"><Users size={16} /> الكشف</button>
+                      <button onClick={() => setForm({ open: true, edit: s })} className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F2EEFB] text-[#6323e6] dark:bg-white/8 dark:text-white" title="تعديل"><Pencil size={15} /></button>
+                      <button onClick={() => toggleCancel(s)} className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F2EEFB] text-[#6323e6] dark:bg-white/8 dark:text-white" title={s.is_cancelled ? "رجّع الحصة" : "إلغاء الحصة"}><Ban size={15} /></button>
                       <button onClick={() => remove(s)} className="flex h-10 w-10 items-center justify-center rounded-full bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400" title="مسح"><Trash2 size={15} /></button>
                     </div>
                   </div>

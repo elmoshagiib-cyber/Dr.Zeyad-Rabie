@@ -4,7 +4,6 @@
  *  - زرار بارز في النص للأكشن الأهم:
  *      طالب سنتر  → مسح الحضور بالـ QR
  *      طالب أونلاين → الكورسات
- *      زائر        → حساب جديد
  *  - الرئيسية دايمًا أول زرار على اليمين.
  * بيظهر على الشاشات الصغيرة بس (أقل من lg)، ويستخبى في لوحة المدرس وصفحات الدخول وجوه الفيديو/الامتحان والماسح.
  */
@@ -13,9 +12,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import type { IconType } from "react-icons";
 import {
-  PiHouseBold, PiHouseFill, PiGraduationCapBold, PiGraduationCapFill, PiSquaresFourBold, PiSquaresFourFill,
-  PiClipboardTextBold, PiClipboardTextFill, PiScanBold, PiUserPlusBold, PiTrophyBold, PiTrophyFill,
-  PiSignInBold, PiSignInFill, PiNotePencilBold, PiNotePencilFill,
+  PiHouseBold, PiHouseFill, PiGraduationCapBold, PiGraduationCapFill, PiSquaresFourFill,
+  PiClipboardTextBold, PiClipboardTextFill, PiScanBold, PiNotePencilBold, PiNotePencilFill,
 } from "react-icons/pi";
 import { useApp } from "@/context/AppContext";
 
@@ -51,24 +49,18 @@ const coursesMatch = (p: string, h: string) => (p === "/" && h === "#courses") |
 // [يمين، يمين، الزرار البارز، شمال، شمال] — البروفايل في النافبار فوق
 const ONLINE: Tab[] = [HOME, MINE, { key: "courses", label: "الكورسات", icon: PiSquaresFourFill, to: "@courses", match: coursesMatch }, HW, EXAMS];
 const CENTER: Tab[] = [HOME, MINE, { key: "scan", label: "الحضور", icon: PiScanBold, to: "/attendance/scan", match: (p) => p === "/dashboard/attendance" }, HW, EXAMS];
-const GUEST: Tab[] = [
-  HOME,
-  { key: "courses", label: "الكورسات", icon: PiSquaresFourBold, iconOn: PiSquaresFourFill, to: "/#courses", match: coursesMatch },
-  { key: "join", label: "حساب جديد", icon: PiUserPlusBold, to: "/register", match: () => false },
-  { key: "champs", label: "الأبطال", icon: PiTrophyBold, iconOn: PiTrophyFill, to: "/leaderboard", match: (p) => p === "/leaderboard" },
-  { key: "login", label: "دخول", icon: PiSignInBold, iconOn: PiSignInFill, to: "/login", match: () => false },
-];
 
 export function MobileTabBar() {
   const location = useLocation();
   const navigate = useNavigate();
   const { user } = useApp();
   const isStudent = user?.role === "student";
-  const tabs = isStudent ? (user?.studyType === "center" ? CENTER : ONLINE) : GUEST;
+  const tabs = user?.studyType === "center" ? CENTER : ONLINE;
 
   const path = location.pathname;
   const hash = location.hash;
-  const hidden = HIDDEN_PREFIXES.some((p) => path.startsWith(p));
+  // اللي معملش حساب بيتنقل من النافبار بس
+  const hidden = !isStudent || HIDDEN_PREFIXES.some((p) => path.startsWith(p));
 
   // مساحة تحت الصفحة عشان الشريط ميغطيش آخر المحتوى
   useEffect(() => {
@@ -174,25 +166,25 @@ export function MobileTabBar() {
         .dock-pill { background: #F2F2F3; } html.dark .dock-pill { background: rgba(234,205,44,.12); }
         .dock-btn { color: #8E8A99; -webkit-tap-highlight-color: transparent; }
         html.dark .dock-btn { color: #8A8A93; }
-        .dock-btn--on { color: #5800a9; }
+        .dock-btn--on { color: #6323e6; }
         html.dark .dock-btn--on { color: #EACD2C; }
-        .dock-dot { background: #5800a9; }
+        .dock-dot { background: #6323e6; }
         html.dark .dock-dot { background: #EACD2C; }
         .dock-btn:active .dock-ico-wrap { transform: scale(.9); }
         .dock-avatar { box-shadow: 0 0 0 1.5px rgba(142,138,153,.55); }
-        .dock-avatar--on { box-shadow: 0 0 0 2px #5800a9; }
+        .dock-avatar--on { box-shadow: 0 0 0 2px #6323e6; }
         html.dark .dock-avatar--on { box-shadow: 0 0 0 2px #EACD2C; }
         .dock-ico-wrap { transition: transform .15s; }
-        .dock-fab { background: #5800a9; color: #FFFFFF; box-shadow: 0 0 0 5px #FFFFFF; }
+        .dock-fab { background: #6323e6; color: #FFFFFF; box-shadow: 0 0 0 5px #FFFFFF; }
         html.dark .dock-fab { background: #EACD2C; color: #1A1033; box-shadow: 0 0 0 5px #17171B; }
-        .dock-fab--on { box-shadow: 0 0 0 5px #FFFFFF, 0 0 0 7px rgba(88,0,169,.25); }
+        .dock-fab--on { box-shadow: 0 0 0 5px #FFFFFF, 0 0 0 7px rgba(99,35,230,.25); }
         html.dark .dock-fab--on { box-shadow: 0 0 0 5px #17171B, 0 0 0 7px rgba(234,205,44,.3); }
         .dock-label { font-size: 10.5px; font-weight: 700; line-height: 1; }
         .dock-label--fab { color: #1A1033; font-weight: 900; }
         html.dark .dock-label--fab { color: #F5F5F7; }
-        .dock-label--on { font-weight: 900; color: #5800a9; }
+        .dock-label--on { font-weight: 900; color: #6323e6; }
         html.dark .dock-label--on { color: #EACD2C; }
-        .dock-btn:focus-visible { outline: 2px solid #B348FE; outline-offset: -4px; border-radius: 16px; }
+        .dock-btn:focus-visible { outline: 2px solid #6323E6; outline-offset: -4px; border-radius: 16px; }
         @media (max-width: 1023px) {
           body.has-tabbar { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
         }

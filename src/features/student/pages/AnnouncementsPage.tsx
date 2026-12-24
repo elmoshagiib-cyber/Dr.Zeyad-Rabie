@@ -89,7 +89,7 @@ export function AnnouncementsPage() {
             if (/homework|واجب/i.test(t)) return { I: PiNotePencilDuotone, c: "#D97706" };
             if (/lesson|video|درس|فيديو|محاضر/i.test(t)) return { I: PiPlayCircleDuotone, c: "#7C3AED" };
             if (/announce|إعلان|اعلان/i.test(t)) return { I: PiMegaphoneDuotone, c: "#E11D48" };
-            return { I: PiBellRingingDuotone, c: "#5800a9" };
+            return { I: PiBellRingingDuotone, c: "#6323e6" };
           };
           const bucket = (iso: string) => {
             const d = new Date(iso), now = new Date();
@@ -174,18 +174,18 @@ export function AnnouncementsPage() {
               )}
               <style>{`
                 .an-head { background: #FFFFFF; box-shadow: inset 0 0 0 1px #EAEAEC; } html.dark .an-head { background: #141417; box-shadow: inset 0 0 0 1px #232327; }
-                .an-head-ico { color: #5800a9; background: #F2F2F3; }
+                .an-head-ico { color: #6323e6; background: #F2F2F3; }
                 html.dark .an-head-ico { color: #EACD2C; background: #1D1D21; }
                 .an-badge { background: #E11D48; color: #fff; box-shadow: 0 0 0 2px #FFFFFF; } html.dark .an-badge { box-shadow: 0 0 0 2px #141417; }
-                .an-all { background: #F2F2F3; color: #5800a9; } html.dark .an-all { background: rgba(234,205,44,.12); color: #EACD2C; }
+                .an-all { background: #F2F2F3; color: #6323e6; } html.dark .an-all { background: rgba(234,205,44,.12); color: #EACD2C; }
                 .an-list { background: #FFFFFF; box-shadow: inset 0 0 0 1px #EAEAEC; } html.dark .an-list { background: #141417; box-shadow: inset 0 0 0 1px #232327; }
                 .an-sep::before { content: ""; position: absolute; top: 0; left: 14px; right: 70px; height: 1px; background: #EAEAEC; } html.dark .an-sep::before { background: #222227; }
                 
-                .an-ico { color: #5800a9; background: #F2F2F3; }
+                .an-ico { color: #6323e6; background: #F2F2F3; }
                 html.dark .an-ico { color: #EACD2C; background: #1D1D21; }
                 .an-body { color: #5F5F66; } html.dark .an-body { color: #9A9AA4; }
-                .an-dot { background: #5800a9; } html.dark .an-dot { background: #EACD2C; }
-                .an-pin { color: #5800a9; } html.dark .an-pin { color: #EACD2C; }
+                .an-dot { background: #6323e6; } html.dark .an-dot { background: #EACD2C; }
+                .an-pin { color: #6323e6; } html.dark .an-pin { color: #EACD2C; }
               `}</style>
             </div>
           );
@@ -201,7 +201,7 @@ export function AnnouncementsPage() {
               px-4 sm:px-6 md:px-8
               py-5 sm:py-6 md:py-7
               flex items-center justify-between gap-4
-              bg-[#5800a9] dark:bg-[#b600d7]
+              bg-[#6323e6] dark:bg-[#6323e6]
             "
           >
             <div className="relative z-10 text-right min-w-0">
@@ -244,11 +244,11 @@ export function AnnouncementsPage() {
               </div>
             ) : announcements.length === 0 ? (
               <div className="bg-white dark:bg-[#111111] rounded-2xl sm:rounded-3xl p-6 sm:p-10 md:p-12 lg:p-16 text-center shadow-sm border border-gray-100 dark:border-[#2A2A2A]">
-                <div className="w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20 rounded-2xl bg-[#F6EEFF] dark:bg-[#2B103D] flex items-center justify-center mx-auto mb-4 sm:mb-6">
-                  <Bell className="text-[#B348FE] w-6 h-6 sm:w-7 sm:h-7 md:w-9 md:h-9" />
+                <div className="w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20 rounded-2xl bg-[#F3EEFF] dark:bg-[#1E103D] flex items-center justify-center mx-auto mb-4 sm:mb-6">
+                  <Bell className="text-[#7B4BF2] w-6 h-6 sm:w-7 sm:h-7 md:w-9 md:h-9" />
                 </div>
 
-                <h2 className="text-base sm:text-xl md:text-2xl lg:text-3xl font-black text-[#5800a9] dark:text-white mb-2.5 sm:mb-4">
+                <h2 className="text-base sm:text-xl md:text-2xl lg:text-3xl font-black text-[#6323e6] dark:text-white mb-2.5 sm:mb-4">
                   لا توجد إشعارات حالياً
                 </h2>
 
@@ -270,12 +270,12 @@ export function AnnouncementsPage() {
                       onClick={() => isUnread && markAsRead(item.id)}
                       className={`
                         relative bg-white dark:bg-[#111111] border rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 lg:p-6 shadow-sm
-                        hover:shadow-lg hover:-translate-y-0.5 hover:border-[#B348FE] transition-all duration-300 cursor-pointer
-                        ${isUnread ? "border-[#B348FE]/40 bg-[#FBF6FF] dark:bg-[#170A20]" : "border-gray-100 dark:border-[#2A2A2A]"}
+                        hover:shadow-lg hover:-translate-y-0.5 hover:border-[#6323E6] transition-all duration-300 cursor-pointer
+                        ${isUnread ? "border-[#6323E6]/40 bg-[#F9F6FF] dark:bg-[#110A20]" : "border-gray-100 dark:border-[#2A2A2A]"}
                       `}
                     >
                       <div className="flex items-start justify-between gap-2 flex-wrap">
-                        <h3 className="font-black text-[#5800a9] dark:text-white text-sm sm:text-base lg:text-lg flex items-center gap-2 flex-1 min-w-0">
+                        <h3 className="font-black text-[#6323e6] dark:text-white text-sm sm:text-base lg:text-lg flex items-center gap-2 flex-1 min-w-0">
                           {isUnread && (
                             <span className="w-2 h-2 rounded-full bg-red-500 inline-block shrink-0" />
                           )}

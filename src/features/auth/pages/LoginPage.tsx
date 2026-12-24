@@ -16,9 +16,9 @@ const C = {
   text: "#F5F3F7",
   muted: "#A1A1AA",
   dim: "#6B6B73",
-  purple: "#5800a9",
-  purpleHover: "#6A0FC7",
-  violet: "#B348FE",
+  purple: "#6323e6",
+  purpleHover: "#7337EE",
+  violet: "#6323E6",
 };
 
 export function LoginPage({ staffMode = false }: { staffMode?: boolean }) {
@@ -249,7 +249,7 @@ export function LoginPage({ staffMode = false }: { staffMode?: boolean }) {
                     exit={{ opacity: 0 }}
                     role="status"
                     className="flex items-start gap-2 rounded-2xl px-4 py-3 text-[13.5px] font-bold leading-6"
-                    style={{ background: "rgba(179,72,254,0.08)", border: "1px solid rgba(179,72,254,0.25)", color: "#E2C4FF" }}
+                    style={{ background: "rgba(123,75,242,0.08)", border: "1px solid rgba(123,75,242,0.25)", color: "#D7C6FD" }}
                   >
                     <CheckCircle2 size={17} className="mt-[3px] shrink-0" />
                     {notice}
@@ -302,7 +302,7 @@ export function LoginPage({ staffMode = false }: { staffMode?: boolean }) {
         .lp-eye { color: ${C.dim}; }
         .lp-eye:hover { color: ${C.text}; background: rgba(255,255,255,0.05); }
         .lp-link { color: ${C.violet}; }
-        .lp-link:hover { color: #D29BFF; }
+        .lp-link:hover { color: #BB9FFB; }
         .lp-ghost:hover { color: ${C.text} !important; border-color: ${C.lineHover} !important; }
         .lp-submit { background: ${C.purple}; }
         .lp-submit:hover:not(:disabled) { background: ${C.purpleHover}; }

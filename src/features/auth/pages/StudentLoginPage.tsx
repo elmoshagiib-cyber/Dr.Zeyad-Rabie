@@ -10,8 +10,12 @@ import {
 } from 'lucide-react';
 import { useTheme } from '@/context/ThemeContext';
 import HeroSection from '@/features/auth/components/HeroSection';
+import PhoneLogin from '@/features/auth/components/PhoneLogin';
+import { useIsPhone } from '@/features/auth/components/AuthKit';
 import { FaWhatsapp } from 'react-icons/fa';
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+
+const FORGOT_WHATSAPP = "https://wa.me/201109414585?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%86%D8%B3%D9%8A%D8%AA%20%D9%83%D9%84%D9%85%D8%A9%20%D8%A7%D9%84%D9%85%D8%B1%D9%88%D8%B1%20%D9%88%D8%A7%D8%AD%D8%AA%D8%A7%D8%AC%20%D9%85%D8%B3%D8%A7%D8%B9%D8%AF%D8%A9%20%D9%81%D9%8A%20%D8%A7%D8%B3%D8%AA%D8%B9%D8%A7%D8%AF%D8%A9%20%D8%A7%D9%84%D8%AF%D8%AE%D9%88%D9%84";
 
 function parseDeviceInfo() {
   const ua = navigator.userAgent;
@@ -68,15 +72,18 @@ function parseDeviceInfo() {
 
 const LoginPage = () => {
   const navigate = useNavigate();
+  // جاي من إنشاء حساب: نكتبله رقمه جاهز
+  const cameWith = (useLocation().state as { phone?: string } | null)?.phone || "";
   const { login } = useApp();
   const { isDark } = useTheme();
+  const isPhone = useIsPhone();
 
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [loginForm, setLoginForm] = useState({
-  phone: "",
+  phone: cameWith,
   password: "",
 });
 const [errors, setErrors] = useState<{
@@ -91,7 +98,7 @@ const [errors, setErrors] = useState<{
   const [forgotError, setForgotError] = useState("");
   const [forgotSuccess, setForgotSuccess] = useState(false);
 const fieldIcon =
-"w-4 h-4 text-[#5800a9] dark:text-[#b600d7] flex-shrink-0";
+"w-4 h-4 text-[#6323e6] dark:text-[#9b78ff] flex-shrink-0";
 
   const [phoneFlashId, setPhoneFlashId] = useState(0);
   const [showPhoneFlash, setShowPhoneFlash] = useState(false);
@@ -286,7 +293,9 @@ login({
 });
 
 setSuccess(true);
-setShowSuccessModal(true);
+// الموبايل بيدخل على طول من غير شاشة "حسنًا"
+if (isPhone) setTimeout(() => navigate("/", { replace: true }), 600);
+else setShowSuccessModal(true);
     } catch (err: any) {
       console.error(err);
 
@@ -298,7 +307,7 @@ showToast(err.message || "حدث خطأ أثناء تسجيل الدخول");
 
   return (
     <>
-      <Navbar />
+      {!isPhone && <Navbar />}
 
       {toast && (
         <div
@@ -320,7 +329,7 @@ showToast(err.message || "حدث خطأ أثناء تسجيل الدخول");
           <div className="h-1 w-full bg-gray-100 dark:bg-[#2A2A2A] overflow-hidden">
             <div
               key={toast.id}
-              className="h-full bg-gradient-to-r from-emerald-400 via-blue-500 to-pink-500"
+              className="h-full max-md:bg-none max-md:!bg-[#6323e6] max-md:dark:!bg-[#EACD2C] bg-gradient-to-r from-emerald-400 via-blue-500 to-pink-500"
               style={{
                 animation: "toast-shrink 4s linear forwards",
               }}
@@ -336,6 +345,20 @@ showToast(err.message || "حدث خطأ أثناء تسجيل الدخول");
         }
       `}</style>
 
+      {isPhone ? (
+        <PhoneLogin
+          form={loginForm}
+          errors={errors}
+          loading={loading}
+          success={success}
+          onChange={(k, v) => {
+            setLoginForm((p) => ({ ...p, [k]: v }));
+            setErrors((p) => ({ ...p, [k]: undefined }));
+          }}
+          onSubmit={handleSubmit}
+          helpUrl={FORGOT_WHATSAPP}
+        />
+      ) : (
       <div
   className={`
     min-h-screen
@@ -404,12 +427,12 @@ overflow-hidden
                 transition={{ delay: 0.1, duration: 0.45 }}
               >
                 <div className="flex items-center gap-2 mb-2 group cursor-default">
-                 <LogIn className="w-6 h-6 sm:w-7 sm:h-7 text-[#5800a9] dark:text-[#b600d7]" />
+                 <LogIn className="w-6 h-6 sm:w-7 sm:h-7 text-[#6323e6] dark:text-[#9b78ff]" />
                   <h1 className={`text-2xl sm:text-3xl font-black ${isDark ? 'text-white' : 'text-gray-900'}`}>
-                    <span className="font-black transition-colors duration-300 group-hover:text-[#5800a9] dark:group-hover:text-[#b600d7]">
+                    <span className="font-black transition-colors duration-300 group-hover:text-[#6323e6] dark:group-hover:text-[#9b78ff]">
                       تسجيل
                     </span>{' '}
-                   <span className="font-black text-[#5800a9] dark:text-[#b600d7] transition-colors duration-300 group-hover:text-gray-900 dark:group-hover:text-white">
+                   <span className="font-black text-[#6323e6] dark:text-[#9b78ff] transition-colors duration-300 group-hover:text-gray-900 dark:group-hover:text-white">
                       الدخول
                     </span>
                     {' '}:
@@ -440,8 +463,8 @@ overflow-hidden
                       ${errors.phone
                         ? 'border-red-400'
                         : isDark
-                          ? 'border-gray-700 focus-within:border-[#b600d7]'
-                          : 'border-gray-200 focus-within:border-[#5800a9]'
+                          ? 'border-gray-700 focus-within:border-[#6323e6]'
+                          : 'border-gray-200 focus-within:border-[#6323e6]'
                       }
                     `}
                   >
@@ -449,7 +472,7 @@ overflow-hidden
                       {showPhoneFlash && (
                         <motion.div
                           key={phoneFlashId}
-                          className="absolute inset-0 bg-[#5800a9] dark:bg-[#b600d7] pointer-events-none"
+                          className="absolute inset-0 bg-[#6323e6] dark:bg-[#6323e6] pointer-events-none"
                           style={{ transformOrigin: "right" }}
                           initial={{ opacity: 1, scaleX: 0 }}
                           animate={{ opacity: 0, scaleX: 1 }}
@@ -483,7 +506,7 @@ overflow-hidden
                           text-sm sm:text-base font-medium whitespace-nowrap
                           transition-colors duration-200
                           ${(isPhoneFocused || loginForm.phone.length > 0)
-                            ? (isDark ? "text-[#b600d7]" : "text-[#5800a9]")
+                            ? (isDark ? "text-[#9b78ff]" : "text-[#6323e6]")
                             : (isDark ? "text-gray-500" : "text-gray-400")
                           }
                         `}
@@ -529,8 +552,8 @@ overflow-hidden
                       ${errors.password
                         ? 'border-red-400'
                         : isDark
-                          ? 'border-gray-700 focus-within:border-[#b600d7]'
-                          : 'border-gray-200 focus-within:border-[#5800a9]'
+                          ? 'border-gray-700 focus-within:border-[#6323e6]'
+                          : 'border-gray-200 focus-within:border-[#6323e6]'
                       }
                     `}
                   >
@@ -538,7 +561,7 @@ overflow-hidden
                       {showPasswordFlash && (
                         <motion.div
                           key={passwordFlashId}
-                          className="absolute inset-0 bg-[#5800a9] dark:bg-[#b600d7] pointer-events-none"
+                          className="absolute inset-0 bg-[#6323e6] dark:bg-[#6323e6] pointer-events-none"
                           style={{ transformOrigin: "right" }}
                           initial={{ opacity: 1, scaleX: 0 }}
                           animate={{ opacity: 0, scaleX: 1 }}
@@ -572,7 +595,7 @@ overflow-hidden
                           text-sm sm:text-base font-medium whitespace-nowrap
                           transition-colors duration-200
                           ${(isPasswordFocused || loginForm.password.length > 0)
-                            ? (isDark ? "text-[#b600d7]" : "text-[#5800a9]")
+                            ? (isDark ? "text-[#9b78ff]" : "text-[#6323e6]")
                             : (isDark ? "text-gray-500" : "text-gray-400")
                           }
                         `}
@@ -629,7 +652,7 @@ overflow-hidden
                         w-11 h-6 rounded-full
                         transition-colors duration-300
                         ${rememberMe
-                          ? 'bg-[#5800a9] dark:bg-[#b600d7]'
+                          ? 'bg-[#6323e6] dark:bg-[#6323e6]'
                           : isDark ? 'bg-gray-700' : 'bg-gray-200'
                         }
                       `}
@@ -655,8 +678,8 @@ overflow-hidden
                       setForgotError("");
                       setForgotSuccess(false);
                     }}
-                    className="text-xs sm:text-sm font-semibold text-[#5800a9] dark:text-[#b600d7]
-hover:text-[#420080] dark:hover:text-[#9a00b5] transition-colors"
+                    className="text-xs sm:text-sm font-semibold text-[#6323e6] dark:text-[#9b78ff]
+hover:text-[#4a16b5] dark:hover:text-[#5219c8] transition-colors"
                   >
                     نسيت كلمة المرور؟
                   </button>
@@ -670,14 +693,14 @@ className="
 w-full
 py-3 sm:py-3.5
 rounded-xl
-bg-[#5800a9]
-dark:bg-[#b600d7]
+bg-[#6323e6]
+dark:bg-[#6323e6]
 border-2
-border-[#5800a9]
-dark:border-[#b600d7]
+border-[#6323e6]
+dark:border-[#6323e6]
 hover:bg-transparent
-hover:text-[#5800a9]
-dark:hover:text-[#b600d7]
+hover:text-[#6323e6]
+dark:hover:text-[#9b78ff]
 text-white
 font-black
 text-sm sm:text-base
@@ -733,8 +756,8 @@ duration-300
                 <button
                   type="button"
                   onClick={() => navigate('/register')}
-                  className="font-bold text-[#5800a9] dark:text-[#b600d7]
-hover:text-[#420080] dark:hover:text-[#9a00b5]
+                  className="font-bold text-[#6323e6] dark:text-[#9b78ff]
+hover:text-[#4a16b5] dark:hover:text-[#5219c8]
  transition-colors"
                 >
                   أنشئ حسابك الآن !
@@ -771,8 +794,8 @@ hover:text-[#420080] dark:hover:text-[#9a00b5]
                 dir="rtl"
               >
 <div className="text-center">
-                  <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-[#F6EEFF] dark:bg-[#2B103D]">
-                    <Lock size={32} className="text-[#5800a9] dark:text-[#b600d7]" />
+                  <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-[#F3EEFF] dark:bg-[#1E103D]">
+                    <Lock size={32} className="text-[#6323e6] dark:text-[#9b78ff]" />
                   </div>
                   <h2 className={`text-xl font-black ${isDark ? "text-white" : "text-gray-900"}`}>
                     نسيت كلمة المرور؟
@@ -783,7 +806,7 @@ hover:text-[#420080] dark:hover:text-[#9a00b5]
                   </p>
 
                   <a
-                    href="https://wa.me/201109414585?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%86%D8%B3%D9%8A%D8%AA%20%D9%83%D9%84%D9%85%D8%A9%20%D8%A7%D9%84%D9%85%D8%B1%D9%88%D8%B1%20%D9%88%D8%A7%D8%AD%D8%AA%D8%A7%D8%AC%20%D9%85%D8%B3%D8%A7%D8%B9%D8%AF%D8%A9%20%D9%81%D9%8A%20%D8%A7%D8%B3%D8%AA%D8%B9%D8%A7%D8%AF%D8%A9%20%D8%A7%D9%84%D8%AF%D8%AE%D9%88%D9%84"
+                    href={FORGOT_WHATSAPP}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="
@@ -870,8 +893,8 @@ hover:text-[#420080] dark:hover:text-[#9a00b5]
                   onClick={() => navigate("/")}
                   className="
                     mt-6 w-full py-3 rounded-xl
-                    bg-[#5800a9] hover:bg-[#420080]
-                    dark:bg-[#b600d7] dark:hover:bg-[#9a00b5]
+                    bg-[#6323e6] hover:bg-[#4a16b5]
+                    dark:bg-[#6323e6] dark:hover:bg-[#5219c8]
                     text-white font-black
                     transition-colors
                   "
@@ -885,6 +908,7 @@ hover:text-[#420080] dark:hover:text-[#9a00b5]
 
         <Footer />
       </div>
+      )}
     </>
   );
 };

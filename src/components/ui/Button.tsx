@@ -22,7 +22,7 @@ const buttonVariants = cva(
   select-none
 
   focus-visible:ring-4
-  focus-visible:ring-[#B348FE]/20
+  focus-visible:ring-[#6323E6]/20
 
   active:scale-[0.98]
 
@@ -37,18 +37,18 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: `
-          bg-[#B348FE]
+          bg-[#6323E6]
           text-white
-          hover:bg-[#9E2FFF]
+          hover:bg-[#8453F5]
         `,
 
         outline: `
           border-gray-200
           bg-white
           text-gray-700
-          hover:border-[#B348FE]
-          hover:text-[#B348FE]
-          hover:bg-[#F6EEFF]
+          hover:border-[#6323E6]
+          hover:text-[#7B4BF2]
+          hover:bg-[#F3EEFF]
 
           dark:bg-[#111111]
           dark:border-[#2A2A2A]
@@ -57,20 +57,20 @@ const buttonVariants = cva(
         `,
 
         secondary: `
-          bg-[#F6EEFF]
-          text-[#B348FE]
-          hover:bg-[#EEDBFF]
+          bg-[#F3EEFF]
+          text-[#7B4BF2]
+          hover:bg-[#E6DBFF]
 
           dark:bg-[#1F1F1F]
-          dark:text-[#B348FE]
-          dark:hover:bg-[#2B103D]
+          dark:text-[#7B4BF2]
+          dark:hover:bg-[#1E103D]
         `,
 
         ghost: `
           bg-transparent
           text-gray-700
-          hover:bg-[#F6EEFF]
-          hover:text-[#B348FE]
+          hover:bg-[#F3EEFF]
+          hover:text-[#7B4BF2]
 
           dark:text-gray-200
           dark:hover:bg-[#1A1A1A]
@@ -90,7 +90,7 @@ const buttonVariants = cva(
 
         link: `
           bg-transparent
-          text-[#B348FE]
+          text-[#7B4BF2]
           underline-offset-4
           hover:underline
         `,

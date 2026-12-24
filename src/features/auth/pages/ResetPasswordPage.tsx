@@ -114,7 +114,7 @@ const ResetPasswordPage = () => {
           {/* ── جاري التحقق من اللينك ── */}
           {checkingSession && (
             <div className="flex flex-col items-center justify-center py-10 gap-4">
-              <Loader2 className="w-8 h-8 text-[#B348FE] animate-spin" />
+              <Loader2 className="w-8 h-8 text-[#7B4BF2] animate-spin" />
               <p className={`text-sm ${isDark ? "text-gray-400" : "text-gray-500"}`}>
                 جاري التحقق من الرابط...
               </p>
@@ -136,7 +136,7 @@ const ResetPasswordPage = () => {
               <button
                 type="button"
                 onClick={() => navigate("/login")}
-                className="mt-6 w-full py-3 rounded-xl bg-[#B348FE] hover:bg-[#9E2FFF] text-white font-bold transition-colors"
+                className="mt-6 w-full py-3 rounded-xl bg-[#6323E6] hover:bg-[#8453F5] text-white font-bold transition-colors"
               >
                 الذهاب لتسجيل الدخول
               </button>
@@ -166,8 +166,8 @@ const ResetPasswordPage = () => {
           {!checkingSession && validSession && !success && (
             <>
               <div className="text-center mb-6">
-                <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-[#F6EEFF] dark:bg-[#2B103D]">
-                  <ShieldCheck size={32} className="text-[#B348FE]" />
+                <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-[#F3EEFF] dark:bg-[#1E103D]">
+                  <ShieldCheck size={32} className="text-[#7B4BF2]" />
                 </div>
                 <h2 className={`text-xl font-black ${isDark ? "text-white" : "text-gray-900"}`}>
                   إنشاء كلمة مرور جديدة
@@ -186,12 +186,12 @@ const ResetPasswordPage = () => {
                         errors.password
                           ? "border-red-400"
                           : isDark
-                          ? "border-gray-700 focus-within:border-[#B348FE]"
-                          : "border-gray-200 focus-within:border-[#B348FE]"
+                          ? "border-gray-700 focus-within:border-[#6323E6]"
+                          : "border-gray-200 focus-within:border-[#6323E6]"
                       }
                     `}
                   >
-                    <Lock className="w-4 h-4 text-[#B348FE] flex-shrink-0" />
+                    <Lock className="w-4 h-4 text-[#7B4BF2] flex-shrink-0" />
                     <input
                       type={showPassword ? "text" : "password"}
                       placeholder="كلمة المرور الجديدة"
@@ -253,12 +253,12 @@ const ResetPasswordPage = () => {
                           : confirmPassword && password === confirmPassword
                           ? "border-green-400"
                           : isDark
-                          ? "border-gray-700 focus-within:border-[#B348FE]"
-                          : "border-gray-200 focus-within:border-[#B348FE]"
+                          ? "border-gray-700 focus-within:border-[#6323E6]"
+                          : "border-gray-200 focus-within:border-[#6323E6]"
                       }
                     `}
                   >
-                    <Lock className="w-4 h-4 text-[#B348FE] flex-shrink-0" />
+                    <Lock className="w-4 h-4 text-[#7B4BF2] flex-shrink-0" />
                     <input
                       type={showConfirm ? "text" : "password"}
                       placeholder="تأكيد كلمة المرور"
@@ -305,12 +305,12 @@ const ResetPasswordPage = () => {
                   disabled={loading}
                   className="
                     w-full py-3 sm:py-3.5 rounded-xl
-                    bg-[#B348FE] hover:bg-[#9E2FFF]
+                    bg-[#6323E6] hover:bg-[#8453F5]
                     text-white font-bold text-sm sm:text-base
                     flex items-center justify-center gap-2
                     disabled:opacity-70
-                    shadow-[0_12px_35px_rgba(179,72,254,.30)]
-                    hover:shadow-[0_18px_45px_rgba(179,72,254,.45)]
+                    shadow-[0_12px_35px_rgba(123,75,242,.30)]
+                    hover:shadow-[0_18px_45px_rgba(123,75,242,.45)]
                     transition-all duration-300
                   "
                   whileHover={!loading ? { scale: 1.01, y: -1 } : {}}

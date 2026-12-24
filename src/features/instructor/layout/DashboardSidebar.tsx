@@ -257,7 +257,7 @@ function SidebarFooter({ collapsed }: { collapsed: boolean }) {
                 className={cn(
                   "flex h-9 items-center justify-center gap-1.5 rounded-xl text-[13px] font-bold transition-colors",
                   on
-                    ? "bg-[#FFFFFF] text-[#5800a9] shadow-[0_1px_2px_rgba(15,23,42,.08)] dark:bg-[#26262F] dark:text-[#FFFFFF] dark:shadow-none"
+                    ? "bg-[#FFFFFF] text-[#6323e6] shadow-[0_1px_2px_rgba(15,23,42,.08)] dark:bg-[#26262F] dark:text-[#FFFFFF] dark:shadow-none"
                     : "text-[#64748B] hover:text-[#0F172A] dark:text-[#8E8E98] dark:hover:text-[#FFFFFF]"
                 )}
               >
@@ -273,7 +273,7 @@ function SidebarFooter({ collapsed }: { collapsed: boolean }) {
       <div className={cn("flex items-center", collapsed ? "flex-col gap-2" : "gap-3")}>
         <span
           title={collapsed ? user?.name : undefined}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#5800A9] text-[15px] font-black text-[#FFFFFF]"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#6323E6] text-[15px] font-black text-[#FFFFFF]"
         >
           {initial}
         </span>

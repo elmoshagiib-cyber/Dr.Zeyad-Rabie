@@ -17,7 +17,7 @@ export function MFeatureHero({ art, badge, title, text, children }: { art: React
 }
 
 /** أيقونة الصفحة */
-export function MArt({ children, c = "#5800a9" }: { children: ReactNode; c?: string }) {
+export function MArt({ children, c = "#6323e6" }: { children: ReactNode; c?: string }) {
   return <span className="mf-art-core flex h-[76px] w-[76px] items-center justify-center rounded-[24px]" style={{ ["--c" as any]: c }}>{children}</span>;
 }
 

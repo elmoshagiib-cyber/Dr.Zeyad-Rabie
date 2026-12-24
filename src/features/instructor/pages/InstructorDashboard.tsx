@@ -439,7 +439,7 @@ const quickActions = [
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: "easeOut" }}
-        className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-gradient-to-r from-[#46008A] to-[#7E22CE] px-4 sm:px-6 lg:px-8 py-5 sm:py-6 text-white shadow-lg mb-6"
+        className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-gradient-to-r from-[#4E18BF] to-[#7A45F0] px-4 sm:px-6 lg:px-8 py-5 sm:py-6 text-white shadow-lg mb-6"
       >
           <HeaderDoodles />
         <div className="absolute -left-20 -top-20 w-64 h-64 rounded-full bg-white/10 blur-[100px]" />
@@ -792,7 +792,7 @@ const quickActions = [
                   </div>
                   <button
                     onClick={() => navigate("/instructor/students")}
-                    className="flex items-center gap-1 text-xs sm:text-sm font-bold text-[#5800A9] hover:text-[#46008A] transition-colors"
+                    className="flex items-center gap-1 text-xs sm:text-sm font-bold text-[#6323E6] hover:text-[#4E18BF] transition-colors"
                   >
                     عرض الكل
                     <ArrowLeft size={14} />
@@ -846,7 +846,7 @@ const quickActions = [
                               <td className="px-4 py-3.5 text-center">
                                 <span className={`px-2 py-1 rounded-lg text-xs font-black border whitespace-nowrap ${
                                   student.type === "online"
-                                    ? "bg-purple-50 text-[#5800A9] border-purple-200"
+                                    ? "bg-purple-50 text-[#6323E6] border-purple-200"
                                     : "bg-amber-50 text-amber-700 border-amber-200"
                                 }`}>
                                   {student.type === "online" ? "أونلاين" : "سنتر"}
@@ -878,7 +878,7 @@ const quickActions = [
                                 <div className="flex justify-center">
                                   <button
                                     onClick={() => navigate(`/instructor/students/${student.id}`)}
-                                    className="w-8 h-8 rounded-lg bg-purple-50 text-[#5800A9] hover:bg-purple-100 flex items-center justify-center transition-all duration-200"
+                                    className="w-8 h-8 rounded-lg bg-purple-50 text-[#6323E6] hover:bg-purple-100 flex items-center justify-center transition-all duration-200"
                                   >
                                     <Eye size={14} />
                                   </button>

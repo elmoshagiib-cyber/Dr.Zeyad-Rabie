@@ -145,7 +145,7 @@ export default function AttendanceScanPage() {
 
   const close = () => (window.history.length > 1 ? navigate(-1) : navigate("/"));
   const d = result ? describe(result) : null;
-  const toneColor = d?.tone === "ok" ? "#16A34A" : d?.tone === "warn" ? "#D97706" : d?.tone === "err" ? "#DC2626" : "#5800a9";
+  const toneColor = d?.tone === "ok" ? "#16A34A" : d?.tone === "warn" ? "#D97706" : d?.tone === "err" ? "#DC2626" : "#6323e6";
   const ToneIcon = d?.tone === "ok" ? CheckCircle2 : d?.tone === "warn" ? Clock3 : d?.tone === "err" ? AlertTriangle : RotateCcw;
 
   return (
@@ -254,16 +254,16 @@ export default function AttendanceScanPage() {
               {["present", "late", "already"].includes(result?.result || "") ? (
                 <button
                   onClick={() => navigate("/dashboard/attendance", { replace: true })}
-                  className="flex h-[52px] flex-1 items-center justify-center gap-2 rounded-full bg-[#5800a9] text-[15px] font-black text-white active:scale-[.98]"
+                  className="flex h-[52px] flex-1 items-center justify-center gap-2 rounded-full bg-[#6323e6] text-[15px] font-black text-white active:scale-[.98]"
                 >
                   <CalendarCheck size={18} /> شوف حضوري
                 </button>
               ) : !["not_center", "blocked", "not_student"].includes(result?.result || "") ? (
-                <button onClick={retry} className="h-[52px] flex-1 rounded-full bg-[#5800a9] text-[15px] font-black text-white active:scale-[.98]">
+                <button onClick={retry} className="h-[52px] flex-1 rounded-full bg-[#6323e6] text-[15px] font-black text-white active:scale-[.98]">
                   امسح تاني
                 </button>
               ) : null}
-              <button onClick={close} className="h-[52px] flex-1 rounded-full bg-[#F4EEFB] text-[15px] font-black text-[#5800a9] active:scale-[.98] dark:bg-white/8 dark:text-white">
+              <button onClick={close} className="h-[52px] flex-1 rounded-full bg-[#F2EEFB] text-[15px] font-black text-[#6323e6] active:scale-[.98] dark:bg-white/8 dark:text-white">
                 تمام
               </button>
             </div>

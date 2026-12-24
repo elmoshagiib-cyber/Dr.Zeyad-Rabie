@@ -36,7 +36,7 @@ export default function ForumPage() {
 
       {/* Header */}
       <div className="max-md:hidden text-right">
-        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#5800a9] dark:text-white mb-2">
+        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#6323e6] dark:text-white mb-2">
           بطولة الأسئلة
         </h1>
         <p className="text-gray-500 dark:text-gray-400 text-sm sm:text-base leading-7 max-w-xl">
@@ -51,7 +51,7 @@ export default function ForumPage() {
           relative overflow-hidden
           rounded-2xl sm:rounded-3xl
           p-5 sm:p-8 md:p-10
-          bg-[#5800a9] dark:bg-[#b600d7]
+          bg-[#6323e6] dark:bg-[#6323e6]
         "
       >
         <div className="flex flex-col md:flex-row items-center gap-6 md:gap-10">

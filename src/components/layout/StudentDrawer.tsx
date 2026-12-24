@@ -38,7 +38,7 @@ const SUPPORT_WA = "https://wa.me/201109414585";
 
 const SOCIALS = [
   { label: "فيسبوك", href: "https://www.facebook.com/zeyad.rabi3?locale=ar_AR", icon: FaFacebookF, bg: "#1877F2" },
-  { label: "إنستجرام", href: "https://www.instagram.com/zeyad_rabi33/", icon: FaInstagram, bg: "linear-gradient(45deg,#F58529,#DD2A7B 55%,#8134AF)" },
+  { label: "إنستجرام", href: "https://www.instagram.com/zeyad_rabi33/", icon: FaInstagram, bg: "linear-gradient(45deg,#F58529,#DD2A7B 55%,#5934AF)" },
   { label: "يوتيوب", href: "https://www.youtube.com/@zeyadrabie10", icon: FaYoutube, bg: "#FF0033" },
   { label: "تيك توك", href: "https://www.tiktok.com/@zeyadrabie172?lang=en", icon: FaTiktok, bg: "#111111" },
 ];
@@ -62,7 +62,7 @@ const isStandalone = () =>
 export const OPEN_NOTES_EVENT = "open-student-notes";
 
 const GUEST_PAGES = [
-  { label: "الرئيسية", icon: PiHouseDuotone, to: "/", tint: "#5800a9" },
+  { label: "الرئيسية", icon: PiHouseDuotone, to: "/", tint: "#6323e6" },
   { label: "الكورسات", icon: PiBooksDuotone, to: "/#courses", tint: "#7C3AED" },
   { label: "الأبطال", icon: PiTrophyDuotone, to: "/leaderboard", tint: "#CA8A04" },
 ];
@@ -201,7 +201,7 @@ export function StudentDrawer({ open, onClose }: { open: boolean; onClose: () =>
                 </div>
               ) : (
                 <>
-                  <img src="/images/brand/alkemiaei-brand.svg?v=1" alt="منصة الكيميائي" className="h-9 w-auto dark:hidden" draggable={false} />
+                  <img src="/images/brand/alkemiaei-brand.svg?v=3" alt="منصة الكيميائي" className="h-9 w-auto dark:hidden" draggable={false} />
                   <img src="/images/brand/alkemiaei-white.svg?v=2" alt="" aria-hidden className="hidden h-9 w-auto dark:block" draggable={false} />
                 </>
               )}
@@ -217,7 +217,7 @@ export function StudentDrawer({ open, onClose }: { open: boolean; onClose: () =>
                   <p className="text-[17px] font-black">أهلاً بيك في منصة مستر زياد ربيع</p>
                   <p className="mt-1 text-[12.5px] font-bold text-white/75">سجّل دخولك عشان توصل لكورساتك وواجباتك وامتحاناتك</p>
                   <div className="mt-3.5 grid grid-cols-2 gap-2">
-                    <button onClick={() => go("/login")} className="flex h-11 items-center justify-center gap-1.5 rounded-[14px] bg-white text-[14px] font-black text-[#5800a9]">
+                    <button onClick={() => go("/login")} className="flex h-11 items-center justify-center gap-1.5 rounded-[14px] bg-white text-[14px] font-black text-[#6323e6]">
                       <LogIn size={16} /> دخول
                     </button>
                     <button onClick={() => go("/register")} className="flex h-11 items-center justify-center gap-1.5 rounded-[14px] bg-white/15 text-[14px] font-black text-white">
@@ -231,7 +231,7 @@ export function StudentDrawer({ open, onClose }: { open: boolean; onClose: () =>
               <p className={`sd-sec mb-2 px-1 text-[12px] font-bold ${isStudent ? "mt-2" : "mt-5"}`}>صفحات المنصة</p>
               <div className="sd-list overflow-hidden rounded-[20px]">
                 {[
-                  ...(isStudent ? [{ label: "نوتتي", icon: PiNotebookDuotone, to: "#notes", tint: "#9333EA" }] : []),
+                  ...(isStudent ? [{ label: "نوتتي", icon: PiNotebookDuotone, to: "#notes", tint: "#6323E6" }] : []),
                   ...pages,
                 ].map((it, idx) => {
                   const Icon = it.icon;
@@ -360,36 +360,36 @@ export function StudentDrawer({ open, onClose }: { open: boolean; onClose: () =>
             .sd-sec { color: #74747C; } html.dark .sd-sec { color: #8E8E98; }
             .sd-hd-sub { color: #74747C; } html.dark .sd-hd-sub { color: #8E8E98; }
             html.dark .sd-panel { background: #0E0E11; color: #F5F3F7; }
-            .sd-hero { background: #5800a9; position: relative; overflow: hidden; }
+            .sd-hero { background: #6323e6; position: relative; overflow: hidden; }
             .sd-hero::after { content: ""; position: absolute; inset: auto -30px -40px auto; width: 120px; height: 120px; border-radius: 999px; border: 18px solid rgba(255,255,255,.07); pointer-events: none; }
-            html.dark .sd-hero { background: #4C0396; }
+            html.dark .sd-hero { background: #310990; }
             .sd-list { background: #F6F6F7; } html.dark .sd-list { background: #141417; }
             .sd-li { -webkit-tap-highlight-color: transparent; transition: background .15s; }
-            .sd-li:active { background: rgba(88,0,169,.06); } html.dark .sd-li:active { background: rgba(255,255,255,.04); }
+            .sd-li:active { background: rgba(99,35,230,.06); } html.dark .sd-li:active { background: rgba(255,255,255,.04); }
             .sd-li-sep::before { content: ""; position: absolute; top: 0; left: 12px; right: 60px; height: 1px; background: #EAEAEC; }
             html.dark .sd-li-sep::before { background: #222227; }
-            .sd-li-ico { color: #5800a9; background: #FFFFFF; }
+            .sd-li-ico { color: #6323e6; background: #FFFFFF; }
             html.dark .sd-li-ico { color: #EACD2C; background: #1F1F24; }
             .sd-li-lbl { color: #14101F; } html.dark .sd-li-lbl { color: #EDEDF1; }
-            .sd-li--on { background: rgba(88,0,169,.06); } html.dark .sd-li--on { background: rgba(234,205,44,.06); }
-            .sd-li--on .sd-li-lbl { color: #5800a9; } html.dark .sd-li--on .sd-li-lbl { color: #EACD2C; }
-            .sd-li-dot { background: #5800a9; } html.dark .sd-li-dot { background: #EACD2C; }
-            .sd-hd-ava { background: #5800a9; } html.dark .sd-hd-ava { background: #EACD2C; }
+            .sd-li--on { background: rgba(99,35,230,.06); } html.dark .sd-li--on { background: rgba(234,205,44,.06); }
+            .sd-li--on .sd-li-lbl { color: #6323e6; } html.dark .sd-li--on .sd-li-lbl { color: #EACD2C; }
+            .sd-li-dot { background: #6323e6; } html.dark .sd-li-dot { background: #EACD2C; }
+            .sd-hd-ava { background: #6323e6; } html.dark .sd-hd-ava { background: #EACD2C; }
             .sd-hd-img { box-shadow: 0 0 0 2px #FFFFFF; } html.dark .sd-hd-img { box-shadow: 0 0 0 2px #0E0E11; }
-            .sd-hd-fb { background: #F2F2F3; color: #5800a9; } html.dark .sd-hd-fb { background: #1F1A2A; color: #EACD2C; }
+            .sd-hd-fb { background: #F2F2F3; color: #6323e6; } html.dark .sd-hd-fb { background: #1F1A2A; color: #EACD2C; }
             .sd-hd-name { color: #14101F; } html.dark .sd-hd-name { color: #F5F5F7; }
-            .sd-hd-i { color: #5800a9; } html.dark .sd-hd-i { color: #EACD2C; }
+            .sd-hd-i { color: #6323e6; } html.dark .sd-hd-i { color: #EACD2C; }
             .sd-card { background: #F6F6F7; }
             html.dark .sd-card { background: #17171B; }
             .sd-muted { color: #6B6B7B; }
             html.dark .sd-muted { color: #A1A1AA; }
             .sd-row { border-color: #EAEAEC; }
             html.dark .sd-row { border-color: #232326; }
-            .sd-chip { background: #FFFFFF; color: #5800a9; }
+            .sd-chip { background: #FFFFFF; color: #6323e6; }
             html.dark .sd-chip { background: #1F1F24; color: #EACD2C; }
             .sd-seg { background: rgba(0,0,0,.05); }
             html.dark .sd-seg { background: rgba(255,255,255,.06); }
-            .sd-seg-on { background: #FFFFFF; color: #5800a9; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+            .sd-seg-on { background: #FFFFFF; color: #6323e6; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
             html.dark .sd-seg-on { background: #2A2A30; color: #FFFFFF; }
             .sd-ico { color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 16%, transparent); }
             html.dark .sd-ico { color: color-mix(in srgb, var(--c) 55%, white); background: color-mix(in srgb, var(--c) 20%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 30%, transparent); }
@@ -397,9 +397,9 @@ export function StudentDrawer({ open, onClose }: { open: boolean; onClose: () =>
             .sd-out { background: rgba(220,38,38,.1); color: #DC2626; }
             html.dark .sd-out { background: rgba(220,38,38,.12); color: #F87171; }
             html.dark .sd-wa { background: rgba(37,211,102,.08); box-shadow: inset 0 0 0 1px rgba(37,211,102,.18); }
-            .sd-icon { color: #5800a9; background: #F6F6F7; }
+            .sd-icon { color: #6323e6; background: #F6F6F7; }
             html.dark .sd-icon { color: #E4E4E7; background: #1C1C21; }
-            .sd-panel button:focus-visible, .sd-panel a:focus-visible { outline: 2px solid #B348FE; outline-offset: 2px; }
+            .sd-panel button:focus-visible, .sd-panel a:focus-visible { outline: 2px solid #6323E6; outline-offset: 2px; }
           `}</style>
         </div>
       )}

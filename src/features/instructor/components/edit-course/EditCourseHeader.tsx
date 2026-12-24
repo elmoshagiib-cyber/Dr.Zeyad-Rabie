@@ -26,7 +26,7 @@ export function EditCourseHeader({
       initial={{ opacity: 0, y: -20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: "easeOut" }}
-      className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-gradient-to-r from-[#46008A] to-[#7E22CE] px-4 sm:px-6 lg:px-8 py-5 sm:py-6 text-white shadow-lg mx-4 sm:mx-6 mt-4 sm:mt-6"
+      className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-gradient-to-r from-[#4E18BF] to-[#7A45F0] px-4 sm:px-6 lg:px-8 py-5 sm:py-6 text-white shadow-lg mx-4 sm:mx-6 mt-4 sm:mt-6"
     >
         <HeaderDoodles />
       <div className="absolute -left-20 -top-20 w-64 h-64 rounded-full bg-white/10 blur-[100px] pointer-events-none" />
@@ -76,7 +76,7 @@ export function EditCourseHeader({
             className={`inline-flex items-center gap-2 px-5 py-2 rounded-xl font-semibold text-sm shadow-sm transition-all ${
               saveSuccess
                 ? "bg-emerald-500 text-white"
-                : "bg-white text-[#46008A] hover:bg-white/90"
+                : "bg-white text-[#4E18BF] hover:bg-white/90"
             } disabled:opacity-70 disabled:cursor-not-allowed`}
           >
             {saving ? (

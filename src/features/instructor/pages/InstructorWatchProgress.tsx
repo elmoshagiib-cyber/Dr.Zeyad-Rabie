@@ -425,7 +425,7 @@ const colorClasses: Record<
     purple: {
       border: "border-purple-200 dark:border-purple-900",
       bg: "bg-purple-50 dark:bg-purple-900/20",
-      text: "text-[#5800A9] dark:text-purple-400",
+      text: "text-[#6323E6] dark:text-purple-400",
       gradient: "from-purple-500/5 to-transparent",
     },
   };
@@ -438,7 +438,7 @@ const colorClasses: Record<
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: "easeOut" }}
-          className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-gradient-to-r from-[#46008A] to-[#7E22CE] px-4 sm:px-6 lg:px-8 py-5 sm:py-6 text-white shadow-lg mb-6"
+          className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-gradient-to-r from-[#4E18BF] to-[#7A45F0] px-4 sm:px-6 lg:px-8 py-5 sm:py-6 text-white shadow-lg mb-6"
         >
             <HeaderDoodles />
           <div className="absolute -left-20 -top-20 w-64 h-64 rounded-full bg-white/10 blur-[100px]" />
@@ -492,7 +492,7 @@ const colorClasses: Record<
                   transition={{ duration: 0.3, delay: i * 0.05 }}
                   onClick={() => setActiveTab(card.tab)}
                   className={`relative overflow-hidden text-right rounded-2xl border bg-white dark:bg-[#111111] p-4 sm:p-5 shadow-sm hover:shadow-md transition-shadow ${c.border} ${
-                    active ? "ring-2 ring-[#5800A9]/30" : ""
+                    active ? "ring-2 ring-[#6323E6]/30" : ""
                   }`}
                 >
                   <div className={`absolute inset-0 bg-gradient-to-br ${c.gradient} pointer-events-none`} />
@@ -531,7 +531,7 @@ const colorClasses: Record<
                     <select
                       value={selectedCourse}
                       onChange={(e) => setSelectedCourse(e.target.value)}
-                      className="w-full h-11 rounded-xl border border-gray-200 dark:border-[#2A2A2A] bg-white dark:bg-[#1A1A1A] px-3 text-sm font-bold text-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-[#5800A9]"
+                      className="w-full h-11 rounded-xl border border-gray-200 dark:border-[#2A2A2A] bg-white dark:bg-[#1A1A1A] px-3 text-sm font-bold text-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-[#6323E6]"
                     >
                       <option value="all">-- كل الكورسات --</option>
                       {courses.map((c) => (
@@ -550,7 +550,7 @@ const colorClasses: Record<
                     <select
                       value={sortBy}
                       onChange={(e) => setSortBy(e.target.value as SortType)}
-                      className="w-full h-11 rounded-xl border border-gray-200 dark:border-[#2A2A2A] bg-white dark:bg-[#1A1A1A] px-3 text-sm font-bold text-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-[#5800A9]"
+                      className="w-full h-11 rounded-xl border border-gray-200 dark:border-[#2A2A2A] bg-white dark:bg-[#1A1A1A] px-3 text-sm font-bold text-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-[#6323E6]"
                     >
                       <option value="recent">الأحدث اشتراكًا</option>
                       <option value="lowest_completion">الأقل إنجازًا</option>
@@ -569,7 +569,7 @@ const colorClasses: Record<
                         placeholder="الاسم أو رقم الهاتف أو الكورس..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full h-11 pr-10 pl-9 rounded-xl border border-gray-200 dark:border-[#2A2A2A] bg-white dark:bg-[#1A1A1A] text-sm font-bold text-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-[#5800A9]"
+                        className="w-full h-11 pr-10 pl-9 rounded-xl border border-gray-200 dark:border-[#2A2A2A] bg-white dark:bg-[#1A1A1A] text-sm font-bold text-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-[#6323E6]"
                       />
                       {searchQuery && (
                         <button
@@ -594,7 +594,7 @@ const colorClasses: Record<
                 onClick={() => setActiveTab(tab.key)}
                 className={`px-4 py-3 text-sm font-bold whitespace-nowrap border-b-2 transition-colors ${
                   activeTab === tab.key
-                    ? "border-[#5800A9] text-[#5800A9]"
+                    ? "border-[#6323E6] text-[#6323E6]"
                     : "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
                 }`}
               >
@@ -608,7 +608,7 @@ const colorClasses: Record<
             <CardContent className="p-0">
               {loading ? (
                 <div className="py-24 text-center">
-                  <div className="w-10 h-10 border-4 border-[#5800A9] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+                  <div className="w-10 h-10 border-4 border-[#6323E6] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
                   <p className="text-gray-500 dark:text-gray-400 font-bold text-sm">
                     جاري التحميل...
                   </p>
@@ -616,7 +616,7 @@ const colorClasses: Record<
               ) : fetchError ? (
                 <div className="py-16 text-center">
                   <p className="text-red-600 dark:text-red-400 font-bold mb-3">{fetchError}</p>
-                  <Button onClick={fetchData} className="bg-[#5800A9] hover:bg-[#46008A] text-white rounded-xl font-bold">
+                  <Button onClick={fetchData} className="bg-[#6323E6] hover:bg-[#4E18BF] text-white rounded-xl font-bold">
                     إعادة المحاولة
                   </Button>
                 </div>
@@ -637,7 +637,7 @@ const colorClasses: Record<
                   {searchQuery && (
                     <button
                       onClick={() => setSearchQuery("")}
-                      className="mt-3 text-sm font-bold text-[#5800A9] hover:underline"
+                      className="mt-3 text-sm font-bold text-[#6323E6] hover:underline"
                     >
                       مسح البحث
                     </button>
@@ -652,7 +652,7 @@ const colorClasses: Record<
                     </p>
                     <button
                       onClick={copyAllPhones}
-                      className="flex items-center gap-1.5 text-xs font-bold text-[#5800A9] hover:bg-[#5800A9]/10 px-3 py-1.5 rounded-lg transition-colors"
+                      className="flex items-center gap-1.5 text-xs font-bold text-[#6323E6] hover:bg-[#6323E6]/10 px-3 py-1.5 rounded-lg transition-colors"
                     >
                       {copiedPhone === "all" ? (
                         <Check size={14} className="text-emerald-500" />
@@ -693,7 +693,7 @@ const colorClasses: Record<
                             >
                               <td className="px-4 py-3">
                                 <div className="flex items-center gap-3">
-                                  <div className="w-10 h-10 rounded-full bg-[#5800A9]/10 dark:bg-[#5800A9]/20 text-[#5800A9] dark:text-purple-400 flex items-center justify-center font-black text-sm flex-shrink-0">
+                                  <div className="w-10 h-10 rounded-full bg-[#6323E6]/10 dark:bg-[#6323E6]/20 text-[#6323E6] dark:text-purple-400 flex items-center justify-center font-black text-sm flex-shrink-0">
                                     {row.full_name?.trim()?.charAt(0) || "؟"}
                                   </div>
                                   <div>
@@ -707,7 +707,7 @@ const colorClasses: Record<
                                       {row.phone && (
                                         <button
                                           onClick={() => copyPhone(row.phone!)}
-                                          className="text-gray-300 hover:text-[#5800A9] transition-colors"
+                                          className="text-gray-300 hover:text-[#6323E6] transition-colors"
                                         >
                                           {copiedPhone === row.phone ? (
                                             <Check size={11} className="text-emerald-500" />
@@ -757,7 +757,7 @@ const colorClasses: Record<
                                   <div className="h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
                                     <div
                                       className={`h-full rounded-full transition-all duration-500 ${
-                                        pct === 100 ? "bg-emerald-500" : stalled ? "bg-amber-500" : "bg-[#5800A9]"
+                                        pct === 100 ? "bg-emerald-500" : stalled ? "bg-amber-500" : "bg-[#6323E6]"
                                       }`}
                                       style={{ width: `${pct}%` }}
                                     />
@@ -817,7 +817,7 @@ const colorClasses: Record<
                         >
                           ‹
                         </button>
-                        <span className="px-3 h-8 rounded-lg bg-[#5800A9] text-white flex items-center justify-center text-xs font-black">
+                        <span className="px-3 h-8 rounded-lg bg-[#6323E6] text-white flex items-center justify-center text-xs font-black">
                           {currentPage} / {totalPages}
                         </span>
                         <button

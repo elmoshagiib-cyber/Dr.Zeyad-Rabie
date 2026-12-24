@@ -16,7 +16,7 @@ export function InstructorForum() {
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: "easeOut" }}
-          className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-gradient-to-r from-[#46008A] to-[#7E22CE] px-4 sm:px-6 lg:px-8 py-5 sm:py-6 text-white shadow-lg mx-4 sm:mx-6 mt-4 sm:mt-6"
+          className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-gradient-to-r from-[#4E18BF] to-[#7A45F0] px-4 sm:px-6 lg:px-8 py-5 sm:py-6 text-white shadow-lg mx-4 sm:mx-6 mt-4 sm:mt-6"
         >
             <HeaderDoodles />
           <div className="absolute -left-20 -top-20 w-64 h-64 rounded-full bg-white/10 blur-[100px] pointer-events-none" />
@@ -35,9 +35,9 @@ export function InstructorForum() {
         {/* Empty state - قريبًا */}
         <div className="flex flex-col items-center justify-center text-center py-20 sm:py-28 px-4">
           <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-purple-50 flex items-center justify-center mb-4 sm:mb-5">
-            <Swords className="text-[#46008A]" size={32} />
+            <Swords className="text-[#4E18BF]" size={32} />
           </div>
-          <span className="inline-block mb-3 px-3.5 py-1.5 rounded-full text-xs font-black bg-purple-50 text-[#46008A]">
+          <span className="inline-block mb-3 px-3.5 py-1.5 rounded-full text-xs font-black bg-purple-50 text-[#4E18BF]">
             قريبًا
           </span>
           <h2 className="text-lg sm:text-xl font-black text-gray-800">الميزة دي هتتاح قريبًا</h2>

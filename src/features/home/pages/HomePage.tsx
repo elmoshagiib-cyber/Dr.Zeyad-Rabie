@@ -15,6 +15,8 @@ import { FaWhatsapp } from "react-icons/fa";
 import { HiArrowPath } from "react-icons/hi2";
 import GradeCoursesContent from "@/features/home/pages/GradeCoursesContent";
 import HomeFeed from "@/features/home/components/HomeFeed";
+import GuestHome from "@/features/home/components/GuestHome";
+import { useIsPhone } from "@/features/auth/components/AuthKit";
 import toast from "react-hot-toast";
 import {
   ChevronRight,
@@ -50,7 +52,9 @@ export function HomePage() {
     
   const navigate = useNavigate();
   
-const { user } = useApp();
+const { user, loading: authLoading } = useApp();
+  // الموبايل من غير حساب ليه رئيسية لوحده
+  const guestPhone = useIsPhone() && !user;
   const [selectedStage, setSelectedStage] =
     useState<"secondary" | "prep">("secondary");
 
@@ -584,6 +588,11 @@ return (
 >
      <Navbar />
 
+      {guestPhone && !authLoading && (
+        <GuestHome courses={courses} features={FEATURES} onParent={() => setShowParentModal(true)} onInstall={installApp} />
+      )}
+
+      {!guestPhone && (<>
       <section
 className={`
 ${user ? "max-lg:hidden" : ""}
@@ -661,7 +670,7 @@ style={{
 lg:text-right
     leading-[1.15]
     tracking-[-1px]
-    text-[#5800a9]
+    text-[#6323e6]
     dark:text-white
     "
   >
@@ -683,7 +692,7 @@ lg:text-right
 lg:text-right
   leading-[1.1]
   tracking-[-1.5px]
-  text-[#b600d7]
+  text-[#9b78ff]
   "
 >
  الكيميائي مستر زياد ربيع 
@@ -744,10 +753,10 @@ lg:text-right
           lg:min-w-[200px]
           justify-center
           rounded-xl
-          bg-[#5800a9]
-          hover:bg-[#420080]
-          dark:bg-[#b600d7]
-          dark:hover:bg-[#9a00b5]
+          bg-[#6323e6]
+          hover:bg-[#4a16b5]
+          dark:bg-[#6323e6]
+          dark:hover:bg-[#5219c8]
           border-0
           text-white
           text-[13px]
@@ -783,20 +792,20 @@ lg:text-right
           gap-1.5
           rounded-xl
           border-2
-          border-[#5800a9]
+          border-[#6323e6]
           dark:border-white
           bg-transparent
-          text-[#5800a9]
+          text-[#6323e6]
           dark:text-white
           text-[13px]
           sm:text-[16px]
           lg:text-[18px]
           font-semibold
           whitespace-nowrap
-          hover:bg-[#5800a9]
+          hover:bg-[#6323e6]
           hover:text-white
           dark:hover:bg-white
-          dark:hover:text-[#5800a9]
+          dark:hover:text-[#6323e6]
           transition-all
           duration-300
         "
@@ -916,7 +925,7 @@ duration-700
     <div className="max-w-[1300px] mx-auto px-4 sm:px-6 lg:px-8">
 
       <div className="mb-10 sm:mb-14 lg:mb-16">
-        <h2 className="text-[24px] sm:text-[34px] lg:text-[42px] font-black text-[#5800a9] dark:text-white text-right">
+        <h2 className="text-[24px] sm:text-[34px] lg:text-[42px] font-black text-[#6323e6] dark:text-white text-right">
           ليه تختار مستر زياد ربيع؟
         </h2>
       </div>
@@ -926,12 +935,12 @@ duration-700
         {(() => null)()}
         {FEATURES.map((feature, index) => {
 const cardStyles = [
-  "bg-[#F6EEFF] dark:bg-[#1A1029] border border-[#EAD8FF] dark:border-[#2B103D]", // 01 - فاتح
-  "bg-[#7000c4] dark:bg-[#9b00c2]", // 02 - غامق (بدل الأبيض)
-  "bg-[#F6EEFF] dark:bg-[#1A1029] border border-[#EAD8FF] dark:border-[#2B103D]", // 03 - فاتح (بدل الأبيض)
-  "bg-[#420080] dark:bg-[#8a00ab]", // 04 - غامق
-  "bg-[#5800a9] dark:bg-[#b600d7]", // 05 - غامق (بدل الفاتح)
-  "bg-[#F6EEFF] dark:bg-[#1A1029] border border-[#EAD8FF] dark:border-[#2B103D]", // 06 - فاتح (بدل الغامق)
+  "bg-[#F3EEFF] dark:bg-[#181029] border border-[#E4D8FF] dark:border-[#1E103D]", // 01 - فاتح
+  "bg-[#5219c8] dark:bg-[#5219c8]", // 02 - غامق (بدل الأبيض)
+  "bg-[#F3EEFF] dark:bg-[#181029] border border-[#E4D8FF] dark:border-[#1E103D]", // 03 - فاتح (بدل الأبيض)
+  "bg-[#4a16b5] dark:bg-[#4814b0]", // 04 - غامق
+  "bg-[#6323e6] dark:bg-[#6323e6]", // 05 - غامق (بدل الفاتح)
+  "bg-[#F3EEFF] dark:bg-[#181029] border border-[#E4D8FF] dark:border-[#1E103D]", // 06 - فاتح (بدل الغامق)
 ];
 const coloredFlags = [false, true, false, true, true, false];
           const bgStyles = cardStyles;
@@ -965,7 +974,7 @@ const coloredFlags = [false, true, false, true, true, false];
                 className={`
                   absolute top-3 right-4 sm:top-4 sm:right-5
                   text-2xl sm:text-3xl font-black
-                  ${isColored ? "text-white/25" : "text-[#5800a9]/10 dark:text-white/10"}
+                  ${isColored ? "text-white/25" : "text-[#6323e6]/10 dark:text-white/10"}
                 `}
               >
                 {feature.number}
@@ -1173,11 +1182,11 @@ duration-300
               <h3 className="
                 text-[18px] sm:text-[22px] lg:text-[26px]
                 font-black mb-3 sm:mb-4
-                text-[#5800a9] dark:text-white
+                text-[#6323e6] dark:text-white
               ">
                 المراحل الثانوية
               </h3>
-              <div className="h-[3px] bg-[#5800a9] dark:bg-[#b600d7] rounded-full mb-3 sm:mb-4" />
+              <div className="h-[3px] bg-[#6323e6] dark:bg-[#6323e6] rounded-full mb-3 sm:mb-4" />
               <p className="text-slate-500 dark:text-slate-300 text-[13px] sm:text-[15px]">
                 الصف الأول والثاني والثالث الثانوي
               </p>
@@ -1266,11 +1275,11 @@ duration-300
               <h3 className="
                 text-[18px] sm:text-[22px] lg:text-[26px]
                 font-black mb-3 sm:mb-4
-                text-[#5800a9] dark:text-white
+                text-[#6323e6] dark:text-white
               ">
                 المراحل الإعدادية
               </h3>
-              <div className="h-[3px] bg-[#5800a9] dark:bg-[#b600d7] rounded-full mb-3 sm:mb-4" />
+              <div className="h-[3px] bg-[#6323e6] dark:bg-[#6323e6] rounded-full mb-3 sm:mb-4" />
               <p className="text-slate-500 dark:text-slate-300 text-[13px] sm:text-[15px]">
                 الصف الأول والثاني والثالث الإعدادي
               </p>
@@ -1318,9 +1327,9 @@ duration-300
     font-black
   "
 >
-  <span className="w-[4px] h-9 xs:h-10 sm:h-11 md:h-12 lg:h-14 bg-[#5800a9] dark:bg-[#b600d7] rounded-full" />
+  <span className="w-[4px] h-9 xs:h-10 sm:h-11 md:h-12 lg:h-14 bg-[#6323e6] dark:bg-[#6323e6] rounded-full" />
   <span className="text-slate-900 dark:text-white">الكورسات</span>{" "}
-  <span className="text-[#5800a9] dark:text-[#b600d7]">المُقترحة</span>
+  <span className="text-[#6323e6] dark:text-[#9b78ff]">المُقترحة</span>
 </h2>
 
           <p
@@ -1364,10 +1373,10 @@ duration-300
               className="
                 absolute -left-5 top-1/2 -translate-y-1/2 z-20
                 w-9 h-9 sm:w-10 sm:h-10 rounded-full
-                bg-[#5800a9] dark:bg-[#b600d7]
+                bg-[#6323e6] dark:bg-[#6323e6]
                 flex items-center justify-center
                 text-white
-                hover:bg-[#420080] dark:hover:bg-[#9a00b5]
+                hover:bg-[#4a16b5] dark:hover:bg-[#5219c8]
                 hover:scale-110
                 transition-all duration-300
               "
@@ -1382,10 +1391,10 @@ duration-300
               className="
                 absolute -right-5 top-1/2 -translate-y-1/2 z-20
                 w-9 h-9 sm:w-10 sm:h-10 rounded-full
-                bg-[#5800a9] dark:bg-[#b600d7]
+                bg-[#6323e6] dark:bg-[#6323e6]
                 flex items-center justify-center
                 text-white
-                hover:bg-[#420080] dark:hover:bg-[#9a00b5]
+                hover:bg-[#4a16b5] dark:hover:bg-[#5219c8]
                 hover:scale-110
                 transition-all duration-300
               "
@@ -1468,9 +1477,9 @@ duration-300
                           <h3
                             className="
                               text-[17px] sm:text-[19px] leading-tight font-black
-                              text-[#5800a9] dark:text-white
+                              text-[#6323e6] dark:text-white
                               line-clamp-2
-                              group-hover:text-[#b600d7] dark:group-hover:text-[#b600d7]
+                              group-hover:text-[#9b78ff] dark:group-hover:text-[#9b78ff]
                               transition-colors duration-300
                             "
                           >
@@ -1478,9 +1487,9 @@ duration-300
                           </h3>
 
                           <div className="flex items-center gap-1.5 -mt-1">
-                            <span className="w-[7px] h-[7px] rounded-full bg-[#5800a9] dark:bg-[#b600d7] flex-shrink-0" />
-                            <span className="flex-1 h-[2.5px] rounded-full bg-[#5800a9] dark:bg-[#b600d7]" />
-                            <span className="w-[7px] h-[7px] rounded-full bg-[#5800a9] dark:bg-[#b600d7] flex-shrink-0" />
+                            <span className="w-[7px] h-[7px] rounded-full bg-[#6323e6] dark:bg-[#6323e6] flex-shrink-0" />
+                            <span className="flex-1 h-[2.5px] rounded-full bg-[#6323e6] dark:bg-[#6323e6]" />
+                            <span className="w-[7px] h-[7px] rounded-full bg-[#6323e6] dark:bg-[#6323e6] flex-shrink-0" />
                           </div>
 
                           {description && (
@@ -1508,9 +1517,9 @@ duration-300
                                   }
                                   className="
                                     mt-1 inline-flex items-center gap-1
-                                    text-[12px] font-bold text-[#5800a9]
-                                    dark:text-[#c9a6ff]
-                                    hover:text-[#b600d7] dark:hover:text-[#b600d7]
+                                    text-[12px] font-bold text-[#6323e6]
+                                    dark:text-[#c2aafb]
+                                    hover:text-[#9b78ff] dark:hover:text-[#9b78ff]
                                     transition-colors
                                   "
                                 >
@@ -1525,8 +1534,8 @@ duration-300
                               <Button
                                 className="
                                   w-full h-11 rounded-xl font-black text-[14px]
-                                  text-white bg-[#b600d7] border-2 border-[#b600d7]
-                                  hover:bg-transparent hover:text-[#b600d7]
+                                  text-white bg-[#6323e6] border-2 border-[#6323e6]
+                                  hover:bg-transparent hover:text-[#9b78ff]
                                   !shadow-none cursor-pointer
                                   transition-all duration-300
                                 "
@@ -1539,8 +1548,8 @@ duration-300
                                 <Button
                                   className="
                                     w-full h-11 rounded-xl font-black text-[14px]
-                                    text-white bg-[#5800a9] border-2 border-[#5800a9]
-                                    hover:bg-transparent hover:text-[#5800a9]
+                                    text-white bg-[#6323e6] border-2 border-[#6323e6]
+                                    hover:bg-transparent hover:text-[#6323e6]
                                     !shadow-none cursor-pointer
                                     transition-all duration-300
                                   "
@@ -1558,7 +1567,7 @@ duration-300
                               <div
                                 className={`
                                   inline-flex items-center gap-1 rounded-xl p-1 shrink-0
-                                  ${hasAccess || course.is_free ? "" : "bg-gradient-to-r from-[#5800a9] to-[#b600d7]"}
+                                  ${hasAccess || course.is_free ? "" : "bg-gradient-to-r from-[#6323e6] to-[#6323e6]"}
                                 `}
                               >
                                 {course.is_free ? (
@@ -1615,7 +1624,7 @@ duration-300
                     }}
                     className={`
                       h-2.5 rounded-full transition-all duration-300
-                      ${i === suggestedIndex ? "w-7 bg-[#5800a9] dark:bg-[#b600d7]" : "w-2.5 bg-[#5800a9]/20 dark:bg-[#b600d7]/20"}
+                      ${i === suggestedIndex ? "w-7 bg-[#6323e6] dark:bg-[#6323e6]" : "w-2.5 bg-[#6323e6]/20 dark:bg-[#6323e6]/20"}
                     `}
                     aria-label={`اذهب للكورس ${i + 1}`}
                   />
@@ -1631,6 +1640,7 @@ duration-300
     </section>
   </ScrollReveal>
 )}
+</>)}
 
 {suggestedToast && (
   <div className="fixed top-5 left-1/2 -translate-x-1/2 sm:left-auto sm:right-5 sm:translate-x-0 z-[100] w-[92%] sm:w-full max-w-sm bg-white dark:bg-[#1A1A1A] rounded-xl shadow-2xl border border-gray-200 dark:border-[#2A2A2A] overflow-hidden">
@@ -1665,8 +1675,8 @@ duration-300
       "
     >
       <div className="text-center">
-        <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-[#F6EEFF] dark:bg-[#2B103D]">
-          <ShieldCheck size={36} className="text-[#5800a9] dark:text-[#c9a6ff]" />
+        <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-[#F3EEFF] dark:bg-[#1E103D]">
+          <ShieldCheck size={36} className="text-[#6323e6] dark:text-[#c2aafb]" />
         </div>
 
         <h2 className="text-2xl font-black text-slate-900 dark:text-white">
@@ -1677,8 +1687,8 @@ duration-300
           أدخل كود الاشتراك الخاص بك لتفعيل الكورس.
         </p>
 
-        <div className="mt-5 rounded-2xl border border-[#EAD8FF] dark:border-[#2A2A2A] bg-[#F6EEFF] dark:bg-[#1A1A1A] px-5 py-4">
-          <h3 className="text-lg font-black text-[#5800a9] dark:text-[#c9a6ff] text-center">
+        <div className="mt-5 rounded-2xl border border-[#E4D8FF] dark:border-[#2A2A2A] bg-[#F3EEFF] dark:bg-[#1A1A1A] px-5 py-4">
+          <h3 className="text-lg font-black text-[#6323e6] dark:text-[#c2aafb] text-center">
             {selectedCourse?.title}
           </h3>
         </div>
@@ -1694,8 +1704,8 @@ duration-300
           border border-gray-200 dark:border-[#2A2A2A]
           bg-gray-50 dark:bg-[#181818]
           px-5 py-4 text-center text-lg tracking-[6px] font-black
-          text-[#5800a9] outline-none transition-all duration-300
-          focus:border-[#5800a9] focus:ring-4 focus:ring-[#5800a9]/20
+          text-[#6323e6] outline-none transition-all duration-300
+          focus:border-[#6323e6] focus:ring-4 focus:ring-[#6323e6]/20
         "
       />
 
@@ -1727,7 +1737,7 @@ duration-300
 
       <Button
         variant="ghost"
-        className="w-full mt-3 text-gray-500 dark:text-gray-400 hover:text-[#5800a9]"
+        className="w-full mt-3 text-gray-500 dark:text-gray-400 hover:text-[#6323e6]"
         onClick={() => {
           setShowSubscriptionModal(false);
           setSubscriptionCode("");
@@ -1755,8 +1765,8 @@ duration-300
     sm:w-16
     sm:h-16
     rounded-full
-    bg-[#5800a9]
-    dark:bg-[#b600d7]
+    bg-[#6323e6]
+    dark:bg-[#6323e6]
     flex
     items-center
     justify-center
@@ -1943,8 +1953,8 @@ className="
       {/* Header */}
 <div className="zn-head flex items-center justify-between px-5 sm:px-6 py-4 border-b border-gray-100 dark:border-[#262626] flex-shrink-0">
         <div className="flex items-center gap-2.5">
-          <div className="zn-hico w-10 h-10 rounded-xl bg-[#B348FE]/10 flex items-center justify-center">
-            <NotebookPen className="text-[#B348FE] w-5 h-5" />
+          <div className="zn-hico w-10 h-10 rounded-xl bg-[#6323E6]/10 flex items-center justify-center">
+            <NotebookPen className="text-[#7B4BF2] w-5 h-5" />
           </div>
           <div>
             <h3 className="zn-title font-black text-[16px] sm:text-[18px] text-slate-900 dark:text-white">
@@ -1982,7 +1992,7 @@ className="
             py-2.5 rounded-xl text-[13px] sm:text-sm font-bold
             transition-all duration-200
             ${activeNotebookTab === "notes"
-              ? "bg-[#B348FE] text-white"
+              ? "bg-[#6323E6] text-white"
               : "bg-gray-100 dark:bg-[#1c1c1c] text-gray-500 dark:text-gray-400"
             }
           `}
@@ -1998,7 +2008,7 @@ className="
             py-2.5 rounded-xl text-[13px] sm:text-sm font-bold
             transition-all duration-200
             ${activeNotebookTab === "tasks"
-              ? "bg-[#B348FE] text-white"
+              ? "bg-[#6323E6] text-white"
               : "bg-gray-100 dark:bg-[#1c1c1c] text-gray-500 dark:text-gray-400"
             }
           `}
@@ -2018,7 +2028,7 @@ className="
         {activeNotebookTab === "notes" ? (
   noteLoading ? (
           <div className="flex items-center justify-center py-16">
-            <Loader2 className="w-6 h-6 text-[#B348FE] animate-spin" />
+            <Loader2 className="w-6 h-6 text-[#7B4BF2] animate-spin" />
           </div>
         ) : (
           <textarea
@@ -2045,7 +2055,7 @@ className="
               sm:text-[15px]
               leading-7
               outline-none
-              focus:border-[#B348FE]
+              focus:border-[#6323E6]
               transition-colors
             "
 />
@@ -2077,7 +2087,7 @@ className="
                   px-3.5 py-2.5
                   text-sm
                   outline-none
-                  focus:border-[#B348FE]
+                  focus:border-[#6323E6]
                   transition-colors
                 "
               />
@@ -2087,7 +2097,7 @@ className="
                 className="
                   zn-add
                   w-10 h-10 flex-shrink-0 rounded-xl
-                  bg-[#B348FE] hover:bg-[#9E2FFF]
+                  bg-[#6323E6] hover:bg-[#8453F5]
                   text-white flex items-center justify-center
                   disabled:opacity-50
                   transition-all
@@ -2114,7 +2124,7 @@ className="
                   px-3 py-2
                   text-xs
                   outline-none
-                  focus:border-[#B348FE]
+                  focus:border-[#6323E6]
                 "
               >
                 <option value="normal">عادي</option>
@@ -2136,7 +2146,7 @@ className="
                   px-3 py-2
                   text-xs
                   outline-none
-                  focus:border-[#B348FE]
+                  focus:border-[#6323E6]
                 "
               />
             </div>
@@ -2144,7 +2154,7 @@ className="
             {/* Tasks list */}
             {tasksLoading ? (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="w-6 h-6 text-[#B348FE] animate-spin" />
+                <Loader2 className="w-6 h-6 text-[#7B4BF2] animate-spin" />
               </div>
             ) : tasks.length === 0 ? (
               <div className="text-center py-10">
@@ -2172,12 +2182,12 @@ className="
                     px-3 py-2
                     text-xs
                     outline-none
-                    focus:border-[#B348FE]
+                    focus:border-[#6323E6]
                   "
                 />
                 <button
                   onClick={exportTasksAsText}
-                  className="text-[11px] font-bold text-gray-400 hover:text-[#B348FE] transition-colors whitespace-nowrap"
+                  className="text-[11px] font-bold text-gray-400 hover:text-[#7B4BF2] transition-colors whitespace-nowrap"
                 >
                   تصدير
                 </button>
@@ -2218,13 +2228,13 @@ className="
                     <div className="flex flex-col gap-0.5 flex-shrink-0">
                       <button
                         onClick={() => moveTask(task.id, "up")}
-                        className="text-gray-300 hover:text-[#B348FE] transition-colors"
+                        className="text-gray-300 hover:text-[#7B4BF2] transition-colors"
                       >
                         <ChevronRight className="w-3.5 h-3.5 rotate-90" />
                       </button>
                       <button
                         onClick={() => moveTask(task.id, "down")}
-                        className="text-gray-300 hover:text-[#B348FE] transition-colors"
+                        className="text-gray-300 hover:text-[#7B4BF2] transition-colors"
                       >
                         <ChevronRight className="w-3.5 h-3.5 -rotate-90" />
                       </button>
@@ -2238,7 +2248,7 @@ className="
                         flex items-center justify-center
                         transition-all duration-200
                         ${task.is_done
-                          ? "bg-[#B348FE] border-[#B348FE]"
+                          ? "bg-[#6323E6] border-[#6323E6]"
                           : "border-gray-300 dark:border-gray-600"
                         }
                       `}
@@ -2264,14 +2274,14 @@ className="
                             autoFocus
                             className="
                               flex-1 min-w-0 text-sm
-                              rounded-lg border border-[#B348FE]
+                              rounded-lg border border-[#6323E6]
                               bg-white dark:bg-[#111111]
                               text-slate-800 dark:text-white
                               px-2 py-1
                               outline-none
                             "
                           />
-                          <button onClick={() => saveEditTask(task.id)} className="text-[#B348FE]">
+                          <button onClick={() => saveEditTask(task.id)} className="text-[#7B4BF2]">
                             <Save className="w-4 h-4" />
                           </button>
                           <button onClick={cancelEditTask} className="text-gray-400">
@@ -2345,8 +2355,8 @@ className="
             w-full
             py-3
             rounded-xl
-            bg-[#B348FE]
-            hover:bg-[#9E2FFF]
+            bg-[#6323E6]
+            hover:bg-[#8453F5]
             text-white
             font-bold
             text-sm
@@ -2381,33 +2391,33 @@ className="
     html.dark .zn { background: #0E0E11 !important; }
     .zn-grab { background: #D9D9DC; } html.dark .zn-grab { background: #2A2A30; }
     .zn-head { border-bottom: 0 !important; padding-top: 10px !important; padding-bottom: 6px !important; }
-    .zn-hico { width: 44px !important; height: 44px !important; border-radius: 15px !important; background: #5800a9 !important; }
+    .zn-hico { width: 44px !important; height: 44px !important; border-radius: 15px !important; background: #6323e6 !important; }
     .zn .zn-hico svg.lucide { color: #fff !important; }
     html.dark .zn-hico { background: #EACD2C !important; } html.dark .zn .zn-hico svg.lucide { color: #1A1033 !important; }
-    .zn-title { font-size: 19px !important; color: #5800a9 !important; } html.dark .zn-title { color: #F5F5F7 !important; }
-    .zn-x { background: #FFFFFF !important; box-shadow: inset 0 0 0 1px #EAEAEC; color: #5800a9 !important; } html.dark .zn-x { background: #1A1A1F !important; box-shadow: none; color: #E4E4E7 !important; }
+    .zn-title { font-size: 19px !important; color: #6323e6 !important; } html.dark .zn-title { color: #F5F5F7 !important; }
+    .zn-x { background: #FFFFFF !important; box-shadow: inset 0 0 0 1px #EAEAEC; color: #6323e6 !important; } html.dark .zn-x { background: #1A1A1F !important; box-shadow: none; color: #E4E4E7 !important; }
     .zn-tabs { margin: 6px 20px 0; padding: 4px !important; gap: 4px !important; border-radius: 16px; background: #F6F6F7; } html.dark .zn-tabs { background: #18181C; }
     .zn-tab { background: transparent !important; color: #6B6B73 !important; border-radius: 12px !important; height: 42px; font-weight: 900 !important; }
     html.dark .zn-tab { color: #8E8E98 !important; }
-    .zn-tab.zn-on { background: #FFFFFF !important; color: #5800a9 !important; box-shadow: 0 1px 0 rgba(0,0,0,.04), inset 0 0 0 1px #EAEAEC; }
+    .zn-tab.zn-on { background: #FFFFFF !important; color: #6323e6 !important; box-shadow: 0 1px 0 rgba(0,0,0,.04), inset 0 0 0 1px #EAEAEC; }
     html.dark .zn-tab.zn-on { background: #EACD2C !important; color: #1A1033 !important; box-shadow: none; }
     .zn-paper { min-height: calc(90vh - 250px) !important; border: 0 !important; border-radius: 22px !important; background-color: #FFFDF7 !important; box-shadow: inset 0 0 0 1px #EFE7D2;
-      background-image: linear-gradient(to left, transparent 30px, rgba(225,29,72,.18) 30px, rgba(225,29,72,.18) 31.5px, transparent 31.5px), repeating-linear-gradient(to bottom, transparent 0 31px, rgba(88,0,169,.09) 31px 32px) !important;
+      background-image: linear-gradient(to left, transparent 30px, rgba(225,29,72,.18) 30px, rgba(225,29,72,.18) 31.5px, transparent 31.5px), repeating-linear-gradient(to bottom, transparent 0 31px, rgba(99,35,230,.09) 31px 32px) !important;
       background-attachment: local; line-height: 32px !important; padding: 8px 44px 16px 16px !important; font-size: 15px !important; font-weight: 700; color: #2A2140 !important; }
     html.dark .zn-paper { background-color: #141417 !important; box-shadow: inset 0 0 0 1px #232327; color: #EDEDF1 !important;
       background-image: linear-gradient(to left, transparent 30px, rgba(234,205,44,.22) 30px, rgba(234,205,44,.22) 31.5px, transparent 31.5px), repeating-linear-gradient(to bottom, transparent 0 31px, rgba(255,255,255,.06) 31px 32px) !important; }
     .zn-in { background: #FFFFFF !important; border: 0 !important; box-shadow: inset 0 0 0 1px #EAEAEC; border-radius: 14px !important; min-height: 44px; }
     html.dark .zn-in { background: #141417 !important; box-shadow: inset 0 0 0 1px #232327; }
-    .zn-add { width: 44px !important; height: 44px !important; border-radius: 14px !important; background: #5800a9 !important; }
+    .zn-add { width: 44px !important; height: 44px !important; border-radius: 14px !important; background: #6323e6 !important; }
     html.dark .zn-add { background: #EACD2C !important; color: #1A1033 !important; }
     .zn-task { background: #FFFFFF !important; border: 0 !important; box-shadow: inset 0 0 0 1px #EAEAEC; border-radius: 16px !important; padding: 12px !important; }
     html.dark .zn-task { background: #141417 !important; box-shadow: inset 0 0 0 1px #232327; }
     .zn-task.zn-late { box-shadow: inset 0 0 0 1.5px rgba(225,29,72,.45); }
     .zn-chk { width: 22px !important; height: 22px !important; border-radius: 999px !important; border-color: #D9D9DC !important; }
-    .zn-chk.zn-chk-on { background: #5800a9 !important; border-color: #5800a9 !important; }
+    .zn-chk.zn-chk-on { background: #6323e6 !important; border-color: #6323e6 !important; }
     html.dark .zn-chk.zn-chk-on { background: #EACD2C !important; border-color: #EACD2C !important; } html.dark .zn-chk.zn-chk-on path { stroke: #1A1033; }
     .zn-foot { border-top: 0 !important; padding-bottom: max(16px, env(safe-area-inset-bottom)) !important; }
-    .zn-save { height: 52px; border-radius: 16px !important; font-weight: 900 !important; background: #5800a9 !important; }
+    .zn-save { height: 52px; border-radius: 16px !important; font-weight: 900 !important; background: #6323e6 !important; }
   }
 `}</style>
 <Footer />
@@ -2460,7 +2470,7 @@ className="
       <div className="flex flex-col gap-4">
 
         <div className="flex items-start gap-3">
-          <span className="flex-shrink-0 w-7 h-7 rounded-full bg-[#B348FE] text-white text-sm font-bold flex items-center justify-center">
+          <span className="flex-shrink-0 w-7 h-7 rounded-full bg-[#6323E6] text-white text-sm font-bold flex items-center justify-center">
             1
           </span>
           <p className="text-sm sm:text-[15px] leading-7 text-slate-600 dark:text-slate-300">
@@ -2469,7 +2479,7 @@ className="
         </div>
 
         <div className="flex items-start gap-3">
-          <span className="flex-shrink-0 w-7 h-7 rounded-full bg-[#B348FE] text-white text-sm font-bold flex items-center justify-center">
+          <span className="flex-shrink-0 w-7 h-7 rounded-full bg-[#6323E6] text-white text-sm font-bold flex items-center justify-center">
             2
           </span>
           <p className="text-sm sm:text-[15px] leading-7 text-slate-600 dark:text-slate-300">
@@ -2478,7 +2488,7 @@ className="
         </div>
 
         <div className="flex items-start gap-3">
-          <span className="flex-shrink-0 w-7 h-7 rounded-full bg-[#B348FE] text-white text-sm font-bold flex items-center justify-center">
+          <span className="flex-shrink-0 w-7 h-7 rounded-full bg-[#6323E6] text-white text-sm font-bold flex items-center justify-center">
             3
           </span>
           <p className="text-sm sm:text-[15px] leading-7 text-slate-600 dark:text-slate-300">
@@ -2487,7 +2497,7 @@ className="
         </div>
 
         <div className="flex items-start gap-3">
-          <span className="flex-shrink-0 w-7 h-7 rounded-full bg-[#B348FE] text-white text-sm font-bold flex items-center justify-center">
+          <span className="flex-shrink-0 w-7 h-7 rounded-full bg-[#6323E6] text-white text-sm font-bold flex items-center justify-center">
             4
           </span>
           <p className="text-sm sm:text-[15px] leading-7 text-slate-600 dark:text-slate-300">
@@ -2504,8 +2514,8 @@ className="
           mt-6
           py-3
           rounded-xl
-          bg-[#B348FE]
-          hover:bg-[#9E2FFF]
+          bg-[#6323E6]
+          hover:bg-[#8453F5]
           text-white
           font-bold
           text-sm

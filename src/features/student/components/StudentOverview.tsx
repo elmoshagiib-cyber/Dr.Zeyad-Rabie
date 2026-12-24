@@ -467,7 +467,7 @@ export function StudentOverview({ part = "home" }: { part?: "home" | "stats" | "
             {/* التقدّم */}
             <div className="mt-4 space-y-3">
               {[
-                { l: "الدروس", v: `${s.completedLessons} من ${s.totalLessons}`, p: lessonPct, c: "#5800a9" },
+                { l: "الدروس", v: `${s.completedLessons} من ${s.totalLessons}`, p: lessonPct, c: "#6323e6" },
                 { l: "الامتحانات", v: `${s.examsDone} من ${s.examsAvailable}`, p: examPct, c: "#EACD2C" },
               ].map((r) => (
                 <div key={r.l}>
@@ -486,15 +486,15 @@ export function StudentOverview({ part = "home" }: { part?: "home" | "stats" | "
       })()}
 
       <style>{`
-        .so-hero { background: #5800a9; }
-        html.dark .so-hero { background: #4C0396; }
+        .so-hero { background: #6323e6; }
+        html.dark .so-hero { background: #310990; }
         .so-hero::before { content: ""; position: absolute; width: 170px; height: 170px; left: -50px; top: -70px; border-radius: 999px; border: 24px solid rgba(255,255,255,.06); pointer-events: none; }
         .so-hero::after { content: ""; position: absolute; width: 90px; height: 90px; left: 40px; bottom: -55px; border-radius: 999px; background: rgba(255,255,255,.05); pointer-events: none; }
         .so-tile { background: #FFFFFF; box-shadow: inset 0 0 0 1px #EAEAEC, 0 10px 26px -20px rgba(40,0,90,.35); }
         html.dark .so-tile { background: #141417; box-shadow: inset 0 0 0 1px #232327; }
         @media (max-width: 767px) {
-          .so-band { margin: -88px -16px 0; padding: 84px 16px 56px; background: #5800a9; border-radius: 0 0 34px 34px; position: relative; overflow: hidden; }
-          html.dark .so-band { background: #2A0A50; }
+          .so-band { margin: -88px -16px 0; padding: 84px 16px 56px; background: #6323e6; border-radius: 0 0 34px 34px; position: relative; overflow: hidden; }
+          html.dark .so-band { background: #1F0A50; }
           .so-band::before { content: ""; position: absolute; width: 220px; height: 220px; left: -80px; bottom: -120px; border-radius: 999px; border: 30px solid rgba(255,255,255,.05); pointer-events: none; }
           .so-greet { display: block !important; position: relative; }
           .so-hello { display: none; }
@@ -506,36 +506,36 @@ export function StudentOverview({ part = "home" }: { part?: "home" | "stats" | "
         }
         .so-val { color: #1A1033; }
         .sr-tick { stroke: #EAEAEC; } html.dark .sr-tick { stroke: #2A2A30; }
-        .sr-tick-on { stroke: #5800a9; } html.dark .sr-tick-on { stroke: #B348FE; }
+        .sr-tick-on { stroke: #6323e6; } html.dark .sr-tick-on { stroke: #7B4BF2; }
         .sr-wave { background: #F2F2F3; box-shadow: inset 0 0 0 4px #FFFFFF, 0 0 0 1px #D9D9DC; } html.dark .sr-wave { background: #18181C; box-shadow: inset 0 0 0 4px #000, 0 0 0 1px #2A2A30; }
         .sr-water { background: #EACD2C; border-radius: 40% 40% 0 0 / 14px 14px 0 0; }
         .sr-wave-t { color: #1A1033; } html.dark .sr-wave-t { color: #FFFFFF; mix-blend-mode: normal; }
         .sr-arc-bg { stroke: #F2F2F3; } html.dark .sr-arc-bg { stroke: #22222A; }
-        .sr-arc { stroke: #5800a9; } html.dark .sr-arc { stroke: #EACD2C; }
+        .sr-arc { stroke: #6323e6; } html.dark .sr-arc { stroke: #EACD2C; }
         .sr-line { background: #EAEAEC; } html.dark .sr-line { background: #1F1F24; }
         .sr-card { background: #FFFFFF; box-shadow: inset 0 0 0 1px #EAEAEC; } html.dark .sr-card { background: #141417; box-shadow: inset 0 0 0 1px #222227; }
         .sr-c0 { background: #EAEAEC; } html.dark .sr-c0 { background: #1E1E23; }
-        .sr-c1 { background: #D9C2F5; } html.dark .sr-c1 { background: #3B2366; }
-        .sr-c2 { background: #9B59E6; } html.dark .sr-c2 { background: #6D28D9; }
-        .sr-c3 { background: #5800a9; } html.dark .sr-c3 { background: #9B59E6; }
+        .sr-c1 { background: #D1C2F5; } html.dark .sr-c1 { background: #3B2366; }
+        .sr-c2 { background: #8359E6; } html.dark .sr-c2 { background: #6D28D9; }
+        .sr-c3 { background: #6323e6; } html.dark .sr-c3 { background: #8359E6; }
         .sr-c4 { background: #EACD2C; }
-        .sr-today { box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 3.5px #5800a9; } html.dark .sr-today { box-shadow: 0 0 0 2px #141417, 0 0 0 3.5px #EACD2C; }
+        .sr-today { box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 3.5px #6323e6; } html.dark .sr-today { box-shadow: 0 0 0 2px #141417, 0 0 0 3.5px #EACD2C; }
         .so-cells { background: #F6F6F7; } html.dark .so-cells { background: #18181C; }
         .so-cell + .so-cell { box-shadow: inset -1px 0 0 #EAEAEC; } html.dark .so-cell + .so-cell { box-shadow: inset -1px 0 0 #26262B; }
         .so-cell-i { color: var(--c); } html.dark .so-cell-i { color: color-mix(in srgb, var(--c) 60%, white); }
         .so-bar { background: #F2F2F3; } html.dark .so-bar { background: #2A2633; }
-        .so-bar-today { background: #5800a9; } html.dark .so-bar-today { background: #EACD2C; }
-        .so-link { color: #5800a9; }
+        .so-bar-today { background: #6323e6; } html.dark .so-bar-today { background: #EACD2C; }
+        .so-link { color: #6323e6; }
         html.dark .so-link { color: #EACD2C; }
         .so-thumb { background: #F2F2F3; }
         html.dark .so-thumb { background: #1F1F24; }
         .so-track { background: #F2F2F3; }
         html.dark .so-track { background: #26242C; }
-        .so-fill { background: #5800a9; transition: width 1s cubic-bezier(.2,.8,.2,1); }
-        html.dark .so-fill { background: #B348FE; }
-        .so-go { background: #F2F2F3; color: #5800a9; }
-        html.dark .so-go { background: #1F1F24; color: #E9D5FF; }
-        .so-cta { background: #5800a9; }
+        .so-fill { background: #6323e6; transition: width 1s cubic-bezier(.2,.8,.2,1); }
+        html.dark .so-fill { background: #6323E6; }
+        .so-go { background: #F2F2F3; color: #6323e6; }
+        html.dark .so-go { background: #1F1F24; color: #E2D5FF; }
+        .so-cta { background: #6323e6; }
         .so-skel { background: #F2F2F3; animation: so-pulse 1.2s ease-in-out infinite; }
         html.dark .so-skel { background: #1E1E22; }
         @keyframes so-pulse { 50% { opacity: .5; } }

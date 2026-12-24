@@ -144,7 +144,7 @@ export function ExamsPage() {
               px-4 sm:px-6 md:px-8
               py-5 sm:py-6 md:py-7
               flex items-center justify-between gap-4
-              bg-[#5800a9] dark:bg-[#b600d7]
+              bg-[#6323e6] dark:bg-[#6323e6]
             "
           >
             <div className="relative z-10 text-right">
@@ -173,7 +173,7 @@ export function ExamsPage() {
 
           {/* سجل محاولات الامتحانات */}
           <div className="md:mt-8 lg:mt-10">
-            <h2 className="max-md:hidden text-base sm:text-lg md:text-xl lg:text-2xl font-black text-[#5800a9] dark:text-white mb-3.5 sm:mb-4"><KTitle text="سجل نتائج الامتحانات" /></h2>
+            <h2 className="max-md:hidden text-base sm:text-lg md:text-xl lg:text-2xl font-black text-[#6323e6] dark:text-white mb-3.5 sm:mb-4"><KTitle text="سجل نتائج الامتحانات" /></h2>
 
             {/* الموبايل: ملخّص + كروت بدايرة النسبة */}
             {(() => {
@@ -185,7 +185,7 @@ export function ExamsPage() {
                 <div className="flex flex-col gap-3 md:hidden">
                   <MSummary
                     stats={[
-                      { label: "امتحان اتحل", value: attempts.length, icon: <PiExamBold size={17} />, c: "#5800a9" },
+                      { label: "امتحان اتحل", value: attempts.length, icon: <PiExamBold size={17} />, c: "#6323e6" },
                       { label: "متوسط درجاتك", value: avg == null ? "—" : `${avg}%`, icon: <PiChartLineUpBold size={17} />, c: "#0891B2" },
                       { label: "أعلى درجة", value: best == null ? "—" : `${best}%`, icon: <PiTrophyBold size={17} />, c: "#CA8A04" },
                     ]}
@@ -260,10 +260,10 @@ export function ExamsPage() {
                           .slice((attemptsPage - 1) * attemptsPerPage, attemptsPage * attemptsPerPage)
                           .map((a, idx) => (
                             <tr key={a.id} className="border-t border-gray-100 dark:border-[#2A2A2A]">
-                              <td className="px-3 sm:px-4 py-2.5 sm:py-3 font-bold text-[#5800a9] dark:text-white">
+                              <td className="px-3 sm:px-4 py-2.5 sm:py-3 font-bold text-[#6323e6] dark:text-white">
                                 {(attemptsPage - 1) * attemptsPerPage + idx + 1}
                               </td>
-                              <td className="px-3 sm:px-4 py-2.5 sm:py-3 font-bold text-[#5800a9] dark:text-white whitespace-nowrap">
+                              <td className="px-3 sm:px-4 py-2.5 sm:py-3 font-bold text-[#6323e6] dark:text-white whitespace-nowrap">
                                 {a.examTitle}
                               </td>
                               <td className="px-3 sm:px-4 py-2.5 sm:py-3 text-gray-600 dark:text-gray-300">
@@ -279,7 +279,7 @@ export function ExamsPage() {
                               <td className="px-3 sm:px-4 py-2.5 sm:py-3 text-gray-600 dark:text-gray-300">
                                 {a.correct_answers ?? "-"}
                               </td>
-                              <td className="px-3 sm:px-4 py-2.5 sm:py-3 font-bold text-[#5800a9] dark:text-white">{a.score ?? "-"}</td>
+                              <td className="px-3 sm:px-4 py-2.5 sm:py-3 font-bold text-[#6323e6] dark:text-white">{a.score ?? "-"}</td>
                               
                               <td className="px-3 sm:px-4 py-2.5 sm:py-3 text-gray-600 dark:text-gray-300 whitespace-nowrap">
                                 {a.started_at ? new Date(a.started_at).toLocaleString("ar-EG-u-nu-latn") : "-"}
@@ -298,7 +298,7 @@ export function ExamsPage() {
                   </div>
 
                   <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-3 sm:px-4 py-3.5 sm:py-4 border-t border-gray-100 dark:border-[#2A2A2A]">
-                    <span className="text-[11px] sm:text-xs font-bold text-[#B348FE]">
+                    <span className="text-[11px] sm:text-xs font-bold text-[#7B4BF2]">
                       {(attemptsPage - 1) * attemptsPerPage + 1} -{" "}
                       {Math.min(attemptsPage * attemptsPerPage, attempts.length)} من {attempts.length}
                     </span>
@@ -310,7 +310,7 @@ export function ExamsPage() {
                       >
                         ‹
                       </button>
-                      <span className="w-8 h-8 rounded-lg bg-[#B348FE] text-white flex items-center justify-center text-xs font-black">
+                      <span className="w-8 h-8 rounded-lg bg-[#6323E6] text-white flex items-center justify-center text-xs font-black">
                         {attemptsPage}
                       </span>
                       <button

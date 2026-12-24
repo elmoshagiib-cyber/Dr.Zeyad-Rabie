@@ -77,8 +77,8 @@ const typeColorMap: Record<string, string> = {
   homework: "#F59E0B",
   live: "#EF4444",
   announcement: "#10B981",
-  offer: "#A855F7",
-  general: "#5800A9",
+  offer: "#8B60F7",
+  general: "#6323E6",
 };
 
 export default function InstructorNotifications() {
@@ -290,7 +290,7 @@ const getStageFromGrade = (grade: string): string => {
             : formData.type === "offer"
             ? "gift"
             : "bell",
-        color: typeColorMap[formData.type] || "#5800A9",
+        color: typeColorMap[formData.type] || "#6323E6",
       };
 
       if (editingId) {
@@ -444,7 +444,7 @@ const { error: studentNotifError } = await supabase
       <DashboardLayout type="instructor" sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen}>
         <div className="flex items-center justify-center h-full">
           <div className="text-center">
-            <div className="w-16 h-16 border-4 border-[#5800A9] border-t-transparent rounded-full animate-spin mx-auto"></div>
+            <div className="w-16 h-16 border-4 border-[#6323E6] border-t-transparent rounded-full animate-spin mx-auto"></div>
             <p className="mt-4 text-slate-600 font-bold">جاري التحميل...</p>
           </div>
         </div>
@@ -458,7 +458,7 @@ const { error: studentNotifError } = await supabase
           <motion.div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-gradient-to-r from-[#46008A] to-[#7E22CE] px-4 sm:px-6 lg:px-8 py-5 sm:py-6 text-white shadow-lg mb-6 sm:mb-8"
+            className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-gradient-to-r from-[#4E18BF] to-[#7A45F0] px-4 sm:px-6 lg:px-8 py-5 sm:py-6 text-white shadow-lg mb-6 sm:mb-8"
           >
               <HeaderDoodles />
             <div className="absolute -left-20 -top-20 w-64 h-64 rounded-full bg-white/10 blur-[100px]" />
@@ -497,7 +497,7 @@ const { error: studentNotifError } = await supabase
                 )}
                 <button
                   onClick={() => setShowSendForm(!showSendForm)}
-                  className="flex items-center gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-white text-[#5800A9] text-xs sm:text-sm font-bold hover:bg-white/90 transition-colors"
+                  className="flex items-center gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-white text-[#6323E6] text-xs sm:text-sm font-bold hover:bg-white/90 transition-colors"
                 >
                   <Send size={16} />
                   إرسال إشعار يدوي
@@ -520,9 +520,9 @@ const { error: studentNotifError } = await supabase
                 title: "إجمالي الإشعارات",
                 value: stats.total,
                 icon: Bell,
-                accent: "#5800A9",
+                accent: "#6323E6",
                 bg: "bg-purple-50",
-                color: "text-[#5800A9]",
+                color: "text-[#6323E6]",
                 hint: "كل الإشعارات المرسلة",
                 isText: false,
               },
@@ -608,7 +608,7 @@ const { error: studentNotifError } = await supabase
                       if (showSendForm) resetForm();
                       setShowSendForm(!showSendForm);
                     }}
-                    className="p-2 rounded-xl bg-[#5800A9] text-white hover:bg-[#46008A] transition-colors"
+                    className="p-2 rounded-xl bg-[#6323E6] text-white hover:bg-[#4E18BF] transition-colors"
                   >
                     {showSendForm ? <X size={20} /> : <Plus size={20} />}
                   </button>
@@ -631,7 +631,7 @@ const { error: studentNotifError } = await supabase
                           onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                           rows={formData.isBanner ? 2 : 4}
                           maxLength={formData.isBanner ? 120 : 500}
-                          className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-[#5800A9] focus:ring-2 focus:ring-[#5800A9]/20 outline-none transition-all resize-none"
+                          className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-[#6323E6] focus:ring-2 focus:ring-[#6323E6]/20 outline-none transition-all resize-none"
                           placeholder={
                             formData.isBanner
                               ? "مثال: فاضل على نهاية رحلة الثانوية العامة"
@@ -651,7 +651,7 @@ const { error: studentNotifError } = await supabase
                         </p>
                       </div>
 
-                      <div className="border border-dashed border-[#5800A9]/40 rounded-xl p-4 bg-[#5800A9]/5">
+                      <div className="border border-dashed border-[#6323E6]/40 rounded-xl p-4 bg-[#6323E6]/5">
                         <label className="flex items-center gap-2 cursor-pointer mb-3">
                           <input
                             type="checkbox"
@@ -659,9 +659,9 @@ const { error: studentNotifError } = await supabase
                             onChange={(e) =>
                               setFormData({ ...formData, isBanner: e.target.checked, targetType: "all", targetValue: "" })
                             }
-                            className="w-5 h-5 rounded border-slate-300 text-[#5800A9] focus:ring-[#5800A9]"
+                            className="w-5 h-5 rounded border-slate-300 text-[#6323E6] focus:ring-[#6323E6]"
                           />
-                          <Timer size={18} className="text-[#5800A9]" />
+                          <Timer size={18} className="text-[#6323E6]" />
                           <span className="text-sm font-bold text-slate-700">
                             عرضه كشريط عد تنازلي أعلى الموقع (فوق الـ Navbar)
                           </span>
@@ -679,7 +679,7 @@ const { error: studentNotifError } = await supabase
                               onChange={(e) =>
                                 setFormData({ ...formData, bannerEndAt: e.target.value })
                               }
-                              className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-[#5800A9] focus:ring-2 focus:ring-[#5800A9]/20 outline-none transition-all"
+                              className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-[#6323E6] focus:ring-2 focus:ring-[#6323E6]/20 outline-none transition-all"
                             />
                             <p className="text-xs text-slate-500 mt-2 leading-relaxed">
                               العداد هيحسب تلقائيًا (أيام : ساعات : دقايق : ثواني) لحد التاريخ والوقت ده.
@@ -688,7 +688,7 @@ const { error: studentNotifError } = await supabase
                             {formData.title.trim() && (
                               <div className="mt-4">
                                 <p className="text-[11px] font-bold text-slate-500 mb-2">معاينة الشريط</p>
-                                <div className="rounded-xl bg-gradient-to-r from-[#46008A] to-[#7E22CE] text-white px-4 py-2.5 flex items-center justify-between gap-3">
+                                <div className="rounded-xl bg-gradient-to-r from-[#4E18BF] to-[#7A45F0] text-white px-4 py-2.5 flex items-center justify-between gap-3">
                                   <span className="text-xs font-bold truncate">{formData.title}</span>
                                   <span className="text-[11px] font-black bg-white/15 rounded-lg px-2 py-1 flex-shrink-0">
                                     {formData.bannerEndAt
@@ -719,7 +719,7 @@ const { error: studentNotifError } = await supabase
                             onChange={(e) =>
                               setFormData({ ...formData, isPinned: e.target.checked })
                             }
-                            className="w-5 h-5 rounded border-slate-300 text-[#5800A9] focus:ring-[#5800A9]"
+                            className="w-5 h-5 rounded border-slate-300 text-[#6323E6] focus:ring-[#6323E6]"
                           />
                           <Pin size={18} className="text-slate-600" />
                           <span className="text-sm font-bold text-slate-700">تثبيت الإشعار</span>
@@ -741,7 +741,7 @@ const { error: studentNotifError } = await supabase
                               onChange={(e) =>
                                 setFormData({ ...formData, targetType: e.target.value, targetValue: "" })
                               }
-                              className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-[#5800A9] focus:ring-2 focus:ring-[#5800A9]/20 outline-none transition-all"
+                              className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-[#6323E6] focus:ring-2 focus:ring-[#6323E6]/20 outline-none transition-all"
                             >
                               {Object.entries(targetTypeMap).map(([key, value]) => (
                                 <option key={key} value={key}>
@@ -761,7 +761,7 @@ const { error: studentNotifError } = await supabase
                                 onChange={(e) =>
                                   setFormData({ ...formData, targetValue: e.target.value })
                                 }
-                                className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-[#5800A9] focus:ring-2 focus:ring-[#5800A9]/20 outline-none transition-all"
+                                className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-[#6323E6] focus:ring-2 focus:ring-[#6323E6]/20 outline-none transition-all"
                               >
                                 <option value="">اختر المرحلة</option>
                                 <option value="الثانوية">الثانوية</option>
@@ -780,7 +780,7 @@ const { error: studentNotifError } = await supabase
                                 onChange={(e) =>
                                   setFormData({ ...formData, targetValue: e.target.value })
                                 }
-                                className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-[#5800A9] focus:ring-2 focus:ring-[#5800A9]/20 outline-none transition-all"
+                                className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-[#6323E6] focus:ring-2 focus:ring-[#6323E6]/20 outline-none transition-all"
                               >
                                 <option value="">اختر الصف</option>
                                 <optgroup label="المرحلة الإعدادية">
@@ -817,7 +817,7 @@ const { error: studentNotifError } = await supabase
                                   }}
                                   onFocus={() => setShowStudentDropdown(true)}
                                   onBlur={() => setTimeout(() => setShowStudentDropdown(false), 150)}
-                                  className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-[#5800A9] focus:ring-2 focus:ring-[#5800A9]/20 outline-none transition-all"
+                                  className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-[#6323E6] focus:ring-2 focus:ring-[#6323E6]/20 outline-none transition-all"
                                   placeholder="ابحث عن طالب..."
                                 />
                                 <Search
@@ -860,7 +860,7 @@ const { error: studentNotifError } = await supabase
                           <div className="bg-slate-50 rounded-xl p-4">
                             <div className="flex items-center justify-between">
                               <span className="text-sm font-bold text-slate-700">عدد المستلمين:</span>
-                              <span className="text-lg font-black text-[#5800A9]">
+                              <span className="text-lg font-black text-[#6323E6]">
                                 {recipientCount} طالب
                               </span>
                             </div>
@@ -875,7 +875,7 @@ const { error: studentNotifError } = await supabase
                           (formData.isBanner ? !formData.bannerEndAt : recipientCount === 0) ||
                           sending
                         }
-                        className="w-full bg-[#5800A9] text-white font-bold py-4 rounded-xl hover:bg-[#46008A] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                        className="w-full bg-[#6323E6] text-white font-bold py-4 rounded-xl hover:bg-[#4E18BF] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                       >
                         <Send size={20} />
                         {editingId ? "تحديث الإشعار" : "إرسال الإشعار"}
@@ -894,7 +894,7 @@ const { error: studentNotifError } = await supabase
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-6">
               <div className="flex items-center gap-2">
                 <h2 className="text-xl font-black text-slate-900">سجل الإشعارات</h2>
-                <span className="px-2.5 py-1 rounded-lg bg-purple-50 text-[#5800A9] text-xs font-black">
+                <span className="px-2.5 py-1 rounded-lg bg-purple-50 text-[#6323E6] text-xs font-black">
                   {filteredNotifications.length}
                 </span>
               </div>
@@ -905,7 +905,7 @@ const { error: studentNotifError } = await supabase
                   value={historySearch}
                   onChange={(e) => setHistorySearch(e.target.value)}
                   placeholder="ابحث بعنوان أو محتوى الإشعار..."
-                  className="w-full pr-9 pl-9 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#5800A9] focus:ring-2 focus:ring-[#5800A9]/20 outline-none transition-all"
+                  className="w-full pr-9 pl-9 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#6323E6] focus:ring-2 focus:ring-[#6323E6]/20 outline-none transition-all"
                 />
                 {historySearch && (
                   <button
@@ -963,7 +963,7 @@ const { error: studentNotifError } = await supabase
                                       <span
                                         className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold ${
                                           notification.is_active
-                                            ? "bg-[#5800A9]/10 text-[#5800A9]"
+                                            ? "bg-[#6323E6]/10 text-[#6323E6]"
                                             : "bg-slate-100 text-slate-500"
                                         }`}
                                       >
@@ -980,7 +980,7 @@ const { error: studentNotifError } = await supabase
                                       <span
                                         className={`text-[10px] font-bold ${
                                           new Date(notification.banner_end_at).getTime() > Date.now()
-                                            ? "text-[#5800A9]"
+                                            ? "text-[#6323E6]"
                                             : "text-slate-400"
                                         }`}
                                       >
@@ -1026,7 +1026,7 @@ const { error: studentNotifError } = await supabase
                                   onClick={() => toggleBannerActive(notification.id, notification.is_active)}
                                   className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-200 ${
                                     notification.is_active
-                                      ? "bg-[#5800A9]/10 text-[#5800A9] hover:bg-white/10"
+                                      ? "bg-[#6323E6]/10 text-[#6323E6] hover:bg-white/10"
                                       : "bg-slate-100 text-slate-500 hover:bg-slate-200"
                                   }`}
                                   title={notification.is_active ? "إخفاء من الشريط العلوي" : "إظهار في الشريط العلوي"}
@@ -1092,7 +1092,7 @@ const { error: studentNotifError } = await supabase
                                 <span
                                   className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold ${
                                     notification.is_active
-                                      ? "bg-[#5800A9]/10 text-[#5800A9]"
+                                      ? "bg-[#6323E6]/10 text-[#6323E6]"
                                       : "bg-slate-100 text-slate-500"
                                   }`}
                                 >
@@ -1125,7 +1125,7 @@ const { error: studentNotifError } = await supabase
                             onClick={() => toggleBannerActive(notification.id, notification.is_active)}
                             className={`flex-1 flex items-center justify-center gap-1 py-2 rounded-xl text-xs font-bold ${
                               notification.is_active
-                                ? "bg-[#5800A9]/10 text-[#5800A9]"
+                                ? "bg-[#6323E6]/10 text-[#6323E6]"
                                 : "bg-slate-100 text-slate-500"
                             }`}
                           >
@@ -1202,7 +1202,7 @@ const { error: studentNotifError } = await supabase
                 ) : (
                   <>
                     هل أنت متأكد من إرسال هذا الإشعار إلى{" "}
-                    <span className="font-black text-[#5800A9]">{recipientCount}</span> طالب؟
+                    <span className="font-black text-[#6323E6]">{recipientCount}</span> طالب؟
                   </>
                 )}
               </p>
@@ -1218,7 +1218,7 @@ const { error: studentNotifError } = await supabase
                 <button
                   onClick={handleSendNotification}
                   disabled={sending}
-                  className="flex-1 px-6 py-3 rounded-xl bg-[#5800A9] text-white hover:bg-[#46008A] transition-colors font-bold disabled:opacity-50 flex items-center justify-center gap-2 shadow-lg"
+                  className="flex-1 px-6 py-3 rounded-xl bg-[#6323E6] text-white hover:bg-[#4E18BF] transition-colors font-bold disabled:opacity-50 flex items-center justify-center gap-2 shadow-lg"
                 >
                   {sending ? (
                     <>

@@ -63,14 +63,14 @@ export function LeaderboardFullPage() {
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-[84px] md:pt-28 lg:pt-32 pb-16 sm:pb-20 lg:pb-24">
         <button
           onClick={() => navigate(-1)}
-          className="max-md:hidden flex items-center gap-2 rounded-full bg-[#5800a9] hover:bg-[#4a0089] dark:bg-[#b600d7] dark:hover:bg-[#9a00b5] text-white font-bold text-sm sm:text-base px-5 py-2.5 shadow-lg transition-all duration-300 mb-8"
+          className="max-md:hidden flex items-center gap-2 rounded-full bg-[#6323e6] hover:bg-[#4e18bf] dark:bg-[#6323e6] dark:hover:bg-[#5219c8] text-white font-bold text-sm sm:text-base px-5 py-2.5 shadow-lg transition-all duration-300 mb-8"
         >
           <span>العودة</span>
           <ChevronRight size={18} />
         </button>
 
         <div className="max-md:hidden text-center mb-8 sm:mb-10">
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#5800a9] dark:text-white">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#6323e6] dark:text-white">
             لوحة الشرف
           </h1>
           <p className="mt-2 text-gray-500 dark:text-gray-400 text-sm sm:text-base">
@@ -86,7 +86,7 @@ export function LeaderboardFullPage() {
                 onClick={() => setBadgeFilter(tab.key)}
                 className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 whitespace-nowrap ${
                   badgeFilter === tab.key
-                    ? "bg-[#5800a9] dark:bg-[#b600d7] text-white"
+                    ? "bg-[#6323e6] dark:bg-[#6323e6] text-white"
                     : "bg-gray-100 dark:bg-[#1c1c1c] text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-[#252525]"
                 }`}
               >
@@ -102,7 +102,7 @@ export function LeaderboardFullPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="ابحث بالاسم أو المدرسة..."
-              className="w-full rounded-xl border border-gray-200 dark:border-[#262626] bg-gray-50 dark:bg-[#0b0b0b] text-slate-700 dark:text-gray-200 placeholder-gray-400 pr-10 pl-4 py-2.5 text-sm outline-none focus:border-[#5800a9] dark:focus:border-[#b600d7] transition-colors"
+              className="w-full rounded-xl border border-gray-200 dark:border-[#262626] bg-gray-50 dark:bg-[#0b0b0b] text-slate-700 dark:text-gray-200 placeholder-gray-400 pr-10 pl-4 py-2.5 text-sm outline-none focus:border-[#6323e6] dark:focus:border-[#6323e6] transition-colors"
             />
           </div>
 
@@ -131,7 +131,7 @@ export function LeaderboardFullPage() {
 
         {loading ? (
           <div className="flex items-center justify-center py-24">
-            <div className="w-10 h-10 border-4 border-[#5800a9] dark:border-[#b600d7] border-t-transparent rounded-full animate-spin" />
+            <div className="w-10 h-10 border-4 border-[#6323e6] dark:border-[#6323e6] border-t-transparent rounded-full animate-spin" />
           </div>
         ) : filtered.length === 0 ? (
           <EmptyState />
@@ -159,7 +159,7 @@ export function LeaderboardFullPage() {
 
 function EmptyState() {
   return (
-    <div className="relative overflow-hidden rounded-[24px] sm:rounded-[30px] bg-[#5800a9] dark:bg-[#b600d7] p-6 sm:p-10 text-center">
+    <div className="relative overflow-hidden rounded-[24px] sm:rounded-[30px] bg-[#6323e6] dark:bg-[#6323e6] p-6 sm:p-10 text-center">
 
       <span className="inline-block mb-3 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-black bg-white/15 text-white border border-white/20">
         لوحة الشرف لسه فاضية

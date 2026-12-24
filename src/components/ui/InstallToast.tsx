@@ -11,9 +11,9 @@ export default function InstallToast({ type }: Props) {
       w-[360px]
       rounded-2xl
       border
-      border-[#E9D8FF]
+      border-[#E4D8FF]
       bg-white
-      shadow-[0_20px_45px_rgba(179,72,254,.18)]
+      shadow-[0_20px_45px_rgba(123,75,242,.18)]
       overflow-hidden
       "
     >
@@ -24,14 +24,14 @@ export default function InstallToast({ type }: Props) {
           w-12
           h-12
           rounded-xl
-          bg-[#B348FE]/10
+          bg-[#6323E6]/10
           flex
           items-center
           justify-center
           "
         >
           {type === "loading" ? (
-            <Download className="w-6 h-6 text-[#B348FE] animate-bounce" />
+            <Download className="w-6 h-6 text-[#7B4BF2] animate-bounce" />
           ) : (
             <CheckCircle2 className="w-6 h-6 text-[#22C55E]" />
           )}

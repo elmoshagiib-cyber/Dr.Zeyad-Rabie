@@ -149,7 +149,7 @@ export function HomeworkPage() {
               px-4 sm:px-6 md:px-8
               py-5 sm:py-6 md:py-7
               flex items-center justify-between gap-4
-              bg-[#5800a9] dark:bg-[#b600d7]
+              bg-[#6323e6] dark:bg-[#6323e6]
             "
           >
             <div className="relative z-10 text-right">
@@ -181,7 +181,7 @@ export function HomeworkPage() {
               stats={[
                 { label: "اتسلّم", value: submitted, icon: <PiCheckCircleBold size={17} />, c: "#16A34A" },
                 { label: "مستني تسليم", value: pending, icon: <PiHourglassMediumBold size={17} />, c: "#D97706" },
-                { label: "متوسط درجاتك", value: averageGrade == null ? "—" : `${averageGrade}%`, icon: <PiChartLineUpBold size={17} />, c: "#5800a9" },
+                { label: "متوسط درجاتك", value: averageGrade == null ? "—" : `${averageGrade}%`, icon: <PiChartLineUpBold size={17} />, c: "#6323e6" },
               ]}
             />
             {loading ? (
@@ -265,10 +265,10 @@ export function HomeworkPage() {
               </>
             )}
             <style>{`
-              .hw-s--todo { --hw: #B45309; } .hw-s--sent { --hw: #5800a9; } .hw-s--done { --hw: #16A34A; }
+              .hw-s--todo { --hw: #B45309; } .hw-s--sent { --hw: #6323e6; } .hw-s--done { --hw: #16A34A; }
               html.dark .hw-s--sent { --hw: #EACD2C; } html.dark .hw-s--todo { --hw: #F59E0B; } html.dark .hw-s--done { --hw: #22C55E; }
               .hw-s-bar { background: var(--hw); }
-              .hw-s-ico { color: #5800a9; background: #F2F2F3; } html.dark .hw-s-ico { color: #EACD2C; background: #1D1D21; }
+              .hw-s-ico { color: #6323e6; background: #F2F2F3; } html.dark .hw-s-ico { color: #EACD2C; background: #1D1D21; }
               .hw-s-txt { color: var(--hw); }
               .hw-grade { color: #16A34A; } html.dark .hw-grade { color: #22C55E; }
             `}</style>
@@ -277,12 +277,12 @@ export function HomeworkPage() {
           {/* Loading */}
           {loading ? (
             <div className="max-md:hidden flex items-center justify-center py-16 sm:py-20">
-              <div className="w-9 h-9 sm:w-10 sm:h-10 border-4 border-[#B348FE]/20 border-t-[#B348FE] rounded-full animate-spin" />
+              <div className="w-9 h-9 sm:w-10 sm:h-10 border-4 border-[#6323E6]/20 border-t-[#6323E6] rounded-full animate-spin" />
             </div>
           ) : homeworks.length === 0 ? (
             <div className="max-md:hidden bg-white dark:bg-[#111111] border border-gray-100 dark:border-[#2A2A2A] rounded-2xl sm:rounded-3xl p-6 sm:p-8 md:p-10 text-center">
               <FileText className="mx-auto text-gray-300 dark:text-gray-700 mb-4" size={36} />
-              <h2 className="text-base sm:text-lg md:text-xl font-black text-[#5800a9] dark:text-white mb-2">لا توجد واجبات</h2>
+              <h2 className="text-base sm:text-lg md:text-xl font-black text-[#6323e6] dark:text-white mb-2">لا توجد واجبات</h2>
               <p className="text-xs sm:text-sm md:text-base text-gray-500 dark:text-gray-400">لا توجد واجبات متاحة حالياً.</p>
             </div>
           ) : null}
@@ -290,7 +290,7 @@ export function HomeworkPage() {
           {/* سجل الواجبات - جدول تفصيلي زي صفحة تفاصيل الطالب */}
           {!loading && homeworks.length > 0 && (
             <div className="max-md:hidden mt-8 sm:mt-10">
-              <h2 className="text-base sm:text-lg md:text-xl lg:text-2xl font-black text-[#5800a9] dark:text-white mb-3.5 sm:mb-4"><KTitle text="سجل الواجبات" /></h2>
+              <h2 className="text-base sm:text-lg md:text-xl lg:text-2xl font-black text-[#6323e6] dark:text-white mb-3.5 sm:mb-4"><KTitle text="سجل الواجبات" /></h2>
 
               {/* الموبايل: كروت بدل الجدول */}
               <div className="flex flex-col gap-2.5 md:hidden">
@@ -311,7 +311,7 @@ export function HomeworkPage() {
                           <p className="pb-muted mt-0.5 truncate text-[12px] font-bold">{hw.courseTitle}</p>
                         </div>
                         {hasGrade ? (
-                          <span className="shrink-0 rounded-[12px] bg-[#5800a9] px-3 py-1.5 text-[14px] font-black text-white dark:bg-[#6D28D9]">{percent}%</span>
+                          <span className="shrink-0 rounded-[12px] bg-[#6323e6] px-3 py-1.5 text-[14px] font-black text-white dark:bg-[#6D28D9]">{percent}%</span>
                         ) : null}
                       </div>
                       <div className="mt-3 flex flex-wrap items-center gap-1.5">
@@ -368,21 +368,21 @@ export function HomeworkPage() {
 
                           return (
                             <tr key={hw.id} className="border-t border-gray-100 dark:border-[#2A2A2A]">
-                              <td className="px-3 sm:px-4 py-2.5 sm:py-3 font-bold text-[#5800a9] dark:text-white">
+                              <td className="px-3 sm:px-4 py-2.5 sm:py-3 font-bold text-[#6323e6] dark:text-white">
                                 {(tablePage - 1) * tablePerPage + idx + 1}
                               </td>
-                              <td className="px-3 sm:px-4 py-2.5 sm:py-3 font-bold text-[#5800a9] dark:text-white whitespace-nowrap">
+                              <td className="px-3 sm:px-4 py-2.5 sm:py-3 font-bold text-[#6323e6] dark:text-white whitespace-nowrap">
                                 {hw.title}
                               </td>
                               <td className="px-3 sm:px-4 py-2.5 sm:py-3 text-gray-600 dark:text-gray-300 whitespace-nowrap">
                                 {hw.courseTitle}
                               </td>
-                              <td className="px-3 sm:px-4 py-2.5 sm:py-3 font-bold text-[#5800a9] dark:text-white">
+                              <td className="px-3 sm:px-4 py-2.5 sm:py-3 font-bold text-[#6323e6] dark:text-white">
                                 {hasGrade ? `${hw.submission.grade} / ${total}` : "-"}
                               </td>
                               <td className="px-3 sm:px-4 py-2.5 sm:py-3">
                                 {hasGrade ? (
-                                  <span className="font-black text-[#B348FE]">{percent}%</span>
+                                  <span className="font-black text-[#7B4BF2]">{percent}%</span>
                                 ) : (
                                   "-"
                                 )}
@@ -393,8 +393,8 @@ export function HomeworkPage() {
                                     status === "not_submitted"
                                       ? "bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-900"
                                       : status === "submitted"
-                                      ? "bg-[#F6EEFF] dark:bg-[#2B103D] text-[#B348FE] border-[#EAD8FF] dark:border-[#2A2A2A]"
-                                      : "bg-[#F6EEFF] dark:bg-[#2B103D] text-[#B348FE] border-[#EAD8FF] dark:border-[#2A2A2A]"
+                                      ? "bg-[#F3EEFF] dark:bg-[#1E103D] text-[#7B4BF2] border-[#E4D8FF] dark:border-[#2A2A2A]"
+                                      : "bg-[#F3EEFF] dark:bg-[#1E103D] text-[#7B4BF2] border-[#E4D8FF] dark:border-[#2A2A2A]"
                                   }`}
                                 >
                                   {status === "not_submitted" && "لم يتم التسليم"}
@@ -415,7 +415,7 @@ export function HomeworkPage() {
                 </div>
 
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-3 sm:px-4 py-3.5 sm:py-4 border-t border-gray-100 dark:border-[#2A2A2A]">
-                  <span className="text-[11px] sm:text-xs font-bold text-[#B348FE]">
+                  <span className="text-[11px] sm:text-xs font-bold text-[#7B4BF2]">
                     {(tablePage - 1) * tablePerPage + 1} -{" "}
                     {Math.min(tablePage * tablePerPage, homeworks.length)} من {homeworks.length}
                   </span>
@@ -427,7 +427,7 @@ export function HomeworkPage() {
                     >
                       ‹
                     </button>
-                    <span className="w-8 h-8 rounded-lg bg-[#B348FE] text-white flex items-center justify-center text-xs font-black">
+                    <span className="w-8 h-8 rounded-lg bg-[#6323E6] text-white flex items-center justify-center text-xs font-black">
                       {tablePage}
                     </span>
                     <button

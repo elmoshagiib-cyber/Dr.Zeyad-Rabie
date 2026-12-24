@@ -45,12 +45,12 @@ export function ProgressBar({
             h-full
             rounded-full
             bg-gradient-to-r
-            from-[#B348FE]
-            to-[#9E2FFF]
+            from-[#6323E6]
+            to-[#8453F5]
             transition-all
             duration-700
             ease-out
-            shadow-[0_0_12px_rgba(179,72,254,.25)]
+            shadow-[0_0_12px_rgba(123,75,242,.25)]
             `,
             barClassName
           )}

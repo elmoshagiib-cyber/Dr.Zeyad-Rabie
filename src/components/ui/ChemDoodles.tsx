@@ -169,7 +169,7 @@ export function SidebarDoodles() {
         </div>
       ))}
       <style>{`
-        .ins-sb-doodles { color: rgba(88, 0, 169, 0.09); }
+        .ins-sb-doodles { color: rgba(99, 35, 230, 0.09); }
         html.dark .ins-sb-doodles { color: rgba(255, 255, 255, 0.055); }
         @keyframes chem-drift { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-6px) rotate(4deg); } }
         @media (prefers-reduced-motion: reduce) { .chem-drift { animation: none !important; } }

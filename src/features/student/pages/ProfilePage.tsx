@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { askForCity, CITY_READY, CITY_SAVED } from "@/features/student/components/CityPrompt";
 import { Camera, Edit2, CheckCircle, Star, Trophy, BookOpen, Award, Shield, Lock, Eye, EyeOff, Loader2, ChevronDown, Receipt, Copy, Image as ImageIcon , UserRound, Phone, PhoneCall, MapPin, Hash, X} from "lucide-react";
 import StudentLayout from "@/features/student/layout/StudentLayout";
 import QRCode from "react-qr-code";
@@ -198,14 +199,14 @@ function ImageCropModal({  file,
                 step={0.01}
                 value={scale}
                 onChange={(e) => zoom(e.target.value)}
-                className="flex-1 accent-[#5800a9] dark:accent-[#b600d7]"
+                className="flex-1 accent-[#6323e6] dark:accent-[#6323e6]"
               />
               <span className="text-[11px] sm:text-xs text-gray-400 font-bold whitespace-nowrap">تكبير</span>
             </div>
           )}
         </div>
         <div className="p-4 sm:p-5 border-t border-gray-100 dark:border-[#2A2A2A] flex gap-2.5 sm:gap-3">
-          <Button onClick={confirm} className="flex-1 bg-[#5800a9] dark:bg-[#b600d7] hover:opacity-90 text-white rounded-xl h-11 sm:h-12 font-black text-sm">
+          <Button onClick={confirm} className="flex-1 bg-[#6323e6] dark:bg-[#6323e6] hover:opacity-90 text-white rounded-xl h-11 sm:h-12 font-black text-sm">
             حفظ
           </Button>
           <Button variant="outline" onClick={onCancel} className="flex-1 rounded-xl h-11 sm:h-12 font-black text-sm">
@@ -257,10 +258,16 @@ export function ProfilePage() {
 
   const [avatarUrl, setAvatarUrl] = useState(displayUser.avatar_url || "");
   const [studentType, setStudentType] = useState<string>("");
-  const [studentInfo, setStudentInfo] = useState<{ phone?: string; parent_phone?: string; governorate?: string } | null>(null);
+  const [studentInfo, setStudentInfo] = useState<{ phone?: string; parent_phone?: string; governorate?: string; city?: string | null } | null>(null);
   const [showAllPayments, setShowAllPayments] = useState(false);
   // الموبايل: تبويبات صفحة الحساب
   const [mTab, setMTab] = useState<"stats" | "subs" | "account">("stats");
+  // المدينة اتضافت من القايمة → نحدّث الصفحة من غير ريفريش
+  useEffect(() => {
+    const h = (e: Event) => setStudentInfo((p) => (p ? { ...p, ...(e as CustomEvent).detail } : p));
+    window.addEventListener(CITY_SAVED, h);
+    return () => window.removeEventListener(CITY_SAVED, h);
+  }, []);
   const mt = (t: "stats" | "subs" | "account") => (mTab === t ? "" : "max-md:hidden");
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
 
@@ -373,7 +380,7 @@ const [subscriptionPayments, setSubscriptionPayments] = useState<StudentSubscrip
 
       const { data: studentRow } = await supabase
         .from("students")
-        .select("id, type, phone, parent_phone, governorate")
+        .select("id, type, phone, parent_phone, governorate, city")
         .eq("auth_id", user.id)
         .single();
 
@@ -644,7 +651,7 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
             px-4 sm:px-6 md:px-8
             py-5 sm:py-6 md:py-7
             flex items-center justify-between gap-4
-            bg-[#5800a9] dark:bg-[#b600d7]
+            bg-[#6323e6] dark:bg-[#6323e6]
           "
         >
           <div className="relative z-10 text-right">
@@ -678,7 +685,7 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
                 {avatarUrl || displayUser.avatar_url ? (
                   <img src={avatarUrl || displayUser.avatar_url} alt="" className="h-full w-full object-cover" />
                 ) : (
-                  <span className="flex h-full w-full items-center justify-center bg-[#5800a9] text-[34px] font-black text-white">
+                  <span className="flex h-full w-full items-center justify-center bg-[#6323e6] text-[34px] font-black text-white">
                     {(editName || displayUser.name || "").trim().split(/\s+/).slice(0, 2).map((w: string) => w[0]).join("")}
                   </span>
                 )}
@@ -713,23 +720,23 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
             </div>
           </div>
           <style>{`
-            .pf-cover { background: #5800a9; }
-            html.dark .pf-cover { background: #1C0B36; }
+            .pf-cover { background: #6323e6; }
+            html.dark .pf-cover { background: #180B36; }
             .pf-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px); background-size: 22px 22px; }
             .pf-ring { position: absolute; width: 220px; height: 220px; left: -60px; top: -90px; border-radius: 50%; border: 26px solid rgba(255,255,255,.07); }
-            .pf-avatar { box-shadow: 0 0 0 5px #FFFFFF, 0 0 0 7px #5800a9; }
+            .pf-avatar { box-shadow: 0 0 0 5px #FFFFFF, 0 0 0 7px #6323e6; }
             html.dark .pf-avatar { box-shadow: 0 0 0 5px #000000, 0 0 0 7px #EACD2C; }
-            .pf-cam { background: #EACD2C; color: #2A0A50; box-shadow: 0 0 0 3px #FFFFFF; }
+            .pf-cam { background: #EACD2C; color: #1F0A50; box-shadow: 0 0 0 3px #FFFFFF; }
             html.dark .pf-cam { box-shadow: 0 0 0 3px #000000; }
             .pf-name { color: #14101F; } html.dark .pf-name { color: #FFFFFF; }
             .pf-meta { color: #3F3A4D; } html.dark .pf-meta { color: #E4E4EA; }
             .pf-chip { background: #F2F2F3; } html.dark .pf-chip { background: #18181C; box-shadow: inset 0 0 0 1px #26262C; }
-            .pf-chip-i { color: #5800a9; } html.dark .pf-chip-i { color: #C79BFF; }
+            .pf-chip-i { color: #6323e6; } html.dark .pf-chip-i { color: #BB9FFB; }
             .pf-chip-y { color: #B8960F; } html.dark .pf-chip-y { color: #EACD2C; }
             .pf-bio { color: #74747C; } html.dark .pf-bio { color: #8E8E98; }
             .pf-seg { background: #F2F2F3; } html.dark .pf-seg { background: #141417; box-shadow: inset 0 0 0 1px #232327; }
-            .pf-seg-on { background: #5800a9; color: #FFFFFF; } html.dark .pf-seg-on { background: #2E2E34; color: #FFFFFF; box-shadow: inset 0 0 0 1px #3A3A42; }
-            .pf-seg-off { color: #5800a9; } html.dark .pf-seg-off { color: #9A9AA4; }
+            .pf-seg-on { background: #6323e6; color: #FFFFFF; } html.dark .pf-seg-on { background: #2E2E34; color: #FFFFFF; box-shadow: inset 0 0 0 1px #3A3A42; }
+            .pf-seg-off { color: #6323e6; } html.dark .pf-seg-off { color: #9A9AA4; }
             @media (max-width: 767px) {
               .pf-sec { background: #F6F6F7 !important; border: 0 !important; box-shadow: none !important; border-radius: 22px !important; }
               html.dark .pf-sec { background: #111114 !important; box-shadow: inset 0 0 0 1px #1F1F24 !important; }
@@ -749,9 +756,9 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
               .pf-tk-hole { background: #F6F6F7; } html.dark .pf-tk-hole { background: #111114; }
               .pf-tk-t { color: #14101F; } html.dark .pf-tk-t { color: #FFFFFF; }
               .pf-tk-m { color: #74747C; } html.dark .pf-tk-m { color: #9A9AA4; }
-              .pf-tk-a { color: #5800a9; } html.dark .pf-tk-a { color: #EACD2C; }
+              .pf-tk-a { color: #6323e6; } html.dark .pf-tk-a { color: #EACD2C; }
               .pf-tile { background: #F6F6F7; box-shadow: inset 0 0 0 1px #EAEAEC; } html.dark .pf-tile { background: #141417; box-shadow: inset 0 0 0 1px #222227; }
-              .pf-tile-i { color: #5800a9; background: #FFFFFF; } html.dark .pf-tile-i { color: #EACD2C; background: #1F1F24; }
+              .pf-tile-i { color: #6323e6; background: #FFFFFF; } html.dark .pf-tile-i { color: #EACD2C; background: #1F1F24; }
               .pf-info-row > p:first-child { margin: 0 !important; font-size: 12.5px !important; }
               .pf-info-row > p:last-child { font-size: 13.5px !important; color: #14101F !important; text-align: left; }
               html.dark .pf-info-row > p:last-child { color: #FFFFFF !important; }
@@ -778,11 +785,11 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
           <Card className={`pf-sec max-md:order-4 ${mt("stats")} bg-white dark:bg-[#111111] border border-gray-100 dark:border-[#2A2A2A] rounded-2xl sm:rounded-3xl shadow-sm`}>
             <CardContent className="p-4 sm:p-6 lg:p-8">
               <div className="flex items-center gap-2.5 sm:gap-3 mb-4 sm:mb-5">
-                <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-[#F6EEFF] dark:bg-[#2B103D] flex items-center justify-center shrink-0">
-                  <Trophy size={18} className="text-[#5800a9] dark:text-[#b600d7] sm:w-5 sm:h-5" />
+                <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-[#F3EEFF] dark:bg-[#1E103D] flex items-center justify-center shrink-0">
+                  <Trophy size={18} className="text-[#6323e6] dark:text-[#9b78ff] sm:w-5 sm:h-5" />
                 </div>
                 <div className="min-w-0">
-                  <h2 className="text-lg sm:text-xl lg:text-2xl font-black text-[#5800a9] dark:text-white"><KTitle text="نقاطك ولوحة الشرف" /></h2>
+                  <h2 className="text-lg sm:text-xl lg:text-2xl font-black text-[#6323e6] dark:text-white"><KTitle text="نقاطك ولوحة الشرف" /></h2>
                   <p className="text-[11px] sm:text-xs lg:text-sm text-gray-400 dark:text-gray-500">
                     ترتيبك الحالي وتقدمك نحو الشارة الجاية
                   </p>
@@ -802,15 +809,15 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
               <div className="max-md:hidden grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 mb-4 sm:mb-5">
                 <div className="bg-gray-50 dark:bg-[#1A1A1A] border border-gray-100 dark:border-[#2A2A2A] rounded-xl sm:rounded-2xl p-3.5 sm:p-4 text-center">
                   <p className="text-[10px] sm:text-[11px] text-gray-400 font-bold mb-1">نقاطك</p>
-                  <p className="font-black text-[#5800a9] dark:text-white text-lg sm:text-xl">{leaderboardStats.points}</p>
+                  <p className="font-black text-[#6323e6] dark:text-white text-lg sm:text-xl">{leaderboardStats.points}</p>
                 </div>
                 <div className="bg-gray-50 dark:bg-[#1A1A1A] border border-gray-100 dark:border-[#2A2A2A] rounded-xl sm:rounded-2xl p-3.5 sm:p-4 text-center">
                   <p className="text-[10px] sm:text-[11px] text-gray-400 font-bold mb-1">شارتك</p>
-                  <p className="font-black text-[#5800a9] dark:text-white text-lg sm:text-xl">{badgeLabelAr[leaderboardStats.badge]}</p>
+                  <p className="font-black text-[#6323e6] dark:text-white text-lg sm:text-xl">{badgeLabelAr[leaderboardStats.badge]}</p>
                 </div>
                 <div className="bg-gray-50 dark:bg-[#1A1A1A] border border-gray-100 dark:border-[#2A2A2A] rounded-xl sm:rounded-2xl p-3.5 sm:p-4 text-center col-span-2 sm:col-span-1">
                   <p className="text-[10px] sm:text-[11px] text-gray-400 font-bold mb-1">ترتيبك في الصف</p>
-                  <p className="font-black text-[#5800a9] dark:text-white text-lg sm:text-xl">
+                  <p className="font-black text-[#6323e6] dark:text-white text-lg sm:text-xl">
                     {leaderboardStats.rank_in_grade ? `#${leaderboardStats.rank_in_grade}` : "-"}
                   </p>
                 </div>
@@ -859,7 +866,7 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
 
               <button
                 onClick={toggleDetails}
-                className="max-md:hidden mt-4 w-full max-w-[380px] mx-auto flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl sm:rounded-2xl bg-[#F6EEFF] dark:bg-[#2B103D] text-[#5800a9] dark:text-[#b600d7] font-black text-xs sm:text-sm hover:bg-[#EAD8FF] dark:hover:bg-[#3A1652] transition-all duration-300"
+                className="max-md:hidden mt-4 w-full max-w-[380px] mx-auto flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl sm:rounded-2xl bg-[#F3EEFF] dark:bg-[#1E103D] text-[#6323e6] dark:text-[#9b78ff] font-black text-xs sm:text-sm hover:bg-[#E4D8FF] dark:hover:bg-[#281652] transition-all duration-300"
               >
                 {showDetails ? "إخفاء باقي البيانات" : "عرض باقي البيانات"}
                 <ChevronDown
@@ -876,11 +883,11 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
             <Card className={`pf-sec ${mt("subs")} bg-white dark:bg-[#111111] border border-gray-100 dark:border-[#2A2A2A] rounded-2xl sm:rounded-3xl shadow-sm`}>
               <CardContent className="p-4 sm:p-6 lg:p-8">
                 <div className="flex items-center gap-2.5 sm:gap-3 mb-4 sm:mb-6">
-                  <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-[#F6EEFF] dark:bg-[#2B103D] flex items-center justify-center shrink-0">
-                    <Receipt size={18} className="text-[#5800a9] dark:text-[#b600d7] sm:w-5 sm:h-5" />
+                  <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-[#F3EEFF] dark:bg-[#1E103D] flex items-center justify-center shrink-0">
+                    <Receipt size={18} className="text-[#6323e6] dark:text-[#9b78ff] sm:w-5 sm:h-5" />
                   </div>
                   <div className="min-w-0">
-                    <h2 className="text-[16px] sm:text-xl lg:text-2xl font-black text-[#5800a9] dark:text-white"><KTitle text="الاشتراكات والفواتير" n={2} /></h2>
+                    <h2 className="text-[16px] sm:text-xl lg:text-2xl font-black text-[#6323e6] dark:text-white"><KTitle text="الاشتراكات والفواتير" n={2} /></h2>
                     <p className="text-[11px] sm:text-xs lg:text-sm text-gray-400 dark:text-gray-500">
                       تاريخ اشتراكاتك ومدفوعاتك
                     </p>
@@ -943,7 +950,7 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
                     {subscriptionPayments.length > 3 && (
                       <button
                         onClick={() => setShowAllPayments((v) => !v)}
-                        className="mt-2 flex h-10 w-full items-center justify-center gap-1 rounded-[14px] bg-[#F4EEFB] text-[12.5px] font-black text-[#5800a9] dark:bg-[#18181C] dark:text-[#EACD2C]"
+                        className="mt-2 flex h-10 w-full items-center justify-center gap-1 rounded-[14px] bg-[#F2EEFB] text-[12.5px] font-black text-[#6323e6] dark:bg-[#18181C] dark:text-[#EACD2C]"
                       >
                         {showAllPayments ? "أقل" : `كل الفواتير (${subscriptionPayments.length})`}
                         <ChevronDown size={15} className={showAllPayments ? "rotate-180" : ""} />
@@ -959,7 +966,7 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
             <div ref={detailsRef} className={`${showDetails ? "" : "md:hidden"} ${mt("account")}`}>
             <Card className="max-md:hidden pf-sec bg-white dark:bg-[#111111] border border-gray-100 dark:border-[#2A2A2A] rounded-2xl sm:rounded-3xl shadow-sm animate-in fade-in slide-in-from-top-2 duration-300">
               <CardContent className="p-4 sm:p-6 lg:p-8">
-                <h2 className="text-lg sm:text-xl lg:text-2xl font-black text-[#5800a9] dark:text-white mb-4 sm:mb-6"><KTitle text="البيانات الشخصية" /></h2>
+                <h2 className="text-lg sm:text-xl lg:text-2xl font-black text-[#6323e6] dark:text-white mb-4 sm:mb-6"><KTitle text="البيانات الشخصية" /></h2>
                 <div className="pf-info grid sm:grid-cols-2 gap-3 sm:gap-4 lg:gap-5">
                   {[
                     { label: "الاسم بالكامل", value: editName },
@@ -967,15 +974,16 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
                     { label: "هاتف ولي الأمر", value: studentInfo?.parent_phone || "—" },
                     { label: "الصف الدراسي", value: displayUser.gradeLabel || "الصف الثالث الثانوي" },
                     { label: "المحافظة", value: studentInfo?.governorate || displayUser.governorate || "—" },
+                    ...(studentInfo?.city ? [{ label: "المدينة", value: studentInfo.city }] : []),
                   ].map((field, i) => (
                     <div
                       key={i}
-                      className="pf-info-row bg-gray-50 dark:bg-[#1A1A1A] border border-gray-100 dark:border-[#2A2A2A] rounded-xl sm:rounded-2xl p-3.5 sm:p-4 lg:p-5 hover:border-[#5800a9] dark:hover:border-[#b600d7] transition-all duration-300 min-w-0"
+                      className="pf-info-row bg-gray-50 dark:bg-[#1A1A1A] border border-gray-100 dark:border-[#2A2A2A] rounded-xl sm:rounded-2xl p-3.5 sm:p-4 lg:p-5 hover:border-[#6323e6] dark:hover:border-[#6323e6] transition-all duration-300 min-w-0"
                     >
                       <p className="text-[11px] sm:text-xs lg:text-sm text-gray-400 dark:text-gray-500 mb-1 sm:mb-1.5 font-bold">
                         {field.label}
                       </p>
-                      <p className="font-black text-[#5800a9] dark:text-white text-xs sm:text-sm lg:text-base break-words">
+                      <p className="font-black text-[#6323e6] dark:text-white text-xs sm:text-sm lg:text-base break-words">
                         {field.value}
                       </p>
                     </div>
@@ -993,12 +1001,13 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
                   { k: "الاسم", v: editName || displayUser.name, I: UserRound, c: "#7C3AED", wide: true },
                   { k: "رقم الموبايل", v: studentInfo?.phone || displayUser.phone || "—", I: Phone, c: "#0891B2", ltr: true },
                   { k: "ولي الأمر", v: studentInfo?.parent_phone || "—", I: PhoneCall, c: "#EA580C", ltr: true },
-                  { k: "الصف", v: (displayUser.grade || displayUser.gradeLabel || "—").replace("الصف ", ""), I: BookOpen, c: "#5800a9" },
+                  { k: "الصف", v: (displayUser.grade || displayUser.gradeLabel || "—").replace("الصف ", ""), I: BookOpen, c: "#6323e6" },
                   { k: "المحافظة", v: studentInfo?.governorate || displayUser.governorate || "—", I: MapPin, c: "#16A34A" },
+                  ...(studentInfo?.city || CITY_READY ? [{ k: "المدينة", v: studentInfo?.city || "دوس وضيفها", I: MapPin, c: "#0D9488", add: !!studentInfo && !studentInfo.city }] : []),
                   { k: "نوع الاشتراك", v: studentType === "center" ? "سنتر" : "أونلاين", I: Shield, c: "#D97706" },
                   { k: "كود الطالب", v: displayUser.code ? `#${displayUser.code}` : "—", I: Hash, c: "#DB2777", ltr: true },
                 ].map((x) => (
-                  <div key={x.k} className={`pf-tile rounded-[18px] p-3.5 ${x.wide ? "col-span-2" : ""}`} style={{ ["--c" as string]: x.c }}>
+                  <div key={x.k} role={x.add ? "button" : undefined} tabIndex={x.add ? 0 : undefined} onClick={x.add ? askForCity : undefined} onKeyDown={x.add ? (e) => e.key === "Enter" && askForCity() : undefined} className={`pf-tile relative rounded-[18px] p-3.5 ${x.wide ? "col-span-2" : ""} ${x.add ? "ring-2 ring-[#EACD2C]" : ""}`} style={{ ["--c" as string]: x.c }}>
                     <span className="pf-tile-i flex h-9 w-9 items-center justify-center rounded-[12px]"><x.I size={17} /></span>
                     <p className="pf-tk-m mt-2.5 text-[11px] font-bold">{x.k}</p>
                     <p className="pf-tk-t mt-0.5 truncate text-[14.5px] font-black" dir={x.ltr ? "ltr" : undefined} style={x.ltr ? { textAlign: "right" } : undefined}>{x.v}</p>
@@ -1009,9 +1018,9 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
 
             {/* كود السنتر (موبايل) */}
             {studentType === "center" && (
-              <div className={`md:hidden ${mt("account")} flex items-center gap-4 rounded-[22px] bg-[#5800a9] p-4 text-white dark:bg-[#1C0B36] dark:ring-1 dark:ring-[#B348FE]/25`}>
+              <div className={`md:hidden ${mt("account")} flex items-center gap-4 rounded-[22px] bg-[#6323e6] p-4 text-white dark:bg-[#180B36] dark:ring-1 dark:ring-[#6323E6]/25`}>
                 <div className="shrink-0 rounded-[14px] bg-white p-2">
-                  <QRCode value={JSON.stringify({ p: "zeyadrabie", id: displayUser.studentId ?? null, code: displayUser.code ?? null, type: "center" })} size={256} level="M" fgColor="#2A0A50" className="h-[84px] w-[84px]" />
+                  <QRCode value={JSON.stringify({ p: "zeyadrabie", id: displayUser.studentId ?? null, code: displayUser.code ?? null, type: "center" })} size={256} level="M" fgColor="#1F0A50" className="h-[84px] w-[84px]" />
                 </div>
                 <div className="min-w-0">
                   <p className="text-[15px] font-black">كود السنتر</p>
@@ -1029,11 +1038,11 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
                   onClick={() => setShowPasswordForm((v) => !v)}
                   className="w-full flex items-center gap-2.5 sm:gap-3"
                 >
-                  <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-[#F6EEFF] dark:bg-[#2B103D] flex items-center justify-center shrink-0">
-                    <Lock size={18} className="text-[#5800a9] dark:text-[#b600d7] sm:w-5 sm:h-5" />
+                  <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-[#F3EEFF] dark:bg-[#1E103D] flex items-center justify-center shrink-0">
+                    <Lock size={18} className="text-[#6323e6] dark:text-[#9b78ff] sm:w-5 sm:h-5" />
                   </div>
                   <div className="min-w-0 flex-1 text-right">
-                    <h2 className="text-lg sm:text-xl lg:text-2xl font-black text-[#5800a9] dark:text-white"><KTitle text="تغيير كلمة المرور" /></h2>
+                    <h2 className="text-lg sm:text-xl lg:text-2xl font-black text-[#6323e6] dark:text-white"><KTitle text="تغيير كلمة المرور" /></h2>
                     <p className="text-[11px] sm:text-xs lg:text-sm text-gray-400 dark:text-gray-500">
                       اختر كلمة مرور جديدة لحسابك
                     </p>
@@ -1060,8 +1069,8 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
                     <div className="space-y-3.5 sm:space-y-4">
                       {/* New Password */}
                       <div className="flex flex-col gap-1">
-                        <div className="flex items-center gap-2.5 sm:gap-3 bg-gray-50 dark:bg-[#1A1A1A] border border-gray-100 dark:border-[#2A2A2A] rounded-xl sm:rounded-2xl px-3.5 sm:px-4 py-2.5 sm:py-3 focus-within:border-[#5800a9] dark:focus-within:border-[#b600d7] transition-colors">
-                          <Lock size={15} className="text-[#5800a9] dark:text-[#b600d7] flex-shrink-0 sm:w-4 sm:h-4" />
+                        <div className="flex items-center gap-2.5 sm:gap-3 bg-gray-50 dark:bg-[#1A1A1A] border border-gray-100 dark:border-[#2A2A2A] rounded-xl sm:rounded-2xl px-3.5 sm:px-4 py-2.5 sm:py-3 focus-within:border-[#6323e6] dark:focus-within:border-[#6323e6] transition-colors">
+                          <Lock size={15} className="text-[#6323e6] dark:text-[#9b78ff] flex-shrink-0 sm:w-4 sm:h-4" />
                           <input
                             type={showPassword ? "text" : "password"}
                             placeholder="كلمة المرور الجديدة"
@@ -1101,8 +1110,8 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
                       </div>
 
                       {/* Confirm Password */}
-                      <div className="flex items-center gap-2.5 sm:gap-3 bg-gray-50 dark:bg-[#1A1A1A] border border-gray-100 dark:border-[#2A2A2A] rounded-xl sm:rounded-2xl px-3.5 sm:px-4 py-2.5 sm:py-3 focus-within:border-[#5800a9] dark:focus-within:border-[#b600d7] transition-colors">
-                        <Lock size={15} className="text-[#5800a9] dark:text-[#b600d7] flex-shrink-0 sm:w-4 sm:h-4" />
+                      <div className="flex items-center gap-2.5 sm:gap-3 bg-gray-50 dark:bg-[#1A1A1A] border border-gray-100 dark:border-[#2A2A2A] rounded-xl sm:rounded-2xl px-3.5 sm:px-4 py-2.5 sm:py-3 focus-within:border-[#6323e6] dark:focus-within:border-[#6323e6] transition-colors">
+                        <Lock size={15} className="text-[#6323e6] dark:text-[#9b78ff] flex-shrink-0 sm:w-4 sm:h-4" />
                         <input
                           type={showConfirmPassword ? "text" : "password"}
                           placeholder="تأكيد كلمة المرور"
@@ -1130,7 +1139,7 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
                       <Button
                         onClick={handleChangePassword}
                         disabled={passwordLoading || !newPassword || !confirmPassword}
-                        className="w-full bg-[#5800a9] dark:bg-[#b600d7] hover:opacity-90 text-white rounded-xl sm:rounded-2xl h-11 sm:h-12 font-black disabled:opacity-60 text-sm"
+                        className="w-full bg-[#6323e6] dark:bg-[#6323e6] hover:opacity-90 text-white rounded-xl sm:rounded-2xl h-11 sm:h-12 font-black disabled:opacity-60 text-sm"
                       >
                         {passwordLoading ? (
                           <span className="flex items-center justify-center gap-2">
@@ -1196,7 +1205,7 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
                   <div className="relative h-6">
                     <span className="absolute -right-3 top-0 h-6 w-6 rounded-full bg-[#1b1b1f]" />
                     <span className="absolute -left-3 top-0 h-6 w-6 rounded-full bg-[#1b1b1f]" />
-                    <span className="absolute inset-x-5 top-1/2 border-t-2 border-dashed border-[#E7E1EF]" />
+                    <span className="absolute inset-x-5 top-1/2 border-t-2 border-dashed border-[#E5E1EF]" />
                   </div>
 
                   {/* التفاصيل */}
@@ -1227,16 +1236,16 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
                         <span className="text-[#8A8A99]">رسوم الخدمة</span>
                         <span className="tabular-nums" dir="ltr">0 ج.م</span>
                       </div>
-                      <div className="border-t border-dashed border-[#E7E1EF] pt-2.5 flex items-center justify-between">
+                      <div className="border-t border-dashed border-[#E5E1EF] pt-2.5 flex items-center justify-between">
                         <span className="text-[14px] font-black">الإجمالي</span>
-                        <span className="text-[17px] font-black text-[#5800a9] tabular-nums" dir="ltr">{inv.amount} ج.م</span>
+                        <span className="text-[17px] font-black text-[#6323e6] tabular-nums" dir="ltr">{inv.amount} ج.م</span>
                       </div>
                     </div>
 
                     {inv.subscription_code && inv.payment_status === "verified" && (
-                      <div className="mt-4 rounded-[18px] border-2 border-dashed border-[#5800a9]/30 bg-[#F6EEFF] px-4 py-3.5 text-center">
+                      <div className="mt-4 rounded-[18px] border-2 border-dashed border-[#6323e6]/30 bg-[#F3EEFF] px-4 py-3.5 text-center">
                         <p className="text-[11px] font-bold text-[#8A8A99]">كود الاشتراك</p>
-                        <p className="mt-1 text-[22px] font-black tracking-[4px] text-[#5800a9]" dir="ltr">{inv.subscription_code}</p>
+                        <p className="mt-1 text-[22px] font-black tracking-[4px] text-[#6323e6]" dir="ltr">{inv.subscription_code}</p>
                       </div>
                     )}
 
@@ -1247,9 +1256,9 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
                   </div>
 
                   {/* QR + شكر */}
-                  <div className="mx-6 mt-5 flex items-center gap-3 rounded-[18px] border border-dashed border-[#E7E1EF] p-3">
-                    <div className="shrink-0 rounded-[10px] bg-white p-1 ring-1 ring-[#EFEAF5]">
-                      <QRCode value={`ZR-INV:${inv.invoice_number}`} size={256} level="M" fgColor="#2A0A50" className="h-[64px] w-[64px]" />
+                  <div className="mx-6 mt-5 flex items-center gap-3 rounded-[18px] border border-dashed border-[#E5E1EF] p-3">
+                    <div className="shrink-0 rounded-[10px] bg-white p-1 ring-1 ring-[#EDEAF5]">
+                      <QRCode value={`ZR-INV:${inv.invoice_number}`} size={256} level="M" fgColor="#1F0A50" className="h-[64px] w-[64px]" />
                     </div>
                     <div className="min-w-0">
                       <p className="text-[12.5px] font-black">إيصال موثّق</p>
@@ -1257,7 +1266,7 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
                     </div>
                   </div>
                   <div className="flex items-center justify-center gap-2 pb-6 pt-4">
-                    <img src="/images/brand/alkemiaei-purple.svg?v=2" alt="" className="h-5 w-auto opacity-80" />
+                    <img src="/images/brand/alkemiaei-purple.svg?v=3" alt="" className="h-5 w-auto opacity-80" />
                     <span className="text-[10.5px] font-bold text-[#A1A1AA]">· شكرًا لثقتك</span>
                   </div>
                 </div>
@@ -1267,7 +1276,7 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
                   <button
                     onClick={downloadInvoiceAsImage}
                     disabled={downloadingImage}
-                    className="flex h-12 items-center justify-center gap-2 rounded-[16px] bg-[#5800a9] text-[14px] font-black text-white disabled:opacity-70"
+                    className="flex h-12 items-center justify-center gap-2 rounded-[16px] bg-[#6323e6] text-[14px] font-black text-white disabled:opacity-70"
                   >
                     <ImageIcon size={17} /> {downloadingImage ? "بنجهّز الصورة…" : "حمّل الإيصال"}
                   </button>
@@ -1281,7 +1290,7 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
                 </div>
               </div>
               <style>{`
-                .inv-head { background: #5800a9; }
+                .inv-head { background: #6323e6; }
                 .inv-ico { box-shadow: 0 0 0 5px rgba(255,255,255,.12); }
                 .inv-grid { position: absolute; inset: 0; pointer-events: none;
                   background-image: linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px);

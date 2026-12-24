@@ -87,11 +87,11 @@ export default function StudentLayout({ children, brand = false }: Props) {
               px-4
               py-2.5
               rounded-xl
-              text-[#5800a9]
-              bg-[#F6EEFF]
+              text-[#6323e6]
+              bg-[#F3EEFF]
               dark:bg-[#111111]
               border
-              border-[#EAD8FF]
+              border-[#E4D8FF]
               dark:border-[#2A2A2A]
               hover:scale-[1.02]
               transition-all

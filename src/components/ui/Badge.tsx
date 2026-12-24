@@ -13,30 +13,30 @@ type BadgeVariant =
 
 const variants: Record<BadgeVariant, string> = {
   blue: `
-    bg-[#F6EEFF]
-    text-[#B348FE]
-    border-[#EAD8FF]
-    dark:bg-[#2B103D]
-    dark:text-[#D9A9FF]
-    dark:border-[#4B1F67]
+    bg-[#F3EEFF]
+    text-[#7B4BF2]
+    border-[#E4D8FF]
+    dark:bg-[#1E103D]
+    dark:text-[#C4ACFC]
+    dark:border-[#351F67]
   `,
 
   purple: `
-    bg-[#F6EEFF]
-    text-[#B348FE]
-    border-[#EAD8FF]
-    dark:bg-[#2B103D]
-    dark:text-[#D9A9FF]
-    dark:border-[#4B1F67]
+    bg-[#F3EEFF]
+    text-[#7B4BF2]
+    border-[#E4D8FF]
+    dark:bg-[#1E103D]
+    dark:text-[#C4ACFC]
+    dark:border-[#351F67]
   `,
 
   violet: `
-    bg-[#F6EEFF]
-    text-[#B348FE]
-    border-[#EAD8FF]
-    dark:bg-[#2B103D]
-    dark:text-[#D9A9FF]
-    dark:border-[#4B1F67]
+    bg-[#F3EEFF]
+    text-[#7B4BF2]
+    border-[#E4D8FF]
+    dark:bg-[#1E103D]
+    dark:text-[#C4ACFC]
+    dark:border-[#351F67]
   `,
 
   emerald: `

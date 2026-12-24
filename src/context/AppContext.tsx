@@ -268,7 +268,7 @@ const logout = async () => {
                 setSessionKicked(false);
                 window.location.href = "/login";
               }}
-              className="mt-6 w-full py-3.5 rounded-xl bg-[#B348FE] hover:bg-[#9E2FFF] text-white font-bold transition-colors"
+              className="mt-6 w-full py-3.5 rounded-xl bg-[#6323E6] hover:bg-[#8453F5] text-white font-bold transition-colors"
             >
               حسنًا
             </button>

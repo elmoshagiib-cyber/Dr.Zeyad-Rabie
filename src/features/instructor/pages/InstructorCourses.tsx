@@ -103,7 +103,7 @@ export function CourseHero({
       initial={{ opacity: 0, y: -20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: "easeOut" }}
-      className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-gradient-to-r from-[#46008A] to-[#7E22CE] px-4 sm:px-6 lg:px-8 py-5 sm:py-6 text-white shadow-lg"
+      className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-gradient-to-r from-[#4E18BF] to-[#7A45F0] px-4 sm:px-6 lg:px-8 py-5 sm:py-6 text-white shadow-lg"
     >
         <HeaderDoodles />
       {/* Background Blur */}
@@ -132,7 +132,7 @@ export function CourseHero({
               onClick={() => setView("list")}
               className={`flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl transition-all ${
                 view === "list"
-                  ? "bg-white text-[#46008A] shadow"
+                  ? "bg-white text-[#4E18BF] shadow"
                   : "text-white hover:bg-white/10"
               }`}
             >
@@ -143,7 +143,7 @@ export function CourseHero({
               onClick={() => setView("grid")}
               className={`flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl transition-all ${
                 view === "grid"
-                  ? "bg-white text-[#46008A] shadow"
+                  ? "bg-white text-[#4E18BF] shadow"
                   : "text-white hover:bg-white/10"
               }`}
             >
@@ -476,7 +476,7 @@ function SearchableSelect({
           flex items-center gap-2 pr-11 pl-4
           outline-none transition shadow-sm cursor-pointer
           hover:border-slate-300
-          ${isOpen ? "border-[#5800A9] ring-4 ring-purple-100" : "border-slate-200"}
+          ${isOpen ? "border-[#6323E6] ring-4 ring-purple-100" : "border-slate-200"}
         `}
       >
         <Icon
@@ -531,7 +531,7 @@ function SearchableSelect({
                   }}
                   className={`px-4 py-3 text-sm text-right cursor-pointer transition-colors ${
                     opt.value === value
-                      ? "bg-[#5800A9] text-white font-bold border-r-4 border-purple-300/40"
+                      ? "bg-[#6323E6] text-white font-bold border-r-4 border-purple-300/40"
                       : "text-slate-700 hover:bg-slate-50"
                   }`}
                 >
@@ -575,7 +575,7 @@ export function CourseFilters({
           className={`inline-flex items-center justify-center min-w-[95px] h-11 rounded-full font-bold transition-colors ${
             resultsCount === 0
               ? "bg-red-50 text-red-500"
-              : "bg-purple-100 text-[#5800A9]"
+              : "bg-purple-100 text-[#6323E6]"
           }`}
         >
           {resultsCount} كورس
@@ -614,7 +614,7 @@ shadow-sm
 transition
 outline-none
 focus:bg-white
-focus:border-[#5800A9]
+focus:border-[#6323E6]
 focus:ring-4
 focus:ring-purple-100
 "
@@ -723,7 +723,7 @@ focus:ring-purple-100
           {gradeFilter !== "all" && (
             <button
               onClick={() => setGradeFilter("all")}
-              className="px-3 py-1 rounded-full bg-purple-100 text-[#5800A9] text-sm"
+              className="px-3 py-1 rounded-full bg-purple-100 text-[#6323E6] text-sm"
             >
               {gradeFilter} ✕
             </button>
@@ -831,7 +831,7 @@ export function CourseCard({
           <div className="flex flex-wrap justify-between items-center mt-6 gap-3">
             <span
               className={`text-2xl sm:text-3xl font-black ${
-                course.is_free ? "text-emerald-600" : "text-[#5800A9]"
+                course.is_free ? "text-emerald-600" : "text-[#6323E6]"
               }`}
             >
               {course.is_free ? "مجاني" : `${course.price} ج.م`}
@@ -882,7 +882,7 @@ export function CourseCard({
               <button
                 onClick={() => navigate(`/instructor/courses/edit/${course.id}`)}
                 title="تعديل"
-                className="h-10 px-4 rounded-xl bg-purple-50 text-[#5800A9] hover:bg-purple-100 transition flex items-center gap-2 text-sm font-bold"
+                className="h-10 px-4 rounded-xl bg-purple-50 text-[#6323E6] hover:bg-purple-100 transition flex items-center gap-2 text-sm font-bold"
               >
                 <Edit size={15} />
                 تعديل
@@ -1054,7 +1054,7 @@ export function CourseCard({
           {/* السعر */}
           <span
             className={`text-xl sm:text-2xl font-black whitespace-nowrap ${
-              course.is_free ? "text-emerald-600" : "text-[#5800A9]"
+              course.is_free ? "text-emerald-600" : "text-[#6323E6]"
             }`}
           >
             {course.is_free ? "مجاني" : `${course.price} ج.م`}
@@ -1382,7 +1382,7 @@ export function InstructorCourses() {
             {courses.length === 0 && (
               <Button
                 onClick={() => navigate("/instructor/courses/create")}
-                className="mt-5 inline-flex items-center gap-2 h-11 px-6 rounded-xl bg-[#5800A9] hover:bg-[#46008A] text-white text-sm font-bold transition-colors"
+                className="mt-5 inline-flex items-center gap-2 h-11 px-6 rounded-xl bg-[#6323E6] hover:bg-[#4E18BF] text-white text-sm font-bold transition-colors"
               >
                 <Plus size={16} />
                 إنشاء كورس جديد

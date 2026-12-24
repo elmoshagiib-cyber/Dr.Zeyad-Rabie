@@ -3334,7 +3334,7 @@ updateItem(sectionId, item.id, {
       <div key={section.id} className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-visible transition-all duration-200 hover:shadow-md">
         {/* Section Header */}
         <div className="flex items-center gap-3 px-6 py-4 border-b border-slate-100 bg-gradient-to-l from-slate-50 to-white">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#5800A9] to-[#7E22CE] flex items-center justify-center text-white text-sm font-bold shadow-sm shadow-indigo-200 flex-shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#6323E6] to-[#7A45F0] flex items-center justify-center text-white text-sm font-bold shadow-sm shadow-indigo-200 flex-shrink-0">
             {sectionIndex + 1}
           </div>
           <input
@@ -3387,7 +3387,7 @@ updateItem(sectionId, item.id, {
             <div className="relative">
               <button
                 onClick={() => setOpenDropdownSectionId(isDropdownOpen ? null : section.id)}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-2xl border-2 border-dashed border-purple-300 text-[#5800A9] font-semibold text-sm hover:border-[#5800A9] hover:bg-purple-50 transition-all"
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-2xl border-2 border-dashed border-purple-300 text-[#6323E6] font-semibold text-sm hover:border-[#6323E6] hover:bg-purple-50 transition-all"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" /></svg>
                 إضافة محتوى
@@ -3476,7 +3476,7 @@ updateItem(sectionId, item.id, {
         ))}
         <button
           onClick={addSection}
-          className="w-full flex items-center justify-center gap-2 px-6 py-4 rounded-2xl border-2 border-dashed border-slate-300 text-slate-500 font-semibold hover:border-[#5800A9] hover:text-[#5800A9] hover:bg-purple-50 transition-all"
+          className="w-full flex items-center justify-center gap-2 px-6 py-4 rounded-2xl border-2 border-dashed border-slate-300 text-slate-500 font-semibold hover:border-[#6323E6] hover:text-[#6323E6] hover:bg-purple-50 transition-all"
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" /></svg>
           إضافة قسم جديد

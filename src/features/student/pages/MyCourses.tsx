@@ -151,8 +151,8 @@ const [doneIds, setDoneIds] = useState<Set<string>>(new Set());
           html.dark .mc-card { background: #141417; box-shadow: inset 0 0 0 1px #232327; }
           .mc-title { color: #1A1033; }
           html.dark .mc-title { color: #F5F3F7; }
-          .mc-chip { background: #F2F2F3; color: #5800a9; }
-          html.dark .mc-chip { background: #1F1F24; color: #D8B4FE; }
+          .mc-chip { background: #F2F2F3; color: #6323e6; }
+          html.dark .mc-chip { background: #1F1F24; color: #CBB8FE; }
           .mc-search { background: #FFFFFF; box-shadow: inset 0 0 0 1px #EAEAEC; }
           html.dark .mc-search { background: #141417; box-shadow: inset 0 0 0 1px #232327; }
           .mc-search-ico { color: #74747C; }
@@ -161,9 +161,9 @@ const [doneIds, setDoneIds] = useState<Set<string>>(new Set());
           .mc-search-input::placeholder { color: #A1A1AA; }
           .mc-meta { color: #74747C; } html.dark .mc-meta { color: #9A9AA4; }
           .mc-track { background: #EAEAEC; } html.dark .mc-track { background: #26262B; }
-          .mc-fill { background: #5800a9; transition: width .5s ease; } html.dark .mc-fill { background: #EACD2C; }
-          .mc-go { background: #F2F2F3; color: #5800a9; }
-          html.dark .mc-go { background: #1F1F24; color: #E9D5FF; }
+          .mc-fill { background: #6323e6; transition: width .5s ease; } html.dark .mc-fill { background: #EACD2C; }
+          .mc-go { background: #F2F2F3; color: #6323e6; }
+          html.dark .mc-go { background: #1F1F24; color: #E2D5FF; }
           @media (max-width: 767px) {
             .mc-list { margin-top: 0; }
           }
@@ -179,7 +179,7 @@ const [doneIds, setDoneIds] = useState<Set<string>>(new Set());
               px-4 sm:px-6 md:px-8
               py-5 sm:py-6 md:py-7
               flex items-center justify-between gap-4
-              bg-[#5800a9] dark:bg-[#b600d7]
+              bg-[#6323e6] dark:bg-[#6323e6]
             "
           >
             <div className="relative z-10 text-right">
@@ -230,8 +230,8 @@ const [doneIds, setDoneIds] = useState<Set<string>>(new Set());
                         cursor-pointer transition-all duration-300
                         ${
                           active
-                            ? "bg-[#5800a9] border-[#5800a9] text-white dark:bg-[#b600d7] dark:border-[#b600d7]"
-                            : "bg-white dark:bg-[#151515] border-gray-200 dark:border-[#262626] text-[#5800a9] dark:text-white hover:border-[#b600d7] hover:text-[#b600d7] dark:hover:border-[#b600d7] dark:hover:text-[#b600d7]"
+                            ? "bg-[#6323e6] border-[#6323e6] text-white dark:bg-[#6323e6] dark:border-[#6323e6]"
+                            : "bg-white dark:bg-[#151515] border-gray-200 dark:border-[#262626] text-[#6323e6] dark:text-white hover:border-[#6323e6] hover:text-[#9b78ff] dark:hover:border-[#6323e6] dark:hover:text-[#9b78ff]"
                         }
                       `}
                     >
@@ -259,10 +259,10 @@ const [doneIds, setDoneIds] = useState<Set<string>>(new Set());
               <MEmpty icon={<PiBookOpenTextBold size={30} />} title="لسه مشتركتش في أي كورس" text="اتفرّج على كورسات صفّك واشترك في اللي يناسبك" cta="تصفّح الكورسات" to={(user as any)?.grade ? `/grade/${(user as any).grade}` : "/"} />
             </div>
             <div className="max-md:hidden flex flex-col items-center justify-center py-20 text-center">
-              <div className="w-20 h-20 rounded-full bg-[#F6EEFF] dark:bg-[#2B103D] flex items-center justify-center mb-5">
-                <BookOpen className="text-[#B348FE]" size={36} />
+              <div className="w-20 h-20 rounded-full bg-[#F3EEFF] dark:bg-[#1E103D] flex items-center justify-center mb-5">
+                <BookOpen className="text-[#7B4BF2]" size={36} />
               </div>
-              <h3 className="text-base sm:text-lg font-black text-[#5800a9] dark:text-white">
+              <h3 className="text-base sm:text-lg font-black text-[#6323e6] dark:text-white">
                 {currentCategory === "mine"
                   ? "لسه مشتركتش في أي كورس"
                   : "مفيش كورسات في التصنيف ده دلوقتي"}
@@ -317,7 +317,7 @@ const [doneIds, setDoneIds] = useState<Set<string>>(new Set());
                         onClick={() => navigate(`/courses/${course.id}`)}
                         className="mc-card flex w-full items-stretch gap-3 rounded-[22px] p-2 text-right active:scale-[.98] transition-transform"
                       >
-                        <span className="relative aspect-video w-[44%] shrink-0 overflow-hidden rounded-[16px] bg-[#F1E8FC] dark:bg-[#1F1F24]">
+                        <span className="relative aspect-video w-[44%] shrink-0 overflow-hidden rounded-[16px] bg-[#EEE8FC] dark:bg-[#1F1F24]">
                           {thumb && <img src={thumb} alt="" loading="lazy" className="h-full w-full object-cover" />}
                           {course.is_free && (
                             <span className="absolute right-1.5 top-1.5 rounded-full bg-emerald-500 px-2 py-0.5 text-[10px] font-black text-white">مجاني</span>
@@ -433,9 +433,9 @@ const [doneIds, setDoneIds] = useState<Set<string>>(new Set());
                       <h3
                         className="
                           text-[21px] sm:text-[24px] leading-tight
-                          font-black text-[#5800a9] dark:text-white
+                          font-black text-[#6323e6] dark:text-white
                           line-clamp-2
-                          group-hover:text-[#b600d7] dark:group-hover:text-[#b600d7]
+                          group-hover:text-[#9b78ff] dark:group-hover:text-[#9b78ff]
                           transition-colors duration-300
                           cursor-pointer
                         "
@@ -446,9 +446,9 @@ const [doneIds, setDoneIds] = useState<Set<string>>(new Set());
 
                       {/* الخط الفاصل تحت العنوان */}
                       <div className="flex items-center gap-0 mt-3">
-                        <span className="w-[8px] h-[8px] rounded-full bg-[#5800a9] dark:bg-white group-hover:bg-[#b600d7] dark:group-hover:bg-[#b600d7] transition-colors duration-300 flex-shrink-0" />
-                        <span className="flex-1 h-[3px] -mx-px bg-[#5800a9] dark:bg-white group-hover:bg-[#b600d7] dark:group-hover:bg-[#b600d7] transition-colors duration-300" />
-                        <span className="w-[8px] h-[8px] rounded-full bg-[#5800a9] dark:bg-white group-hover:bg-[#b600d7] dark:group-hover:bg-[#b600d7] transition-colors duration-300 flex-shrink-0" />
+                        <span className="w-[8px] h-[8px] rounded-full bg-[#6323e6] dark:bg-white group-hover:bg-[#6323e6] dark:group-hover:bg-[#6323e6] transition-colors duration-300 flex-shrink-0" />
+                        <span className="flex-1 h-[3px] -mx-px bg-[#6323e6] dark:bg-white group-hover:bg-[#6323e6] dark:group-hover:bg-[#6323e6] transition-colors duration-300" />
+                        <span className="w-[8px] h-[8px] rounded-full bg-[#6323e6] dark:bg-white group-hover:bg-[#6323e6] dark:group-hover:bg-[#6323e6] transition-colors duration-300 flex-shrink-0" />
                       </div>
 
                       {/* الوصف مع عرض تفاصيل / أقل */}
@@ -459,7 +459,7 @@ const [doneIds, setDoneIds] = useState<Set<string>>(new Set());
                               text-[13px] sm:text-[14px]
                               leading-6 sm:leading-7
                               font-medium
-                              text-[#5800a9] dark:text-white
+                              text-[#6323e6] dark:text-white
                               whitespace-pre-line break-words
                               ${!isExpanded && isLongDescription ? "line-clamp-3" : ""}
                             `}
@@ -474,10 +474,10 @@ const [doneIds, setDoneIds] = useState<Set<string>>(new Set());
                               }
                               className="
                                 mt-2 inline-flex items-center gap-1
-                                text-[12px] sm:text-[13px] font-bold text-[#5800a9]
+                                text-[12px] sm:text-[13px] font-bold text-[#6323e6]
                                 dark:text-white
-                                hover:text-[#b600d7]
-                                dark:hover:text-[#b600d7]
+                                hover:text-[#9b78ff]
+                                dark:hover:text-[#9b78ff]
                                 transition-colors
                               "
                             >
@@ -496,10 +496,10 @@ const [doneIds, setDoneIds] = useState<Set<string>>(new Set());
                             rounded-xl
                             font-black text-[15px]
                             text-white
-                            bg-[#b600d7]
-                            border-2 border-[#b600d7]
+                            bg-[#6323e6]
+                            border-2 border-[#6323e6]
                             hover:bg-transparent
-                            hover:text-[#b600d7]
+                            hover:text-[#9b78ff]
                             !shadow-none
                             cursor-pointer
                             transition-all duration-300
@@ -513,7 +513,7 @@ const [doneIds, setDoneIds] = useState<Set<string>>(new Set());
                       <div className="mt-3 pt-5 border-t border-gray-200 dark:border-[#262626]">
                         <div className="flex items-end justify-between gap-6">
                           {!isEnrolled && !course.is_free ? (
-                            <div className="inline-flex items-center gap-1 rounded-lg p-1 shrink-0 bg-[#5800a9] dark:bg-[#b600d7]">
+                            <div className="inline-flex items-center gap-1 rounded-lg p-1 shrink-0 bg-[#6323e6] dark:bg-[#6323e6]">
                               <span className="bg-white text-[#111111] rounded-md px-3 py-[5px] min-w-[46px] text-center text-[13px] font-black">
                                 {Number(course.price).toFixed(2)}
                               </span>
@@ -552,19 +552,19 @@ const [doneIds, setDoneIds] = useState<Set<string>>(new Set());
 
                           <div className="flex flex-col w-fit gap-2.5">
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-[12px] font-medium text-[#5800a9] dark:text-white whitespace-nowrap">
+                              <span className="text-[12px] font-medium text-[#6323e6] dark:text-white whitespace-nowrap">
                                 {formatDate(course.updated_at || course.created_at)}
                               </span>
-                              <span className="flex items-center justify-center w-7 h-7 rounded-full shrink-0 bg-[#F6EEFF] text-[#5800a9] dark:bg-[#b600d7] dark:text-white">
+                              <span className="flex items-center justify-center w-7 h-7 rounded-full shrink-0 bg-[#F3EEFF] text-[#6323e6] dark:bg-[#6323e6] dark:text-white">
                                 <HiArrowPath className="text-[14px]" />
                               </span>
                             </div>
 
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-[12px] font-medium text-[#5800a9] dark:text-white whitespace-nowrap">
+                              <span className="text-[12px] font-medium text-[#6323e6] dark:text-white whitespace-nowrap">
                                 {formatDate(course.created_at)}
                               </span>
-                              <span className="flex items-center justify-center w-7 h-7 rounded-full shrink-0 bg-[#F6EEFF] text-[#5800a9] dark:bg-[#b600d7] dark:text-white">
+                              <span className="flex items-center justify-center w-7 h-7 rounded-full shrink-0 bg-[#F3EEFF] text-[#6323e6] dark:bg-[#6323e6] dark:text-white">
                                 <HiDocumentPlus className="text-[14px]" />
                               </span>
                             </div>

@@ -130,11 +130,11 @@ export function LeaderboardPage() {
             ]}
           />
           <style>{`
-            .lb-ava { background: #F2F2F3; color: #5800a9; } html.dark .lb-ava { background: #232328; color: #EACD2C; }
-            .lb-step { background: #F2F2F3; color: #5800a9; } html.dark .lb-step { background: #1D1D21; color: #F5F5F7; }
-            .lb-step--1 { background: #5800a9; color: #FFFFFF; } html.dark .lb-step--1 { background: #EACD2C; color: #1A1033; }
+            .lb-ava { background: #F2F2F3; color: #6323e6; } html.dark .lb-ava { background: #232328; color: #EACD2C; }
+            .lb-step { background: #F2F2F3; color: #6323e6; } html.dark .lb-step { background: #1D1D21; color: #F5F5F7; }
+            .lb-step--1 { background: #6323e6; color: #FFFFFF; } html.dark .lb-step--1 { background: #EACD2C; color: #1A1033; }
             .lb-crown { color: #EACD2C; }
-            .lb-me { background: #5800a9; color: #FFFFFF; }
+            .lb-me { background: #6323e6; color: #FFFFFF; }
             .lb-mine { background: #F6F6F7; } html.dark .lb-mine { background: #1D1D21; }
           `}</style>
         </div>
@@ -142,7 +142,7 @@ export function LeaderboardPage() {
         {/* Header */}
         <div className="max-md:hidden flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
           <div className="text-right order-2 sm:order-1">
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#5800a9] dark:text-white mb-2">
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#6323e6] dark:text-white mb-2">
               أبطال المنصة
             </h1>
             <p className="text-gray-500 dark:text-gray-400 text-sm sm:text-base leading-7 max-w-xl">
@@ -158,9 +158,9 @@ export function LeaderboardPage() {
               inline-flex items-center gap-1.5
               px-4 py-2.5 rounded-xl
               text-sm font-bold
-              bg-[#F6EEFF] dark:bg-[#2B103D]
-              text-[#5800a9] dark:text-[#c9a6ff]
-              hover:bg-[#EAD8FF] dark:hover:bg-[#3A1652]
+              bg-[#F3EEFF] dark:bg-[#1E103D]
+              text-[#6323e6] dark:text-[#c2aafb]
+              hover:bg-[#E4D8FF] dark:hover:bg-[#281652]
               transition-all duration-300
             "
           >
@@ -176,7 +176,7 @@ export function LeaderboardPage() {
             relative overflow-hidden
             rounded-2xl sm:rounded-3xl
             p-5 sm:p-8 md:p-10
-            bg-[#5800a9] dark:bg-[#b600d7]
+            bg-[#6323e6] dark:bg-[#6323e6]
           "
         >
           <div className="flex flex-col md:flex-row items-stretch gap-6 md:gap-8">
@@ -189,7 +189,7 @@ export function LeaderboardPage() {
                   flex-1 md:flex-none
                   px-5 py-3 rounded-xl
                   font-black text-sm sm:text-base
-                  bg-[#b600d7] text-white
+                  bg-[#6323e6] text-white
                   hover:opacity-90
                   transition-all duration-300
                 "
@@ -203,8 +203,8 @@ export function LeaderboardPage() {
                   px-5 py-3 rounded-xl
                   font-black text-sm sm:text-base
                   bg-transparent text-white
-                  border-2 border-[#b600d7]
-                  hover:bg-[#b600d7]/10
+                  border-2 border-[#6323e6]
+                  hover:bg-[#6323e6]/10
                   transition-all duration-300
                 "
               >
@@ -234,7 +234,7 @@ export function LeaderboardPage() {
                       inline-block mb-3 sm:mb-4
                       px-3.5 py-1.5 rounded-full
                       text-[11px] sm:text-xs font-black
-                      bg-[#b600d7] text-white
+                      bg-[#6323e6] text-white
                     "
                   >
                     المكان ده مستنيك

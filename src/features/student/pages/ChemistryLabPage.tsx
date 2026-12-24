@@ -19,7 +19,7 @@ const CATEGORY_INFO: Record<Category, { label: string; bg: string }> = {
   "transition":        { label: "فلز انتقالي",            bg: "#fde49a" },
   "metalloid":         { label: "شبه فلز",                bg: "#a8ddc7" },
   "halogen":           { label: "هالوجين",                bg: "#f5eca0" },
-  "noble-gas":         { label: "غاز نبيل",                bg: "#d6bdf0" },
+  "noble-gas":         { label: "غاز نبيل",                bg: "#ccbdf0" },
   "lanthanide":        { label: "لانثانيدات",              bg: "#f6c9a0" },
   "actinide":          { label: "أكتينيدات",               bg: "#f4b3b8" },
   "nonmetal":          { label: "لا فلز آخر",              bg: "#c8e6b0" },
@@ -297,8 +297,8 @@ const TOOLS: ToolItem[] = [
     number: 4,
     title: "المختبر الافتراضي",
     desc: "قم بإمالة الكأس وتفاعل مع جزيئات الماء داخل مشهد مختبر بسيط.",
-    icon: <FlaskConical size={20} className="text-[#5800a9] dark:text-[#b600d7]" />,
-    iconBg: "bg-[#F6EEFF] dark:bg-[#2B103D]",
+    icon: <FlaskConical size={20} className="text-[#6323e6] dark:text-[#9b78ff]" />,
+    iconBg: "bg-[#F3EEFF] dark:bg-[#1E103D]",
     ready: false,
   },
   {
@@ -343,7 +343,7 @@ export default function ChemistryLabPage() {
       <div dir="rtl" className="p-4 sm:p-6 lg:p-8 space-y-5 sm:space-y-6">
 
         {/* Header - نفس هوية الداشبورد */}
-        <div className="page-band relative overflow-hidden rounded-2xl sm:rounded-3xl px-4 sm:px-6 md:px-8 py-5 sm:py-6 md:py-7 flex items-center justify-between gap-4 bg-[#5800a9] dark:bg-[#b600d7]">
+        <div className="page-band relative overflow-hidden rounded-2xl sm:rounded-3xl px-4 sm:px-6 md:px-8 py-5 sm:py-6 md:py-7 flex items-center justify-between gap-4 bg-[#6323e6] dark:bg-[#6323e6]">
           <div className="relative z-10 text-right">
             <h1 className="text-lg xs:text-xl sm:text-2xl md:text-3xl font-black text-white mb-1 sm:mb-1.5">
               <span className="max-md:hidden">معمل الكيميائي</span><span className="pb-k md:hidden">معمل الكيميـــائي</span>
@@ -377,7 +377,7 @@ export default function ChemistryLabPage() {
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 ${
                 activeTab === tab.id
-                  ? "bg-white dark:bg-[#111111] text-[#5800a9] dark:text-[#b600d7] shadow-sm"
+                  ? "bg-white dark:bg-[#111111] text-[#6323e6] dark:text-[#9b78ff] shadow-sm"
                   : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
               }`}
             >
@@ -476,7 +476,7 @@ export default function ChemistryLabPage() {
                     onClick={() => setFilter((prev) => (prev === cat ? "all" : cat))}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold border transition-all duration-150 ${
                       active
-                        ? "border-[#5800a9] dark:border-[#b600d7] bg-white dark:bg-[#111111] shadow-sm"
+                        ? "border-[#6323e6] dark:border-[#6323e6] bg-white dark:bg-[#111111] shadow-sm"
                         : "border-gray-100 dark:border-[#2A2A2A] bg-white dark:bg-[#111111] hover:border-gray-300 dark:hover:border-gray-500"
                     }`}
                   >
@@ -558,28 +558,28 @@ export default function ChemistryLabPage() {
           <div className="space-y-8 max-md:space-y-6">
 
             <div>
-              <h2 className="text-base sm:text-lg font-black text-gray-900 dark:text-white max-md:text-[#5800a9] max-md:dark:text-white mb-3">أحادي الذرة أساسي</h2>
+              <h2 className="text-base sm:text-lg font-black text-gray-900 dark:text-white max-md:text-[#6323e6] max-md:dark:text-white mb-3">أحادي الذرة أساسي</h2>
               <div dir="ltr" className="flex flex-wrap gap-2.5 max-md:grid max-md:grid-cols-3 max-md:gap-2">
                 {monoatomicIons.map((ion, i) => <IonCard key={i} ion={ion} />)}
               </div>
             </div>
 
             <div>
-              <h2 className="text-base sm:text-lg font-black text-gray-900 dark:text-white max-md:text-[#5800a9] max-md:dark:text-white mb-3">متعدد الذرات أساسي</h2>
+              <h2 className="text-base sm:text-lg font-black text-gray-900 dark:text-white max-md:text-[#6323e6] max-md:dark:text-white mb-3">متعدد الذرات أساسي</h2>
               <div dir="ltr" className="flex flex-wrap gap-2.5 max-md:grid max-md:grid-cols-3 max-md:gap-2">
                 {polyatomicBasicIons.map((ion, i) => <IonCard key={i} ion={ion} />)}
               </div>
             </div>
 
             <div>
-              <h2 className="text-base sm:text-lg font-black text-gray-900 dark:text-white max-md:text-[#5800a9] max-md:dark:text-white mb-3">الفلزات الانتقالية</h2>
+              <h2 className="text-base sm:text-lg font-black text-gray-900 dark:text-white max-md:text-[#6323e6] max-md:dark:text-white mb-3">الفلزات الانتقالية</h2>
               <div dir="ltr" className="flex flex-wrap gap-2.5 max-md:grid max-md:grid-cols-3 max-md:gap-2">
                 {transitionIons.map((ion, i) => <IonCard key={i} ion={ion} />)}
               </div>
             </div>
 
             <div>
-              <h2 className="text-base sm:text-lg font-black text-gray-900 dark:text-white max-md:text-[#5800a9] max-md:dark:text-white mb-3">خاص وعضوي</h2>
+              <h2 className="text-base sm:text-lg font-black text-gray-900 dark:text-white max-md:text-[#6323e6] max-md:dark:text-white mb-3">خاص وعضوي</h2>
               <div dir="ltr" className="flex flex-wrap gap-2.5 max-md:grid max-md:grid-cols-3 max-md:gap-2">
                 {specialOrganicIons.map((ion, i) => <IonCard key={i} ion={ion} />)}
               </div>
@@ -603,7 +603,7 @@ export default function ChemistryLabPage() {
                   onClick={() => tool.ready && setLabOpen(true)}
                   className={`text-right rounded-2xl border p-5 sm:p-6 transition-all duration-200 ${
                     tool.ready
-                      ? "border-[#5800a9]/30 dark:border-[#b600d7]/40 bg-white dark:bg-[#111111] hover:shadow-lg cursor-pointer"
+                      ? "border-[#6323e6]/30 dark:border-[#6323e6]/40 bg-white dark:bg-[#111111] hover:shadow-lg cursor-pointer"
                       : "border-gray-100 dark:border-[#2A2A2A] bg-gray-50/60 dark:bg-[#151515] cursor-not-allowed opacity-80"
                   }`}
                 >
@@ -616,7 +616,7 @@ export default function ChemistryLabPage() {
                     </div>
                     <span
                       className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
-                        tool.ready ? "bg-[#5800a9] dark:bg-[#b600d7] text-white" : "bg-gray-100 dark:bg-[#1A1A1A] text-gray-400"
+                        tool.ready ? "bg-[#6323e6] dark:bg-[#6323e6] text-white" : "bg-gray-100 dark:bg-[#1A1A1A] text-gray-400"
                       }`}
                     >
                       <ArrowLeft size={14} />
@@ -641,13 +641,13 @@ export default function ChemistryLabPage() {
         <style>{`
           .lab-seg { background: #F6F6F7; } html.dark .lab-seg { background: #141417; }
           .lab-seg-off { color: #6B6B73; } html.dark .lab-seg-off { color: #8E8E98; }
-          .lab-seg-on { color: #5800a9; } html.dark .lab-seg-on { color: #1A1033; }
+          .lab-seg-on { color: #6323e6; } html.dark .lab-seg-on { color: #1A1033; }
           .lab-seg-pill { background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,.04), inset 0 0 0 1px #EAEAEC; } html.dark .lab-seg-pill { background: #EACD2C; box-shadow: none; }
           .lab-search { background: #FFFFFF; box-shadow: inset 0 0 0 1px #EAEAEC; } html.dark .lab-search { background: #141417; box-shadow: inset 0 0 0 1px #232327; }
           .lab-input { color: #14101F; } html.dark .lab-input { color: #F5F5F7; } .lab-input::placeholder { color: #A1A1AA; }
           .lab-muted { color: #74747C; } html.dark .lab-muted { color: #8E8E98; }
           .lab-chip { background: #FFFFFF; color: #45454B; box-shadow: inset 0 0 0 1px #EAEAEC; } html.dark .lab-chip { background: #141417; color: #C9C9D1; box-shadow: inset 0 0 0 1px #232327; }
-          .lab-chip-on { background: #5800a9; color: #fff; box-shadow: none; } html.dark .lab-chip-on { background: #EACD2C; color: #1A1033; }
+          .lab-chip-on { background: #6323e6; color: #fff; box-shadow: none; } html.dark .lab-chip-on { background: #EACD2C; color: #1A1033; }
           .lab-el { box-shadow: inset 0 -3px 0 rgba(0,0,0,.06), inset 0 0 0 1px rgba(0,0,0,.04); }
           .lab-sheet { background: #FFFFFF; } html.dark .lab-sheet { background: #141417; }
           .lab-grab { background: #D9D9DC; } html.dark .lab-grab { background: #2A2A30; }

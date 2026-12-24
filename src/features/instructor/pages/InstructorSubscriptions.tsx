@@ -186,7 +186,7 @@ export function InstructorSubscriptions() {
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: "easeOut" }}
-        className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-gradient-to-r from-[#46008A] to-[#7E22CE] px-4 sm:px-6 lg:px-8 py-5 sm:py-6 text-white shadow-lg mb-6"
+        className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-gradient-to-r from-[#4E18BF] to-[#7A45F0] px-4 sm:px-6 lg:px-8 py-5 sm:py-6 text-white shadow-lg mb-6"
       >
           <HeaderDoodles />
         <div className="absolute -left-20 -top-20 w-64 h-64 rounded-full bg-white/10 blur-[100px]" />
@@ -194,7 +194,7 @@ export function InstructorSubscriptions() {
 
         <div className="relative z-10 flex items-center gap-3">
           <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-white flex items-center justify-center flex-shrink-0">
-            <Receipt className="text-[#5800A9]" size={20} />
+            <Receipt className="text-[#6323E6]" size={20} />
           </div>
           <div>
             <h1 className="text-xl sm:text-2xl lg:text-3xl font-black">إدارة الاشتراكات</h1>
@@ -208,14 +208,14 @@ export function InstructorSubscriptions() {
       <div className="space-y-6 max-w-7xl mx-auto">
         {/* Stats */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-          <div className="bg-white dark:bg-[#111111] rounded-2xl border border-gray-100 dark:border-[#2A2A2A] border-t-4 border-t-[#5800A9] p-5 hover:shadow-md transition-all duration-300">
+          <div className="bg-white dark:bg-[#111111] rounded-2xl border border-gray-100 dark:border-[#2A2A2A] border-t-4 border-t-[#6323E6] p-5 hover:shadow-md transition-all duration-300">
             <div className="flex items-center justify-between mb-4">
               <span className="text-sm font-bold text-gray-500 dark:text-gray-400">الطلاب المشتركين</span>
               <div className="w-9 h-9 rounded-xl bg-purple-50 dark:bg-purple-950/30 flex items-center justify-center flex-shrink-0">
-                <Users className="text-[#5800A9]" size={16} />
+                <Users className="text-[#6323E6]" size={16} />
               </div>
             </div>
-            <div className="text-3xl font-black text-[#5800A9] mb-1">{uniqueSubscribedStudents}</div>
+            <div className="text-3xl font-black text-[#6323E6] mb-1">{uniqueSubscribedStudents}</div>
             <div className="text-xs text-gray-400 font-medium">طالب لديه اشتراك مؤكد</div>
           </div>
 
@@ -278,7 +278,7 @@ export function InstructorSubscriptions() {
                     setStatusFilter(e.target.value as StatusFilter);
                     setPage(1);
                   }}
-                  className="w-full h-11 rounded-xl border border-gray-200 dark:border-[#2A2A2A] bg-white dark:bg-[#1A1A1A] px-3 text-sm text-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-[#5800A9]"
+                  className="w-full h-11 rounded-xl border border-gray-200 dark:border-[#2A2A2A] bg-white dark:bg-[#1A1A1A] px-3 text-sm text-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-[#6323E6]"
                 >
                   <option value="all">كل الطلاب</option>
                   <option value="active">نشط</option>
@@ -296,7 +296,7 @@ export function InstructorSubscriptions() {
                     setGovernorateFilter(e.target.value);
                     setPage(1);
                   }}
-                  className="w-full h-11 rounded-xl border border-gray-200 dark:border-[#2A2A2A] bg-white dark:bg-[#1A1A1A] px-3 text-sm text-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-[#5800A9]"
+                  className="w-full h-11 rounded-xl border border-gray-200 dark:border-[#2A2A2A] bg-white dark:bg-[#1A1A1A] px-3 text-sm text-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-[#6323E6]"
                 >
                   <option value="all">كل المحافظات</option>
                   {governorates.map((g) => (
@@ -317,7 +317,7 @@ export function InstructorSubscriptions() {
                     setGradeFilter(e.target.value);
                     setPage(1);
                   }}
-                  className="w-full h-11 rounded-xl border border-gray-200 dark:border-[#2A2A2A] bg-white dark:bg-[#1A1A1A] px-3 text-sm text-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-[#5800A9]"
+                  className="w-full h-11 rounded-xl border border-gray-200 dark:border-[#2A2A2A] bg-white dark:bg-[#1A1A1A] px-3 text-sm text-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-[#6323E6]"
                 >
                   <option value="all">كل الصفوف</option>
                   {[...new Set(rows.map((r) => r.student?.grade).filter(Boolean))].map((grade) => (
@@ -341,7 +341,7 @@ export function InstructorSubscriptions() {
                       setPage(1);
                     }}
                     placeholder="ابحث..."
-                    className="w-full h-11 pr-9 pl-3 rounded-xl border border-gray-200 dark:border-[#2A2A2A] bg-white dark:bg-[#1A1A1A] text-sm text-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-[#5800A9]"
+                    className="w-full h-11 pr-9 pl-3 rounded-xl border border-gray-200 dark:border-[#2A2A2A] bg-white dark:bg-[#1A1A1A] text-sm text-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-[#6323E6]"
                   />
                 </div>
               </div>
@@ -360,7 +360,7 @@ export function InstructorSubscriptions() {
             <div className="flex items-center justify-between p-6 border-b border-gray-100 dark:border-[#2A2A2A]">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-950/30 flex items-center justify-center">
-                  <Receipt className="text-[#5800A9]" size={20} />
+                  <Receipt className="text-[#6323E6]" size={20} />
                 </div>
                 <div>
                   <h3 className="font-black text-gray-900 dark:text-white">قائمة الاشتراكات</h3>
@@ -373,7 +373,7 @@ export function InstructorSubscriptions() {
 
             {loading ? (
               <div className="py-16 text-center">
-                <div className="w-10 h-10 border-4 border-[#5800A9] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+                <div className="w-10 h-10 border-4 border-[#6323E6] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
                 <p className="text-gray-500 dark:text-gray-400 font-bold text-sm">جاري تحميل الاشتراكات...</p>
               </div>
             ) : filteredRows.length === 0 ? (
@@ -402,7 +402,7 @@ export function InstructorSubscriptions() {
                       {filteredRows.slice((page - 1) * perPage, page * perPage).map((r, idx) => (
                         <tr
                           key={r.id}
-                          className={`border-t border-gray-100 dark:border-[#2A2A2A] hover:bg-[#F5EEFC] dark:hover:bg-[#171717] transition-colors ${
+                          className={`border-t border-gray-100 dark:border-[#2A2A2A] hover:bg-[#F2EEFC] dark:hover:bg-[#171717] transition-colors ${
                             idx % 2 === 1 ? "bg-gray-50/60 dark:bg-white/[0.02]" : ""
                           }`}
                         >
@@ -454,7 +454,7 @@ export function InstructorSubscriptions() {
                 </div>
 
                 <div className="flex items-center justify-between px-4 py-4 border-t border-gray-100 dark:border-[#2A2A2A]">
-                  <span className="text-xs font-bold text-[#5800A9]">
+                  <span className="text-xs font-bold text-[#6323E6]">
                     {(page - 1) * perPage + 1} -{" "}
                     {Math.min(page * perPage, filteredRows.length)} من {filteredRows.length}
                   </span>
@@ -466,7 +466,7 @@ export function InstructorSubscriptions() {
                     >
                       ‹
                     </button>
-                    <span className="w-8 h-8 rounded-lg bg-[#5800A9] text-white flex items-center justify-center text-xs font-black">
+                    <span className="w-8 h-8 rounded-lg bg-[#6323E6] text-white flex items-center justify-center text-xs font-black">
                       {page}
                     </span>
                     <button

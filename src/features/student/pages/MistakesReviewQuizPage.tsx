@@ -154,7 +154,7 @@ export function MistakesReviewQuizPage() {
     return (
       <StudentLayout>
         <main className="flex-1 flex items-center justify-center min-h-[60vh]">
-          <div className="w-10 h-10 border-4 border-[#B348FE] border-t-transparent rounded-full animate-spin" />
+          <div className="w-10 h-10 border-4 border-[#6323E6] border-t-transparent rounded-full animate-spin" />
         </main>
       </StudentLayout>
     );
@@ -172,7 +172,7 @@ export function MistakesReviewQuizPage() {
               <p className="text-gray-500 dark:text-gray-400 text-sm mb-4">
                 جاوبت صح في {correct} من {total} سؤال
               </p>
-              <Button onClick={() => navigate("/dashboard/mistakes")} className="w-full bg-[#B348FE] hover:bg-[#9E2FFF]">
+              <Button onClick={() => navigate("/dashboard/mistakes")} className="w-full bg-[#6323E6] hover:bg-[#8453F5]">
                 العودة لمراجعة أخطائي
               </Button>
             </div>
@@ -224,7 +224,7 @@ export function MistakesReviewQuizPage() {
             <span className="font-bold text-sm text-gray-700 dark:text-gray-300">
               سؤال {currentQ + 1} من {questions.length}
             </span>
-            <span className="font-black text-[#B348FE]">{answeredCount} / {questions.length} تم الإجابة</span>
+            <span className="font-black text-[#7B4BF2]">{answeredCount} / {questions.length} تم الإجابة</span>
           </div>
 
           {q && (
@@ -262,7 +262,7 @@ export function MistakesReviewQuizPage() {
             {currentQ === questions.length - 1 ? (
               <button
                 onClick={handleFinishReview}
-                className="flex-1 bg-[#B348FE] hover:bg-[#9E2FFF] text-white font-bold py-3 rounded-xl"
+                className="flex-1 bg-[#6323E6] hover:bg-[#8453F5] text-white font-bold py-3 rounded-xl"
               >
                 إنهاء المراجعة
               </button>

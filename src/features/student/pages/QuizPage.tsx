@@ -400,7 +400,7 @@ const [showConfirmModal, setShowConfirmModal] = useState(false);
         <main className="flex-1 overflow-y-auto flex items-center justify-center p-3 sm:p-6">
           <div className="max-w-2xl w-full">
             <div className="bg-white dark:bg-[#111111] rounded-2xl sm:rounded-3xl shadow-2xl border border-gray-100 dark:border-[#2A2A2A] overflow-hidden">
-              <div className="bg-gradient-to-br from-[#B348FE] via-purple-600 to-[#9E2FFF] max-md:bg-none max-md:bg-[#5800a9] p-6 sm:p-12">
+              <div className="bg-gradient-to-br from-[#6323E6] via-purple-600 to-[#8453F5] max-md:bg-none max-md:bg-[#6323e6] p-6 sm:p-12">
                 <div className="h-8 sm:h-10 bg-white/20 rounded-2xl animate-pulse mb-4"></div>
                 <div className="h-4 sm:h-5 bg-white/20 rounded-xl animate-pulse w-2/3 mx-auto"></div>
               </div>
@@ -431,13 +431,13 @@ const [showConfirmModal, setShowConfirmModal] = useState(false);
         <main className="flex-1 overflow-y-auto flex items-center justify-center p-3 sm:p-6">
           <div className="max-w-lg w-full">
             <div className="bg-white dark:bg-[#111111] rounded-2xl sm:rounded-3xl shadow-2xl border border-gray-100 dark:border-[#2A2A2A] p-6 sm:p-10 text-center">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 bg-[#F6EEFF] dark:bg-[#2B103D] rounded-3xl flex items-center justify-center mx-auto mb-5 sm:mb-6">
-                <AlertCircle className="text-[#B348FE]" size={32} />
+              <div className="w-16 h-16 sm:w-20 sm:h-20 bg-[#F3EEFF] dark:bg-[#1E103D] rounded-3xl flex items-center justify-center mx-auto mb-5 sm:mb-6">
+                <AlertCircle className="text-[#7B4BF2]" size={32} />
               </div>
               <h2 className="text-xl sm:text-3xl font-black text-gray-900 dark:text-white mb-3">حدث خطأ</h2>
               <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 mb-6 sm:mb-8 leading-relaxed">{error}</p>
               <div className="flex flex-col sm:flex-row gap-3">
-                <Button onClick={loadExam} className="flex-1 bg-[#B348FE] hover:bg-[#9E2FFF]">
+                <Button onClick={loadExam} className="flex-1 bg-[#6323E6] hover:bg-[#8453F5]">
                   <RotateCcw size={18} />
                   إعادة المحاولة
                 </Button>
@@ -658,7 +658,7 @@ const [showConfirmModal, setShowConfirmModal] = useState(false);
         <main className="flex-1 overflow-y-auto flex items-center justify-center p-3 sm:p-6">
           <div className="max-w-2xl w-full">
             <div className="bg-white dark:bg-[#111111] rounded-2xl sm:rounded-3xl shadow-2xl border border-gray-100 dark:border-[#2A2A2A] overflow-hidden">
-              <div className="p-6 sm:p-12 text-center relative overflow-hidden bg-gradient-to-br from-[#B348FE] via-purple-600 to-[#9E2FFF] max-md:bg-none max-md:bg-[#5800a9]">
+              <div className="p-6 sm:p-12 text-center relative overflow-hidden bg-gradient-to-br from-[#6323E6] via-purple-600 to-[#8453F5] max-md:bg-none max-md:bg-[#6323e6]">
                 <div className="relative z-10">
                   <div className="w-16 h-16 sm:w-24 sm:h-24 bg-white/20 backdrop-blur-sm rounded-3xl flex items-center justify-center mx-auto mb-4 sm:mb-5 shadow-xl">
                     <BookOpen className="text-white" size={32} />
@@ -679,7 +679,7 @@ const [showConfirmModal, setShowConfirmModal] = useState(false);
 
                 <Button
                   onClick={() => navigate("/dashboard")}
-                  className="w-full bg-[#B348FE] hover:bg-[#9E2FFF] shadow-lg hover:shadow-xl transition-all"
+                  className="w-full bg-[#6323E6] hover:bg-[#8453F5] shadow-lg hover:shadow-xl transition-all"
                 >
                   <Trophy size={18} />
                   العودة للداشبورد
@@ -701,15 +701,15 @@ const [showConfirmModal, setShowConfirmModal] = useState(false);
           <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-6">
             <div className="bg-white dark:bg-[#111111] rounded-2xl sm:rounded-3xl shadow-2xl border border-gray-200 dark:border-[#2A2A2A] max-w-md w-full overflow-hidden">
               <div className="p-6 sm:p-8 text-center">
-                <div className="w-14 h-14 sm:w-16 sm:h-16 bg-[#F6EEFF] dark:bg-[#2B103D] rounded-2xl sm:rounded-3xl flex items-center justify-center mx-auto mb-4">
-                  <AlertCircle className="text-[#B348FE]" size={28} />
+                <div className="w-14 h-14 sm:w-16 sm:h-16 bg-[#F3EEFF] dark:bg-[#1E103D] rounded-2xl sm:rounded-3xl flex items-center justify-center mx-auto mb-4">
+                  <AlertCircle className="text-[#7B4BF2]" size={28} />
                 </div>
                 <h3 className="text-lg sm:text-2xl font-black text-gray-900 dark:text-white mb-3">تأكيد بدء الاختبار !</h3>
                 <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
                   بمجرد الضغط على بدء الاختبار سيتم تسجيل الوقت ولا يمكنك الرجوع للخلف والاستفادة من الوقت السابق
                 </p>
                 {quiz?.max_attempts > 1 && (
-                  <p className="text-xs sm:text-sm text-[#B348FE] font-bold mt-2">
+                  <p className="text-xs sm:text-sm text-[#7B4BF2] font-bold mt-2">
                     هذه المحاولة رقم {attemptsUsed + 1} من {quiz.max_attempts}
                   </p>
                 )}
@@ -720,7 +720,7 @@ const [showConfirmModal, setShowConfirmModal] = useState(false);
                 </Button>
                 <Button
                   variant="default"
-                  className="flex-1 bg-[#B348FE] hover:bg-[#9E2FFF] shadow-lg"
+                  className="flex-1 bg-[#6323E6] hover:bg-[#8453F5] shadow-lg"
                   onClick={() => {
                     setShowStartConfirmModal(false);
                     setExamStartTime(new Date().toISOString());
@@ -747,8 +747,8 @@ const [showConfirmModal, setShowConfirmModal] = useState(false);
           <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-6">
             <div className="bg-white dark:bg-[#111111] rounded-2xl sm:rounded-3xl shadow-2xl border border-gray-200 dark:border-[#2A2A2A] max-w-md w-full overflow-hidden">
               <div className="p-6 sm:p-8 text-center">
-                <div className="w-14 h-14 sm:w-16 sm:h-16 bg-[#F6EEFF] dark:bg-[#2B103D] rounded-full flex items-center justify-center mx-auto mb-4">
-                  <AlertCircle className="text-[#B348FE]" size={28} />
+                <div className="w-14 h-14 sm:w-16 sm:h-16 bg-[#F3EEFF] dark:bg-[#1E103D] rounded-full flex items-center justify-center mx-auto mb-4">
+                  <AlertCircle className="text-[#7B4BF2]" size={28} />
                 </div>
                 <h3 className="text-lg sm:text-2xl font-black text-gray-900 dark:text-white mb-3">عارفين إنك شاطر!</h3>
                 <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
@@ -765,7 +765,7 @@ const [showConfirmModal, setShowConfirmModal] = useState(false);
                 </Button>
                 <Button
                   variant="default"
-                  className="flex-1 bg-[#B348FE] hover:bg-[#9E2FFF] shadow-lg"
+                  className="flex-1 bg-[#6323E6] hover:bg-[#8453F5] shadow-lg"
                   onClick={handleBackToReview}
                 >
                   هراجع إجاباتي على السريع
@@ -796,12 +796,12 @@ const [showConfirmModal, setShowConfirmModal] = useState(false);
                 <div className="bg-gray-50 dark:bg-[#0B0B0B] rounded-xl sm:rounded-2xl p-4 sm:p-5 space-y-3 sm:space-y-4 border border-gray-200 dark:border-[#2A2A2A]">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2.5 sm:gap-3">
-                      <div className="w-9 h-9 sm:w-10 sm:h-10 bg-[#F6EEFF] dark:bg-[#2B103D] rounded-xl flex items-center justify-center">
-                        <CheckCircle className="text-[#B348FE]" size={18} />
+                      <div className="w-9 h-9 sm:w-10 sm:h-10 bg-[#F3EEFF] dark:bg-[#1E103D] rounded-xl flex items-center justify-center">
+                        <CheckCircle className="text-[#7B4BF2]" size={18} />
                       </div>
                       <span className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 font-medium">الأسئلة المجابة</span>
                     </div>
-                    <span className="text-lg sm:text-2xl font-black text-[#B348FE]">{answeredCount} / {questions.length}</span>
+                    <span className="text-lg sm:text-2xl font-black text-[#7B4BF2]">{answeredCount} / {questions.length}</span>
                   </div>
 
                   {unansweredCount > 0 && (
@@ -841,7 +841,7 @@ const [showConfirmModal, setShowConfirmModal] = useState(false);
                   </Button>
                   <Button
                     variant="default"
-                    className="flex-1 bg-[#B348FE] hover:bg-[#9E2FFF] shadow-lg"
+                    className="flex-1 bg-[#6323E6] hover:bg-[#8453F5] shadow-lg"
                     onClick={handleConfirmEndClick}
                   >
                     <Flag size={18} />
@@ -864,7 +864,7 @@ const [showConfirmModal, setShowConfirmModal] = useState(false);
         <main className="flex-1 overflow-y-auto flex items-center justify-center p-3 sm:p-6">
           <div className="max-w-2xl w-full">
             <div className="bg-white dark:bg-[#111111] rounded-2xl sm:rounded-3xl shadow-2xl border border-gray-100 dark:border-[#2A2A2A] overflow-hidden">
-              <div className="bg-gradient-to-br from-[#B348FE] via-purple-600 to-[#9E2FFF] max-md:bg-none max-md:bg-[#5800a9] p-6 sm:p-12 text-center">
+              <div className="bg-gradient-to-br from-[#6323E6] via-purple-600 to-[#8453F5] max-md:bg-none max-md:bg-[#6323e6] p-6 sm:p-12 text-center">
                 <div className="w-16 h-16 sm:w-24 sm:h-24 bg-white/20 backdrop-blur-sm rounded-2xl sm:rounded-3xl flex items-center justify-center mx-auto mb-4 sm:mb-5 shadow-xl">
                   <BookOpen className="text-white" size={32} />
                 </div>
@@ -874,28 +874,28 @@ const [showConfirmModal, setShowConfirmModal] = useState(false);
 
               <div className="p-4 sm:p-8 space-y-4 sm:space-y-5">
                 <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
-                  <div className="bg-[#F6EEFF] dark:bg-[#2B103D] rounded-xl sm:rounded-2xl p-3 sm:p-5 border border-[#EAD8FF] max-md:border-transparent dark:border-[#3A1650] max-md:dark:border-transparent text-center">
+                  <div className="bg-[#F3EEFF] dark:bg-[#1E103D] rounded-xl sm:rounded-2xl p-3 sm:p-5 border border-[#E4D8FF] max-md:border-transparent dark:border-[#271650] max-md:dark:border-transparent text-center">
                     <div className="w-9 h-9 sm:w-12 sm:h-12 bg-white dark:bg-[#1A1A1A] rounded-xl flex items-center justify-center mx-auto mb-2 sm:mb-3">
-                      <BookOpen className="text-[#B348FE]" size={18} />
+                      <BookOpen className="text-[#7B4BF2]" size={18} />
                     </div>
-                    <p className="text-lg sm:text-3xl font-black text-[#B348FE]">{questions.length}</p>
-                    <p className="text-[10px] sm:text-xs text-[#B348FE] mt-1 font-bold">سؤال</p>
+                    <p className="text-lg sm:text-3xl font-black text-[#7B4BF2]">{questions.length}</p>
+                    <p className="text-[10px] sm:text-xs text-[#7B4BF2] mt-1 font-bold">سؤال</p>
                   </div>
 
-                  <div className="bg-[#F6EEFF] dark:bg-[#2B103D] rounded-xl sm:rounded-2xl p-3 sm:p-5 border border-[#EAD8FF] max-md:border-transparent dark:border-[#3A1650] max-md:dark:border-transparent text-center">
+                  <div className="bg-[#F3EEFF] dark:bg-[#1E103D] rounded-xl sm:rounded-2xl p-3 sm:p-5 border border-[#E4D8FF] max-md:border-transparent dark:border-[#271650] max-md:dark:border-transparent text-center">
                     <div className="w-9 h-9 sm:w-12 sm:h-12 bg-white dark:bg-[#1A1A1A] rounded-xl flex items-center justify-center mx-auto mb-2 sm:mb-3">
-                      <Timer className="text-[#B348FE]" size={18} />
+                      <Timer className="text-[#7B4BF2]" size={18} />
                     </div>
-                    <p className="text-lg sm:text-3xl font-black text-[#B348FE]">{quiz.duration}</p>
-                    <p className="text-[10px] sm:text-xs text-[#B348FE] mt-1 font-bold">دقيقة</p>
+                    <p className="text-lg sm:text-3xl font-black text-[#7B4BF2]">{quiz.duration}</p>
+                    <p className="text-[10px] sm:text-xs text-[#7B4BF2] mt-1 font-bold">دقيقة</p>
                   </div>
 
-                  <div className="bg-[#F6EEFF] dark:bg-[#2B103D] rounded-xl sm:rounded-2xl p-3 sm:p-5 border border-[#EAD8FF] max-md:border-transparent dark:border-[#3A1650] max-md:dark:border-transparent text-center">
+                  <div className="bg-[#F3EEFF] dark:bg-[#1E103D] rounded-xl sm:rounded-2xl p-3 sm:p-5 border border-[#E4D8FF] max-md:border-transparent dark:border-[#271650] max-md:dark:border-transparent text-center">
                     <div className="w-9 h-9 sm:w-12 sm:h-12 bg-white dark:bg-[#1A1A1A] rounded-xl flex items-center justify-center mx-auto mb-2 sm:mb-3">
-                      <Trophy className="text-[#B348FE]" size={18} />
+                      <Trophy className="text-[#7B4BF2]" size={18} />
                     </div>
-                    <p className="text-lg sm:text-3xl font-black text-[#B348FE]">{quiz.passing_grade}%</p>
-                    <p className="text-[10px] sm:text-xs text-[#B348FE] mt-1 font-bold">للنجاح</p>
+                    <p className="text-lg sm:text-3xl font-black text-[#7B4BF2]">{quiz.passing_grade}%</p>
+                    <p className="text-[10px] sm:text-xs text-[#7B4BF2] mt-1 font-bold">للنجاح</p>
                   </div>
                 </div>
 
@@ -937,7 +937,7 @@ const [showConfirmModal, setShowConfirmModal] = useState(false);
                  <Button
                   size="lg"
                   onClick={() => setShowStartConfirmModal(true)}
-                  className="w-full bg-[#B348FE] hover:bg-[#9E2FFF] shadow-lg hover:shadow-xl transition-all"
+                  className="w-full bg-[#6323E6] hover:bg-[#8453F5] shadow-lg hover:shadow-xl transition-all"
                 >
                   <Play className="mr-2" size={20} />
                   ابدأ الاختبار الآن
@@ -1056,15 +1056,15 @@ const [showConfirmModal, setShowConfirmModal] = useState(false);
           .qz-end, .qz-prev, .qz-time { background: #F2F2F3; color: #14101F; } html.dark :is(.qz-end, .qz-prev, .qz-time) { background: #1D1D21; color: #F5F5F7; }
           .qz-time--low, html.dark .qz-time--low { background: #DC2626; color: #FFFFFF; }
           .qz-track { background: #EAEAEC; } html.dark .qz-track { background: #26262B; }
-          .qz-fill { background: #5800a9; transition: width .3s ease; } html.dark .qz-fill { background: #EACD2C; }
+          .qz-fill { background: #6323e6; transition: width .3s ease; } html.dark .qz-fill { background: #EACD2C; }
           .qz-ch { background: #FFFFFF; color: #14101F; box-shadow: inset 0 0 0 1.5px #E2E2E5; transition: box-shadow .15s, background .15s; } html.dark .qz-ch { background: #141417; color: #EDEDF1; box-shadow: inset 0 0 0 1.5px #26262B; }
           .qz-l { background: #F2F2F3; color: #5F5F66; } html.dark .qz-l { background: #232328; color: #B4B4BE; }
-          .qz-ch--on { box-shadow: inset 0 0 0 2px #5800a9; } html.dark .qz-ch--on { box-shadow: inset 0 0 0 2px #EACD2C; }
-          .qz-ch--on .qz-l { background: #5800a9; color: #FFFFFF; } html.dark .qz-ch--on .qz-l { background: #EACD2C; color: #1A1033; }
+          .qz-ch--on { box-shadow: inset 0 0 0 2px #6323e6; } html.dark .qz-ch--on { box-shadow: inset 0 0 0 2px #EACD2C; }
+          .qz-ch--on .qz-l { background: #6323e6; color: #FFFFFF; } html.dark .qz-ch--on .qz-l { background: #EACD2C; color: #1A1033; }
           .qz-n { background: #F2F2F3; color: #74747C; } html.dark .qz-n { background: #1D1D21; color: #8E8E98; }
-          .qz-n--done { color: #5800a9; box-shadow: inset 0 0 0 1.5px #5800a9; } html.dark .qz-n--done { color: #EACD2C; box-shadow: inset 0 0 0 1.5px #EACD2C; }
-          .qz-n--cur, html.dark .qz-n--cur { background: #5800a9; color: #FFFFFF; }
-          .qz-next { background: #5800a9; color: #FFFFFF; }
+          .qz-n--done { color: #6323e6; box-shadow: inset 0 0 0 1.5px #6323e6; } html.dark .qz-n--done { color: #EACD2C; box-shadow: inset 0 0 0 1.5px #EACD2C; }
+          .qz-n--cur, html.dark .qz-n--cur { background: #6323e6; color: #FFFFFF; }
+          .qz-next { background: #6323e6; color: #FFFFFF; }
           @media (prefers-reduced-motion: no-preference) { .qz-body { animation: title-in .22s ease-out; } }
         `}</style>
       </div>
@@ -1239,11 +1239,11 @@ const [showConfirmModal, setShowConfirmModal] = useState(false);
           background: transparent;
         }
         .custom-scrollbar::-webkit-scrollbar-thumb {
-          background: #B348FE;
+          background: #6323E6;
           border-radius: 10px;
         }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-          background: #9E2FFF;
+          background: #8453F5;
         }
       `}</style>
     </div>

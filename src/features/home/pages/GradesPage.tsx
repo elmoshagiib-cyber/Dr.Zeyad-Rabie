@@ -4,10 +4,13 @@ import { motion } from "framer-motion";
 import { useEffect } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import PhoneGrades from "@/features/home/components/PhoneGrades";
+import { useIsPhone } from "@/features/auth/components/AuthKit";
 
 export default function GradesPage() {
   const { stage } = useParams();
   const navigate = useNavigate();
+  const isPhone = useIsPhone();
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -49,6 +52,14 @@ export default function GradesPage() {
             image: "/images/prep3.jpg",
           },
         ];
+
+  if (isPhone)
+    return (
+      <>
+        <Navbar />
+        <PhoneGrades stage={stage === "secondary" ? "secondary" : "prep"} grades={grades} />
+      </>
+    );
 
   return (
     <>
@@ -193,10 +204,10 @@ dark:border-[#262626]
 
                  <button
   className="
-    bg-[#5800a9]
-    hover:bg-[#46007f]
-    dark:bg-[#b600d7]
-    dark:hover:bg-[#9a00b5]
+    bg-[#6323e6]
+    hover:bg-[#4814b0]
+    dark:bg-[#6323e6]
+    dark:hover:bg-[#5219c8]
     text-white
     h-10
     sm:h-11

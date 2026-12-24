@@ -165,8 +165,8 @@ export function InstructorStudents() {
   const SortIcon = ({ field }: { field: SortField }) => {
     if (sortField !== field) return <ArrowUpDown size={12} className="text-slate-300" />;
     return sortDirection === "asc"
-      ? <ArrowUp size={12} className="text-[#5800A9]" />
-      : <ArrowDown size={12} className="text-[#5800A9]" />;
+      ? <ArrowUp size={12} className="text-[#6323E6]" />
+      : <ArrowDown size={12} className="text-[#6323E6]" />;
   };
 
   // ----- تأكيد الإجراءات -----
@@ -305,7 +305,7 @@ export function InstructorStudents() {
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: "easeOut" }}
-          className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-gradient-to-r from-[#46008A] to-[#7E22CE] px-4 sm:px-6 lg:px-8 py-5 sm:py-6 text-white shadow-lg"
+          className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-gradient-to-r from-[#4E18BF] to-[#7A45F0] px-4 sm:px-6 lg:px-8 py-5 sm:py-6 text-white shadow-lg"
         >
             <HeaderDoodles />
           <div className="absolute -left-20 -top-20 w-64 h-64 rounded-full bg-white/10 blur-[100px]" />
@@ -324,14 +324,14 @@ export function InstructorStudents() {
 
         {/* Stats */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 py-6">
-          <div className="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-[#5800A9] p-5 hover:shadow-md transition-all duration-300">
+          <div className="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-[#6323E6] p-5 hover:shadow-md transition-all duration-300">
             <div className="flex items-center justify-between mb-4">
               <span className="text-sm font-bold text-slate-500">إجمالي الطلاب</span>
               <div className="w-9 h-9 rounded-xl bg-purple-50 flex items-center justify-center flex-shrink-0">
-                <Users className="text-[#5800A9]" size={16} />
+                <Users className="text-[#6323E6]" size={16} />
               </div>
             </div>
-            <div className="text-3xl font-black text-[#5800A9] mb-1">{students.length}</div>
+            <div className="text-3xl font-black text-[#6323E6] mb-1">{students.length}</div>
             <div className="text-xs text-slate-400 font-medium">كل الطلاب المسجلين</div>
           </div>
 
@@ -377,20 +377,20 @@ export function InstructorStudents() {
         <div className="py-4 lg:py-6 bg-white border-b border-slate-200 flex-shrink-0">
           <div className="flex flex-col lg:flex-row gap-4 items-start lg:items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <Filter size={18} className="text-[#5800A9]" />
+              <Filter size={18} className="text-[#6323E6]" />
               <h3 className="text-base font-black text-slate-900">البحث والفلاتر</h3>
             </div>
             <div className="flex items-center gap-4">
               <button
                 onClick={exportToCSV}
-                className="flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-[#5800A9] transition-colors border border-slate-200 hover:border-purple-200 rounded-lg px-3 py-2"
+                className="flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-[#6323E6] transition-colors border border-slate-200 hover:border-purple-200 rounded-lg px-3 py-2"
               >
                 <Download size={14} />
                 تصدير CSV
               </button>
               <button
                 onClick={resetFilters}
-                className="text-xs font-bold text-[#5800A9] hover:text-[#46008A] transition-colors"
+                className="text-xs font-bold text-[#6323E6] hover:text-[#4E18BF] transition-colors"
               >
                 إعادة تعيين الفلاتر
               </button>
@@ -411,7 +411,7 @@ export function InstructorStudents() {
             <select
               value={gradeFilter}
               onChange={(e) => setGradeFilter(e.target.value)}
-              className="w-full h-12 border border-slate-200 rounded-xl px-4 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#5800A9]"
+              className="w-full h-12 border border-slate-200 rounded-xl px-4 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#6323E6]"
             >
               <option value="">كل الصفوف</option>
               {grades.map((g) => <option key={g} value={g}>{g}</option>)}
@@ -420,7 +420,7 @@ export function InstructorStudents() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="w-full h-12 border border-slate-200 rounded-xl px-4 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#5800A9]"
+              className="w-full h-12 border border-slate-200 rounded-xl px-4 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#6323E6]"
             >
               <option value="">جميع الحالات</option>
               <option value="نشط">نشط</option>
@@ -430,7 +430,7 @@ export function InstructorStudents() {
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
-              className="w-full h-12 border border-slate-200 rounded-xl px-4 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#5800A9]"
+              className="w-full h-12 border border-slate-200 rounded-xl px-4 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#6323E6]"
             >
               <option value="">جميع الأنواع</option>
               <option value="center">سنتر</option>
@@ -444,7 +444,7 @@ export function InstructorStudents() {
           <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
             <div className="flex items-center gap-3">
               <h2 className="text-lg font-black text-slate-900">قائمة الطلاب</h2>
-              <span className="px-2.5 py-1 rounded-lg bg-purple-50 text-[#5800A9] text-xs font-black border border-purple-200">
+              <span className="px-2.5 py-1 rounded-lg bg-purple-50 text-[#6323E6] text-xs font-black border border-purple-200">
                 {filteredStudents.length} طالب
               </span>
             </div>
@@ -490,7 +490,7 @@ export function InstructorStudents() {
               {hasActiveFilters && (
                 <button
                   onClick={resetFilters}
-                  className="mt-3 text-sm font-bold text-[#5800A9] hover:text-[#46008A] transition-colors"
+                  className="mt-3 text-sm font-bold text-[#6323E6] hover:text-[#4E18BF] transition-colors"
                 >
                   إعادة تعيين الفلاتر
                 </button>
@@ -508,31 +508,31 @@ export function InstructorStudents() {
                           <th className="w-[3%] px-4 py-3 text-center">
                             <input
                               type="checkbox"
-                              className="w-4 h-4 accent-[#5800A9] cursor-pointer"
+                              className="w-4 h-4 accent-[#6323E6] cursor-pointer"
                               checked={paginatedStudents.length > 0 && selectedIds.size === paginatedStudents.length}
                               onChange={toggleSelectAll}
                             />
                           </th>
                           <th className="w-[18%] px-4 py-3 text-center text-xs font-black text-slate-600">
-                            <button onClick={() => handleSort("full_name")} className="flex items-center gap-1 justify-center w-full hover:text-[#5800A9]">
+                            <button onClick={() => handleSort("full_name")} className="flex items-center gap-1 justify-center w-full hover:text-[#6323E6]">
                               الطالب <SortIcon field="full_name" />
                             </button>
                           </th>
                           <th className="w-[12%] px-4 py-3 text-center text-xs font-black text-slate-600">رقم الهاتف</th>
                           <th className="w-[17%] px-4 py-3 text-center text-xs font-black text-slate-600">الإيميل</th>
                           <th className="w-[13%] px-4 py-3 text-center text-xs font-black text-slate-600">
-                            <button onClick={() => handleSort("grade")} className="flex items-center gap-1 justify-center w-full hover:text-[#5800A9]">
+                            <button onClick={() => handleSort("grade")} className="flex items-center gap-1 justify-center w-full hover:text-[#6323E6]">
                               الصف <SortIcon field="grade" />
                             </button>
                           </th>
                           <th className="w-[8%] px-4 py-3 text-center text-xs font-black text-slate-600">النوع</th>
                           <th className="w-[8%] px-4 py-3 text-center text-xs font-black text-slate-600">
-                            <button onClick={() => handleSort("status")} className="flex items-center gap-1 justify-center w-full hover:text-[#5800A9]">
+                            <button onClick={() => handleSort("status")} className="flex items-center gap-1 justify-center w-full hover:text-[#6323E6]">
                               الحالة <SortIcon field="status" />
                             </button>
                           </th>
                           <th className="w-[8%] px-4 py-3 text-center text-xs font-black text-slate-600">
-                            <button onClick={() => handleSort("courses")} className="flex items-center gap-1 justify-center w-full hover:text-[#5800A9]">
+                            <button onClick={() => handleSort("courses")} className="flex items-center gap-1 justify-center w-full hover:text-[#6323E6]">
                               الكورسات <SortIcon field="courses" />
                             </button>
                           </th>
@@ -550,7 +550,7 @@ export function InstructorStudents() {
                             <td className="px-4 py-3 text-center">
                               <input
                                 type="checkbox"
-                                className="w-4 h-4 accent-[#5800A9] cursor-pointer"
+                                className="w-4 h-4 accent-[#6323E6] cursor-pointer"
                                 checked={selectedIds.has(student.id)}
                                 onChange={() => toggleSelectOne(student.id)}
                               />
@@ -570,7 +570,7 @@ export function InstructorStudents() {
                                   <button
                                     title="نسخ رقم الهاتف"
                                     onClick={() => copyToClipboard(student.phone, `phone-${student.id}`)}
-                                    className="text-slate-300 hover:text-[#5800A9] transition-colors"
+                                    className="text-slate-300 hover:text-[#6323E6] transition-colors"
                                   >
                                     {copiedKey === `phone-${student.id}` ? <Check size={12} className="text-emerald-500" /> : <Copy size={12} />}
                                   </button>
@@ -584,7 +584,7 @@ export function InstructorStudents() {
                                   <button
                                     title="نسخ الإيميل"
                                     onClick={() => copyToClipboard(student.email, `email-${student.id}`)}
-                                    className="text-slate-300 hover:text-[#5800A9] transition-colors flex-shrink-0"
+                                    className="text-slate-300 hover:text-[#6323E6] transition-colors flex-shrink-0"
                                   >
                                     {copiedKey === `email-${student.id}` ? <Check size={12} className="text-emerald-500" /> : <Copy size={12} />}
                                   </button>
@@ -599,7 +599,7 @@ export function InstructorStudents() {
                             <td className="px-4 py-3 whitespace-nowrap">
                               <span className={`px-2 py-1 rounded-lg text-xs font-black border whitespace-nowrap ${
                                 student.type === "online"
-                              ? "bg-purple-50 text-[#5800A9] border-purple-200"
+                              ? "bg-purple-50 text-[#6323E6] border-purple-200"
                                   : "bg-amber-50 text-amber-700 border-amber-200"
                               }`}>
                                 {getStudentTypeLabel(student.type)}
@@ -624,7 +624,7 @@ export function InstructorStudents() {
                                 <button
                                   title="عرض بيانات الطالب"
                                   onClick={() => navigate(`/instructor/students/${student.id}`)}
-                                  className="w-8 h-8 rounded-lg bg-purple-50 text-[#5800A9] hover:bg-purple-100 flex items-center justify-center transition-all duration-200"
+                                  className="w-8 h-8 rounded-lg bg-purple-50 text-[#6323E6] hover:bg-purple-100 flex items-center justify-center transition-all duration-200"
                                 >
                                   <Eye size={14} />
                                 </button>
@@ -658,7 +658,7 @@ export function InstructorStudents() {
                   <Card
                     key={student.id}
                     className={`bg-white border rounded-2xl overflow-hidden shadow-sm ${
-                      selectedIds.has(student.id) ? "border-[#5800A9]" : "border-slate-200"
+                      selectedIds.has(student.id) ? "border-[#6323E6]" : "border-slate-200"
                     }`}
                   >
                     <CardContent className="p-4">
@@ -666,7 +666,7 @@ export function InstructorStudents() {
                         <div className="flex items-center gap-3">
                           <input
                             type="checkbox"
-                            className="w-4 h-4 accent-[#5800A9] cursor-pointer mt-1"
+                            className="w-4 h-4 accent-[#6323E6] cursor-pointer mt-1"
                             checked={selectedIds.has(student.id)}
                             onChange={() => toggleSelectOne(student.id)}
                           />
@@ -682,7 +682,7 @@ export function InstructorStudents() {
                               {student.email && (
                                 <button
                                   onClick={() => copyToClipboard(student.email, `m-email-${student.id}`)}
-                                  className="text-slate-300 hover:text-[#5800A9] transition-colors"
+                                  className="text-slate-300 hover:text-[#6323E6] transition-colors"
                                 >
                                   {copiedKey === `m-email-${student.id}` ? <Check size={11} className="text-emerald-500" /> : <Copy size={11} />}
                                 </button>
@@ -707,7 +707,7 @@ export function InstructorStudents() {
                         <div className="bg-slate-50 rounded-xl p-2.5">
                           <p className="text-xs text-slate-500 mb-1">النوع</p>
                           <span className={`text-xs font-black ${
-                            student.type === "online" ? "text-[#5800A9]" : "text-amber-600"
+                            student.type === "online" ? "text-[#6323E6]" : "text-amber-600"
                           }`}>
                             {getStudentTypeLabel(student.type)}
                           </span>
@@ -728,7 +728,7 @@ export function InstructorStudents() {
                           {student.phone && (
                             <button
                               onClick={() => copyToClipboard(student.phone, `m-phone-${student.id}`)}
-                              className="text-slate-300 hover:text-[#5800A9] transition-colors flex-shrink-0"
+                              className="text-slate-300 hover:text-[#6323E6] transition-colors flex-shrink-0"
                             >
                               {copiedKey === `m-phone-${student.id}` ? <Check size={12} className="text-emerald-500" /> : <Copy size={12} />}
                             </button>
@@ -739,7 +739,7 @@ export function InstructorStudents() {
                       <div className="flex gap-2">
                         <Button
                           onClick={() => navigate(`/instructor/students/${student.id}`)}
-                          className="flex-1 bg-[#5800A9] hover:bg-[#46008A] text-white rounded-xl py-2 text-xs font-black"
+                          className="flex-1 bg-[#6323E6] hover:bg-[#4E18BF] text-white rounded-xl py-2 text-xs font-black"
                         >
                           <Eye size={14} className="ml-1" />
                           عرض
@@ -799,7 +799,7 @@ export function InstructorStudents() {
             <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-4 ${
               confirmState.danger ? "bg-red-50" : "bg-purple-50"
             }`}>
-              <AlertTriangle className={confirmState.danger ? "text-red-600" : "text-[#5800A9]"} size={22} />
+              <AlertTriangle className={confirmState.danger ? "text-red-600" : "text-[#6323E6]"} size={22} />
             </div>
             <h3 className="text-base font-black text-slate-900 mb-2">{confirmState.title}</h3>
             <p className="text-sm text-slate-500 mb-6">{confirmState.message}</p>
@@ -813,7 +813,7 @@ export function InstructorStudents() {
               <button
                 onClick={confirmState.onConfirm}
                 className={`flex-1 py-2.5 rounded-xl text-white text-sm font-black transition-colors ${
-                  confirmState.danger ? "bg-red-600 hover:bg-red-700" : "bg-[#5800A9] hover:bg-[#46008A]"
+                  confirmState.danger ? "bg-red-600 hover:bg-red-700" : "bg-[#6323E6] hover:bg-[#4E18BF]"
                 }`}
               >
                 تأكيد

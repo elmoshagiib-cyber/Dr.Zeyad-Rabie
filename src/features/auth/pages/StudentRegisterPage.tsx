@@ -10,6 +10,9 @@ import {
 } from 'lucide-react';
 import { useTheme } from '@/context/ThemeContext';
 import HeroSection from '@/features/auth/components/HeroSection';
+import RegisterWizard, { RegisterDone } from '@/features/auth/components/RegisterWizard';
+
+import { useIsPhone } from '@/features/auth/components/AuthKit';
 
 const GRADES = [
   'الصف الأول الثانوي',
@@ -84,7 +87,7 @@ const GOVERNORATES = [
           ${
             error
               ? "border-red-400"
-              : "border-gray-200 focus-within:border-[#5800a9] dark:focus-within:border-[#b600d7]"
+              : "border-gray-200 focus-within:border-[#6323e6] dark:focus-within:border-[#6323e6]"
           }
           ${isDark ? "border-gray-700" : ""}
         `}
@@ -93,7 +96,7 @@ const GOVERNORATES = [
           {showFlash && (
             <motion.div
               key={flashId}
-              className="absolute inset-0 bg-[#5800a9] dark:bg-[#b600d7] pointer-events-none"
+              className="absolute inset-0 bg-[#6323e6] dark:bg-[#6323e6] pointer-events-none"
               style={{ transformOrigin: "right" }}
               initial={{ opacity: 1, scaleX: 0 }}
               animate={{ opacity: 0, scaleX: 1 }}
@@ -109,7 +112,7 @@ const GOVERNORATES = [
           transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
           className="relative z-10 flex-shrink-0"
         >
-          <Icon className="w-4 h-4 text-[#5800a9] dark:text-[#b600d7]" />
+          <Icon className="w-4 h-4 text-[#6323e6] dark:text-[#9b78ff]" />
         </motion.div>
 
         <div className="relative z-10 flex-1 min-w-0">
@@ -127,7 +130,7 @@ const GOVERNORATES = [
               text-sm md:text-base font-medium whitespace-nowrap
               transition-colors duration-200
               ${floating
-                ? (isDark ? "text-[#b600d7]" : "text-[#5800a9]")
+                ? (isDark ? "text-[#9b78ff]" : "text-[#6323e6]")
                 : (isDark ? "text-gray-500" : "text-gray-400")
               }
             `}
@@ -212,12 +215,12 @@ const GOVERNORATES = [
       <div
         onClick={() => setIsOpen(o => !o)}
         className={`relative flex items-center gap-2 border-b-2 py-2 transition-colors duration-200 cursor-pointer
-          ${error ? 'border-red-400' : 'border-gray-200 focus-within:border-[#5800a9] dark:focus-within:border-[#b600d7]'}
+          ${error ? 'border-red-400' : 'border-gray-200 focus-within:border-[#6323e6] dark:focus-within:border-[#6323e6]'}
           ${isDark ? 'border-gray-700' : ''}
-          ${isOpen ? (isDark ? 'border-[#b600d7]' : 'border-[#5800a9]') : ''}
+          ${isOpen ? (isDark ? 'border-[#6323e6]' : 'border-[#6323e6]') : ''}
         `}
       >
-        <Icon className="w-4 h-4 text-[#5800a9] dark:text-[#b600d7] flex-shrink-0 relative z-10" />
+        <Icon className="w-4 h-4 text-[#6323e6] dark:text-[#9b78ff] flex-shrink-0 relative z-10" />
         <span
           className={`
             relative z-10
@@ -302,6 +305,8 @@ const GOVERNORATES = [
 const RegisterPage = () => {
   const navigate = useNavigate();
   const { isDark } = useTheme();
+  const isPhone = useIsPhone();
+  const [takenPhone, setTakenPhone] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -332,6 +337,7 @@ const RegisterPage = () => {
     parentPhone: '',
     grade: '',
     governorate: '',
+    city: '',
     studentType: '',
     password: '',
     confirmPassword: '',
@@ -395,7 +401,9 @@ const RegisterPage = () => {
         .maybeSingle();
 
       if (existingStudent) {
-        showToast("رقم الهاتف ده مسجل بحساب موجود بالفعل، جرب تدخل على حسابك أو استخدم رقم تاني");
+        setTakenPhone(phone);
+        // على الموبايل الرسالة بتظهر تحت الرقم نفسه
+        if (!isPhone) showToast("رقم الهاتف ده مسجل بحساب موجود بالفعل، جرب تدخل على حسابك أو استخدم رقم تاني");
         setLoading(false);
         return;
       }
@@ -427,6 +435,7 @@ if (!authData.user) {
         email: finalEmail,
                 grade: form.grade,
         governorate: form.governorate,
+        city: form.city || null,
         type: form.studentType,
         status: "نشط",
         is_activated: true,
@@ -445,7 +454,9 @@ if (insertError) {
   console.error("INSERT ERROR:", insertError);
 
   if (insertError.message?.includes("students_phone_key")) {
-    showToast("رقم الهاتف ده مسجل بحساب موجود بالفعل، جرب تدخل على حسابك أو استخدم رقم تاني");
+    setTakenPhone(phone);
+        // على الموبايل الرسالة بتظهر تحت الرقم نفسه
+        if (!isPhone) showToast("رقم الهاتف ده مسجل بحساب موجود بالفعل، جرب تدخل على حسابك أو استخدم رقم تاني");
   } else {
     showToast("حدث خطأ أثناء إنشاء الحساب، حاول مرة أخرى");
   }
@@ -460,7 +471,9 @@ if (insertError) {
   console.error(err);
 
    if (err.message?.includes("already registered")) {
-    showToast("رقم الهاتف ده مسجل بحساب موجود بالفعل، جرب تدخل على حسابك أو استخدم رقم تاني");
+    setTakenPhone(phone);
+        // على الموبايل الرسالة بتظهر تحت الرقم نفسه
+        if (!isPhone) showToast("رقم الهاتف ده مسجل بحساب موجود بالفعل، جرب تدخل على حسابك أو استخدم رقم تاني");
   } else {
     showToast(err.message || "حدث خطأ أثناء إنشاء الحساب");
   }
@@ -488,6 +501,10 @@ if (insertError) {
   /* ══════════════════════════════════════
      SUCCESS SCREEN
   ══════════════════════════════════════ */
+  if (success && isPhone) {
+    return <RegisterDone form={form} onLogin={() => navigate('/login', { replace: true, state: { phone: form.phone } })} />;
+  }
+
   if (success) {
     return (
       <>
@@ -512,7 +529,7 @@ if (insertError) {
             <div className="h-1 w-full bg-gray-100 dark:bg-[#2A2A2A] overflow-hidden">
               <div
                 key={toast.id}
-                className="h-full bg-gradient-to-r from-emerald-400 via-blue-500 to-pink-500"
+                className="h-full max-md:bg-none max-md:!bg-[#6323e6] max-md:dark:!bg-[#EACD2C] bg-gradient-to-r from-emerald-400 via-blue-500 to-pink-500"
                 style={{
                   animation: "toast-shrink 4s linear forwards",
                 }}
@@ -582,8 +599,8 @@ if (insertError) {
               onClick={() => navigate("/login", { replace: true })}
               className="
                 mt-6 w-full py-3 rounded-xl
-                bg-[#5800a9] hover:bg-[#420080]
-                dark:bg-[#b600d7] dark:hover:bg-[#9a00b5]
+                bg-[#6323e6] hover:bg-[#4a16b5]
+                dark:bg-[#6323e6] dark:hover:bg-[#5219c8]
                 text-white font-black
                 transition-colors
               "
@@ -601,7 +618,7 @@ if (insertError) {
   ══════════════════════════════════════ */
   return (
     <>
-      <Navbar />
+      {!isPhone && <Navbar />}
 
       {toast && (
         <div
@@ -623,7 +640,7 @@ if (insertError) {
           <div className="h-1 w-full bg-gray-100 dark:bg-[#2A2A2A] overflow-hidden">
             <div
               key={toast.id}
-              className="h-full bg-gradient-to-r from-emerald-400 via-blue-500 to-pink-500"
+              className="h-full max-md:bg-none max-md:!bg-[#6323e6] max-md:dark:!bg-[#EACD2C] bg-gradient-to-r from-emerald-400 via-blue-500 to-pink-500"
               style={{
                 animation: "toast-shrink 4s linear forwards",
               }}
@@ -639,6 +656,9 @@ if (insertError) {
         }
       `}</style>
 
+      {isPhone ? (
+        <RegisterWizard form={form} setForm={setForm} loading={loading} takenPhone={takenPhone} onSubmit={handleSubmit} grades={GRADES} governorates={GOVERNORATES} />
+      ) : (
       <div
   className={`
     min-h-screen
@@ -707,7 +727,7 @@ xl:pt-24
                 transition={{ delay: 0.1, duration: 0.45 }}
               >
                 <div className="flex items-center gap-2 mb-1 group cursor-default">
-                  <UserCheck className="w-6 h-6 sm:w-7 sm:h-7 text-[#5800a9] dark:text-[#b600d7] flex-shrink-0" />
+                  <UserCheck className="w-6 h-6 sm:w-7 sm:h-7 text-[#6323e6] dark:text-[#9b78ff] flex-shrink-0" />
 <h1
   className={`
     text-xl
@@ -716,10 +736,10 @@ xl:pt-24
     ${isDark ? "text-white" : "text-gray-900"}
   `}
 >
-  <span className={`font-black transition-colors duration-300 group-hover:text-[#5800a9] dark:group-hover:text-[#b600d7] ${isDark ? "text-white" : "text-gray-900"}`}>
+  <span className={`font-black transition-colors duration-300 group-hover:text-[#6323e6] dark:group-hover:text-[#9b78ff] ${isDark ? "text-white" : "text-gray-900"}`}>
     إنشاء
   </span>{" "}
-  <span className={`font-black text-[#5800a9] dark:text-[#b600d7] transition-colors duration-300 ${isDark ? "group-hover:text-white" : "group-hover:text-gray-900"}`}>
+  <span className={`font-black text-[#6323e6] dark:text-[#9b78ff] transition-colors duration-300 ${isDark ? "group-hover:text-white" : "group-hover:text-gray-900"}`}>
     حساب
   </span>
   {" :"}
@@ -741,11 +761,11 @@ xl:pt-24
                   w-full
                   py-2.5 sm:py-3
                   rounded-xl
-                  border-2 border-[#5800a9] dark:border-[#b600d7]
-                  text-[#5800a9] dark:text-[#b600d7]
+                  border-2 border-[#6323e6] dark:border-[#6323e6]
+                  text-[#6323e6] dark:text-[#9b78ff]
                   font-black
                   text-sm sm:text-base
-                  hover:bg-[#5800a9] dark:hover:bg-[#b600d7] hover:text-white
+                  hover:bg-[#6323e6] dark:hover:bg-[#6323e6] hover:text-white
                   transition-all duration-300
                   mb-4 sm:mb-5
                 `}
@@ -913,7 +933,7 @@ xl:pt-24
                       className={`relative overflow-hidden flex items-center gap-2 border-b-2 py-2 transition-colors duration-200
                         ${errors.password
                           ? 'border-red-400'
-                          : 'border-gray-200 focus-within:border-[#5800a9] dark:focus-within:border-[#b600d7]'
+                          : 'border-gray-200 focus-within:border-[#6323e6] dark:focus-within:border-[#6323e6]'
                         }
                         ${isDark ? 'border-gray-700' : ''}
                       `}
@@ -922,7 +942,7 @@ xl:pt-24
                         {showPasswordFlash && (
                           <motion.div
                             key={passwordFlashId}
-                            className="absolute inset-0 bg-[#5800a9] dark:bg-[#b600d7] pointer-events-none"
+                            className="absolute inset-0 bg-[#6323e6] dark:bg-[#6323e6] pointer-events-none"
                             style={{ transformOrigin: "right" }}
                             initial={{ opacity: 1, scaleX: 0 }}
                             animate={{ opacity: 0, scaleX: 1 }}
@@ -931,7 +951,7 @@ xl:pt-24
                           />
                         )}
                       </AnimatePresence>
-                      <Lock className="w-4 h-4 text-[#5800a9] dark:text-[#b600d7] flex-shrink-0 relative z-10" />
+                      <Lock className="w-4 h-4 text-[#6323e6] dark:text-[#9b78ff] flex-shrink-0 relative z-10" />
                       <input
                         type={showPassword ? 'text' : 'password'}
                         placeholder="كلمة السر"
@@ -1004,7 +1024,7 @@ xl:pt-24
                           ? 'border-red-400'
                           : form.confirmPassword && form.password === form.confirmPassword
                             ? 'border-green-400'
-                            : 'border-gray-200 focus-within:border-[#5800a9] dark:focus-within:border-[#b600d7]'
+                            : 'border-gray-200 focus-within:border-[#6323e6] dark:focus-within:border-[#6323e6]'
                         }
                         ${isDark ? 'border-gray-700' : ''}
                       `}
@@ -1013,7 +1033,7 @@ xl:pt-24
                         {showConfirmFlash && (
                           <motion.div
                             key={confirmFlashId}
-                            className="absolute inset-0 bg-[#5800a9] dark:bg-[#b600d7] pointer-events-none"
+                            className="absolute inset-0 bg-[#6323e6] dark:bg-[#6323e6] pointer-events-none"
                             style={{ transformOrigin: "right" }}
                             initial={{ opacity: 1, scaleX: 0 }}
                             animate={{ opacity: 0, scaleX: 1 }}
@@ -1022,7 +1042,7 @@ xl:pt-24
                           />
                         )}
                       </AnimatePresence>
-                      <Lock className="w-4 h-4 text-[#5800a9] dark:text-[#b600d7] flex-shrink-0 relative z-10" />
+                      <Lock className="w-4 h-4 text-[#6323e6] dark:text-[#9b78ff] flex-shrink-0 relative z-10" />
                       <input
                         type={showConfirm ? 'text' : 'password'}
                         placeholder="تأكيد كلمة السر"
@@ -1079,14 +1099,14 @@ xl:pt-24
     w-full
     py-3 sm:py-3.5
     rounded-xl
-bg-[#5800a9]
-dark:bg-[#b600d7]
+bg-[#6323e6]
+dark:bg-[#6323e6]
 border-2
-border-[#5800a9]
-dark:border-[#b600d7]
+border-[#6323e6]
+dark:border-[#6323e6]
 hover:bg-transparent
-hover:text-[#5800a9]
-dark:hover:text-[#b600d7]
+hover:text-[#6323e6]
+dark:hover:text-[#9b78ff]
     text-white
     font-black
     text-sm sm:text-base
@@ -1122,8 +1142,8 @@ dark:hover:text-[#b600d7]
                 <button
                   type="button"
                   onClick={() => navigate("/login")}
-                  className="font-bold text-[#5800a9] dark:text-[#b600d7]
-hover:text-[#420080] dark:hover:text-[#9a00b5] transition-colors"
+                  className="font-bold text-[#6323e6] dark:text-[#9b78ff]
+hover:text-[#4a16b5] dark:hover:text-[#5219c8] transition-colors"
                 >
                   ادخل إلى حسابك الآن !
                 </button>
@@ -1140,6 +1160,7 @@ hover:text-[#420080] dark:hover:text-[#9a00b5] transition-colors"
 
         <Footer />
       </div>
+      )}
     </>
   );
 };

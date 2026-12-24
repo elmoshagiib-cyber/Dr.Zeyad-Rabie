@@ -140,7 +140,7 @@ export function MyMistakesPage() {
               px-4 sm:px-6 md:px-8
               py-5 sm:py-6 md:py-7
               flex items-center justify-between gap-4
-              bg-[#5800a9] dark:bg-[#b600d7]
+              bg-[#6323e6] dark:bg-[#6323e6]
             "
           >
             <div className="relative z-10 text-right">
@@ -185,7 +185,7 @@ export function MyMistakesPage() {
                 <MSummary
                   stats={[
                     { label: "سؤال غلط", value: wrongQuestionIds.length, icon: <PiWarningCircleBold size={17} />, c: "#E11D48" },
-                    { label: "من الامتحانات", value: wrongQuestionIds.filter((q) => q.type === "exam").length, icon: <PiExamBold size={17} />, c: "#5800a9" },
+                    { label: "من الامتحانات", value: wrongQuestionIds.filter((q) => q.type === "exam").length, icon: <PiExamBold size={17} />, c: "#6323e6" },
                     { label: "من الواجبات", value: wrongQuestionIds.filter((q) => q.type === "homework").length, icon: <PiNotePencilBold size={17} />, c: "#D97706" },
                   ]}
                 />
@@ -222,7 +222,7 @@ export function MyMistakesPage() {
             <MFeatureList
               title="بتشتغل إزاي؟"
               items={[
-                { icon: <PiListChecksDuotone size={24} />, title: "بنجمع أخطاءك", sub: "كل سؤال غلطت فيه في امتحان أو واجب", c: "#5800a9" },
+                { icon: <PiListChecksDuotone size={24} />, title: "بنجمع أخطاءك", sub: "كل سؤال غلطت فيه في امتحان أو واجب", c: "#6323e6" },
                 { icon: <PiSlidersHorizontalDuotone size={24} />, title: "تختار العدد", sub: "5 أو 10 أو كل الأسئلة مرة واحدة", c: "#0891B2" },
                 { icon: <PiTargetDuotone size={24} />, title: "تحل من غير وقت", sub: "واللي تحله صح بيتشال من قايمة أخطائك", c: "#16A34A" },
               ]}
@@ -230,17 +230,17 @@ export function MyMistakesPage() {
             <style>{`
               .mm-pick { background: #FFFFFF; color: #5F5F66; box-shadow: inset 0 0 0 1px #EAEAEC; }
               html.dark .mm-pick { background: #1A1A1F; color: #B4B4BE; box-shadow: inset 0 0 0 1px #2A2A30; }
-              .mm-pick--on { background: #F2F2F3; color: #5800a9; box-shadow: inset 0 0 0 2px #5800a9; }
+              .mm-pick--on { background: #F2F2F3; color: #6323e6; box-shadow: inset 0 0 0 2px #6323e6; }
               html.dark .mm-pick--on { background: rgba(234,205,44,.1); color: #EACD2C; box-shadow: inset 0 0 0 2px #EACD2C; }
             `}</style>
           </div>
 
           <div className="max-md:hidden bg-white dark:bg-[#111111] rounded-2xl sm:rounded-3xl shadow-lg border border-gray-100 dark:border-[#2A2A2A] p-6 sm:p-10">
             <div className="text-center mb-6">
-              <h2 className="text-lg sm:text-xl font-black text-[#5800a9] dark:text-white mb-2">
+              <h2 className="text-lg sm:text-xl font-black text-[#6323e6] dark:text-white mb-2">
                  مفيش عندك أي أسئلة غلط دلوقتي.
               </h2>
-              <div className="w-16 h-1 bg-[#5800a9] dark:bg-[#b600d7] rounded-full mx-auto" />
+              <div className="w-16 h-1 bg-[#6323e6] dark:bg-[#6323e6] rounded-full mx-auto" />
             </div>
 
             {wrongQuestionIds.length === 0 ? (
@@ -252,11 +252,11 @@ export function MyMistakesPage() {
             ) : (
               <>
                 <p className="text-center text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-                  عندك <span className="font-black text-[#5800a9] dark:text-[#b600d7]">{wrongQuestionIds.length} أسئلة</span> محتاج تراجعهم. يلا نبدأ مراجعة عشان اجمد واحد وسط العيلة
+                  عندك <span className="font-black text-[#6323e6] dark:text-[#9b78ff]">{wrongQuestionIds.length} أسئلة</span> محتاج تراجعهم. يلا نبدأ مراجعة عشان اجمد واحد وسط العيلة
                 </p>
 
                 <div className="bg-gray-50 dark:bg-[#1A1A1A] border border-gray-200 dark:border-[#2A2A2A] rounded-2xl p-5 mb-6 text-center">
-                  <p className="font-black text-[#5800a9] dark:text-white mb-2">
+                  <p className="font-black text-[#6323e6] dark:text-white mb-2">
                     ازاي بتشتغل؟
                   </p>
                   <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
@@ -265,7 +265,7 @@ export function MyMistakesPage() {
                 </div>
 
                 <div className="mb-6">
-                  <p className="text-center font-black text-[#5800a9] dark:text-white mb-3">
+                  <p className="text-center font-black text-[#6323e6] dark:text-white mb-3">
                     اختار عدد الأسئلة اللي عايز تراجعها
                   </p>
                   <div className="flex flex-wrap justify-center gap-2">
@@ -278,7 +278,7 @@ export function MyMistakesPage() {
                           onClick={() => setSelectedCount(n)}
                           className={`px-4 py-2 rounded-xl font-black text-sm transition-all ${
                             selectedCount === n
-                              ? "bg-[#5800a9] dark:bg-[#b600d7] text-white"
+                              ? "bg-[#6323e6] dark:bg-[#6323e6] text-white"
                               : "bg-white dark:bg-[#111111] text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-[#2A2A2A]"
                           }`}
                         >
@@ -291,7 +291,7 @@ export function MyMistakesPage() {
                 <Button
                   onClick={startReview}
                   disabled={selectedCount === 0}
-                  className="w-full bg-[#5800a9] dark:bg-[#b600d7] hover:opacity-90 text-white font-black py-3 text-base disabled:opacity-50"
+                  className="w-full bg-[#6323e6] dark:bg-[#6323e6] hover:opacity-90 text-white font-black py-3 text-base disabled:opacity-50"
                 >
                   <Sparkles size={18} />
                   امتحان خاص بيك ({selectedCount} سؤال)

@@ -93,19 +93,19 @@ className="
   cursor-pointer
   overflow-hidden
 
-  bg-[#5800a9]
-  dark:bg-[#b600d7]
+  bg-[#6323e6]
+  dark:bg-[#6323e6]
 
   shadow-lg
-  hover:bg-[#5800a9]
-  dark:hover:bg-[#b600d7]
+  hover:bg-[#6323e6]
+  dark:hover:bg-[#6323e6]
 
   transition-all
   duration-300
 
   focus-visible:outline-none
   focus-visible:ring-2
-  focus-visible:ring-[#5800a9]
+  focus-visible:ring-[#6323e6]
   focus-visible:ring-offset-2
   focus-visible:ring-offset-white
   dark:focus-visible:ring-offset-neutral-950
@@ -181,7 +181,7 @@ animate={{
     animate={{ opacity: 1, rotate: 0, scale: 1 }}
     exit={{ opacity: 0, rotate: 180, scale: 0.6 }}
     transition={iconTransition}
-    className="text-[#b600d7]"
+    className="text-[#9b78ff]"
   >
     <Moon
       size={14}
@@ -196,7 +196,7 @@ animate={{
     animate={{ opacity: 1, rotate: 0, scale: 1 }}
     exit={{ opacity: 0, rotate: -180, scale: 0.6 }}
     transition={iconTransition}
-    className="text-[#5800a9]"
+    className="text-[#6323e6]"
   >
     <Sun
       size={14}

@@ -171,7 +171,7 @@ export function InstructorReports() {
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: "easeOut" }}
-          className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-gradient-to-r from-[#46008A] to-[#7E22CE] px-4 sm:px-6 lg:px-8 py-5 sm:py-6 text-white shadow-lg mb-6"
+          className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-gradient-to-r from-[#4E18BF] to-[#7A45F0] px-4 sm:px-6 lg:px-8 py-5 sm:py-6 text-white shadow-lg mb-6"
         >
             <HeaderDoodles />
           <div className="absolute -left-20 -top-20 w-64 h-64 rounded-full bg-white/10 blur-[100px]" />
@@ -179,7 +179,7 @@ export function InstructorReports() {
 
           <div className="relative z-10 flex items-center gap-3">
             <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-white flex items-center justify-center flex-shrink-0">
-              <ClipboardList className="text-[#5800A9]" size={20} />
+              <ClipboardList className="text-[#6323E6]" size={20} />
             </div>
             <div>
               <h1 className="text-xl sm:text-2xl lg:text-3xl font-black">التقارير والإحصائيات</h1>
@@ -199,7 +199,7 @@ export function InstructorReports() {
                   <select
                     value={courseFilter}
                     onChange={(e) => setCourseFilter(e.target.value)}
-                    className="w-full h-11 rounded-xl border border-gray-200 dark:border-[#2A2A2A] bg-white dark:bg-[#1A1A1A] px-3 text-sm text-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-[#5800A9]"
+                    className="w-full h-11 rounded-xl border border-gray-200 dark:border-[#2A2A2A] bg-white dark:bg-[#1A1A1A] px-3 text-sm text-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-[#6323E6]"
                   >
                     <option value="all">-- كل الكورسات --</option>
                     {courses.map((c) => (
@@ -217,7 +217,7 @@ export function InstructorReports() {
                     type="date"
                     value={dateFrom}
                     onChange={(e) => setDateFrom(e.target.value)}
-                    className="w-full h-11 rounded-xl border border-gray-200 dark:border-[#2A2A2A] bg-white dark:bg-[#1A1A1A] px-3 text-sm text-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-[#5800A9]"
+                    className="w-full h-11 rounded-xl border border-gray-200 dark:border-[#2A2A2A] bg-white dark:bg-[#1A1A1A] px-3 text-sm text-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-[#6323E6]"
                   />
                 </div>
                 <div>
@@ -228,14 +228,14 @@ export function InstructorReports() {
                     type="date"
                     value={dateTo}
                     onChange={(e) => setDateTo(e.target.value)}
-                    className="w-full h-11 rounded-xl border border-gray-200 dark:border-[#2A2A2A] bg-white dark:bg-[#1A1A1A] px-3 text-sm text-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-[#5800A9]"
+                    className="w-full h-11 rounded-xl border border-gray-200 dark:border-[#2A2A2A] bg-white dark:bg-[#1A1A1A] px-3 text-sm text-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-[#6323E6]"
                   />
                 </div>
                 <div className="flex gap-2">
                   <Button
                     onClick={loadReportData}
                     disabled={loading || (Boolean(dateFrom) && Boolean(dateTo) && dateFrom > dateTo)}
-                    className="flex-1 bg-[#5800A9] hover:bg-[#46008A] text-white rounded-xl font-bold h-11 disabled:opacity-50"
+                    className="flex-1 bg-[#6323E6] hover:bg-[#4E18BF] text-white rounded-xl font-bold h-11 disabled:opacity-50"
                   >
                     {loading ? (
                       <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin ml-1.5" />
@@ -259,7 +259,7 @@ export function InstructorReports() {
 
           {loading ? (
             <div className="py-24 text-center">
-              <div className="w-10 h-10 border-4 border-[#5800A9] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+              <div className="w-10 h-10 border-4 border-[#6323E6] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
               <p className="text-gray-500 dark:text-gray-400 font-bold text-sm">جاري تحميل التقرير...</p>
             </div>
           ) : (
@@ -270,7 +270,7 @@ export function InstructorReports() {
                     title: "عدد الاشتراكات المدفوعة",
                     value: paidSubscriptionsCount.toLocaleString("ar-EG"),
                     icon: ShoppingCart,
-                    accent: "#5800A9",
+                    accent: "#6323E6",
                     bg: "bg-purple-50 dark:bg-purple-950/30",
                   },
                   {
@@ -323,7 +323,7 @@ export function InstructorReports() {
                 <Card className="bg-white dark:bg-[#111111] border border-gray-100 dark:border-[#2A2A2A] rounded-3xl shadow-sm overflow-hidden">
                   <CardContent className="p-0">
                     <div className="flex items-center gap-2 p-5 border-b border-gray-100 dark:border-[#2A2A2A]">
-                      <CreditCard className="text-[#5800A9]" size={20} />
+                      <CreditCard className="text-[#6323E6]" size={20} />
                       <h3 className="font-black text-gray-900 dark:text-white">طرق الدفع</h3>
                     </div>
                     {Object.keys(paymentMethodBreakdown).length === 0 ? (
@@ -342,7 +342,7 @@ export function InstructorReports() {
                                 <span className="text-sm font-bold text-gray-800 dark:text-gray-200 flex items-center gap-2">
                                   {method}
                                   {index === 0 && (
-                                    <span className="px-2 py-0.5 rounded-full bg-purple-50 dark:bg-purple-950/30 text-[#5800A9] text-[10px] font-black">
+                                    <span className="px-2 py-0.5 rounded-full bg-purple-50 dark:bg-purple-950/30 text-[#6323E6] text-[10px] font-black">
                                       الأكثر استخدامًا
                                     </span>
                                   )}
@@ -353,7 +353,7 @@ export function InstructorReports() {
                               </div>
                               <div className="w-full h-2.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
                                 <div
-                                  className="h-full bg-[#5800A9] rounded-full transition-all duration-500"
+                                  className="h-full bg-[#6323E6] rounded-full transition-all duration-500"
                                   style={{ width: `${percent}%` }}
                                 />
                               </div>
@@ -368,7 +368,7 @@ export function InstructorReports() {
                 <Card className="bg-white dark:bg-[#111111] border border-gray-100 dark:border-[#2A2A2A] rounded-3xl shadow-sm overflow-hidden">
                   <CardContent className="p-0">
                     <div className="flex items-center gap-2 p-5 border-b border-gray-100 dark:border-[#2A2A2A]">
-                      <Layers className="text-[#5800A9]" size={20} />
+                      <Layers className="text-[#6323E6]" size={20} />
                       <h3 className="font-black text-gray-900 dark:text-white">الإيرادات حسب نوع الطالب</h3>
                     </div>
                     {Object.keys(studentTypeBreakdown).length === 0 ? (
@@ -405,7 +405,7 @@ export function InstructorReports() {
               <Card className="bg-white dark:bg-[#111111] border border-gray-100 dark:border-[#2A2A2A] rounded-3xl shadow-sm overflow-hidden">
                 <CardContent className="p-0">
                   <div className="flex items-center gap-2 p-5 border-b border-gray-100 dark:border-[#2A2A2A]">
-                    <TrendingUp className="text-[#5800A9]" size={20} />
+                    <TrendingUp className="text-[#6323E6]" size={20} />
                     <h3 className="font-black text-gray-900 dark:text-white">الكورسات الأكثر مبيعاً</h3>
                   </div>
                   {bestSelling.length === 0 ? (
@@ -431,7 +431,7 @@ export function InstructorReports() {
                                 {c.price.toFixed(2)} ج.م
                               </td>
                               <td className="px-4 py-2.5">
-                                <span className="w-7 h-7 inline-flex items-center justify-center rounded-full bg-purple-50 dark:bg-purple-950/30 text-[#5800A9] font-black text-xs">
+                                <span className="w-7 h-7 inline-flex items-center justify-center rounded-full bg-purple-50 dark:bg-purple-950/30 text-[#6323E6] font-black text-xs">
                                   {c.subscriptions}
                                 </span>
                               </td>
@@ -445,7 +445,7 @@ export function InstructorReports() {
                           <tr className="border-t-2 border-gray-200 dark:border-[#2A2A2A] bg-gray-50 dark:bg-[#1A1A1A]">
                             <td className="px-4 py-3 font-black text-gray-900 dark:text-white">الإجمالي</td>
                             <td className="px-4 py-3"></td>
-                            <td className="px-4 py-3 font-black text-[#5800A9]">
+                            <td className="px-4 py-3 font-black text-[#6323E6]">
                               {bestSelling.reduce((sum, c) => sum + c.subscriptions, 0)}
                             </td>
                             <td className="px-4 py-3 font-black text-emerald-600">

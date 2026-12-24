@@ -117,7 +117,7 @@ export function Footer() {
         {/* Divider */}
         <div className="relative my-8 sm:my-10 lg:my-12 w-full">
           <div className="h-px w-full bg-gradient-to-r from-transparent via-purple-500/40 to-transparent" />
-          <span className="absolute left-1/2 -translate-x-1/2 -top-2 sm:-top-2.5 lg:-top-3 w-4 sm:w-4.5 lg:w-5 h-4 sm:h-4.5 lg:h-5 rounded-full bg-[#7C1DCC] border-3 sm:border-4 border-[#050312] flex-shrink-0" />
+          <span className="absolute left-1/2 -translate-x-1/2 -top-2 sm:-top-2.5 lg:-top-3 w-4 sm:w-4.5 lg:w-5 h-4 sm:h-4.5 lg:h-5 rounded-full bg-[#521DCC] border-3 sm:border-4 border-[#050312] flex-shrink-0" />
         </div>
 
         {/* Developer Credits */}
