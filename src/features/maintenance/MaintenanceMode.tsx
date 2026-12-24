@@ -1,6 +1,7 @@
 import { useEffect, useState, type MouseEvent } from "react";
 import { BellRing, Check, Loader2 } from "lucide-react";
 import { ChemBackground } from "@/components/ui/ChemDoodles";
+import { syncSystemBars } from "@/lib/systemBars";
 
 /**
  * صفحة الصيانة — "بنحضّر لحاجة كبيرة"
@@ -348,7 +349,10 @@ export function MaintenanceMode() {
   useEffect(() => {
     const prev = document.title;
     document.title = "مستر زياد ربيع : Zeyad Rabie";
+    document.documentElement.dataset.bars = C.ink;
+    syncSystemBars(true);
     return () => {
+      delete document.documentElement.dataset.bars;
       document.title = prev;
     };
   }, []);
@@ -446,7 +450,7 @@ export function MaintenanceMode() {
           {/* الوردمارك */}
           <h1 className="mm-up mm-wordmark" style={{ animationDelay: "140ms" }}>
             <img
-              src="/images/maintenance-wordmark.webp"
+              src="/images/stronger-version.svg"
               alt="نسخة أقوى — Stronger version"
               draggable={false}
               className="mx-auto block h-auto w-[min(92vw,1150px)] select-none"
@@ -470,8 +474,8 @@ export function MaintenanceMode() {
           <NotifyButton />
         </main>
 
-        {/* شرايط قريبًا */}
-        <div className="mm-up" style={{ animationDelay: "480ms" }}>
+        {/* شرايط قريبًا — على الشاشات الكبيرة بس */}
+        <div className="mm-up max-md:hidden" style={{ animationDelay: "480ms" }}>
           <Tapes />
         </div>
       </div>

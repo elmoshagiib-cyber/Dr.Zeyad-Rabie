@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { flushSync } from "react-dom";
+import { syncSystemBars } from "@/lib/systemBars";
 
 type Theme = "light" | "dark";
 
@@ -32,6 +33,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
 
   useEffect(() => {
     const root = document.documentElement;
+    syncSystemBars(theme === "dark");
 
     const isInstructorDashboard =
       window.location.pathname.startsWith("/instructor");
