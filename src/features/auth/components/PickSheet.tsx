@@ -30,7 +30,7 @@ export function PickSheet({ open, title: t, value: v, list: l, allowOther, onClo
       {open && (
         <div className="rw fixed inset-0 z-[120]" dir="rtl" role="dialog" aria-modal="true" aria-label={`اختار ${title}`}>
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} onClick={onClose} className="absolute inset-0 bg-black/50" />
-          <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", stiffness: 380, damping: 38 }} className="rw-body absolute inset-x-0 bottom-0 mx-auto flex h-[78dvh] max-w-[520px] flex-col rounded-t-[26px] pt-4">
+          <motion.div initial={{ y: "100vh" }} animate={{ y: 0 }} exit={{ y: "100vh" }} transition={{ type: "spring", stiffness: 380, damping: 38 }} className="rw-body absolute inset-x-0 bottom-0 mx-auto flex h-[78dvh] max-w-[520px] flex-col rounded-t-[26px] pt-4 md:inset-0 md:m-auto md:h-[min(640px,80vh)] md:rounded-[34px] md:pt-5">
             <div className="flex items-center justify-between px-5">
               <h2 className="rw-t text-[18px] font-black">{title}</h2>
               <button type="button" onClick={onClose} aria-label="قفل" className="rw-soft flex h-10 w-10 items-center justify-center rounded-full"><PiXBold size={16} /></button>

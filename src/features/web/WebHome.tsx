@@ -38,6 +38,8 @@ function Tile({ t: [s, n, x, y, depth, tilt, yellow, size], mx, my, i }: { t: (t
   );
 }
 
+const QUOTE = "M34 0H20V14H27C27 19 24.500 21.500 20 22V26C29 25.500 34 21 34 12ZM14 0H0V14H7C7 19 4.500 21.500 0 22V26C9 25.500 14 21 14 12Z";
+
 function Hero({ onParent }: { onParent: () => void }) {
   const navigate = useNavigate();
   const still = useReducedMotion();
@@ -54,11 +56,15 @@ function Hero({ onParent }: { onParent: () => void }) {
       <Box className="grid min-h-[640px] items-center lg:min-h-[min(100svh,920px)] gap-4 pb-6 pt-[calc(96px+var(--nb-banner,0px))] md:grid-cols-[1.02fr_1fr]">
         <div className="relative z-20">
           <motion.p {...rise(0.05)} className="wb-t text-[clamp(26px,2.5vw,36px)] font-black leading-[1.6]">مرحـــبًا بيـك في</motion.p>
-          <motion.h1 {...rise(0.12)}>
-            <img src="/images/brand/alkemiaei-brand.svg?v=3" alt="منصة الكيميائي" width={2700} height={750} className="-mr-[2%] block h-auto w-[min(100%,620px)] max-w-none dark:hidden" draggable={false} />
-            <img src="/images/brand/alkemiaei-white.svg?v=2" alt="منصة الكيميائي" width={2700} height={750} className="-mr-[2%] hidden h-auto w-[min(100%,620px)] max-w-none dark:block" draggable={false} />
+          <motion.h1 {...rise(0.12)} className="font-black">
+            <span className="wh-name block whitespace-nowrap text-[clamp(43px,5.75vw,86px)] leading-[1.45]">منــصة الكيميــائي</span>
+            <span className="wb-t block text-[clamp(28px,3.3vw,50px)] leading-[1.5]">مستر زيــاد ربيــع</span>
           </motion.h1>
-          <motion.p {...rise(0.2)} className="wb-m mt-2 max-w-[500px] text-[clamp(18px,1.5vw,21px)] font-bold leading-[1.95] [text-wrap:balance]">لا تستعجل النتيجة، فبعض التفاعلات تحتاج وقتًا، لكنها في النهاية تعطي أقوى النتائج.</motion.p>
+          <motion.blockquote {...rise(0.2)} className="relative mt-5 max-w-[540px] pr-[52px]">
+            <svg aria-hidden viewBox="0 0 34 26" fill="#EACD2C" className="absolute right-0 top-[7px] w-[35px]"><path d={QUOTE} /></svg>
+            <p className="wb-t inline text-[clamp(18px,1.55vw,22px)] font-bold leading-[1.95]">لا تستعجل النتيجة، فبعض التفاعلات تحتاج وقتًا، لكنها في النهاية تعطي أقوى النتائج.</p>
+            <svg aria-hidden viewBox="0 0 34 26" fill="#EACD2C" className="mr-2.5 inline-block w-[22px] rotate-180 align-middle"><path d={QUOTE} /></svg>
+          </motion.blockquote>
           <motion.div {...rise(0.28)} className="mt-8 flex flex-wrap items-center gap-3">
             <button type="button" onClick={() => navigate("/register")} className="wb-btn wb-cta h-[66px] rounded-full px-11 text-[20px] font-black">{kashida("أنشئ حسابك", 2)}</button>
             <button type="button" onClick={() => document.getElementById("courses")?.scrollIntoView({ behavior: "smooth" })} className="wb-btn wb-soft h-[66px] rounded-full px-8 text-[18px] font-black">شوف الكورسات</button>
@@ -83,6 +89,7 @@ function Hero({ onParent }: { onParent: () => void }) {
         </motion.div>
       </Box>
       <style>{`
+        .wh-name { color: #6323E6; } html.dark .wh-name { color: #FFFFFF; }
         .wh-rings { stroke: #E3E3E7; } html.dark .wh-rings { stroke: #2B2B31; } .wh-dot { fill: #EACD2C; stroke: none; }
         .wh-parent { color: #14101F; } html.dark .wh-parent { color: #F5F5F7; } .wh-ic { color: #6323E6; } html.dark .wh-ic { color: #EACD2C; }
         .wh-arr { transition: transform .3s; } .wh-parent:hover .wh-arr { transform: translateX(-6px); }

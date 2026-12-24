@@ -84,7 +84,7 @@ function Tour({ stops, onClose }: { stops: TourStop[]; onClose: () => void }) {
                   <motion.path d="M48 47C50 28 42 16 27 7" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 0.16, duration: 0.32 }} />
                   <motion.path d="M29 20L26 6L40 6" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 0.42, duration: 0.2 }} />
                 </svg>}
-                <motion.div ref={card} initial={false} animate={{ y: side.y }} transition={{ type: "spring", stiffness: 260, damping: 30 }} className="rw-body absolute inset-x-5 top-0 rounded-[24px] p-5">
+                <motion.div ref={card} initial={false} animate={{ y: side.y }} transition={{ type: "spring", stiffness: 260, damping: 30 }} className="rw-body absolute inset-x-5 top-0 rounded-[24px] p-5 md:mx-auto md:max-w-[440px]">
                   <motion.div key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.24, delay: 0.08 }} aria-live="polite">
                     <h2 className="rw-h text-[20px] font-black leading-[1.5]">{kashida(stop.title, 2)}</h2>
                     <p className="rw-m mt-1 min-h-[52px] text-[14.5px] font-bold leading-[26px]">{stop.text}</p>

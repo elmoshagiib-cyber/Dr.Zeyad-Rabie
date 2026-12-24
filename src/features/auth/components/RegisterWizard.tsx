@@ -1,5 +1,5 @@
 /**
- * إنشاء حساب على الموبايل: خطوتين قصيرتين، وبعدهم رسالة يراجع فيها بياناته بدل صفحة طويلة.
+ * إنشاء حساب على كل الشاشات: خطوتين قصيرتين، وبعدهم رسالة يراجع فيها بياناته بدل صفحة طويلة.
  * في الآخر الطالب بيطلعله "عنصر" من الجدول الدوري (الرمز من اسمه، والرقم من صفّه).
  *
  * الخطوة محفوظة في اللينك (?step=) عشان زرار الرجوع بتاع الموبايل يرجّعه خطوة، مش يطلّعه بره.
@@ -9,11 +9,12 @@ import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import {
   PiBuildingsFill, PiCaretDownBold, PiCaretLeftBold, PiCaretRightBold, PiCheckBold, PiDeviceMobileFill, PiGlobeHemisphereEastFill,
-  PiGraduationCapFill, PiHouseLineFill, PiLockKeyFill, PiMapPinFill, PiPencilSimpleBold, PiPhoneFill, PiQuestionBold,
+  PiGraduationCapFill, PiHouseLineFill, PiLockKeyFill, PiMapPinFill, PiPencilSimpleBold, PiPhoneFill, PiPlayCircleFill, PiQuestionBold,
   PiShieldCheckFill, PiUserFill, PiUsersFill, PiUsersThreeFill,
 } from "react-icons/pi";
 import { Atom, Benzene, Flask, Molecule } from "@/components/ui/ChemDoodles";
-import { AuthStyles, AuthTop, ChemLayer, cleanPhone, EyeButton, Field, Sweep } from "@/features/auth/components/AuthKit";
+import { AuthStyles, AuthTop, ChemLayer, cleanPhone, EyeButton, Field, Sweep, useIsPhone } from "@/features/auth/components/AuthKit";
+import AuthShell from "@/features/auth/components/AuthShell";
 import { PickSheet } from "@/features/auth/components/PickSheet";
 import { EGYPT_CITIES } from "@/data/egyptCities";
 import AuthTour, { type TourStop } from "@/features/auth/components/AuthTour";
@@ -83,25 +84,25 @@ const slide = {
 };
 
 /* ───────── مربع العنصر ───────── */
-function ElementTile({ form }: { form: RegisterForm }) {
+function ElementTile({ form, big = false }: { form: RegisterForm; big?: boolean }) {
   const first = form.firstName.trim();
   const symbol = first.slice(0, 2) || "؟";
   const gradeNo = form.grade.includes("الأول") ? "1" : form.grade.includes("الثاني") ? "2" : form.grade.includes("الثالث") ? "3" : "";
   return (
-    <motion.div layout="position" className={`rw-tile relative flex shrink-0 flex-col items-center justify-center rounded-[20px] h-[176px] w-[156px]`}>
-      <span className={`absolute right-2.5 top-1.5 font-black tabular-nums text-[17px]`}>{gradeNo}</span>
+    <motion.div layout="position" className={`rw-tile relative flex shrink-0 flex-col items-center justify-center ${big ? "h-[min(40vh,340px)] w-[min(35.5vh,302px)] rounded-[38px]" : "h-[176px] w-[156px] rounded-[20px]"}`}>
+      <span className={`absolute font-black tabular-nums ${big ? "right-6 top-4 text-[34px]" : "right-2.5 top-1.5 text-[17px]"}`}>{gradeNo}</span>
       <AnimatePresence>
         {form.studentType && (
-          <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute left-2.5 top-2">
-            {form.studentType === "center" ? <PiBuildingsFill size={18} /> : <PiGlobeHemisphereEastFill size={18} />}
+          <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className={`absolute ${big ? "left-6 top-6" : "left-2.5 top-2"}`}>
+            {form.studentType === "center" ? <PiBuildingsFill size={big ? 34 : 18} /> : <PiGlobeHemisphereEastFill size={big ? 34 : 18} />}
           </motion.span>
         )}
       </AnimatePresence>
       <motion.span key={symbol} initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 420, damping: 22 }}
-        className={`font-black leading-none text-[64px]`}>
+        className={`font-black ${big ? "text-[min(17vh,144px)] leading-[1.15]" : "text-[64px] leading-none"}`}>
         {symbol}
       </motion.span>
-      <span className={`mt-2 w-full truncate px-2 text-center font-black text-[16px]`}>{first || "عنصر جديد"}</span>
+      <span className={`mt-2 w-full truncate px-2 text-center font-black ${big ? "text-[27px] leading-[1.5]" : "text-[16px]"}`}>{first || "عنصر جديد"}</span>
     </motion.div>
   );
 }
@@ -117,21 +118,22 @@ const Doodles = () => (
 
 /* ───────── شاشة النجاح ───────── */
 export function RegisterDone({ form, onLogin }: { form: RegisterForm; onLogin: () => void }) {
+  const phone = useIsPhone();
   return (
     <MotionConfig reducedMotion="user">
-      <div dir="rtl" className="rw fixed inset-0 z-[95] flex flex-col bg-[#6323e6] text-white">
+      <div dir="rtl" className="rw fixed inset-0 z-[95] flex flex-col bg-[#6323e6] text-white md:justify-center">
         <Doodles />
-        <div className="relative flex flex-1 flex-col items-center justify-center px-6 text-center">
+        <div className="relative flex flex-1 flex-col items-center justify-center px-6 text-center md:flex-none">
           <motion.div initial={{ scale: 0.6, rotate: -10, opacity: 0 }} animate={{ scale: 1, rotate: -3, opacity: 1 }} transition={{ type: "spring", stiffness: 230, damping: 16 }}>
-            <ElementTile form={form} />
+            <ElementTile form={form} big={!phone} />
           </motion.div>
           <motion.div initial={{ y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.25, duration: 0.35, ease: EASE }}>
-            <h1 className="mt-9 text-[27px] font-black leading-[1.6]">أهلاً يا {form.firstName.trim()}</h1>
-            <p className="mt-1 text-[15px] font-bold leading-7 text-white/80">حسابك جاهز، وبقيت عنصر في منصة الكيميائي</p>
+            <h1 className="mt-9 text-[27px] font-black leading-[1.6] md:text-[52px] md:leading-[1.4]">أهلاً يا {form.firstName.trim()}</h1>
+            <p className="mt-1 text-[15px] font-bold leading-7 text-white/80 md:text-[20px] md:leading-9 md:text-white/90">حسابك جاهز، وبقيت عنصر في منصة الكيميائي</p>
           </motion.div>
         </div>
-        <div className="relative px-5 pb-[max(20px,env(safe-area-inset-bottom))]">
-          <button type="button" onClick={onLogin} className="h-[56px] w-full rounded-[18px] bg-[#EACD2C] text-[16.5px] font-black text-[#1F1A05] active:scale-[.985]">ادخل على حسابي</button>
+        <div className="relative px-5 pb-[max(20px,env(safe-area-inset-bottom))] md:mx-auto md:w-full md:max-w-[460px] md:pb-0 md:pt-9">
+          <button type="button" onClick={onLogin} className="h-[56px] w-full md:h-[66px] md:text-[20px] rounded-[18px] bg-[#EACD2C] text-[16.5px] font-black text-[#1F1A05] active:scale-[.985]">ادخل على حسابي</button>
         </div>
         <AuthStyles />
       </div>
@@ -255,12 +257,20 @@ export default function RegisterWizard({ form, setForm, loading, takenPhone, onS
 
   return (
     <MotionConfig reducedMotion="user">
-      <form dir="rtl" onSubmit={next} noValidate className="rw flex min-h-[100dvh] flex-col">
+      <AuthShell wide panel={
+        <div className="relative flex h-full flex-col items-center justify-center px-10 pb-[70px] text-center">
+          <motion.div animate={{ y: [0, -9, 0], rotate: [-3, -1, -3] }} transition={{ duration: 6, ease: "easeInOut", repeat: Infinity }}><ElementTile form={form} big /></motion.div>
+          <p className="mt-9 text-[clamp(34px,3.2vw,48px)] font-black leading-[1.45]">{form.firstName.trim() ? <>أهلاً يا {form.firstName.trim()}</> : <>كوّن {kashida("عنصرك", 2)}</>}</p>
+          <p className="max-w-[400px] text-[18.5px] font-bold leading-[1.8] text-white/90">{percent === 100 ? "عنصرك اكتمل، فاضل تأكيد بس" : "كل خانة بتملاها بتكمّل عنصرك في المنصة"}</p>
+          <a href="https://youtu.be/tHmKJQjkcXI" target="_blank" rel="noopener noreferrer" className="absolute inset-x-0 bottom-6 mx-auto flex h-[46px] w-fit items-center gap-2.5 text-[17px] font-extrabold underline decoration-[#EACD2C] decoration-2 underline-offset-[7px]"><PiPlayCircleFill size={26} className="text-[#EACD2C]" /> شوف إزاي تعمل حساب</a>
+        </div>
+      }>
+      <form dir="rtl" onSubmit={next} noValidate className="rw flex min-h-[100dvh] flex-col md:min-h-0">
         {/* فوق: الشريط ومكان الطالب في الخطوات */}
-        <header className="rw-top sticky top-0 z-20 px-5 pb-1 pt-[max(8px,env(safe-area-inset-top))]">
-          <div className="-mx-2"><AuthTop /></div>
-          <div className="mt-3" data-tour="progress" role="progressbar" aria-label={`الخطوة ${ORDINAL[step]}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
-            <div className="flex items-center justify-between text-[13.5px] font-black">
+        <header className="rw-top sticky top-0 z-20 px-5 pb-1 pt-[max(8px,env(safe-area-inset-top))] md:static md:p-0">
+          <div className="-mx-2 md:hidden"><AuthTop /></div>
+          <div className="mt-3 md:mt-0" data-tour="progress" role="progressbar" aria-label={`الخطوة ${ORDINAL[step]}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
+            <div className="flex items-center justify-between text-[13.5px] font-black md:text-[16px]">
               <span className="rw-ac">الخطوة {ORDINAL[step]}</span>
               <span dir="ltr" className="rw-t tabular-nums">{percent}%</span>
             </div>
@@ -271,18 +281,18 @@ export default function RegisterWizard({ form, setForm, loading, takenPhone, onS
         </header>
 
         {/* الحقول */}
-        <div ref={body} className="rw-body relative flex-1 overflow-hidden px-5 pb-4 pt-4">
-          <ChemLayer />
+        <div ref={body} className="rw-body relative flex-1 overflow-hidden px-5 pb-4 pt-4 md:-mx-2 md:px-2 md:pb-1 md:pt-5">
+          <span className="md:hidden"><ChemLayer /></span>
           <AnimatePresence mode="wait" custom={dir.current} initial={false}>
             <motion.div key={step} className="relative" custom={dir.current} variants={slide} initial="from" animate="center" exit="to" transition={{ duration: 0.24, ease: EASE }}>
-              <div className="mb-5">
+              <div className="mb-5 md:mb-4">
                 <div className="flex items-center justify-between gap-2">
-                  <h1 className="rw-h text-[clamp(26px,7.6vw,29px)] font-black leading-[1.5]">{kashida(STEPS[step].title, 2)}</h1>
+                  <h1 className="rw-h text-[clamp(26px,7.6vw,29px)] font-black leading-[1.5] md:text-[clamp(38px,3.5vw,50px)]">{kashida(STEPS[step].title, 2)}</h1>
                   <button type="button" onClick={openTour} aria-label="اشرحلي الصفحة" className="rw-soft relative flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13.5px] font-black"><PiQuestionBold size={16} /> اشرحلي
                     {fresh && <span className="absolute -top-[2px] left-[5px] h-[10px] w-[10px] rounded-full bg-[#EACD2C] dark:bg-white" />}
                   </button>
                 </div>
-                <p className="rw-m mt-0.5 text-[14.5px] font-bold leading-6">{STEPS[step].hint}</p>
+                <p className="rw-m mt-0.5 text-[14.5px] font-bold leading-6 md:text-[18px] md:leading-8">{STEPS[step].hint}</p>
               </div>
 
               {step === 0 && (
@@ -293,10 +303,10 @@ export default function RegisterWizard({ form, setForm, loading, takenPhone, onS
                     {text("thirdName", "اسم الجد", "off", <PiUsersThreeFill />)}
                     {text("lastName", "الاسم الأخير", "family-name", <PiHouseLineFill />)}
                   </div>
-                  <div className="mt-3 space-y-3">
+                  <div className="mt-3 space-y-3 md:grid md:grid-cols-2 md:items-start md:gap-3 md:space-y-0">
                     {phone("phone", "رقم موبايلك", <PiDeviceMobileFill />, "ده اللي هتدخل بيه حسابك كل مرة")}
                     {!!takenPhone && form.phone === takenPhone && (
-                      <button type="button" onClick={() => navigate("/login", { state: { phone: form.phone } })} className="rw-soft h-12 w-full rounded-[15px] text-[14px] font-black">ادخل على الحساب ده</button>
+                      <button type="button" onClick={() => navigate("/login", { state: { phone: form.phone } })} className="rw-soft h-12 w-full rounded-[15px] text-[14px] font-black md:order-last md:col-span-2 md:text-[16px]">ادخل على الحساب ده</button>
                     )}
                     {phone("parentPhone", "رقم ولي أمرك", <PiPhoneFill />)}
                     <div data-tour="password">
@@ -320,7 +330,7 @@ export default function RegisterWizard({ form, setForm, loading, takenPhone, onS
                       <input data-k="confirmPassword" type={show ? "text" : "password"} dir="ltr" value={form.confirmPassword} onChange={(e) => set("confirmPassword", e.target.value)} onBlur={blur("confirmPassword")} autoComplete="new-password" enterKeyHint="done" aria-invalid={!!err("confirmPassword")} className="af-num" />
                     </Field>
                   </div>
-                  <p className="rw-m mt-4 text-center text-[14.5px] font-bold">
+                  <p className="rw-m mt-4 text-center text-[14.5px] font-bold md:hidden">
                     عندك حساب؟ <button type="button" onClick={() => navigate("/login")} className="rw-ac h-11 px-1.5 text-[16px] font-black">{kashida("ادخل", 3)}</button>
                   </p>
                 </>
@@ -361,7 +371,7 @@ export default function RegisterWizard({ form, setForm, loading, takenPhone, onS
 
                   <div data-tour="type">
                     <h2 className="rw-t mb-2.5 text-[16px] font-black">{kashida("بتذاكر معانا إزاي؟", 2)}</h2>
-                    <div className="space-y-2.5">
+                    <div className="space-y-2.5 md:grid md:grid-cols-2 md:gap-3 md:space-y-0">
                       {[
                         { v: "online", l: "أونلاين", s: "بتابع الحصص من البيت", I: PiGlobeHemisphereEastFill },
                         { v: "center", l: "سنتر", s: "بحضر الحصص في السنتر", I: PiBuildingsFill },
@@ -384,6 +394,7 @@ export default function RegisterWizard({ form, setForm, loading, takenPhone, onS
                     {oops("studentType")}
                   </div>
 
+                  <div className="space-y-5 md:grid md:grid-cols-2 md:gap-3 md:space-y-0">
                   {([
                     { k: "governorate", tour: "gov", title: "اختار محافظتك", label: "المحافظة", I: PiMapPinFill, off: false },
                     { k: "city", tour: "city", title: "اختار مدينتك", label: form.governorate ? "المدينة أو المركز" : "اختار المحافظة الأول", I: PiBuildingsFill, off: !form.governorate },
@@ -402,6 +413,7 @@ export default function RegisterWizard({ form, setForm, loading, takenPhone, onS
                       {oops(f.k)}
                     </div>
                   ))}
+                  </div>
                 </div>
               )}
             </motion.div>
@@ -409,24 +421,30 @@ export default function RegisterWizard({ form, setForm, loading, takenPhone, onS
         </div>
 
         {/* السابق والتالي */}
-        <footer className="rw-foot sticky bottom-0 z-10 px-5 pb-[max(14px,env(safe-area-inset-bottom))] pt-3">
+        <footer className="rw-foot sticky bottom-0 z-10 px-5 pb-[max(14px,env(safe-area-inset-bottom))] pt-3 md:static md:px-0 md:pb-0">
           <div className="flex" data-tour="next">
           <AnimatePresence initial={false}>
             {step > 0 && !editing && (
               <motion.div key="prev" initial={{ width: 0, opacity: 0 }} animate={{ width: 118, opacity: 1 }} exit={{ width: 0, opacity: 0 }} transition={{ duration: 0.26, ease: EASE }} className="shrink-0 overflow-hidden">
-                <button type="button" onClick={back} disabled={loading} className="rw-prev flex h-[56px] w-[108px] items-center justify-center gap-1.5 rounded-[18px] text-[15.5px] font-black active:scale-[.97] disabled:opacity-50">
+                <button type="button" onClick={back} disabled={loading} className="rw-prev flex h-[56px] md:h-[66px] md:rounded-[22px] w-[108px] items-center justify-center gap-1.5 rounded-[18px] text-[15.5px] font-black active:scale-[.97] disabled:opacity-50">
                   <PiCaretRightBold size={16} /> {kashida("السابق", 1)}
                 </button>
               </motion.div>
             )}
           </AnimatePresence>
-          <button type="submit" disabled={loading} className="rw-cta flex h-[56px] min-w-0 flex-1 items-center justify-center gap-2 rounded-[18px] text-[16.5px] font-black active:scale-[.985] disabled:opacity-70">
+          <button type="submit" disabled={loading} className="rw-cta flex h-[56px] min-w-0 flex-1 items-center justify-center gap-2 rounded-[18px] md:h-[66px] md:rounded-[22px] md:text-[20px] text-[16.5px] font-black active:scale-[.985] disabled:opacity-70">
             {step === STEPS.length - 1 ? kashida("اعمل الحساب", 2) : editing ? kashida("احفظ وارجع", 2) : <>{kashida("التالي", 2)} <PiCaretLeftBold size={16} /></>}
           </button>
           </div>
+          {step === 0 && (
+            <p className="rw-m mt-2 text-center text-[17px] font-bold max-md:hidden">
+              عندك حساب؟ <button type="button" onClick={() => navigate("/login")} className="rw-ac h-11 px-1.5 text-[18px] font-black">{kashida("ادخل", 3)}</button>
+            </p>
+          )}
         </footer>
         <AuthStyles />
       </form>
+      </AuthShell>
 
       <AuthTour stops={TOUR[step]} open={tour} onClose={() => setTour(false)} />
       <ReviewSheet
@@ -499,7 +517,7 @@ function ReviewSheet({ open, form, loading, onClose, onEdit, onConfirm }: {
       {open && (
         <div className="rw fixed inset-0 z-[100]" dir="rtl" role="dialog" aria-modal="true" aria-label="راجع بياناتك">
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} onClick={() => !loading && onClose()} className="absolute inset-0 bg-black/55" />
-          <motion.div ref={box} initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", stiffness: 360, damping: 36 }} className="rw-body absolute inset-x-0 bottom-0 max-h-[94dvh] overflow-y-auto rounded-t-[28px] px-5 pb-[max(16px,env(safe-area-inset-bottom))] pt-6">
+          <motion.div ref={box} initial={{ y: "100vh" }} animate={{ y: 0 }} exit={{ y: "100vh" }} transition={{ type: "spring", stiffness: 360, damping: 36 }} className="rw-body absolute inset-x-0 bottom-0 max-h-[94dvh] overflow-y-auto rounded-t-[28px] px-5 pb-[max(16px,env(safe-area-inset-bottom))] pt-6 md:inset-0 md:m-auto md:h-fit md:max-w-[520px] md:rounded-[34px] md:p-8">
             <h2 className="rw-h text-[25px] font-black leading-[1.5]">{kashida("بياناتك صح؟", 2)}</h2>
             <p className="rw-m mt-0.5 text-[14.5px] font-bold leading-6">راجعها قبل ما نعمل الحساب، والقلم للتعديل.</p>
             <div className="rw-sum mt-4 overflow-hidden rounded-[22px]">
