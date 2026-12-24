@@ -1,5 +1,5 @@
 /**
- * شريط التنقل اللي تحت على الموبايل: شريط بنفسجي بعرض الشاشة، وفيه تجويف قاعدة فيه دايرة صفرا بأيقونة الصفحة المفتوحة.
+ * شريط التنقل اللي تحت على الموبايل: شريط بعرض الشاشة (بنفسجي في الفاتح وغامق في الداكن)، وفيه تجويف قاعدة فيه دايرة صفرا بأيقونة الصفحة المفتوحة.
  * التجويف والدايرة بيتزحلقوا مع بعض للتاب اللي اتداس عليه. صفحة مش في الشريط (زي البروفايل) = الشريط سادة.
  * بيظهر على الشاشات الصغيرة بس (أقل من lg)، ويستخبى في لوحة المدرس وصفحات الدخول وجوه الفيديو/الامتحان والماسح.
  */
@@ -169,7 +169,7 @@ export function MobileTabBar() {
 
       <style>{`
         .dock-shape { fill: #6323E6; stroke: #FFFFFF; stroke-width: 6; paint-order: stroke; }
-        html.dark .dock-shape { stroke: #000000; }
+        html.dark .dock-shape { fill: #17171B; stroke: #000000; }
         .dock-ball { background: #EACD2C; color: #17112B; }
         .dock-btn { color: #FFFFFF; -webkit-tap-highlight-color: transparent; }
         .dock-ico { transition: transform .3s cubic-bezier(.22,.8,.24,1), opacity .18s; }

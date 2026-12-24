@@ -1305,6 +1305,7 @@ html.dark .pb-more { background: #1A1A1F; color: #F5F5F7; }
   @media (prefers-reduced-motion: reduce) { .nb-head { animation: none; } }
   /* نفس الشريط في صفحات الدخول والتسجيل وولي الأمر: بيلغي هوامش الهيدر عشان ياخد العرض كله */
   .nb-cap { height: calc(62px + env(safe-area-inset-top)); margin: calc(-1 * max(8px, env(safe-area-inset-top))) -12px 0; padding-top: env(safe-area-inset-top); background: #6323E6; }
+  html.dark :is(.nav-app, .nb-cap) { background: #17171B; }
   /* الأيقونات بيضا على البنفسجي من غير أي خلفية، والذرات صفرا */
   .nb-round { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; color: #FFFFFF; transition: transform .15s, background-color .15s; -webkit-tap-highlight-color: transparent; }
   .nb-round:active { transform: scale(.92); background: rgba(255,255,255,.16); } .nb-round:focus-visible { outline: 2.5px solid #EACD2C; outline-offset: -2px; }

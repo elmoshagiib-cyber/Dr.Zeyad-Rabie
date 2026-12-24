@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { supabase } from "@/lib/supabase";
+import { ModeIcon } from "@/components/ui/ModeIcon";
 import { ModeSwitch } from "@/components/ui/ModeSwitch";
 import { LiquidEdge } from "@/components/ui/Liquid";
 import { WebNav } from "@/components/layout/WebNav";
@@ -294,9 +295,12 @@ useEffect(() => {
 <div ref={menuBox} data-guest={guest || undefined} data-mini={mini || undefined} data-open={(guest && mobileOpen) || undefined} className="nb-holder relative md:hidden">
   <nav aria-label="النافبار" className="nav-app relative">
     <div className="nb-row relative flex h-[62px] items-center justify-between px-3">
-      <button type="button" onClick={() => (guest ? setMobileOpen((o) => !o) : setDrawerOpen(true))} aria-label="فتح القايمة" aria-expanded={drawerOpen || mobileOpen} className="nb-round">
-        <MenuGlyph open={guest ? mobileOpen : drawerOpen || mobileOpen} />
-      </button>
+      <div className="flex items-center">
+        <button type="button" onClick={() => (guest ? setMobileOpen((o) => !o) : setDrawerOpen(true))} aria-label="فتح القايمة" aria-expanded={drawerOpen || mobileOpen} className="nb-round">
+          <MenuGlyph open={guest ? mobileOpen : drawerOpen || mobileOpen} />
+        </button>
+        {(user || pageTitle) && <ModeIcon />}
+      </div>
 
       {/* في النص: اللوجو في الرئيسية، واسم الصفحة في الباقي */}
       {pageTitle ? (

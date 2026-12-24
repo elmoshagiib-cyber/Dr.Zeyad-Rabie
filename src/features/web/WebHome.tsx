@@ -7,7 +7,6 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion, MotionConfig, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion";
 import { PiArrowLeftBold, PiDownloadSimpleBold, PiUsersThreeFill, PiWhatsappLogoFill } from "react-icons/pi";
 import { kashida } from "@/components/ui/KTitle";
-import { supabase } from "@/lib/supabase";
 import heroDark from "@/assets/hero-dark.webp";
 import heroLight from "@/assets/hero-light.webp";
 import StagePicker from "@/features/home/components/StagePicker";
@@ -93,39 +92,12 @@ function Hero({ onParent }: { onParent: () => void }) {
   );
 }
 
-/** كام كورس في كل صف */
-function useGradeCounts() {
-  const [n, setN] = useState<Record<string, number> | null>(null);
-  useEffect(() => {
-    let on = true;
-    supabase.from("courses").select("grade").eq("is_published", true).eq("is_hidden", false).then(({ data }: { data: { grade: string | null }[] | null }) => {
-      const m: Record<string, number> = {};
-      (data || []).forEach((c) => { if (c.grade) m[c.grade] = (m[c.grade] || 0) + 1; });
-      if (on) setN(m);
-    });
-    return () => { on = false; };
-  }, []);
-  return n;
-}
-const many = (n: number) => (n === 0 ? "الكورسات هتنزل قريب" : n === 1 ? "كورس واحد متاح" : n === 2 ? "كورسين متاحين" : n <= 10 ? `${n} كورسات متاحة` : `${n} كورس متاح`);
-
 function Stages() {
-  const [g, setG] = useState<string | null>(null);
-  const counts = useGradeCounts();
   return (
-    <section id="courses" className="scroll-mt-20 py-20 lg:py-24">
-      <Box className="grid items-center gap-10 md:grid-cols-[1fr_1.15fr]">
-        <div>
-          <Title>اختار {kashida("مرحلتك", 2)}</Title>
-          <div className="relative mt-2 h-[132px]">
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.div key={g || "x"} initial={{ opacity: 0, y: 26 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -26 }} transition={{ duration: 0.32, ease: EASE }} className="absolute inset-x-0">
-                {g ? <><b className="wb-t block text-[clamp(26px,2.4vw,34px)] font-black leading-[1.6]">{g}</b><span className="wb-m text-[19px] font-bold">{counts ? many(counts[g] || 0) : ""}</span></> : <p className="wb-m max-w-[380px] text-[20px] font-bold leading-[1.9]">ست صفوف في حلقة واحدة. دوس على صفّك وشوف كورساته.</p>}
-              </motion.div>
-            </AnimatePresence>
-          </div>
-        </div>
-        <StagePicker wide onPoint={setG} />
+    <section id="courses" className="scroll-mt-24 py-14 lg:py-16">
+      <Box>
+        <div className="mb-8 text-center"><Title>اختار {kashida("مرحلتك", 2)}</Title><p className="wb-m mt-1 text-[20px] font-bold leading-[1.8]">دوس على صفّك وشوف كورساته</p></div>
+        <StagePicker />
       </Box>
     </section>
   );

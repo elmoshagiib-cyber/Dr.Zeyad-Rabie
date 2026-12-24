@@ -35,8 +35,8 @@ export const PhoneBody = ({ k }: { k: string }) => (
               <i className="absolute left-1/2 top-[7px] h-[15px] w-[50px] -translate-x-1/2 rounded-full bg-black dark:ring-1 dark:ring-[#26262B]" />
               <svg viewBox="0 0 34 10" className="h-[8px] w-[27px]" fill="currentColor"><rect x="0" y="6" width="2" height="4" rx=".7" /><rect x="3" y="4" width="2" height="6" rx=".7" /><rect x="6" y="2" width="2" height="8" rx=".7" /><rect x="9" y="0" width="2" height="10" rx=".7" /><rect x="16.500" y="1" width="14.500" height="8.500" rx="2.600" fill="none" stroke="currentColor" strokeOpacity=".5" /><rect x="18" y="2.500" width="10.500" height="5.500" rx="1.400" /><rect x="32" y="3.800" width="1.300" height="3" rx=".6" opacity=".5" /></svg>
             </span>
-            <img src={`/images/m/app/${k}-light.webp?v=4`} alt="" width={460} height={995} loading="lazy" draggable={false} className="block h-auto w-full dark:hidden" />
-            <img src={`/images/m/app/${k}-dark.webp?v=4`} alt="" width={460} height={995} loading="lazy" draggable={false} className="hidden h-auto w-full dark:block" />
+            <img src={`/images/m/app/${k}-light.webp?v=6`} alt="" width={460} height={995} loading="lazy" draggable={false} className="block h-auto w-full dark:hidden" />
+            <img src={`/images/m/app/${k}-dark.webp?v=6`} alt="" width={460} height={995} loading="lazy" draggable={false} className="hidden h-auto w-full dark:block" />
             <i aria-hidden className="absolute bottom-[4px] left-1/2 h-[3px] w-[62px] -translate-x-1/2 rounded-full bg-black dark:bg-white" />
           </span>
   </>
