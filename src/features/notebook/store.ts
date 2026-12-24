@@ -11,7 +11,7 @@ export type Stroke = { k: Tool; c: string; w: number; p: number[]; s?: string };
 export type Paper = "lines" | "grid" | "plain";
 export type NotePage = { id: string; at: number; text: string; ink: Stroke[]; paper: Paper };
 export type Tag = "again" | "exam" | "ask";
-export type LessonNote = { id: string; at: number; courseId: string; course: string; lessonId: string; lesson: string; t: number; dur: number; text: string; tag: Tag | null };
+export type LessonNote = { id: string; at: number; courseId: string; course: string; lessonId: string; lesson: string; t: number; dur: number; text: string; tag: Tag | null; /** رقم السؤال لو اتبعت للمستر */ q?: string };
 export type Book = { v: 2; cover: number; coverAt: number; pages: NotePage[]; notes: LessonNote[]; dead: Record<string, number> };
 export type SaveState = "saved" | "saving" | "offline";
 
@@ -100,4 +100,3 @@ export const removePage = (id: string) => edit((b) => { const pages = b.pages.fi
 
 export const useBook = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => snap);
 export const clock = (s: number) => { const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = Math.floor(s % 60); return `${h ? `${h}:` : ""}${String(m).padStart(2, "0")}:${String(x).padStart(2, "0")}`; };
-export const askLink = (n: Pick<LessonNote, "course" | "lesson" | "t" | "text">) => `https://wa.me/201109414585?text=${encodeURIComponent(`السلام عليكم، عندي سؤال في ${n.course}\nالدرس: ${n.lesson}\nعند الدقيقة: ${clock(n.t)}\n\n${n.text}`)}`;

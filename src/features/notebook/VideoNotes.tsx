@@ -4,9 +4,12 @@
  */
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { PiCheckBold, PiNotePencilFill, PiNotebookFill, PiPencilSimpleFill, PiPlayFill, PiTrashBold, PiWhatsappLogoFill, PiXBold } from "react-icons/pi";
+import { PiCheckBold, PiNotePencilFill, PiNotebookFill, PiPaperPlaneTiltFill, PiPencilSimpleFill, PiPlayFill, PiTrashBold, PiXBold } from "react-icons/pi";
 import { useApp } from "@/context/AppContext";
-import { addNote, askLink, clock, openBook, removeNote, TAGS, useBook, type LessonNote, type Tag } from "./store";
+import toast from "react-hot-toast";
+import { ask, leftToday, loadQuestions, useQuestions, type Voice } from "./questions";
+import { Recorder } from "./Voice";
+import { addNote, clock, openBook, removeNote, TAGS, useBook, type LessonNote, type Tag } from "./store";
 
 type P = { video: RefObject<HTMLVideoElement | null>; courseId: string; course: string; lessonId: string; lesson: string };
 const EASE = [0.22, 0.8, 0.24, 1] as const;
@@ -25,18 +28,30 @@ export function VideoNotes({ video, courseId, course, lessonId, lesson }: P) {
   const [at, setAt] = useState<number | null>(null);
   const [text, setText] = useState("");
   const [tag, setTag] = useState<Tag | null>(null);
+  const [kind, setKind] = useState<"note" | "ask">("note");
+  const [voice, setVoice] = useState<Voice | null>(null);
+  const [busy, setBusy] = useState(false);
+  const left = leftToday(useQuestions());
   const [list, setList] = useState(false);
   const [done, setDone] = useState<LessonNote | null>(null);
   const played = useRef(false), timer = useRef(0), input = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => { if (user?.studentId) openBook(user.studentId); }, [user?.studentId]);
+  useEffect(() => { if (user?.studentId) { openBook(user.studentId); loadQuestions(user.studentId); } }, [user?.studentId]);
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  const start = () => { const v = video.current; if (!v) return; played.current = !v.paused; v.pause(); setAt(v.currentTime); setText(""); setTag(null); setList(false); setDone(null); setTimeout(() => input.current?.focus(), 60); };
+  const start = () => { const v = video.current; if (!v) return; played.current = !v.paused; v.pause(); setAt(v.currentTime); setText(""); setTag(null); setKind("note"); setVoice(null); setList(false); setDone(null); setTimeout(() => input.current?.focus(), 60); };
   const resume = () => { setAt(null); if (played.current) video.current?.play().catch(() => {}); };
-  const save = () => {
-    if (at === null || (!text.trim() && !tag)) return;
-    const n = addNote({ courseId, course, lessonId, lesson, t: at, dur: video.current?.duration || 0, text: text.trim(), tag });
+  const keep = (extra: Partial<LessonNote>) => {
+    const n = addNote({ courseId, course, lessonId, lesson, t: at!, dur: video.current?.duration || 0, text: text.trim(), tag, ...extra });
     setDone(n); clearTimeout(timer.current); timer.current = window.setTimeout(() => setDone(null), 6500); resume();
+  };
+  const save = async () => {
+    if (at === null || busy) return;
+    if (kind === "note") { if (text.trim() || tag) keep({}); return; }
+    if ((!text.trim() && !voice) || !user?.studentId) return;
+    setBusy(true);
+    const r = await ask({ studentId: user.studentId, authId: user.id, courseId, course, lessonId, lesson, t: at, text, voice });
+    setBusy(false);
+    if (r.q) keep({ tag: "ask", q: r.q.id, text: text.trim() || "سؤال صوتي" }); else toast.error(r.error!);
   };
   // حرف N بيفتح النوتة، وEsc بيقفلها من غير ما يقفل الفيديو
   useEffect(() => {
@@ -61,15 +76,16 @@ export function VideoNotes({ video, courseId, course, lessonId, lesson }: P) {
             <motion.form initial={{ y: 28 }} animate={{ y: 0 }} exit={{ y: 18 }} transition={{ duration: 0.32, ease: EASE }} onSubmit={(e) => { e.preventDefault(); save(); }} onClick={(e) => e.stopPropagation()} className="vn-box w-full max-w-[600px] rounded-[30px] p-4 sm:p-5">
               <div className="flex items-center gap-3">
                 <span className="rounded-full bg-[#6323E6] px-4 text-[17px] font-black leading-[2.1] tabular-nums text-white"><bdi>{clock(at)}</bdi></span>
-                <span className="text-[14.5px] font-bold leading-[1.6]">الفيديو مستنيك</span>
+                <span role="tablist" className="vn-k flex rounded-full p-1">{([["note", "نوتة"], ["ask", "سؤال"]] as const).map(([k, t]) => <button key={k} role="tab" aria-selected={kind === k} type="button" onClick={() => { setKind(k); setTag(null); input.current?.focus(); }} className={`h-9 rounded-full px-5 text-[15px] font-black ${kind === k ? "bg-[#EACD2C] text-[#17112B]" : ""}`}>{t}</button>)}</span>
                 <button type="button" onClick={resume} aria-label="إلغاء" className="vn-k mr-auto flex h-10 w-10 items-center justify-center rounded-full"><PiXBold size={17} /></button>
               </div>
-              <textarea ref={input} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); save(); } }} rows={2} maxLength={600} placeholder={tag === "ask" ? "إيه اللي مش واضح؟" : "اكتب نوتتك"} className="mt-3 block w-full resize-none bg-transparent px-1 text-[20px] font-extrabold leading-[1.75] outline-none" />
+              <textarea ref={input} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); save(); } }} rows={2} maxLength={600} placeholder={kind === "ask" ? "إيه اللي مش واضح؟" : "اكتب نوتتك"} className="mt-3 block w-full resize-none bg-transparent px-1 text-[20px] font-extrabold leading-[1.75] outline-none" />
               <div className="mt-2 flex items-end gap-3">
                 <div className="flex min-w-0 flex-1 flex-wrap gap-2">
-                  {(Object.keys(TAGS) as Tag[]).map((k) => { const on = tag === k; return <button key={k} type="button" aria-pressed={on} onClick={() => { setTag(on ? null : k); input.current?.focus(); }} className={`h-10 rounded-full px-4 text-[14.5px] font-black ${on ? "" : "vn-k"}`} style={on ? { background: TAGS[k].bg, color: TAGS[k].fg, boxShadow: k === "again" ? "0 0 0 2px #EACD2C" : undefined } : undefined}>{TAGS[k].t}</button>; })}
+                  {kind === "ask" ? <div className="w-full"><Recorder value={voice} onChange={setVoice} /><p className="mt-2 px-1 text-[13.5px] font-bold leading-[1.7] text-[#C9C3DB]">{left ? `بيوصل للمستر. فاضلك ${left} النهارده` : "خلّصت أسئلة النهارده"}</p></div>
+                    : (["again", "exam"] as Tag[]).map((k) => { const on = tag === k; return <button key={k} type="button" aria-pressed={on} onClick={() => { setTag(on ? null : k); input.current?.focus(); }} className={`h-10 rounded-full px-4 text-[14.5px] font-black ${on ? "bg-[#EACD2C] text-[#17112B]" : "vn-k"}`}>{TAGS[k].t}</button>; })}
                 </div>
-                <button aria-label="سجّل النوتة" disabled={!text.trim() && !tag} className="flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-full bg-[#EACD2C] text-[#17112B] active:scale-95 disabled:opacity-40"><PiCheckBold size={25} /></button>
+                <button aria-label={kind === "ask" ? "ابعت السؤال" : "سجّل النوتة"} disabled={busy || (kind === "ask" ? !left || (!text.trim() && !voice) : !text.trim() && !tag)} className={`flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-full active:scale-95 disabled:opacity-40 ${kind === "ask" ? "bg-[#6323E6] text-white" : "bg-[#EACD2C] text-[#17112B]"} ${busy ? "animate-pulse" : ""}`}>{kind === "ask" ? <PiPaperPlaneTiltFill size={24} /> : <PiCheckBold size={25} />}</button>
               </div>
             </motion.form>
           </motion.div>
@@ -77,9 +93,8 @@ export function VideoNotes({ video, courseId, course, lessonId, lesson }: P) {
         {done && at === null && (
           <motion.div key="t" role="status" initial={{ opacity: 0, y: -14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.3, ease: EASE }} className="absolute inset-x-0 top-[72px] z-[26] flex justify-center px-4 sm:top-[84px]">
             <div className="flex items-center gap-2 whitespace-nowrap rounded-full bg-[#17112B] py-2 pl-2 pr-4 text-[14px] font-black text-white sm:gap-3.5 sm:pr-5 sm:text-[15px]">
-              <span>اتسجلت عند <bdi className="tabular-nums">{clock(done.t)}</bdi></span>
-              {done.tag === "ask" && done.text && <a href={askLink(done)} target="_blank" rel="noopener noreferrer" className="flex h-9 items-center gap-1.5 rounded-full bg-[#15803D] px-3.5"><PiWhatsappLogoFill size={18} /> ابعت السؤال</a>}
-              <button type="button" onClick={() => { removeNote(done.id); setDone(null); }} className="h-9 rounded-full px-3 text-[#EACD2C]">تراجع</button>
+              <span className="py-1.5 pl-2">{done.q ? "السؤال وصل للمستر" : "اتسجلت"} عند <bdi className="tabular-nums">{clock(done.t)}</bdi></span>
+              {!done.q && <button type="button" onClick={() => { removeNote(done.id); setDone(null); }} className="h-9 rounded-full px-3 text-[#EACD2C]">تراجع</button>}
             </div>
           </motion.div>
         )}

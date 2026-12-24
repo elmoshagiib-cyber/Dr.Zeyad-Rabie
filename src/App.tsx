@@ -109,6 +109,7 @@ const InstructorStudents = lazy(() =>
     default: m.InstructorStudents,
   }))
 );
+const InstructorQuestions = lazy(() => import("@/features/instructor/pages/InstructorQuestions").then((m) => ({ default: m.InstructorQuestions })));
 const InstructorNotifications = lazy(() => import("@/features/instructor/pages/InstructorNotifications"));
 const InstructorHomeworkSubmissions = lazy(() =>
   import("@/features/instructor/pages/InstructorHomeworkSubmissions").then((m) => ({
@@ -558,6 +559,15 @@ function AppRoutes() {
           element={
             <ProtectedRoute roles={["instructor"]}>
               <InstructorAttendance />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/instructor/questions"
+          element={
+            <ProtectedRoute roles={["instructor"]}>
+              <InstructorQuestions />
             </ProtectedRoute>
           }
         />

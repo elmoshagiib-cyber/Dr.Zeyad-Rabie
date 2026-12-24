@@ -28,9 +28,10 @@ import {
   Sun,
   Moon,
   Layers,
-  Receipt, CalendarCheck
+  Receipt, CalendarCheck, MessageCircleQuestion
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
+import { useOpenQuestions } from "@/features/instructor/layout/openQuestions";
 import { useInstructorTheme } from "@/features/instructor/layout/instructorTheme";
 import { SidebarDoodles } from "@/components/ui/ChemDoodles";
 import { useState, useEffect } from "react";
@@ -104,6 +105,7 @@ const instructorNavGroups: NavGroup[] = [
   {
     label: "المتابعة والتقييم",
     items: [
+      { label: "أسئلة الطلاب", path: "/instructor/questions", icon: <MessageCircleQuestion size={20} /> },
       { label: "تسليمات الطلاب", path: "/instructor/submissions", icon: <CheckCircle size={20} /> },
       { label: "الطلاب", path: "/instructor/students", icon: <Users size={20} /> },
       { label: "الحضور والغياب", path: "/instructor/attendance", icon: <CalendarCheck size={20} /> },
@@ -171,11 +173,12 @@ useEffect(() => {
   }
 }, [collapsed, type]);
 
+  const waiting = useOpenQuestions(type === "instructor");
   const navGroups = 
     type === "student" 
       ? studentNavGroups 
       : type === "instructor" 
-      ? instructorNavGroups 
+      ? instructorNavGroups.map((g) => ({ ...g, items: g.items.map((x) => (x.path === "/instructor/questions" && waiting ? { ...x, badge: waiting } : x)) }))
       : adminNavGroups;
 
   const handleNav = (path: string) => {

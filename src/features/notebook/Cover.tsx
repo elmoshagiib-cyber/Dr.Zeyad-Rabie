@@ -29,7 +29,7 @@ export function CoverFront({ i, name, grade, picks }: { i: number; name: string;
         // الموبايل: الصورة كاملة وأطرافها بتدوب. الأكبر: الغلاف بنفس نسبة الصورة فبتملاه من غير قص
         <div className="flex min-h-0 flex-1 items-end justify-center pt-[34px] md:absolute md:inset-0 md:pt-0"><img src={c.img} alt="" draggable={false} fetchPriority="high" className="nb-photo block h-auto max-h-full w-auto max-w-full md:h-full md:max-h-none md:w-full md:object-cover md:object-bottom" /></div>
       ) : <><Molecule c={c.line} a={c.label} /><div className="flex-1" /></>}
-      <div className="relative z-[1] flex shrink-0 flex-col items-center gap-5 px-6 pb-[max(26px,env(safe-area-inset-bottom))] text-center max-md:-mt-9 md:mt-auto md:flex-row md:items-end md:justify-between md:gap-4 md:px-[5%] md:pb-[2.4%]">{words}{picks}</div>
+      <div className="relative z-[1] flex shrink-0 flex-col items-center gap-5 px-6 pb-[max(26px,env(safe-area-inset-bottom))] text-center max-md:-mt-9 md:mt-auto md:flex-row md:items-end md:justify-between md:gap-4 md:px-[5%] md:pb-[2.2%]">{words}{picks}</div>
       <style>{`@media (max-width: 767px) { .nb-photo { -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 90%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 90%, transparent); mask-composite: intersect; } }`}</style>
     </div>
   );

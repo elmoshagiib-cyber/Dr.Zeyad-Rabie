@@ -28,7 +28,7 @@ export default function Tasks({ sid }: { sid: number | string }) {
   const shown = [...list].sort((a, b) => Number(a.is_done) - Number(b.is_done) || (RANK[a.priority || "normal"] ?? 2) - (RANK[b.priority || "normal"] ?? 2) || (a.due_date || "9").localeCompare(b.due_date || "9"));
   const left = list.filter((t) => !t.is_done).length;
   return (
-    <div className="h-full overflow-y-auto overscroll-contain px-5 pb-8 pt-4">
+    <div className="h-full overflow-y-auto overscroll-contain px-5 pb-8 pt-5"><div className="mx-auto max-w-[760px]">
       <form onSubmit={add} className="nb-card rounded-[22px] p-3">
         <div className="flex gap-2"><input value={text} onChange={(e) => setText(e.target.value)} maxLength={200} placeholder="وراك إيه؟" aria-label="مهمة جديدة" className="h-12 min-w-0 flex-1 bg-transparent px-2 text-[17px] font-extrabold outline-none" /><button aria-label="ضيف المهمة" disabled={!text.trim()} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px] bg-[#EACD2C] text-[#17112B] disabled:opacity-40"><PiPlusBold size={20} /></button></div>
         <div className="mt-2 flex flex-wrap items-center gap-1.5">{PR.map(([k, t]) => <button key={k} type="button" aria-pressed={pr === k} onClick={() => setPr(k)} className={`h-9 rounded-full px-3.5 text-[14px] font-black ${pr === k ? "nb-on" : "nb-key"}`}>{t}</button>)}<input type="date" aria-label="ميعادها" value={due} onChange={(e) => setDue(e.target.value)} className="nb-key mr-auto h-9 rounded-full px-3 text-[14px] font-extrabold outline-none" /></div>
@@ -43,6 +43,6 @@ export default function Tasks({ sid }: { sid: number | string }) {
             <button type="button" aria-label="امسح المهمة" onClick={() => del(t)} className="nb-m flex h-9 w-9 items-center justify-center"><PiTrashBold size={18} /></button>
           </li>); })}
       </ul>
-    </div>
+    </div></div>
   );
 }

@@ -43,7 +43,9 @@ import {
   TrendingDown,
   AlertTriangle,
   Phone,
+  MessageCircleQuestion,
 } from "lucide-react";
+import { useOpenQuestions } from "@/features/instructor/layout/openQuestions";
 
 function formatDateEn(dateStr: string | null | undefined): string {
   if (!dateStr) return "-";
@@ -69,6 +71,7 @@ function formatTimeEn(dateStr: string | null | undefined): string {
 
 export function InstructorDashboard() {
   const navigate = useNavigate();
+  const waiting = useOpenQuestions();
   const { user } = useApp();
   const [activeTab, setActiveTab] = useState<"overview" | "students" | "analytics">("overview");
 
@@ -457,6 +460,7 @@ const quickActions = [
       </motion.div>
 
       <div className="space-y-4 sm:space-y-6">
+        {waiting > 0 && <button type="button" onClick={() => navigate("/instructor/questions")} className="flex w-full items-center gap-3.5 rounded-[22px] bg-[#EACD2C] p-4 text-right text-[#17112B]"><MessageCircleQuestion size={26} className="shrink-0" /><b className="min-w-0 flex-1 text-[16px] font-black leading-[1.6]">{waiting === 1 ? "سؤال واحد مستني ردك" : waiting === 2 ? "سؤالين مستنيين ردك" : `${waiting} ${waiting <= 10 ? "أسئلة مستنية" : "سؤال مستني"} ردك`}</b><span className="rounded-full bg-[#17112B] px-5 text-[14px] font-black leading-[2.7] text-white">رد عليهم</span></button>}
 
         {/* ── Visitors stats ── */}
         <Card className="bg-white border border-slate-100 rounded-2xl sm:rounded-3xl shadow-sm overflow-hidden">

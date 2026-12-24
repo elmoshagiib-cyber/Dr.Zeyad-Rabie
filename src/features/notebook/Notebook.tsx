@@ -9,11 +9,14 @@ import { CoverFront } from "./Cover";
 import { COVERS } from "./covers";
 import PageEditor from "./PageEditor";
 import { edit, openBook, useBook } from "./store";
+import { loadQuestions, unseen, useQuestions } from "./questions";
+import { Wire } from "./Wire";
 const LessonNotes = lazy(() => import("./LessonNotes"));
+const Questions = lazy(() => import("./Questions"));
 const Tasks = lazy(() => import("./Tasks"));
 
-export type Tab = "pages" | "lessons" | "tasks";
-const TABS: [Tab, string][] = [["pages", "صفحاتي"], ["lessons", "نوت الحصص"], ["tasks", "مهامي"]];
+export type Tab = "pages" | "lessons" | "asks" | "tasks";
+const TABS: [Tab, string][] = [["pages", "صفحاتي"], ["lessons", "نوت الحصص"], ["asks", "أسئلتي"], ["tasks", "مهامي"]];
 
 const useWide = () => {
   const [w, set] = useState(() => window.matchMedia("(min-width: 1024px)").matches);
@@ -51,7 +54,8 @@ export default function Notebook({ start, onClose }: { start?: Tab; onClose: () 
 
   const lift = useCallback(() => { setOpen(true); animate(turn, 180, still ? { duration: 0 } : { duration: 0.85, ease: [0.45, 0, 0.15, 1] }); }, [turn, still]);
   const shut = useCallback(() => { setOpen(false); (document.activeElement as HTMLElement)?.blur?.(); animate(turn, 0, still ? { duration: 0 } : { duration: 0.5, ease: [0.45, 0, 0.15, 1] }).then(onClose); }, [turn, still, onClose]);
-  useEffect(() => { if (user?.studentId) openBook(user.studentId); }, [user?.studentId]);
+  const fresh = unseen(useQuestions());
+  useEffect(() => { if (user?.studentId) { openBook(user.studentId); loadQuestions(user.studentId); } }, [user?.studentId]);
   useEffect(() => { if (!start) return; const t = setTimeout(lift, 450); return () => clearTimeout(t); }, [start, lift]);
   useEffect(() => {
     const prev = document.body.style.overflow; document.body.style.overflow = "hidden";
@@ -64,26 +68,31 @@ export default function Notebook({ start, onClose }: { start?: Tab; onClose: () 
   const H = () => (box.current?.clientHeight || 700) * 0.85;
 
   return (
-    <motion.div role="dialog" aria-modal="true" aria-label="نوتتي" dir="rtl" className="nb fixed inset-0 z-[10000] flex items-center justify-center md:p-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
+    <motion.div role="dialog" aria-modal="true" aria-label="نوتتي" dir="rtl" className="nb fixed inset-0 z-[10000] flex items-center justify-center md:p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
       <button type="button" tabIndex={-1} aria-label="اقفل النوتة" onClick={() => (open ? shut() : onClose())} className="absolute inset-0 cursor-default bg-black/70" />
-      <motion.div ref={box} style={{ scale, perspective: 1700 }} initial={{ y: 70 }} animate={{ y: 0 }} transition={{ type: "spring", stiffness: 260, damping: 26 }} className="relative h-[100dvh] w-full md:h-[min(900px,92dvh)] md:max-w-[720px] lg:max-w-[1000px]">
+      <motion.div ref={box} style={{ scale, perspective: 1700 }} initial={{ y: 70 }} animate={{ y: 0 }} transition={{ type: "spring", stiffness: 260, damping: 26 }} className="relative h-[100dvh] w-full md:h-full">
         {/* جوه النوتة */}
-        <motion.div inert={!open} style={{ clipPath: clip }} className="nb-body absolute inset-x-0 bottom-0 top-[max(20px,env(safe-area-inset-top))] flex flex-col overflow-hidden rounded-t-[26px] pt-[30px] md:rounded-[30px] lg:flex-row lg:pt-0">
-          <aside className="flex shrink-0 flex-col px-4 pt-1 lg:w-[330px] lg:overflow-y-auto lg:px-5 lg:pb-5 lg:pt-[34px]">
+        <motion.div inert={!open} style={{ clipPath: clip }} className="nb-body absolute inset-x-0 bottom-0 top-[max(20px,env(safe-area-inset-top))] flex flex-col overflow-hidden rounded-t-[26px] pt-[38px] md:rounded-[30px] lg:flex-row lg:pt-0">
+          <aside className="flex shrink-0 flex-col px-4 pt-1 lg:w-[284px] xl:w-[330px] lg:overflow-y-auto lg:px-5 lg:pb-5 lg:pt-[42px]">
             <div className="flex items-center gap-3">
               <h2 className="nb-h text-[25px] font-black leading-[1.55] lg:text-[32px]">{kashida("نوتتي", 2)}</h2>
               <span aria-live="polite" className="nb-m flex items-center gap-1.5 text-[13.5px] font-bold">{state === "saved" ? <><PiCheckBold size={15} /> محفوظة</> : state === "saving" ? "بتتحفظ" : <><PiCloudSlashBold size={16} className="shrink-0" /> محفوظة على جهازك لحد ما النت يرجع</>}</span>
               <button type="button" onClick={shut} aria-label="اقفل النوتة" className="nb-key mr-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full"><PiXBold size={19} /></button>
             </div>
-            <div role="tablist" className="mt-1 flex gap-6 px-1 lg:mt-3 lg:justify-between lg:gap-2">
-              {TABS.map(([k, t]) => <button key={k} role="tab" type="button" aria-selected={tab === k} onClick={() => setTab(k)} className={`relative h-11 text-[16px] font-black ${tab === k ? "nb-h" : "nb-m"}`}>{t}{tab === k && <motion.i layoutId="nb-tab" className="absolute inset-x-0 bottom-0 block h-[4px] rounded-full bg-[#EACD2C]" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}</button>)}
+            <div role="tablist" className="mt-1 flex justify-between gap-2 px-1 md:justify-start md:gap-8 nb-tabs lg:mt-4 lg:flex-col lg:gap-1.5 lg:px-0">
+              {TABS.map(([k, t]) => {
+                const on = tab === k, badge = k === "asks" && fresh ? <bdi className="flex h-6 min-w-6 items-center justify-center rounded-full bg-[#E5484D] px-1.5 text-[13px] text-white">{fresh}</bdi> : null;
+                return wide
+                  ? <button key={k} role="tab" type="button" aria-selected={on} onClick={() => setTab(k)} className={`flex h-[50px] items-center justify-between rounded-[17px] px-4 text-[17px] font-black ${on ? "nb-tab" : "nb-t"}`}>{t}{badge}</button>
+                  : <button key={k} role="tab" type="button" aria-selected={on} onClick={() => setTab(k)} className={`relative flex h-11 items-center gap-1.5 text-[clamp(14.5px,4.1vw,16.5px)] font-black ${on ? "nb-h" : "nb-m"}`}>{t}{badge}{on && <motion.i layoutId="nb-tab" className="absolute inset-x-0 bottom-0 block h-[4px] rounded-full bg-[#EACD2C]" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}</button>;
+              })}
             </div>
             {/* على اللاب أدوات الصفحة هنا جنب الورقة */}
-            {wide && <div ref={setSlot} className="flex flex-1 flex-col pt-6" />}
+            {wide && <div ref={setSlot} className="nb-slot mt-5 flex flex-1 flex-col pt-5 empty:hidden" />}
           </aside>
-          <div className="nb-line min-h-0 min-w-0 flex-1 lg:pt-[18px]">
+          <div className="nb-line min-h-0 min-w-0 flex-1 lg:pt-[34px]">
             <Suspense fallback={null}>
-              {tab === "pages" ? ready && <PageEditor slot={wide ? slot : undefined} /> : tab === "lessons" ? <LessonNotes onGo={onClose} /> : user?.studentId && <Tasks sid={user.studentId} />}
+              {tab === "pages" ? ready && <PageEditor slot={wide ? slot : undefined} /> : tab === "lessons" ? <LessonNotes onGo={onClose} onAsks={() => setTab("asks")} slot={wide ? slot : undefined} /> : tab === "asks" ? <Questions onGo={onClose} /> : user?.studentId && <Tasks sid={user.studentId} />}
             </Suspense>
           </div>
           <motion.i aria-hidden style={{ opacity: shade }} className="pointer-events-none absolute inset-0 block bg-black" />
@@ -109,15 +118,19 @@ export default function Notebook({ start, onClose }: { start?: Tab; onClose: () 
         </motion.div>
 
         {/* السلك اللي ماسك النوتة من فوق */}
-        <motion.div aria-hidden style={{ left: wire, right: wire }} className="pointer-events-none absolute top-[max(4px,calc(env(safe-area-inset-top)-16px))] z-[3] flex justify-between">{Array.from({ length: 13 }, (_, i) => <i key={i} className={`nb-ringw block h-[36px] w-[9px] rounded-full ${i % 2 ? "max-sm:hidden" : ""}`} />)}</motion.div>
+        <motion.div aria-hidden style={{ left: wire, right: wire }} className="pointer-events-none absolute top-[max(0px,calc(env(safe-area-inset-top)-20px))] z-[3] h-[52px]"><Wire /></motion.div>
       </motion.div>
       <style>{`
         .nb { --ink: #17112B; } html.dark .nb { --ink: #F5F5F7; }
         .nb-body { background: #FFFFFF; color: #17112B; } html.dark .nb-body { background: #0C0C0E; color: #F5F5F7; }
         .nb-h { color: #6323E6; } html.dark .nb-h { color: #FFFFFF; } .nb-m { color: #65656E; } html.dark .nb-m { color: #A3A3AD; }
         .nb-line { border-top: 1.5px solid #E4E4E8; } html.dark .nb-line { border-top-color: #26262B; }
-        @media (min-width: 768px) { .nb-lid { width: calc((min(900px, 92dvh) - 20px) * .8); max-width: 100%; } }
+        @media (min-width: 768px) { .nb-lid { width: calc((100dvh - 52px) * .8); max-width: 100%; } }
         @media (min-width: 1024px) { html .nb .nb-line { border-top: 0; border-right: 1.5px solid #E4E4E8; } html.dark .nb .nb-line { border-right-color: #26262B; } }
+        .nb-tab { background: #6323E6; color: #FFFFFF; } html.dark .nb-tab { background: #EACD2C; color: #17112B; } .nb-slot { border-top: 1.5px solid #E4E4E8; } html.dark .nb-slot { border-top-color: #26262B; }
+        @media (min-width: 1024px) and (max-height: 800px) { .nb-tabs { display: grid; grid-template-columns: 1fr 1fr; } .nb-tabs > button { height: 44px; padding: 0 12px; font-size: 15px; } .nb-slot { margin-top: 12px; padding-top: 12px; } }
+        .nb-newp { background: #FFFFFF; } html.dark .nb-newp { background: #0C0C0E; }
+        .nb-spread > * + * { border-right: 1.5px solid #D5D5DB; } html.dark .nb-spread > * + * { border-right-color: #34343B; }
         .nb-key { background: #F2F2F3; color: #17112B; } html.dark .nb-key { background: #1F1F24; color: #F5F5F7; }
         .nb-on { background: #6323E6; color: #FFFFFF; } html.dark .nb-on { background: #EACD2C; color: #17112B; }
         .nb-t { color: #3F3F47; } html.dark .nb-t { color: #C9C9D1; } .nb-tools { background: #F2F2F3; } html.dark .nb-tools { background: #1F1F24; }
@@ -131,7 +144,6 @@ export default function Notebook({ start, onClose }: { start?: Tab; onClose: () 
         .nb-paper textarea { color: inherit; } .nb-paper textarea::placeholder { color: #8A8A93; }
         .nb-lines { background-image: repeating-linear-gradient(to bottom, transparent 0 calc(var(--u) - 1.5px), var(--l) calc(var(--u) - 1.5px) var(--u)); }
         .nb-grid { background-image: repeating-linear-gradient(to bottom, transparent 0 calc(var(--u) - 1.5px), var(--l) calc(var(--u) - 1.5px) var(--u)), repeating-linear-gradient(to right, transparent 0 calc(var(--u) - 1.5px), var(--l) calc(var(--u) - 1.5px) var(--u)); }
-        .nb-ringw { background: #C9C9D1; box-shadow: inset 0 0 0 2px #A1A1AA; } html.dark .nb-ringw { background: #8E8E98; box-shadow: inset 0 0 0 2px #6B6B75; }
         .nb button:focus-visible { outline: 2.5px solid #EACD2C; outline-offset: 2px; } .nb button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
         @media (prefers-reduced-motion: no-preference) { .nb-up { animation: nb-up 1.5s ease-in-out infinite; } } @keyframes nb-up { 50% { transform: translateY(-8px); } }
       `}</style>
