@@ -17,6 +17,8 @@ import { useApp } from "@/context/AppContext";
 import { useTheme } from "@/context/ThemeContext";
 import { CURRENT_STUDENT, COURSES, LEADERBOARD } from "@/data/mockData";
 import { supabase } from "@/lib/supabase";
+import { useUi } from "@/lib/ui";
+import { ProfileWeb } from "./ProfileWeb";
 import { ReceiptSheet } from "@/features/receipt/ReceiptSheet";
 import { payName } from "@/features/checkout/parts";
 interface SubCourseInfo {
@@ -220,7 +222,7 @@ function ImageCropModal({  file,
 }
 
 export function ProfilePage() {
-  const { user, updateUser } = useApp();
+  const { user, updateUser } = useApp(), ui = useUi();
   const { isDark } = useTheme();
   const [editing, setEditing] = useState(false);
   const [editName, setEditName] = useState(user?.name || CURRENT_STUDENT.name);
@@ -584,12 +586,12 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
     setPasswordError("");
 
     if (newPassword.length < 8) {
-      setPasswordError("كلمة المرور يجب أن تكون 8 أحرف على الأقل");
+      setPasswordError("كلمة السر لازم تكون 8 حروف أو أكتر");
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      setPasswordError("كلمتا المرور غير متطابقتين");
+      setPasswordError("الكلمتين مش زي بعض");
       return;
     }
 
@@ -598,7 +600,7 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
     const { error } = await supabase.auth.updateUser({ password: newPassword });
 
     if (error) {
-      setPasswordError("حدث خطأ أثناء تحديث كلمة المرور، حاول مرة أخرى");
+      setPasswordError("كلمة السر متغيّرتش. جرّب تاني");
       setPasswordLoading(false);
       return;
     }
@@ -610,6 +612,28 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
 
     setTimeout(() => setPasswordSuccess(false), 4000);
   };
+
+  const sheet = showInvoiceModal && selectedInvoice && <ReceiptSheet r={{
+          no: selectedInvoice.invoice_number, name: user?.name || "", grade: user?.gradeLabel || user?.grade || "", center: (studentType || selectedInvoice.student_type) === "center",
+          course: selectedInvoice.courseData?.title?.trim() || "اشتراك", amount: Number(selectedInvoice.amount), at: selectedInvoice.created_at, until: selectedInvoice.payment_status === "verified" ? selectedInvoice.subscription_end_date : null,
+          method: payName(selectedInvoice.payment_method, selectedInvoice.subscription_code), code: selectedInvoice.payment_status === "verified" ? selectedInvoice.subscription_code : null, status: selectedInvoice.payment_status,
+        }} onClose={() => { setShowInvoiceModal(false); setSelectedInvoice(null); }} />;
+  if (ui === "web") return (
+    <StudentLayout title="حسابي">
+      <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={onAvatarFileSelected} />
+      {cropFile && <ImageCropModal file={cropFile} aspect={1} shape="circle" onCancel={handleCropCancel} onCropped={handleCropped} />}
+      <ProfileWeb
+        name={displayUser.name} avatar={avatarUrl || displayUser.avatar_url} busy={uploadingAvatar} onPhoto={() => fileInputRef.current?.click()}
+        grade={(displayUser.grade || displayUser.gradeLabel || "").replace("الصف ", "")} gradeKey={displayUser.grade || ""} center={(studentType || displayUser.studyType) === "center"} id={displayUser.studentId} code={displayUser.code || (displayUser.studentId ? String(displayUser.studentId).padStart(4, "0") : "")}
+        info={{ phone: studentInfo?.phone || displayUser.phone, parent: studentInfo?.parent_phone, gov: studentInfo?.governorate || displayUser.governorate, city: studentInfo?.city, ready: !!studentInfo }}
+        stats={leaderboardStats && { points: leaderboardStats.points, rank: leaderboardStats.rank_in_grade }}
+        bills={subscriptionPayments.map((p) => ({ id: p.id, title: p.courseData?.title?.trim() || "اشتراك", amount: Number(p.amount), status: p.payment_status, at: p.created_at, until: p.subscription_end_date }))} loading={loadingPayments}
+        onBill={(id) => { setSelectedInvoice(subscriptionPayments.find((p) => p.id === id) || null); setShowInvoiceModal(true); }}
+        pass={{ a: newPassword, b: confirmPassword, setA: (v) => { setNewPassword(v); setPasswordError(""); }, setB: (v) => { setConfirmPassword(v); setPasswordError(""); }, save: handleChangePassword, busy: passwordLoading, error: passwordError, ok: passwordSuccess, level: strength }}
+      />
+      {sheet}
+    </StudentLayout>
+  );
 
   return (
     <StudentLayout title="حسابي" soft>
@@ -1128,11 +1152,7 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
 
           </div>
 
-        {showInvoiceModal && selectedInvoice && <ReceiptSheet r={{
-          no: selectedInvoice.invoice_number, name: user?.name || "", grade: user?.gradeLabel || user?.grade || "", center: (studentType || selectedInvoice.student_type) === "center",
-          course: selectedInvoice.courseData?.title?.trim() || "اشتراك", amount: Number(selectedInvoice.amount), at: selectedInvoice.created_at, until: selectedInvoice.payment_status === "verified" ? selectedInvoice.subscription_end_date : null,
-          method: payName(selectedInvoice.payment_method, selectedInvoice.subscription_code), code: selectedInvoice.payment_status === "verified" ? selectedInvoice.subscription_code : null, status: selectedInvoice.payment_status,
-        }} onClose={() => { setShowInvoiceModal(false); setSelectedInvoice(null); }} />}
+        {sheet}
       </div>
     </StudentLayout>
   );

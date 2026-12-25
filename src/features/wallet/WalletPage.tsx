@@ -1,21 +1,20 @@
 /** محفظتي: الكارت برصيده ورقمه، الشحن برسالة واتساب جاهزة، وكل حركة حصلت */
-import { useEffect, useId, useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
-import { PiArrowDownBold, PiArrowUpBold, PiCheckBold, PiCopyBold, PiSealCheckFill, PiWhatsappLogoFill } from "react-icons/pi";
+import { PiArrowDownBold, PiArrowUpBold, PiCheckBold, PiCopyBold, PiWhatsappLogoFill } from "react-icons/pi";
 import StudentLayout from "@/features/student/layout/StudentLayout";
-import { BarPattern } from "@/components/layout/BarArt";
 import { kashida } from "@/components/ui/KTitle";
 import { useApp } from "@/context/AppContext";
-import { chargeLink, loadMoves, money, pretty, refreshWallet, useWallet, type Move } from "./store";
-import { Count } from "./WalletPill";
+import { chargeLink, loadMoves, money, refreshWallet, useWallet, type Move } from "./store";
+import { WalletCard } from "./WalletCard";
 
 const SUMS = [100, 200, 300, 500];
 const when = (d: string) => new Date(d).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit" });
 export const moveName = (m: Move) => m.kind === "buy" ? `اشتراك في ${m.course_title || "كورس"}` : m.kind === "charge" ? "شحن رصيد" : "خصم من المدرس";
 
 export default function WalletPage() {
-  const { user } = useApp(), w = useWallet(), art = useId(), [q] = useSearchParams();
+  const { user } = useApp(), w = useWallet(), [q] = useSearchParams();
   const need = Math.min(20000, Math.max(0, Math.ceil(Number(q.get("need")) || 0)));
   const [sum, setSum] = useState(need ? String(need) : "200"), [ok, setOk] = useState(false);
   const [moves, setMoves] = useState<Move[] | null>(null), [bad, setBad] = useState(false);
@@ -31,15 +30,11 @@ export default function WalletPage() {
       <div className="dk-in wl">
         {!w ? <div className="wl-box rounded-[34px] px-6 py-16 text-center text-[20px] font-black leading-[1.8]">المحفظة مش متاحة دلوقتي<span className="wl-m block text-[16px] font-bold">جرّب كمان شوية</span></div> : <>
           <div className="grid gap-4 lg:grid-cols-2 lg:gap-5">
-            {/* الكارت */}
-            <section className="wl-card relative flex min-h-[236px] flex-col justify-between overflow-hidden rounded-[34px] p-6 text-white md:min-h-[290px] md:rounded-[40px] md:p-8">
-              <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full"><defs><BarPattern id={art} /></defs><rect width="100%" height="100%" fill={`url(#${art})`} opacity=".55" /></svg>
-              <div className="relative"><span className="text-[17px] font-extrabold md:text-[19px]">رصيدك</span><p className="text-[clamp(60px,7vw,92px)] font-black leading-[1.15]"><Count v={w.balance} /><small className="mr-3 text-[24px] font-black">جنيه</small></p></div>
-              <div className="relative flex items-end justify-between gap-4">
-                <span className="min-w-0"><span className="flex items-center gap-1.5 text-[15.5px] font-bold"><span className="truncate">{user?.name}</span>{center && w.center_ok && <PiSealCheckFill size={18} className="shrink-0 text-[#EACD2C]" aria-label="طالب سنتر متأكد" />}</span><bdi dir="ltr" className="block text-right text-[clamp(26px,3vw,34px)] font-black leading-[1.35] tracking-[.06em] tabular-nums" aria-label={`رقم المحفظة ${w.number}`}>{pretty(w.number)}</bdi></span>
-                <button type="button" onClick={copy} className="wl-b flex h-12 shrink-0 cursor-pointer items-center gap-2 rounded-full bg-[#EACD2C] px-5 text-[16px] font-black text-[#17112B]">{ok ? <><PiCheckBold size={18} /> اتنسخ</> : <><PiCopyBold size={18} /> انسخ الرقم</>}</button>
-              </div>
-            </section>
+            {/* البطاقة */}
+            <div className="wl-box flex flex-col items-center justify-center gap-3 rounded-[34px] p-3 md:rounded-[40px] md:p-5">
+              <WalletCard w={w} name={user?.name || ""} className="max-w-[440px]" />
+              <button type="button" onClick={copy} className="wl-b wl-chip flex h-[52px] w-full max-w-[440px] cursor-pointer items-center justify-center gap-2 rounded-full text-[17px] font-black">{ok ? <><PiCheckBold size={18} /> اتنسخ</> : <><PiCopyBold size={18} /> انسخ رقم المحفظة</>}</button>
+            </div>
             {/* الشحن */}
             <section className="wl-box flex flex-col rounded-[34px] p-5 md:rounded-[40px] md:p-8">
               <h2 className="wl-h text-[clamp(26px,2.6vw,34px)] font-black leading-[1.5]">{kashida("اشحن", 1)} محفظتك</h2>

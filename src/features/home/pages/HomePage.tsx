@@ -23,7 +23,7 @@ const parts = {
 const WebHome = lazy(parts.WebHome), WebStudent = lazy(parts.WebStudent), HomeFeed = lazy(parts.HomeFeed), GuestHome = lazy(parts.GuestHome);
 try {
   const w = window.innerWidth;
-  (localStorage.getItem("user") ? (getUi() === "web" || w >= 768 ? parts.WebStudent : parts.HomeFeed) : w < 768 ? parts.GuestHome : parts.WebHome)().catch(() => {});
+  (localStorage.getItem("user") ? (getUi() === "web" ? parts.WebHome : w >= 768 ? parts.WebStudent : parts.HomeFeed) : w < 768 ? parts.GuestHome : parts.WebHome)().catch(() => {});
 } catch { /* هيتحمّل وقتها */ }
 const NONE: any[] = [];
 
@@ -43,7 +43,7 @@ const { user, loading: authLoading } = useApp();
   }, []);
 
   // كورسات الزائر (الطالب ليه طلب لوحده جوه صفحته)
-  const courses = useCached<any[]>(!user && !authLoading ? "guest-courses" : null, async () => {
+  const courses = useCached<any[]>((!user || !app) && !authLoading ? "guest-courses" : null, async () => {
     const { data, error } = await supabase.from("courses").select("*").eq("is_published", true).eq("is_hidden", false).eq("is_featured", true).order("created_at", { ascending: false });
     return error ? undefined : data || [];
   }) ?? NONE;
@@ -172,8 +172,8 @@ return (
       )}
 
       {!guestPhone && !authLoading && (
-        !user ? <WebHome courses={courses} features={FEATURES} onParent={() => setShowParentModal(true)} onInstall={installApp} />
-        : !app || wide ? <WebStudent />
+        !user || !app ? <WebHome courses={courses} features={FEATURES} onParent={() => setShowParentModal(true)} onInstall={installApp} />
+        : wide ? <WebStudent />
         : <section id="courses" className="scroll-mt-24 px-4 pb-20 pt-[88px] sm:px-6"><div className="mx-auto max-w-[1150px]"><HomeFeed /></div></section>
       )}
       {authLoading && <div className="min-h-screen" />}

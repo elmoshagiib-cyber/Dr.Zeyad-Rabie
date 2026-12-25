@@ -1,10 +1,8 @@
 /** قطع مشتركة بين الفاتورة وماكينة الدفع والطباعة */
-import { useId, useState } from "react";
+import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { BarPattern } from "@/components/layout/BarArt";
 
 export const EASE = [0.22, 0.8, 0.24, 1] as const;
-export const Art = ({ color = "#FFFFFF", o = 0.5 }: { color?: string; o?: number }) => { const id = useId(); return <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full"><defs><BarPattern id={id} color={color} /></defs><rect width="100%" height="100%" fill={`url(#${id})`} opacity={o} /></svg>; };
 
 /** خانات الكود: 4 وبعدهم 4، والكتابة في خانة واحدة مخفية فاللصق بيشتغل عادي */
 export function CodeBox({ value, onChange, bad, disabled }: { value: string; onChange: (v: string) => void; bad: boolean; disabled: boolean }) {
@@ -18,11 +16,9 @@ export function CodeBox({ value, onChange, bad, disabled }: { value: string; onC
   );
 }
 
-
 export const PayStyle = () => <style>{`
-  .pm { background: #6323E6; } html.dark .pm { background: #4E18BF; } .pm-d { background: #4814B0; } html.dark .pm-d { background: #35108A; } button.pm-d:hover { background: #3E0F9C; } html.dark button.pm-d:hover { background: #2C0C75; }
-  .pm-s { background: #FFFFFF; color: #14101F; } html.dark .pm-s { background: #0C0C0E; color: #F5F5F7; } .pm-s .ck-cell { background: #F4F4F5; } html.dark .pm-s .ck-cell { background: #1C1C21; }
-  .pm-slot { background: #17112B; } html.dark .pm-slot { background: #0B0714; }
-  .pm-left { background: #6323E6; color: #FFFFFF; } html.dark .pm-left { background: #6D35E0; } .pm-miss { box-shadow: inset 0 0 0 2.5px #C2321F; color: #C2321F; } html.dark .pm-miss { box-shadow: inset 0 0 0 2.5px #F87171; color: #F87171; } .pm-track { background: #EFEFF1; } html.dark .pm-track { background: #1C1C21; }
-  .pm-edge { background: #17112B; } html.dark .pm-edge { background: #0B0714; }
+  .pd { background: #17112B; } html.dark .pd { background: #1A1626; } .pd-win { overflow: hidden; margin: 0 -14px; padding-inline: 14px; } .pd-win > .absolute { left: 14px; right: 14px; } .pd-slot { background: #05030B; box-shadow: inset 0 0 0 1.5px #3B3353; }
+  .pd-seg, .pd-sum, .pd-wa { background: #2A2342; } html.dark :is(.pd-seg, .pd-sum, .pd-wa) { background: #2C2542; } .pd-wa { transition: background-color .2s; } .pd-wa:hover { background: #362D55; } .pd-v { display: block; height: 42px; width: 1.5px; flex-shrink: 0; background: #4A4168; }
+  .cp .ck-cell { background: #FFFFFF !important; color: #17112B !important; border-radius: 12px; box-shadow: none; } .cp .ck-now { box-shadow: inset 0 0 0 3px #6323E6 !important; } .cp .ck-bad { box-shadow: inset 0 0 0 3px #C2321F !important; } .cp .ck-dash { background: #17112B !important; height: 3px; } .cp-cut { border-top: 2px dashed #17112B; margin-inline: 20px; opacity: 1; } .cp-n { position: absolute; top: -14px; height: 26px; width: 26px; border-radius: 99px; background: #17112B; margin-inline: -20px; } html.dark .cp-n { background: #1A1626; }
+  @media (prefers-reduced-motion: no-preference) { .pd-led { animation: pr-led .5s steps(2, jump-none) infinite; } } @keyframes pr-led { 50% { opacity: .2; } }
 `}</style>;

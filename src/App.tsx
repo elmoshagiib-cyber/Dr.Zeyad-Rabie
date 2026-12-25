@@ -11,7 +11,7 @@ import { PageTransitionProvider } from "@/context/PageTransitionContext";
 import { Toaster } from "react-hot-toast";
 import { useVisitTracker } from "@/hooks/useVisitTracker";
 import StudentLayout from "@/features/student/layout/StudentLayout";
-
+import { useUi } from "@/lib/ui";
 // غيّر true/false هنا عشان تشغّل أو توقف وضع الصيانة
 const MAINTENANCE_MODE = false;
 
@@ -78,6 +78,7 @@ const AttendanceScanPage = lazy(() => import("@/features/attendance/AttendanceSc
 const MyAttendancePage = lazy(() => import("@/features/attendance/MyAttendancePage"));
 const InstructorAttendance = lazy(() => import("@/features/instructor/pages/InstructorAttendance"));
 const DashboardHomePage = lazy(() => import("@/features/student/pages/DashboardHomePage"));
+const TodayPage = lazy(() => import("@/features/student/pages/TodayPage"));
 const ChemistryLabPage = lazy(() => import("@/features/student/pages/ChemistryLabPage"));
 const NotesPage = lazy(() => import("@/features/student/pages/NotesPage").then((m) => ({ default: m.NotesPage })));
 const QuestionsPage = lazy(() => import("@/features/student/pages/QuestionsPage").then((m) => ({ default: m.QuestionsPage })));
@@ -242,6 +243,13 @@ function DomainRedirect() {
   return null;
 }
 
+/** الطالب المسجّل على الموقع بيفتح على «يومي» في لوحته. الزائر والتطبيق المتثبّت بيشوفوا الرئيسية */
+function HomeGate() {
+  const { user } = useApp();
+  return useUi() === "web" && user?.role === "student" ? <Navigate to="/dashboard/today" replace /> : <HomePage />;
+}
+const DashGate = () => <Navigate to={useUi() === "web" ? "/dashboard/today" : "/dashboard/courses"} replace />;
+
 // صفحات الشريط اللي تحت: التنقل بينها هادي (من غير زحلقة)
 const isTabPath = (p: string) =>
   p === "/" || p.startsWith("/grade/") || ["/dashboard/courses", "/dashboard/homework", "/dashboard/exams", "/dashboard/attendance"].includes(p);
@@ -330,7 +338,8 @@ function AppRoutes() {
       <div key={location.pathname} className="route-enter" data-nav={nav.current} data-area={area}>
       <Routes location={location}>
         {/* Public */}
-        <Route path="/" element={<HomePage />} />
+        <Route path="/" element={<HomeGate />} />
+        <Route path="/dashboard/today" element={<ProtectedRoute roles={["student"]}><TodayPage /></ProtectedRoute>} />
         <Route path="/courses/:slug" element={<CourseDetailPage />} />
         <Route path="/dashboard/wallet" element={<ProtectedRoute roles={["student"]}><WalletPage /></ProtectedRoute>} />
         <Route path="/instructor/wallets" element={<ProtectedRoute roles={["instructor"]}><InstructorWallets /></ProtectedRoute>} />
@@ -350,7 +359,7 @@ function AppRoutes() {
         {/* Student */}
         <Route
           path="/dashboard"
-          element={<Navigate to="/dashboard/courses" replace />}
+          element={<DashGate />}
         />
 
         <Route

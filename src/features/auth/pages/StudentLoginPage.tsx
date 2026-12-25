@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Navbar } from "@/components/layout/Navbar";
 import { useApp } from "@/context/AppContext";
+import { getUi } from "@/lib/ui";
 import { supabase } from "@/lib/supabase";
 import { Footer } from "@/components/layout/Footer";
 import { X } from 'lucide-react';
@@ -228,7 +229,7 @@ login({
 
 setSuccess(true);
 // بيدخل على طول بعد ما الدورق يكمّل
-setTimeout(() => navigate("/", { replace: true }), 600);
+setTimeout(() => navigate(getUi() === "web" ? "/dashboard/today" : "/", { replace: true }), 600);
     } catch (err: any) {
       console.error(err);
 

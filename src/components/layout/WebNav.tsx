@@ -1,5 +1,5 @@
 /**
- * نافبار الموقع (كل المقاسات، والتطبيق المثبّت ليه نافبار لوحده): كبسولة عايمة بتلم نفسها وانت نازل، واللوجو في النص.
+ * نافبار الموقع (كل المقاسات، والتطبيق المثبّت ليه نافبار لوحده): بعرض الشاشة، واللوجو في نص الشاشة بالظبط.
  * الزائر: المود والبحث يمين، والقايمة شمال. الطالب: المحفظة والإشعارات وصورته يمين، والبحث والمود شمال.
  */
 import { useEffect, useState } from "react";
@@ -10,7 +10,7 @@ import { useApp } from "@/context/AppContext";
 import { ModeSwitch } from "@/components/ui/ModeSwitch";
 import { ProfileButton } from "@/components/layout/navbar/ProfileButton";
 import { GuestPanel } from "@/components/layout/navbar/GuestPanel";
-import { WalletPill } from "@/features/wallet/WalletPill";
+import { WalletButton } from "@/features/wallet/WalletButton";
 import { SiteSearch } from "@/features/search/SiteSearch";
 
 export function WebNav({ unread, onParent }: { unread: number; onParent: () => void }) {
@@ -36,17 +36,18 @@ export function WebNav({ unread, onParent }: { unread: number; onParent: () => v
     window.addEventListener("keydown", on);
     return () => window.removeEventListener("keydown", on);
   }, []);
-  const home = () => (pathname === "/" ? window.scrollTo({ top: 0, behavior: "smooth" }) : navigate("/"));
+  const start = student ? "/dashboard/today" : "/";
+  const home = () => (pathname === start ? (document.querySelector(".st-root > main") || window).scrollTo({ top: 0, behavior: "smooth" }) : navigate(start));
 
   const search = <button type="button" onClick={() => setFind(true)} aria-label="دوّر في المنصة" title="بحث" className="wn-b wn-r flex shrink-0 cursor-pointer items-center justify-center rounded-full transition-transform duration-300 hover:scale-[1.06] active:scale-95"><PiMagnifyingGlassBold size={20} /></button>;
   const mode = <><ModeSwitch size="l" className="cursor-pointer max-md:hidden" /><ModeSwitch className="cursor-pointer md:hidden" /></>;
   return (
-    <div dir="rtl" className="pointer-events-none px-2.5 pt-2.5 app:hidden md:px-5 md:pt-3.5">
-      <nav aria-label="القايمة الرئيسية" className={`wn pointer-events-auto relative mx-auto grid items-center gap-1.5 rounded-full px-2 md:px-3 ${user ? "wn-u" : ""} ${small ? "wn--s" : ""}`}>
+    <div dir="rtl" className="wn-w app:hidden">
+      <nav aria-label="القايمة الرئيسية" className={`wn relative mx-auto grid items-center gap-2 px-3 md:px-6 ${small ? "wn--s" : ""}`}>
         <div className="flex min-w-0 items-center gap-1.5 md:gap-2">
           {user ? (
             <>
-              {student && <WalletPill />}
+              {student && <WalletButton />}
               <button type="button" onClick={() => navigate(student ? "/dashboard/announcements" : "/instructor/notifications")} aria-label={unread ? `الإشعارات، ${unread} جديد` : "الإشعارات"} className="wn-b wn-r relative flex shrink-0 cursor-pointer items-center justify-center rounded-full transition-transform hover:-rotate-12">
                 <PiBellBold size={20} />
                 {unread > 0 && <span className="absolute right-[7px] top-[6px] h-2.5 w-2.5 rounded-full bg-[#EF4444]" />}
@@ -65,13 +66,13 @@ export function WebNav({ unread, onParent }: { unread: number; onParent: () => v
       </nav>
       <AnimatePresence>{find && <SiteSearch key="s" onClose={() => setFind(false)} />}</AnimatePresence>
       <style>{`
-        .wn { grid-template-columns: 1fr auto 1fr; height: 56px; max-width: 1240px; background: rgba(255,255,255,.9); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: inset 0 0 0 1px #E6E6E9, 0 14px 34px -22px rgba(0,0,0,.35); transition: max-width .6s cubic-bezier(.45,0,.15,1), height .5s cubic-bezier(.45,0,.15,1), background-color .3s; }
-        html.dark .wn { background: rgba(20,20,23,.88); box-shadow: inset 0 0 0 1px #2B2B31, 0 14px 34px -18px rgba(0,0,0,.9); }
-        @media (min-width: 768px) { .wn { height: 64px; } .wn--s { max-width: 1060px; height: 58px; } }
+        .wn-w { background: rgba(255,255,255,.94); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 1px 0 #E6E6E9; transition: background-color .3s; } html.dark .wn-w { background: rgba(10,10,12,.92); box-shadow: 0 1px 0 #26262B; }
+        .wn { grid-template-columns: 1fr auto 1fr; height: 64px; max-width: 1280px; transition: height .4s cubic-bezier(.45,0,.15,1); } @media (min-width: 768px) { .wn { height: 76px; } .wn--s { height: 64px; } }
         .wn-b { background: #F2F2F3; color: #6323E6; } html.dark .wn-b { background: #26262B; color: #EACD2C; }
-        .wn-r { height: 40px; width: 40px; } .wn-logo { height: 42px; width: 108px; } @media (min-width: 768px) { .wn-logo { height: 44px; width: 160px; } }
-        /* الموبايل: ناحية المحفظة أعرض، فاللوجو بياخد المكان اللي بينهم */
-        @media (max-width: 767px) { .wn-u { grid-template-columns: auto minmax(0, 1fr) auto; } .wn-u .wn-logo { width: 100%; max-width: 108px; justify-self: center; } .wn-u { column-gap: 5px; padding-inline: 7px; } .wn-u > div { gap: 5px; } .wn-u .wn-r, .wn-u .pb-me { height: 34px; width: 34px; } .wn-u .mode-sw { zoom: .86; } }
+        .wn-r { height: 40px; width: 40px; } .wn-logo { height: 44px; width: 113px; } @media (min-width: 768px) { .wn-r { height: 44px; width: 44px; } .wn-logo { height: 48px; width: 173px; } }
+        /* الموبايل: مقاسات محسوبة عشان اللوجو يفضل في نص الشاشة ومايلزقش في اللي حواليه */
+        @media (max-width: 767px) { .wn { padding-inline: 9px; } .wn > div { gap: 6px; } .wn .wn-r, .wn .pb-me { height: 36px; width: 36px; } .wn-logo { height: 40px; width: 103px; } }
+        @media (max-width: 374px) { .wn > div { gap: 4px; } .wn .wn-r, .wn .pb-me { height: 34px; width: 34px; } .wn-logo { width: 90px; } }
         .wn :is(button, a):focus-visible { outline: 2.5px solid #EACD2C; outline-offset: 2px; }
       `}</style>
     </div>

@@ -5,9 +5,10 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { PiAtomFill, PiBellFill, PiBookOpenTextFill, PiCalendarCheckFill, PiCaretDoubleLeftBold, PiCaretDoubleRightBold, PiChalkboardTeacherFill, PiDownloadSimpleBold, PiExamFill, PiFilmSlateFill, PiFlaskFill, PiNotebookFill, PiNotePencilFill, PiSignOutBold, PiSwordFill, PiTrophyFill, PiUserFill, PiGaugeFill, PiWalletFill } from "react-icons/pi";
+import { PiAtomFill, PiBellFill, PiBookOpenTextFill, PiCalendarCheckFill, PiCaretDoubleLeftBold, PiCaretDoubleRightBold, PiChalkboardTeacherFill, PiDownloadSimpleBold, PiExamFill, PiFilmSlateFill, PiFlaskFill, PiNotebookFill, PiNotePencilFill, PiSignOutBold, PiSunFill, PiSwordFill, PiTrophyFill, PiUserFill, PiGaugeFill, PiWalletFill } from "react-icons/pi";
 import { BarPattern } from "@/components/layout/BarArt";
 import { useApp } from "@/context/AppContext";
+import { getUi } from "@/lib/ui";
 import { useWallet } from "@/features/wallet/store";
 import { installApp, offerInstall } from "@/lib/install";
 import { readCache } from "@/lib/cached";
@@ -16,8 +17,9 @@ import { unseen, useQuestions } from "@/features/notebook/askStore";
 
 type Item = { t: string; s?: string; to: string; I: typeof PiAtomFill; center?: boolean };
 /** المحفظة بتظهر لما تبقى متفعّلة بس */
-export const useItems = () => { const { user } = useApp(), w = useWallet(); return ITEMS.filter((i) => (!i.center || user?.studyType === "center") && (i.to !== "/dashboard/wallet" || !!w)); };
+export const useItems = () => { const { user } = useApp(), w = useWallet(); return ITEMS.filter((i) => (!i.center || user?.studyType === "center") && (i.to !== "/dashboard/wallet" || !!w) && (i.to !== "/dashboard/today" || getUi() === "web")); };
 export const ITEMS: Item[] = [
+  { t: "يومي", to: "/dashboard/today", I: PiSunFill },
   { t: "لوحتي", to: "/dashboard/home", I: PiGaugeFill },
   { t: "كورساتي", to: "/dashboard/courses", I: PiBookOpenTextFill },
   { t: "محفظتي", to: "/dashboard/wallet", I: PiWalletFill },
@@ -95,7 +97,7 @@ export function SideNav() {
       <style>{`
         .sn { background: #6323E6; --pg: #FFFFFF; } html.dark .sn { background: #17171B; --pg: #000000; }
         .sn-on { background: var(--pg); border-radius: 0 26px 26px 0; } .sn-on::before, .sn-on::after { content: ""; position: absolute; left: 0; width: 24px; height: 24px; }
-        .sn-on::before { bottom: 100%; border-bottom-left-radius: 24px; box-shadow: -9px 9px 0 9px var(--pg); clip-path: inset(0); } .sn-on::after { top: 100%; border-top-left-radius: 24px; box-shadow: -9px -9px 0 9px var(--pg); clip-path: inset(0); }
+        .sn-on::before { bottom: calc(100% - 1px); border-bottom-left-radius: 24px; box-shadow: -12px 12px 0 9px var(--pg); clip-path: inset(0); } .sn-on::after { top: calc(100% - 1px); border-top-left-radius: 24px; box-shadow: -12px -12px 0 9px var(--pg); clip-path: inset(0); }
         .sn nav { mask-image: linear-gradient(transparent, #000 20px calc(100% - 40px), transparent); -webkit-mask-image: linear-gradient(transparent, #000 20px calc(100% - 40px), transparent); }
         .sn-i { transition: color .25s; } .sn-a { color: #6323E6; } html.dark .sn-a { color: #EACD2C; } .sn-ic { transition: transform .4s cubic-bezier(.34,1.56,.64,1); } .sn-a .sn-ic { transform: scale(1.1); }
         @media (prefers-reduced-motion: no-preference) { .sn-a { animation: sn-c .34s ease-in; } } @keyframes sn-c { 0%, 45% { color: #FFFFFF; } }

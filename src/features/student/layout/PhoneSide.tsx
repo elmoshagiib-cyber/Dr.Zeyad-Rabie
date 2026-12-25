@@ -56,7 +56,7 @@ export function PhoneSide() {
         .ps { background: #FFFFFF; transition: transform .3s ease-out; } html.dark .ps { background: #000000; } html[data-nav-up] .ps { transform: translateY(-66px); }
         .ps-b { background: #6323E6; --pg: #FFFFFF; } html.dark .ps-b { background: #17171B; --pg: #000000; }
         .ps-on { background: var(--pg); border-radius: 22px 22px 0 0; } .ps-on::before, .ps-on::after { content: ""; position: absolute; bottom: 0; width: 18px; height: 18px; }
-        .ps-on::before { right: 100%; border-bottom-right-radius: 18px; box-shadow: 7px 7px 0 7px var(--pg); clip-path: inset(0); } .ps-on::after { left: 100%; border-bottom-left-radius: 18px; box-shadow: -7px 7px 0 7px var(--pg); clip-path: inset(0); }
+        .ps-on::before { right: calc(100% - 1px); border-bottom-right-radius: 18px; box-shadow: 9px 9px 0 7px var(--pg); clip-path: inset(0); } .ps-on::after { left: calc(100% - 1px); border-bottom-left-radius: 18px; box-shadow: -9px 9px 0 7px var(--pg); clip-path: inset(0); }
         .ps-a { color: #6323E6; } html.dark .ps-a { color: #EACD2C; } .ps-i { -webkit-tap-highlight-color: transparent; } .ps-i:active svg { transform: scale(.88); } .ps-i:focus-visible { outline: 3px solid #EACD2C; outline-offset: -4px; border-radius: 20px; }
         @media (prefers-reduced-motion: no-preference) { .ps-a { animation: ps-c .34s ease-in; } } @keyframes ps-c { 0%, 45% { color: #FFFFFF; } }
       `}</style>

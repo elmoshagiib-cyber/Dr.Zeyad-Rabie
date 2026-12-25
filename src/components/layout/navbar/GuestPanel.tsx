@@ -26,7 +26,7 @@ export function GuestPanel({ onParent }: { onParent: () => void }) {
       <AnimatePresence>
         {open && (
           <motion.div dir="rtl" initial={{ opacity: 0, y: -14, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -10, scale: 0.98 }} transition={{ duration: 0.28, ease: [0.22, 0.8, 0.24, 1] }}
-            className="gp absolute inset-x-0 top-[calc(100%+10px)] origin-top overflow-hidden rounded-[30px] text-white md:inset-x-auto md:left-0 md:top-[calc(100%+18px)] md:w-[400px] md:origin-top-left">
+            className="gp absolute inset-x-2.5 top-[calc(100%+8px)] origin-top overflow-hidden rounded-[30px] text-white md:inset-x-auto md:left-0 md:top-[calc(100%+18px)] md:w-[400px] md:origin-top-left">
             <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full"><defs><BarPattern id={art} /></defs><rect width="100%" height="100%" fill={`url(#${art})`} opacity=".4" /></svg>
             <div className="relative p-4">
               <div className="grid grid-cols-2 gap-2">

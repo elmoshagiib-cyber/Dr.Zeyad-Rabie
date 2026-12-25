@@ -21,7 +21,7 @@ export function ProfileButton() {
   if (!user) return null;
   const open = () => {
     if (hint) { setHint(false); supabase.from("students").update({ has_seen_user_menu_hint: true }).eq("auth_id", user.id).then(() => {}); }
-    navigate(student ? "/dashboard/home" : "/instructor");
+    navigate(student ? "/dashboard/today" : "/instructor");
   };
   return (
     <div className="relative flex">
