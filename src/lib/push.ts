@@ -31,7 +31,9 @@ async function register() {
 export async function askPush(): Promise<"on" | "off" | "none"> {
   if (!can()) return "none";
   if ((await Notification.requestPermission()) !== "granted") return "off";
-  try { await register(); return "on"; } catch { return "none"; }
+  // النت ممكن يتهز في نفس اللحظة، فبنجرب 3 مرات. ولو فشلت كلها syncPush بيكمّلها لوحده مع أول فتح
+  for (let i = 0; i < 3; i++) { try { await register(); return "on"; } catch { await new Promise((r) => setTimeout(r, 1200 * (i + 1))); } }
+  return "none";
 }
 /** المتصفح ساعات بيغيّر عنوان الجهاز لوحده، أو طالب تاني بيدخل من نفس الموبايل. فبنتأكد مع كل فتح، ومابنبعتش للسيرفر غير لو فيه جديد */
 export async function syncPush(uid: string) {

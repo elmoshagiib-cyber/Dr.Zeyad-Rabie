@@ -21,7 +21,7 @@ export default function AllowPrompt() {
   const { user } = useApp(), { pathname } = useLocation(), art = useId(), [push, setPush] = useState<PushState>("none"), [cam, setCam] = useState("none"), [show, setShow] = useState(false), [busy, setBusy] = useState(false);
   const uid = user?.role === "student" ? user.id : "", center = user?.studyType === "center", calm = CALM.includes(pathname);
   const read = useCallback(async () => { const p = pushState(), c = center ? await camState() : "none"; setPush(p); setCam(c); return p === "ask" || p === "ios" || c === "ask"; }, [center]);
-  useEffect(() => { if (uid) syncPush(uid); }, [uid]);
+  useEffect(() => { if (!uid) return; const f = () => { if (!document.hidden) syncPush(uid); }; f(); document.addEventListener("visibilitychange", f); return () => document.removeEventListener("visibilitychange", f); }, [uid]);
   useEffect(() => {
     if (!uid || !calm || snoozed()) return setShow(false);
     let on = true; const look = async () => { if (!on) return; if (document.hidden || document.querySelector(".cp-card, [role=dialog], [aria-modal=true]")) { t = window.setTimeout(look, 4000); return; } if ((await read()) && on) setShow(true); };
@@ -36,7 +36,7 @@ export default function AllowPrompt() {
     if (cam === "ask") { c = (await askCam()) ? "on" : "blocked"; setCam(c); }
     setBusy(false); window.dispatchEvent(new Event(EV));
     if (push === "ios") return later();
-    if (push === "ask" && p !== "on") toast(p === "off" ? "الإشعارات اتقفلت. تقدر تفتحها من إعدادات الموقع في المتصفح" : "الإشعارات ماشتغلتش على الجهاز ده", { duration: 6000 });
+    if (push === "ask" && p !== "on") toast(p === "off" ? "الإشعارات اتقفلت. تقدر تفتحها من إعدادات الموقع في المتصفح" : "سمحت بالإشعارات، بس تسجيل الجهاز ماكملش. هيكمل لوحده أول ما تفتح المنصة تاني", { duration: 6000 });
     else toast.success(p === "on" ? "تمام، الإشعارات هتوصلك على الشاشة" : "تمام، الكاميرا جاهزة");
     if (p !== "on" && push === "ask") later(); else setShow(false);
   };

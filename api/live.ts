@@ -8,7 +8,7 @@
  */
 import { DeleteObjectCommand, GetObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import webpush from "web-push";
+import * as webpush from "web-push"; // النسخة 4 مالهاش default
 import { db, isId, run, Say, teacherOnly, whoIs } from "./_lib/server.js";
 import { PROVIDERS } from "./_lib/provider.js";
 
