@@ -31,6 +31,8 @@ export async function api<T = any>(path: "live" | "youtube", body: object): Prom
   if (!r.ok || !j) throw new ApiError(j?.error || "server");
   return j;
 }
+/** إشعار المستر على موبايلات الطلاب اللي سمحوا. بيرجّع وصل لكام طالب */
+export const pushNote = (id: number) => api<{ students: number }>("live", { do: "notify", id }).then((r) => r.students).catch(() => 0);
 const SAY: Record<string, string> = {
   offline: "النت مقطوع. جرّب تاني", login: "سجّل دخول تاني وجرّب", not_configured: "الربط التلقائي لسه محتاج مفاتيح جوجل. الخطوات في «تجهيز البث»", not_connected: "اربط قناة يوتيوب الأول من «تجهيز البث»", reconnect: "ربط يوتيوب انتهى. اربط القناة تاني من «تجهيز البث»",
   live_off: "البث المباشر لسه مش متفعّل على القناة. فعّله من يوتيوب واستنى 24 ساعة", quota: "يوتيوب وقّف الطلبات لحد بكرة. حط رابط البث بإيدك دلوقتي", bad_time: "يوتيوب رفض الميعاد. اختار ميعاد بعد دلوقتي", no_signal: "OBS لسه مبيبعتش. دوس Start Streaming الأول", gone: "الفيديو ده مش موجود على يوتيوب", scope: "الصلاحيات ناقصة. اربط القناة تاني ووافق على كل حاجة", no_channel: "الحساب ده مفيش عليه قناة يوتيوب", youtube: "يوتيوب ماردش. جرّب تاني بعد شوية", forbidden: "مش متاح لحسابك", missing: "مش موجود، ممكن يكون اتمسح", live_now: "الحصة شغالة دلوقتي. انهيها الأول",
@@ -92,18 +94,7 @@ export function pickLive(list: Card[] | null) {
   return list?.filter((x) => x.status === "scheduled" && +new Date(x.starts_at) > now() - 3 * 36e5 && +new Date(x.starts_at) < now() + 7 * 864e5).sort((a, b) => +new Date(a.starts_at) - +new Date(b.starts_at))[0];
 }
 
-/* ───────── إشعارات الموبايل ───────── */
-const KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined;
-export async function askPush(): Promise<"on" | "off" | "none"> {
-  if (!KEY || !("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return "none";
-  if ((await Notification.requestPermission()) !== "granted") return "off";
-  try {
-    const reg = await Promise.race([navigator.serviceWorker.ready, new Promise<never>((_, no) => setTimeout(() => no(new Error("sw")), 6000))]);
-    const raw = atob((KEY + "===".slice((KEY.length + 3) % 4)).replace(/-/g, "+").replace(/_/g, "/"));
-    const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(raw, (c) => c.charCodeAt(0)) }));
-    await api("live", { do: "push", sub: sub.toJSON() }); return "on";
-  } catch { return "none"; }
-}
+export { askPush } from "@/lib/push";
 
 /* ───────── الغرفة لحظة بلحظة ───────── */
 type Feed = { status: Status | "missing"; rev?: number; next?: number; state?: State; nums?: Nums; comments?: Note[]; gone?: number[] };

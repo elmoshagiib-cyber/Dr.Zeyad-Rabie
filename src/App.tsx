@@ -6,6 +6,7 @@ import { AppProvider, useApp } from "@/context/AppContext";
 import { MaintenanceMode } from "@/features/maintenance/MaintenanceMode";
 import { MobileTabBar } from "@/components/layout/MobileTabBar";
 import CityPrompt from "@/features/student/components/CityPrompt";
+import AllowPrompt from "@/features/student/components/AllowPrompt";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { PageTransitionProvider } from "@/context/PageTransitionContext";
 import { Toaster } from "react-hot-toast";
@@ -741,6 +742,7 @@ export default function App() {
             </div>
             <MobileTabBar />
             <CityPrompt />
+            <AllowPrompt />
           </PageTransitionProvider>
         </BrowserRouter>
       </ThemeProvider>

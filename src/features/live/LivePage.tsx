@@ -18,11 +18,11 @@ export default function LivePage() {
           : !list.length ? <section className="lv-panel flex flex-col items-center rounded-[36px] px-6 pb-11 pt-10 text-center text-white"><Tower className="h-[150px] w-[190px]" /><b className="mt-5 text-[25px] font-black leading-[1.6] md:text-[30px]">لسه مفيش بث مباشر</b><p className="max-w-[430px] text-[17px] font-bold leading-[1.8]">أول ما المستر يحدد ميعاد حصة لصفّك هتلاقيها هنا، وهيوصلك إشعار.</p></section>
           : <>
             {top && <LiveCard s={top} />}
-            {next.length > 0 && <section><T>الحصص القادمة</T><ul className="grid gap-3 lg:grid-cols-2">{next.map((s) => <li key={s.id}><LiveRow s={s} go={() => navigate(`/dashboard/live/${s.id}`)} /></li>)}</ul></section>}
-            {old.length > 0 && <section><T>حصص خلصت</T><ul className="grid gap-3 lg:grid-cols-2">{old.map((s) => <li key={s.id}><LiveRow s={s} go={() => navigate(`/dashboard/live/${s.id}`)} /></li>)}</ul></section>}
+            {next.length > 0 && <section><T>الحصص القادمة</T><ul className="grid gap-x-5 gap-y-4 md:grid-cols-2 md:gap-y-8 xl:grid-cols-3">{next.map((s) => <li key={s.id}><LiveRow s={s} go={() => navigate(`/dashboard/live/${s.id}`)} /></li>)}</ul></section>}
+            {old.length > 0 && <section><T>حصص خلصت</T><ul className="grid gap-x-5 gap-y-4 md:grid-cols-2 md:gap-y-8 xl:grid-cols-3">{old.map((s) => <li key={s.id}><LiveRow s={s} go={() => navigate(`/dashboard/live/${s.id}`)} /></li>)}</ul></section>}
           </>}
       </div>
-      <LiveStyle /><style>{`.lv-row { transition: background-color .2s; } @media (hover: hover) { .lv-row:not(:disabled):hover { background: #EBEBED; } html.dark .lv-row:not(:disabled):hover { background: #1F1F24; } }`}</style>
+      <LiveStyle /><style>{`.lv-tile .lv-cover { transition: transform .35s cubic-bezier(.22,.8,.24,1); } @media (hover: hover) { .lv-tile:not(:disabled):hover .lv-cover { transform: translateY(-4px); } }`}</style>
     </StudentLayout>
   );
 }

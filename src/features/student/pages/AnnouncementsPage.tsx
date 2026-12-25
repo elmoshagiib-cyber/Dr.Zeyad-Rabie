@@ -1,3 +1,4 @@
+import { PushRow } from "@/features/student/components/AllowPrompt";
 import { DeskNews } from "@/features/student/desk/Pages";
 import { useEffect, useState } from "react";
 import { Bell } from "lucide-react";
@@ -78,6 +79,7 @@ export function AnnouncementsPage() {
 
   return (
     <StudentLayout title="الإشعارات">
+      <div className="dk-in"><PushRow className="mb-4 md:mb-6" /></div>
       <DeskNews loading={loading} list={announcements} onRead={markAsRead} onAll={markAllRead} />
       <div className="web:hidden md:hidden">
       <main className="flex-1 md:overflow-y-auto">

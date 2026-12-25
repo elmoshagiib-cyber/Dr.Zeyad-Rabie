@@ -29,6 +29,8 @@ export async function patchRow(id: string, v: Partial<Row>) { const { data, erro
 export async function cancelRow(r: Row) { await rpc("live_set", { p_id: r.id, p_do: "cancel" }); tick(); if (r.managed) await api("youtube", { do: "cancel", id: r.id }).catch(() => {}); }
 export async function removeRow(r: Row) { if (r.managed && r.status !== "ended") await api("youtube", { do: "cancel", id: r.id }).catch(() => {}); await api("live", { do: "remove", id: r.id }); }
 
+/** مقاس الصورة (العرض على الطول)، عشان مكانها يتحجز مظبوط عند الطالب قبل ما تحمّل */
+export async function shape(f: File) { try { const b = await createImageBitmap(f), r = b.width / b.height; b.close(); return `#${r.toFixed(2)}`; } catch { return ""; } }
 /** الصور الكبيرة بتتصغّر قبل الرفع: أخف على باقة الطالب وعلى التخزين */
 export async function shrink(f: File, w = 1280): Promise<File> {
   try {

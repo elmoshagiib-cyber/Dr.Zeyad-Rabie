@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import toast from "react-hot-toast";
-import { PiArrowRightBold, PiArrowsInSimpleBold, PiArrowsOutSimpleBold, PiChatCircleTextFill, PiFilePdfFill, PiFolderOpenFill, PiHandPalmFill, PiImageFill, PiPaperPlaneTiltFill, PiSidebarSimpleBold, PiSmileyBold, PiUsersThreeFill } from "react-icons/pi";
+import { PiArrowRightBold, PiArrowsInSimpleBold, PiArrowsOutSimpleBold, PiCaretDownBold, PiChatCircleTextFill, PiFilePdfFill, PiFolderOpenFill, PiHandPalmFill, PiImageFill, PiPaperPlaneTiltFill, PiSidebarSimpleBold, PiSmileyBold, PiUsersThreeFill } from "react-icons/pi";
 import { Blank, EASE, Face, Flies, LiveStyle, Notes, OnAir, Pin, PollCard, useFlies } from "./bits";
 import { Player } from "./player";
 import { openFile, REACTS, say, type Card, type LiveFile, type Room } from "./store";
@@ -39,7 +39,7 @@ function Compose({ room, me, act, demo, quiet }: Pick<P, "me" | "act" | "demo"> 
 }
 
 export function RoomView({ s, video, provider, room, me, votes, act, meter, demo }: P) {
-  const st = room.state, [tab, setTab] = useState<"chat" | "files">("chat"), [wide, setWide] = useState(false), [full, setFull] = useState(false), [skip, setSkip] = useState(""), [busy, setBusy] = useState(false), [bad, setBad] = useState(false), stage = useRef<HTMLDivElement>(null), root = useRef<HTMLDivElement>(null);
+  const st = room.state, [tab, setTab] = useState<"chat" | "files">("chat"), [wide, setWide] = useState(false), [full, setFull] = useState(false), [skip, setSkip] = useState(""), [busy, setBusy] = useState(false), [bad, setBad] = useState(false), [more, setMore] = useState(false), stage = useRef<HTMLDivElement>(null), root = useRef<HTMLDivElement>(null);
   const files = st?.files || [], poll = st?.poll && st.poll.id + st.poll.open !== skip ? st.poll : null, src = st?.video || video, seen = useRef(files.length), [dot, setDot] = useState(false), can = typeof document !== "undefined" && !!document.fullscreenEnabled;
   useEffect(() => { if (files.length > seen.current && tab !== "files") setDot(true); seen.current = files.length; }, [files.length, tab]);
   useEffect(() => { setBad(false); }, [src]);
@@ -54,9 +54,10 @@ export function RoomView({ s, video, provider, room, me, votes, act, meter, demo
       <div ref={root} dir="rtl" className={`lv lv-room ${wide ? "lv-wide" : ""} ${demo ? "lv-demo" : ""}`}>
         <header className="lv-top flex items-center gap-3">
           <button type="button" onClick={act.back} aria-label="اخرج من الحصة" className="lv-card flex h-12 w-12 shrink-0 items-center justify-center rounded-full"><PiArrowRightBold size={20} /></button>
-          <h1 className="min-w-0 flex-1 truncate text-[17px] font-black leading-[1.6] md:text-[20px]">{st?.title || s.title}</h1>
+          <h1 className="min-w-0 flex-1 text-[17px] font-black leading-[1.6] md:text-[20px]">{s.details ? <><span className="lv-tl block truncate">{st?.title || s.title}</span><button type="button" onClick={() => setMore(!more)} aria-expanded={more} aria-label={`${st?.title || s.title}، اعرض الوصف`} className="lv-tm h-12 max-w-full items-center gap-2"><span className="truncate">{st?.title || s.title}</span><PiCaretDownBold size={16} className={`shrink-0 transition-transform ${more ? "rotate-180" : ""}`} /></button></> : <span className="block truncate">{st?.title || s.title}</span>}</h1>
           <span className="lv-card flex h-10 shrink-0 items-center gap-2 rounded-full px-3.5 text-[15.500px] font-black" title="في الحصة دلوقتي"><PiUsersThreeFill size={20} className="lv-p" /><bdi className="tabular-nums">{Math.max(1, room.nums.on)}</bdi></span><OnAir />
         </header>
+        <AnimatePresence initial={false}>{more && s.details && <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.28, ease: EASE }} className="lv-tm lv-desc shrink-0 overflow-hidden"><p className="max-h-[30dvh] w-full overflow-y-auto whitespace-pre-wrap px-5 pb-3 pt-1 text-[16px] font-bold leading-[1.85]">{s.details}</p></motion.div>}</AnimatePresence>
         <div className="lv-stage">
           <div ref={stage} className="lv-video relative overflow-hidden bg-black">{src && !demo ? <Player provider={provider} video={src} title={s.title} meter={meter} onBad={() => setBad(true)} /> : <span className="absolute inset-0 flex items-center justify-center px-6 text-center text-[17px] font-black text-white">{demo ? "هنا الفيديو بتاع يوتيوب" : "الفيديو لسه بيتجهّز"}</span>}</div>
           {bad && <p className="mt-3 rounded-[20px] bg-[#EACD2C] px-5 py-3 text-[16px] font-black leading-[1.7] text-[#17112B]">يوتيوب مش راضي يشغّل الفيديو هنا. كلّم المستر في التعليقات، وجرّب تفتح الصفحة تاني.</p>}
@@ -79,6 +80,7 @@ export function RoomView({ s, video, provider, room, me, votes, act, meter, demo
   );
 }
 const RoomStyle = () => <style>{`
+  .lv-tl { display: none; } .lv-tm { display: flex; } @media (min-width: 900px) and (min-height: 501px) { .lv-room:not(.pv-ph *) .lv-tl { display: block; } .lv-room:not(.pv-ph *) .lv-tm { display: none; } } @media (max-height: 500px) and (orientation: landscape) { .lv-desc { display: none; } }
   .lv-room { position: fixed; inset: 0; z-index: 60; height: var(--vh, 100dvh); display: flex; flex-direction: column; background: #FFFFFF; overflow: hidden; } html.dark .lv-room { background: #000000; } .lv-demo { position: relative; inset: auto; z-index: 0; height: 100%; }
   .lv-top { flex-shrink: 0; padding: max(8px, env(safe-area-inset-top)) 12px 8px; } .lv-stage { flex-shrink: 0; } .lv-video { width: 100%; aspect-ratio: 16/9; } .lv-info, .lv-only-side, .lv-det { display: none; } .lv-video:fullscreen { aspect-ratio: auto; width: 100vw; height: 100vh; border-radius: 0; }
   .lv-chat { flex: 1; border-radius: 26px 26px 0 0; margin-top: 10px; } .lv-tab { background: #6323E6; color: #FFFFFF; } html.dark .lv-tab { background: #EACD2C; color: #17112B; } .lv-pollbox { max-height: min(56%, 420px); } .lv-pinbox { display: none; } .lv-emo { transition: transform .25s cubic-bezier(.34,1.56,.64,1); } .lv-emo:active { transform: scale(1.35); } @media (hover: hover) { .lv-emo:hover { transform: scale(1.18); } }

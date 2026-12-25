@@ -12,11 +12,12 @@ self.addEventListener("push", (event) => {
   const options = {
     body: data.body || "المنصة فتحت! ادخل دلوقتي.",
     icon: "/favicon-192.png",
-    badge: "/favicon-192.png",
+    badge: "/badge-96.png", // رسمة بيضا، الأندرويد بيعرضها جنب الساعة
     dir: "rtl",
     lang: "ar",
     tag: data.tag || "zr-launch",
     renotify: true,
+    vibrate: [120, 60, 120],
     data: { url: data.url || "/" },
   };
 
@@ -25,15 +26,18 @@ self.addEventListener("push", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const url = (event.notification.data && event.notification.data.url) || "/";
+  const url = new URL((event.notification.data && event.notification.data.url) || "/", self.location.origin).href;
 
   event.waitUntil(
-    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
-      for (const client of clients) {
-        if ("focus" in client) {
-          client.navigate(url);
-          return client.focus();
-        }
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async (clients) => {
+      // نفس الصفحة مفتوحة؟ نرجّعه ليها. وغير كده أي صفحة مفتوحة، إلا الامتحان عشان مايطلعش منه
+      const same = clients.find((c) => c.url === url);
+      const free = same || clients.find((c) => !/\/dashboard\/(exams\/|mistakes-review)/.test(c.url));
+      if (free) {
+        try {
+          if (!same) await free.navigate(url);
+          return await free.focus();
+        } catch (e) { /* نفتحها جديدة */ }
       }
       return self.clients.openWindow(url);
     })

@@ -159,7 +159,7 @@ const { data: student, error: studentError } = await supabase
   .single();
 
 if (studentError || !student) {
-  await supabase.auth.signOut();
+  await supabase.auth.signOut({ scope: "local" });
 
   setErrors({
     phone: "بيانات الطالب غير موجودة",
@@ -170,7 +170,7 @@ if (studentError || !student) {
 }
 
 if (student.status !== "نشط") {
-  await supabase.auth.signOut();
+  await supabase.auth.signOut({ scope: "local" });
 
   showToast("الحساب لم يتم تفعيله بعد");
 

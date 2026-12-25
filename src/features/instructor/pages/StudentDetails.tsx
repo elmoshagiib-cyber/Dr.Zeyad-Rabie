@@ -1,4 +1,5 @@
 /** ملف الطالب: كل حاجة عنه في صفحة واحدة، وكل اللي المستر محتاج يعمله معاه */
+import { pushNote } from "@/features/live/store";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
@@ -126,9 +127,9 @@ function Msg({ s, onClose }: { s: Stu; onClose: () => void }) {
     const { data, error } = await supabase.from("notifications").insert({ title: "رسالة من المستر", content: t.trim(), type: "announcement", target_type: "student", target_value: String(s.id), recipient_count: 1, created_by: user?.id, is_sent: true, sent_at: new Date().toISOString(), is_pinned: false, is_active: true, icon: "bell", color: "#10B981" }).select("id").single();
     const { error: e2 } = error || !data ? { error: error || true } : await supabase.from("notification_reads").insert({ notification_id: data.id, student_id: s.id, read_at: null });
     if (data && e2) await supabase.from("notifications").delete().eq("id", data.id);
-    setBusy(false); if (error || e2) return void toast.error("الرسالة ماتبعتتش، جرّب تاني"); toast.success("وصلت"); onClose();
+    setBusy(false); if (error || e2) return void toast.error("الرسالة ماتبعتتش، جرّب تاني"); if (data) pushNote(data.id); toast.success("وصلت"); onClose();
   };
-  return <Sheet title={`إشعار لـ ${s.full_name.split(" ")[0]}`} onClose={onClose} form={send} foot={<Btn tone="pri" type="submit" disabled={!t.trim() || busy} className="flex-1">{busy ? "بنبعت" : "ابعت"}</Btn>}><Field label="الرسالة" hint="هتظهرله في الإشعارات جوه المنصة"><textarea rows={5} maxLength={500} value={t} onChange={(e) => setT(e.target.value)} className="ip-inp" /></Field></Sheet>;
+  return <Sheet title={`إشعار لـ ${s.full_name.split(" ")[0]}`} onClose={onClose} form={send} foot={<Btn tone="pri" type="submit" disabled={!t.trim() || busy} className="flex-1">{busy ? "بنبعت" : "ابعت"}</Btn>}><Field label="الرسالة" hint="هتظهرله في الإشعارات، وعلى موبايله لو سامح بيها"><textarea rows={5} maxLength={500} value={t} onChange={(e) => setT(e.target.value)} className="ip-inp" /></Field></Sheet>;
 }
 function Pass({ s, onClose }: { s: Stu; onClose: () => void }) {
   const [p, setP] = useState(""), [busy, setBusy] = useState(false), [bad, setBad] = useState("");

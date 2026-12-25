@@ -78,7 +78,7 @@ export function LoginPage({ staffMode = false }: { staffMode?: boolean }) {
     if (instructorError || !instructor) {
       await supabase.rpc("record_failed_login", { p_phone: cleanEmail });
       setError("البريد الإلكتروني أو كلمة المرور غير صحيحة");
-      await supabase.auth.signOut();
+      await supabase.auth.signOut({ scope: "local" });
       setLoading(false);
       return;
     }

@@ -1,4 +1,5 @@
 /** الإشعارات: تكتبها وتشوفها زي ما هتوصل، وتبعتها لكل الطلاب أو لناس معينة، أو شريط بعد تنازلي فوق الموقع */
+import { pushNote } from "@/features/live/store";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
@@ -63,7 +64,7 @@ function Write({ n, all, onClose, onDone }: { n: Partial<N>; all: Stu[]; onClose
       const { data, error } = await supabase.from("notifications").insert({ ...same, target_type: bar || to === "all" ? "all" : to === "grade" ? "grade" : to === "student" ? "student" : "group", target_value: bar || to === "all" ? null : to === "grade" ? grade : to === "student" ? String(who!.id) : to, recipient_count: bar ? all.length : ids.length, created_by: user?.id, is_sent: true, sent_at: new Date().toISOString(), is_active: true }).select("id").single();
       if (error || !data) throw error;
       for (let i = 0; i < ids.length; i += 500) { const { error: e } = await supabase.from("notification_reads").insert(ids.slice(i, i + 500).map((student_id) => ({ notification_id: data.id, student_id, read_at: null }))); if (e) { if (!i) await supabase.from("notifications").delete().eq("id", data.id); throw e; } }
-      toast.success(bar ? "الشريط اشتغل" : `وصل لـ ${stu(ids.length)}`); onDone();
+      const phones = bar ? 0 : await pushNote(data.id); toast.success(bar ? "الشريط اشتغل" : `وصل لـ ${stu(ids.length)}${phones ? `، ونبّه موبايل ${stu(phones)}` : ""}`); onDone();
     } catch (e) { console.error(e); toast.error("الإشعار ماتبعتش، جرّب تاني"); setBusy(false); }
   };
   return (

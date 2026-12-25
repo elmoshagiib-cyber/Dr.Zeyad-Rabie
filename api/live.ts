@@ -3,6 +3,7 @@
  * tick   ← من ساعة قاعدة البيانات أو من طالب عليه الدور: يبعت إشعارات الموبايل المستنية، ويبص على حالة البث على يوتيوب.
  *          مفتوح من غير دخول لأنه مبياخدش أي بيانات ومبيرجعش أي بيانات، والشغل نفسه محجوز في القاعدة فمبيتكررش.
  * push   ← الطالب بيسجّل جهازه للإشعارات
+ * notify ← المستر بعت إشعار: يوصل على موبايلات الطلاب
  * file   ← رابط مؤقت لملف الحصة | unfile / remove ← المستر بيمسح ملف أو حصة كاملة بملفاتها
  */
 import { DeleteObjectCommand, GetObjectCommand, S3Client } from "@aws-sdk/client-s3";
@@ -18,19 +19,40 @@ const drop = (keys: string[]) => Promise.all(keys.map((Key) => r2().send(new Del
 /** سيرفرات الإشعارات الرسمية بس */
 const PUSH = [/(^|\.)fcm\.googleapis\.com$/, /(^|\.)push\.services\.mozilla\.com$/, /(^|\.)notify\.windows\.com$/, /(^|\.)push\.apple\.com$/];
 
-async function sendPushes() {
-  if (!process.env.VAPID_PUBLIC_KEY || !process.env.VAPID_PRIVATE_KEY) return 0;
-  const { data, error } = await db.rpc("live_pushes"); if (error) throw error;
-  webpush.setVapidDetails(process.env.VAPID_SUBJECT || "https://www.zeyadrabie.com", process.env.VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY);
-  let sent = 0; const dead: string[] = [];
-  for (const m of (data || []) as { title: string; body: string; url: string; tag: string; subs: any[] }[]) {
-    const text = JSON.stringify({ title: m.title, body: m.body, url: m.url, tag: m.tag });
-    for (let i = 0; i < m.subs.length; i += 100) (await Promise.allSettled(m.subs.slice(i, i + 100).map((s) => webpush.sendNotification(s, text, { TTL: 1800, urgency: "high" })))).forEach((r, k) => {
-      if (r.status === "fulfilled") sent++; else if ([404, 410].includes((r.reason as any)?.statusCode)) dead.push(m.subs[i + k].endpoint);
-    });
-  }
+type Msg = { title: string; body: string; url: string; tag: string };
+/** بيبعت لأجهزة، ويشيل اللي مابقتش موجودة. ttl = يفضل مستني الموبايل المقفول قد إيه بالثواني */
+async function blast(m: Msg, subs: any[], ttl: number) {
+  const text = JSON.stringify(m), good = new Set<number>(), dead: string[] = [];
+  for (let i = 0; i < subs.length; i += 100) (await Promise.allSettled(subs.slice(i, i + 100).map((s) => webpush.sendNotification(s, text, { TTL: ttl, urgency: "high", timeout: 8000 })))).forEach((r, k) => {
+    if (r.status === "fulfilled") good.add(i + k); else if ([404, 410].includes((r.reason as any)?.statusCode)) dead.push(subs[i + k].endpoint);
+  });
   if (dead.length) await db.from("push_subs").delete().in("endpoint", dead);
-  return sent;
+  return good;
+}
+function keys() {
+  if (!process.env.VAPID_PUBLIC_KEY || !process.env.VAPID_PRIVATE_KEY) return false;
+  webpush.setVapidDetails(process.env.VAPID_SUBJECT || "https://www.zeyadrabie.com", process.env.VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY); return true;
+}
+async function sendPushes() {
+  if (!keys()) return;
+  const { data, error } = await db.rpc("live_pushes"); if (error) throw error;
+  // «بدأ دلوقتي» مالهاش لازمة بعد نص ساعة، لكن الميعاد الجديد لازم يوصل حتى لو الموبايل كان مقفول
+  for (const { subs, ...m } of (data || []) as (Msg & { subs: any[] })[]) await blast(m, subs, /بدأ|شوية/.test(m.title) ? 1800 : 86400);
+}
+/** إشعار كتبه المستر: لكل اللي وصلهم في المنصة وعندهم جهاز مسموح. بيرجّع عدد الطلاب */
+async function sendNote(id: number) {
+  if (!keys()) return 0;
+  const { data: n, error } = await db.from("notifications").select("id, title, content, sent_at").eq("id", id).maybeSingle(); if (error) throw error;
+  if (!n) throw new Say("missing", 404);
+  if (!n.sent_at || Date.now() - +new Date(n.sent_at) > 10 * 60_000) throw new Say("bad");
+  const list: { student_id: number; sub: any }[] = [];
+  for (let from = 0; ; from += 500) {
+    const { data: r, error: e } = await db.from("notification_reads").select("student_id").eq("notification_id", id).order("id").range(from, from + 499); if (e) throw e;
+    if (r?.length) { const { data: s, error: x } = await db.from("push_subs").select("student_id, sub").in("student_id", r.map((y) => y.student_id)).limit(1000); if (x) throw x; list.push(...(s || [])); }
+    if (!r || r.length < 500) break;
+  }
+  const same = !n.title || n.title === n.content, good = await blast({ title: same ? "مستر زياد ربيع" : n.title, body: String(n.content || n.title || "").slice(0, 300), url: "/dashboard/announcements", tag: `note-${id}` }, list.map((x) => x.sub), 86400);
+  return new Set(list.filter((_, i) => good.has(i)).map((x) => x.student_id)).size;
 }
 async function lookAtVideos() {
   const { data, error } = await db.rpc("live_due"); if (error) throw error;
@@ -39,6 +61,12 @@ async function lookAtVideos() {
     const p = PROVIDERS[name]; if (!p) continue;
     let seen; try { seen = await p.seen(list.map((l) => l.video_ref)); } catch (e) { if (e instanceof Say) continue; throw e; }
     for (const l of list) { const s = seen[l.video_ref]; if (!s) continue; const { error: bad } = await db.rpc("live_seen", { p_id: l.id, p_start: s.start, p_end: s.end, p_views: s.viewers }); if (bad) throw bad; }
+  }
+  // حصص المنصة: ميعادها جه وOBS بيبعت؟ نبدأ دي بالذات. السؤال رخيص (3 نقط)، وأمر البداية (50) مرة واحدة بس
+  for (const l of data || []) {
+    const p = PROVIDERS[l.provider]; if (!p || !l.managed || l.status !== "scheduled" || +new Date(l.starts_at) > Date.now()) continue;
+    try { if (!(await p.health(l.video_ref)).sending) continue; await p.start(l.video_ref); } catch (e) { if (e instanceof Say) continue; throw e; }
+    const { error: bad } = await db.rpc("live_seen", { p_id: l.id, p_start: new Date().toISOString(), p_end: null, p_views: null }); if (bad) throw bad;
   }
   return (data || []).length;
 }
@@ -60,6 +88,7 @@ export default run(async (req) => {
     const { error } = await db.from("push_subs").upsert({ endpoint: e, student_id: st.id, sub: { endpoint: e, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth } } }); if (error) throw error;
     return { ok: true };
   }
+  if (b.do === "notify") { await teacherOnly(req); if (!Number.isSafeInteger(b.id)) throw new Say("bad"); return { students: await sendNote(b.id) }; }
   if (b.do === "file") {
     if (!isId(b.id)) throw new Say("bad");
     const me = await whoIs(req), { data: f } = await db.from("live_files").select("name, path, mime, session_id").eq("id", b.id).maybeSingle(); if (!f) throw new Say("missing", 404);

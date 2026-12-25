@@ -175,10 +175,10 @@ if (insertError) {
   }
 
   // امسح جلسة الـ Auth اللي اتعملت عشان منسيبش حساب يتيم من غير صف طالب
-  await supabase.auth.signOut();
+  await supabase.auth.signOut({ scope: "local" });
   setLoading(false);
   return;
-}await supabase.auth.signOut();
+}await supabase.auth.signOut({ scope: "local" });
       setSuccess(true);
     } catch (err: any) {
   console.error(err);

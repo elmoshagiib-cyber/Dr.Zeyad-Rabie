@@ -74,8 +74,9 @@ async function stream(): Promise<{ id: string; server: string; key: string }> {
 export const obsKey = async () => { const { server, key } = await stream(); return { server, key }; };
 
 const snippet = (p: Plan) => ({ title: p.title.replace(/[<>]/g, "").slice(0, 100), description: (p.details || "").replace(/[<>]/g, "").slice(0, 4500), scheduledStartTime: new Date(Math.max(+new Date(p.starts_at), Date.now() + 60_000)).toISOString() });
-// بنبدأ لوحدنا أول ما OBS يبعت، لكن مبنقفلش لوحدنا: النت لو قطع دقيقة الحصة تكمّل. القفل بزرار «إنهاء الحصة»
-const details = (embed: boolean) => ({ enableAutoStart: true, enableAutoStop: false, enableDvr: true, recordFromStart: true, ...(embed ? { enableEmbed: true } : {}), latencyPreference: "low", monitorStream: { enableMonitorStream: false, broadcastStreamDelayMs: 0 } });
+// البداية من المنصة مش من يوتيوب (live.ts وغرفة التحكم): كل الحصص على نفس مفتاح OBS، فلو سبناها ليوتيوب فتح OBS كان هيبدأ كل الحصص الجاية مرة واحدة.
+// ومبنقفلش لوحدنا: النت لو قطع دقيقة الحصة تكمّل. القفل بزرار «إنهاء الحصة»
+const details = (embed: boolean) => ({ enableAutoStart: false, enableAutoStop: false, enableDvr: true, recordFromStart: true, ...(embed ? { enableEmbed: true } : {}), latencyPreference: "low", monitorStream: { enableMonitorStream: false, broadcastStreamDelayMs: 0 } });
 const life = async (id: string) => (await call("GET", "liveBroadcasts", { part: "status,contentDetails", id }))?.items?.[0];
 
 export const youtube: Provider = {

@@ -8,6 +8,7 @@ import {
 import { supabase } from "@/lib/supabase";
 import { FaWhatsapp } from "react-icons/fa";
 import { LogOut } from "lucide-react";
+import { dropPush } from "@/lib/push";
 
 export type UserRole = "student" | "instructor" | "admin";
 
@@ -80,11 +81,40 @@ const savedUser = localStorage.getItem("user");
 };
 
 useEffect(() => {
-  const checkUser = async () => {
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
+  let alive = true;
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const clear = () => {
+    localStorage.removeItem("user");
+    localStorage.removeItem("session_token");
+    setUser(null);
+  };
+  // الخروج من الجهاز ده بس. الخروج العادي بتاع Supabase بيقفل الحساب على كل الأجهزة مرة واحدة
+  const leave = async () => {
+    await dropPush();
+    await supabase.auth.signOut({ scope: "local" }).catch(() => {});
+    clear();
+  };
 
+  /** مين صاحب الحساب؟ net = النت وقع، ومش معناها إنه مش موجود */
+  const whoIs = async (uid: string) => {
+    const s = await supabase.from("students").select("session_token, is_blocked, grade, type").eq("auth_id", uid).maybeSingle();
+    if (s.error) return { net: true as const };
+    if (s.data) return { student: s.data };
+    const i = await supabase.from("instructors").select("*").eq("auth_id", uid).maybeSingle();
+    if (i.error) return { net: true as const };
+    return { teacher: i.data };
+  };
+
+  const checkUser = async () => {
+    let session = null;
+    for (let i = 0; alive; i++) {
+      const r = await supabase.auth.getSession();
+      session = r.data.session;
+      // مفيش جلسة ومفيش خطأ: فعلًا مش مسجّل. فيه خطأ: النت وقع والجلسة لسه محفوظة، نجرب تاني
+      if (session || !r.error || i >= 6) break;
+      await wait(1000 + i * 1000);
+    }
+    if (!alive) return;
     if (!session) {
       localStorage.removeItem("user");
       setUser(null);
@@ -92,142 +122,92 @@ useEffect(() => {
       return;
     }
 
+    let known: AppUser | null = null;
+    try { known = JSON.parse(savedUser || "null"); } catch { /* هنجيبه من الداتابيز */ }
+    // الطالب بيشوف صفحته فورًا، والتأكيد من الداتابيز بيكمل وراه (الطالب بس: صلاحية المدرس لازم تتأكد الأول)
+    if (known?.role === "student" && known.studentId && known.id === session.user.id) {
+      setUser(known);
+      setLoading(false);
+    }
 
-    if (savedUser) {
-      // الطالب بيشوف صفحته فورًا، والتأكيد من الداتابيز بيكمل وراه (الطالب بس: صلاحية المدرس لازم تتأكد الأول)
-      try {
-        const known: AppUser = JSON.parse(savedUser);
-        if (known.role === "student" && known.studentId && known.id === session.user.id) {
-          setUser(known);
-          setLoading(false);
-        }
-      } catch { /* هيكمل عادي */ }
-      const savedToken = localStorage.getItem("session_token");
+    // النت لو وقع بنستنى ونجرب، ومابنخرّجش حد من حسابه عشان طلب فشل
+    let me = await whoIs(session.user.id);
+    for (let i = 0; alive && me.net; i++) {
+      if (i === 2 && known) { setUser(known); setLoading(false); }
+      await wait(Math.min(15000, 1500 * (i + 1)));
+      me = await whoIs(session.user.id);
+    }
+    if (!alive || me.net) return;
 
-const { data: student } = await supabase
-  .from("students")
-  .select("session_token, is_blocked, grade, type")
-  .eq("auth_id", session.user.id)
-  .single();
-
-if (
-  student &&
-  savedToken &&
-  student.session_token !== savedToken
-) {
-  await supabase.auth.signOut();
-
-  localStorage.removeItem("user");
-  localStorage.removeItem("session_token");
-
-  setUser(null);
-  setSessionKicked(true);
-  setLoading(false);
-
-  return;
-}
-
-      setIsBlocked(!!student?.is_blocked);
-
-      // الدور (طالب / مدرس) بيتأكد من الداتابيز، مش من localStorage
-      // عشان محدش يغيّر role في المتصفح ويفتح داش بورد المدرس
-      let realRole: UserRole | null = student ? "student" : null;
-      if (!realRole) {
-        const { data: instructor } = await supabase
-          .from("instructors")
-          .select("id")
-          .eq("auth_id", session.user.id)
-          .maybeSingle();
-        if (instructor) realRole = "instructor";
-      }
-
-      if (!realRole) {
-        await supabase.auth.signOut();
-        localStorage.removeItem("user");
-        localStorage.removeItem("session_token");
-        setUser(null);
+    if (me.student) {
+      const token = localStorage.getItem("session_token");
+      if (known && token && me.student.session_token !== token) {
+        await leave();
+        setSessionKicked(true);
         setLoading(false);
         return;
       }
-
-      let parsedUser: AppUser;
-      try {
-        parsedUser = JSON.parse(savedUser);
-      } catch {
-        parsedUser = { id: session.user.id, name: "", role: realRole };
+      if (known) {
+        setIsBlocked(!!me.student.is_blocked);
+        // الدور بيتأكد من الداتابيز، مش من localStorage، عشان محدش يغيّر role في المتصفح ويفتح داش بورد المدرس
+        const fresh: AppUser = { ...known, role: "student", ...(me.student.grade ? { grade: me.student.grade } : {}), studyType: me.student.type === "center" ? "center" : "online" };
+        localStorage.setItem("user", JSON.stringify(fresh));
+        setUser((prev) => (prev && JSON.stringify(prev) === JSON.stringify(fresh) ? prev : fresh));
       }
-      parsedUser = { ...parsedUser, role: realRole };
-
-      const freshUser: AppUser = student
-        ? {
-            ...parsedUser,
-            ...(student.grade ? { grade: student.grade } : {}),
-            studyType: student.type === "center" ? "center" : "online",
-          }
-        : parsedUser;
-
-      localStorage.setItem("user", JSON.stringify(freshUser));
-      setUser((prev) => (prev && JSON.stringify(prev) === JSON.stringify(freshUser) ? prev : freshUser));
+    } else if (me.teacher) {
+      // المستر جلسته شغالة حتى لو بياناته المحفوظة في المتصفح اتمسحت، فبنرجّعها بدل ما نطلب دخول تاني
+      if (known || !/^\/(reset-password|login|staff-login)/.test(window.location.pathname)) {
+        const fresh: AppUser = { ...(known || {}), id: me.teacher.id, name: known?.name || me.teacher.full_name || "", role: "instructor", phone: me.teacher.phone ?? known?.phone };
+        localStorage.setItem("user", JSON.stringify(fresh));
+        setUser(fresh);
+      }
+    } else if (known) {
+      // الحساب اتأكدنا إنه مش موجود فعلًا
+      await leave();
     }
-
     setLoading(false);
   };
-
   checkUser();
-const interval = setInterval(async () => {
-  const savedToken = localStorage.getItem("session_token");
 
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
+  /** حد دخل بنفس الحساب من جهاز تاني؟ أو المستر وقّف الحساب أو غيّر الصف؟ */
+  let busy = false;
+  const watch = async () => {
+    const token = localStorage.getItem("session_token");
+    if (busy || !token || document.hidden) return;
+    busy = true;
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return;
+      const { data: student } = await supabase.from("students").select("session_token, is_blocked, grade, type").eq("auth_id", session.user.id).maybeSingle();
+      // ممكن يكون دخل من جديد والطلب لسه في السكة، فبنقارن بالرمز الحالي
+      if (!alive || !student || localStorage.getItem("session_token") !== token) return;
+      if (student.session_token !== token) {
+        await leave();
+        setSessionKicked(true);
+        return;
+      }
+      setIsBlocked(!!student.is_blocked);
+      const st = student.type === "center" ? "center" : "online";
+      updateUser({ ...(student.grade ? { grade: student.grade } : {}), studyType: st });
+    } catch { /* المرة الجاية */ } finally { busy = false; }
+  };
+  const interval = setInterval(watch, 15000);
+  document.addEventListener("visibilitychange", watch);
 
-  if (!savedToken || !session) return;
-
-  const { data: student } = await supabase
-    .from("students")
-    .select("session_token, is_blocked, grade, type")
-    .eq("auth_id", session.user.id)
-    .single();
-
-  if (!student) return;
-
-if (student.session_token !== savedToken) {
-    await supabase.auth.signOut();
-
-    localStorage.clear();
-
-    setUser(null);
-    setSessionKicked(true);
-
-    return;
-  }
-
-  setIsBlocked(!!student.is_blocked);
-
-  if (student.grade) {
-    updateUser({ grade: student.grade });
-  }
-  const st = student.type === "center" ? "center" : "online";
-  if (JSON.parse(localStorage.getItem("user") || "{}").studyType !== st) {
-    updateUser({ studyType: st });
-  }
-}, 3000);
-
-  const {
-    data: { subscription },
-  } = supabase.auth.onAuthStateChange((_, session)=> {
-    if (!session) {
+  const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_OUT" && !session) {
       localStorage.removeItem("user");
       setUser(null);
     }
   });
 
-return () => {
-  clearInterval(interval);
-  subscription.unsubscribe();
-};
-
-}, []);  
+  return () => {
+    alive = false;
+    clearInterval(interval);
+    document.removeEventListener("visibilitychange", watch);
+    subscription.unsubscribe();
+  };
+}, []);
 
 
   const login = (u: AppUser) => {
@@ -236,11 +216,13 @@ return () => {
 };
 
 const logout = async () => {
-  await supabase.auth.signOut();
+  await dropPush();
+  await supabase.auth.signOut({ scope: "local" });
 
   setUser(null);
 
   localStorage.removeItem("user");
+  localStorage.removeItem("session_token");
 };
 
   return (

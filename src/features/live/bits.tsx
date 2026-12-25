@@ -8,11 +8,14 @@ import { pic, REACTS, useNow, type Note, type Poll, type State } from "./store";
 export const EASE = [0.22, 0.8, 0.24, 1] as const;
 export const OnAir = ({ big }: { big?: boolean }) => <span className={`lv-air inline-flex shrink-0 items-center gap-2 rounded-full bg-[#E0312A] font-black text-white ${big ? "h-10 px-4 text-[16px]" : "h-[30px] px-3 text-[13.500px]"}`}><span className="relative flex h-2.5 w-2.5"><i className="lv-ping absolute inset-0 rounded-full bg-[#FFFFFF]" /><i className="relative h-2.5 w-2.5 rounded-full bg-[#FFFFFF]" /></span><bdi dir="ltr" className="tracking-[.06em]">LIVE</bdi></span>;
 
-/** الغلاف: الصورة لو موجودة، ومن غيرها برج إرسال على خلفية رسومات الكيميا */
+/** مقاس الصورة بيتحفظ جنب اسمها (#2.34)، فمكانها بيتحجز مظبوط قبل ما تحمّل ومفيش حاجة بتتقص */
+const ratio = (s?: string | null) => { const m = s?.match(/#(\d+(?:\.\d+)?)$/); return m ? Number(m[1]) : 0; };
+/** الغلاف: الصورة كاملة لو موجودة، ومن غيرها برج إرسال على خلفية رسومات الكيميا */
 export function Cover({ src, className = "", children }: { src?: string | null; className?: string; children?: ReactNode }) {
-  const id = useId(), [bad, setBad] = useState(""), u = pic(src);
-  return <span className={`relative block overflow-hidden bg-[#35108A] ${className}`}>
-    {u && bad !== u ? <img src={u} alt="" onError={() => setBad(u)} className="absolute inset-0 h-full w-full object-cover" /> : <><svg aria-hidden className="absolute inset-0 h-full w-full"><defs><BarPattern id={id} o={0.3} /></defs><rect width="100%" height="100%" fill={`url(#${id})`} /></svg><Tower className="absolute inset-0 m-auto h-[62%] w-[62%]" /></>}{children}
+  const id = useId(), [bad, setBad] = useState(""), [seen, setSeen] = useState(0), u = pic(src), on = !!u && bad !== u, real = ratio(src) || seen || 16 / 9, r = on ? Math.min(2.6, Math.max(1.6, real)) : 2.34;
+  return <span className={`lv-cover relative block overflow-hidden ${on && Math.abs(real - r) < 0.02 ? `lv-fit ${r < 2.19 ? "lv-pad" : ""}` : ""} ${className}`} style={{ ["--r" as string]: r, ["--rw" as string]: Math.max(r, 2.2) }}>
+    <svg aria-hidden className="absolute inset-0 h-full w-full"><defs><BarPattern id={id} o={0.3} /></defs><rect width="100%" height="100%" fill={`url(#${id})`} /></svg>
+    {on ? <img src={u} alt="" onLoad={(e) => { const i = e.currentTarget; if (!ratio(src) && i.naturalHeight) setSeen(i.naturalWidth / i.naturalHeight); }} onError={() => setBad(u)} className="absolute inset-0 h-full w-full object-contain" /> : <Tower className="absolute inset-0 m-auto h-[62%] w-[62%]" />}{children}
   </span>;
 }
 /** دورق بيبث: علامة البث المباشر بتاعت المنصة */
@@ -24,10 +27,10 @@ export const Tower = ({ className = "" }: { className?: string }) => (
 );
 
 /** عد تنازلي بأنابيب: كل وحدة رقم كبير واسمها */
-export function Countdown({ to, small }: { to: string; small?: boolean }) {
+export function Countdown({ to, small, slim }: { to: string; small?: boolean; slim?: boolean }) {
   const left = Math.max(0, Math.floor((+new Date(to) - useNow()) / 1000)), d = Math.floor(left / 86400), h = Math.floor((left % 86400) / 3600), m = Math.floor((left % 3600) / 60), s = left % 60;
   const all: [number, string][] = d ? [[d, d === 1 ? "يوم" : d === 2 ? "يومين" : d <= 10 ? "أيام" : "يوم"], [h, "ساعة"], [m, "دقيقة"]] : h ? [[h, "ساعة"], [m, "دقيقة"], [s, "ثانية"]] : [[m, "دقيقة"], [s, "ثانية"]];
-  return <span role="timer" aria-label={`فاضل ${all.map(([n, t]) => `${n} ${t}`).join(" و")}`} className="flex gap-2">{all.map(([n, t], i) => <span key={i} aria-hidden className={`lv-cell flex flex-col items-center justify-center rounded-[18px] ${small ? "h-[62px] w-[62px]" : "h-[74px] w-[74px] md:h-[84px] md:w-[84px] md:rounded-[22px]"}`}><b className={`font-black leading-none tabular-nums ${small ? "text-[25px]" : "text-[30px] md:text-[36px]"}`}>{String(n).padStart(2, "0")}</b><span className="mt-1.5 text-[13px] font-extrabold leading-none">{t}</span></span>)}</span>;
+  return <span role="timer" aria-label={`فاضل ${all.map(([n, t]) => `${n} ${t}`).join(" و")}`} className="flex gap-2">{all.map(([n, t], i) => <span key={i} aria-hidden className={`lv-cell flex flex-col items-center justify-center rounded-[18px] ${slim ? "lv-slim" : small ? "h-[62px] w-[62px]" : "h-[74px] w-[74px] md:h-[84px] md:w-[84px] md:rounded-[22px]"}`}><b className={`font-black leading-none tabular-nums ${slim ? "" : small ? "text-[25px]" : "text-[30px] md:text-[36px]"}`}>{String(n).padStart(2, "0")}</b><span className="mt-1.5 text-[13px] font-extrabold leading-none">{t}</span></span>)}</span>;
 }
 
 export const Face = ({ n, p, size = 38, boss }: { n: string; p?: string | null; size?: number; boss?: boolean }) => { const [bad, setBad] = useState(false); return <span className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full font-black ${boss ? "bg-[#EACD2C] text-[#17112B]" : "bg-[#6323E6] text-white"}`} style={{ width: size, height: size, fontSize: size * 0.42 }}>{p && !bad ? <img src={p} alt="" loading="lazy" onError={() => setBad(true)} className="h-full w-full object-cover" /> : (n || "ط").trim()[0]}</span>; };
@@ -91,6 +94,8 @@ export const Blank = ({ t, s }: { t: string; s?: string }) => useMemo(() => <><s
 export const LiveStyle = () => <style>{`
   .lv { --lc: #F4F4F5; --li: #FFFFFF; --lt: #14101F; --lm: #5F5F67; --ll: #E2E2E6; color: var(--lt); } html.dark .lv { --lc: #17171B; --li: #232328; --lt: #F5F5F7; --lm: #A0A0AA; --ll: #2B2B31; }
   .lv-card { background: var(--lc); } .lv-in { background: var(--li); } .lv-m { color: var(--lm); } .lv-p { color: #6323E6; } html.dark .lv-p { color: #EACD2C; } .lv-h { color: #6323E6; } html.dark .lv-h { color: #FFFFFF; } .lv-line { border-color: var(--ll); }
+  .lv-cover { aspect-ratio: var(--r); background: #35108A; } .lv-fit { background: var(--lc, transparent); } .lv-fit > svg { display: none; } @container (min-width: 640px) { .lv-big { aspect-ratio: var(--rw); } .lv-big.lv-pad { background: #35108A; } .lv-big.lv-pad > svg { display: block; } }
+  .lv-slim { width: 52px; height: 54px; border-radius: 17px; } .lv-slim b { font-size: 21px; } .lv-slim span { font-size: 12px; margin-top: 5px; } @container (min-width: 640px) { .lv-slim { width: 62px; height: 62px; } .lv-slim b { font-size: 25px; } .lv-slim span { font-size: 13px; } }
   .lv-panel { background: #6323E6; } html.dark .lv-panel { background: #4E18BF; } .lv-cell { background: #4814B0; color: #FFFFFF; } html.dark .lv-cell { background: #35108A; } .lv-q { background: var(--li); color: var(--lm); border-right: 3px solid #EACD2C; } .lv-card .lv-q { background: var(--li); }
   .lv-pollc { background: #17112B; } html.dark .lv-pollc { background: #35108A; } .lv-ch { background: rgba(255,255,255,.14); transition: background-color .2s, transform .2s; } .lv-ch--me { box-shadow: inset 0 0 0 2.5px #EACD2C; } .lv-fill { background: #6323E6; } @media (hover: hover) { .lv-ch--go:hover { background: rgba(255,255,255,.26); } } .lv-ch--go:active { transform: scale(.98); }
   .lv button, .lv a { cursor: pointer; -webkit-tap-highlight-color: transparent; } .lv button:disabled { cursor: default; } .lv :is(button, a, input, textarea):focus-visible { outline: 3px solid #EACD2C; outline-offset: 2px; } .lv-press { transition: transform .3s cubic-bezier(.34,1.56,.64,1); } .lv-press:active { transform: scale(.96); }
