@@ -1,7 +1,9 @@
 import { Chips } from "@/features/student/desk/kit";
 import { lazy, Suspense, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { FlaskConical, X, Scale, Calculator, Droplets, Atom } from "lucide-react";
+import { FlaskConical, X } from "lucide-react";
+import { CATEGORY_INFO, ELEMENTS, type Category, type Elem } from "@/features/student/lab/elements";
+import { isTool, Tool, ToolCards } from "@/features/student/lab/tools/LabTools";
 import { LabBeaker } from "@/features/student/lab/LabBeaker";
 import StudentLayout from "@/features/student/layout/StudentLayout";
 import { AnimatePresence, motion } from "framer-motion";
@@ -11,148 +13,6 @@ import { PiMagnifyingGlassBold, PiXBold, PiGridFourDuotone, PiAtomDuotone, PiFla
 // ============================================================
 // الجدول الدوري - البيانات
 // ============================================================
-type Category =
-  | "alkali" | "alkaline-earth" | "transition" | "post-transition"
-  | "metalloid" | "nonmetal" | "halogen" | "noble-gas"
-  | "lanthanide" | "actinide" | "unknown";
-
-const CATEGORY_INFO: Record<Category, { label: string; bg: string }> = {
-  "alkali":            { label: "فلز قلوي",              bg: "#f9c9d3" },
-  "alkaline-earth":    { label: "فلز قلوي ترابي",         bg: "#fbd9a5" },
-  "transition":        { label: "فلز انتقالي",            bg: "#fde49a" },
-  "metalloid":         { label: "شبه فلز",                bg: "#a8ddc7" },
-  "halogen":           { label: "هالوجين",                bg: "#f5eca0" },
-  "noble-gas":         { label: "غاز نبيل",                bg: "#ccbdf0" },
-  "lanthanide":        { label: "لانثانيدات",              bg: "#f6c9a0" },
-  "actinide":          { label: "أكتينيدات",               bg: "#f4b3b8" },
-  "nonmetal":          { label: "لا فلز آخر",              bg: "#c8e6b0" },
-  "post-transition":   { label: "فلز ما بعد الانتقال",     bg: "#b9d8f2" },
-  "unknown":           { label: "غير معروف",               bg: "#d4d4d8" },
-};
-
-interface Elem { number: number; symbol: string; name: string; category: Category; row: number; col: number; }
-
-const ELEMENTS: Elem[] = [
-  { number: 1, symbol: "H", name: "هيدروجين", category: "nonmetal", row: 1, col: 1 },
-  { number: 2, symbol: "He", name: "هيليوم", category: "noble-gas", row: 1, col: 18 },
-  { number: 3, symbol: "Li", name: "ليثيوم", category: "alkali", row: 2, col: 1 },
-  { number: 4, symbol: "Be", name: "بيريليوم", category: "alkaline-earth", row: 2, col: 2 },
-  { number: 5, symbol: "B", name: "بورون", category: "metalloid", row: 2, col: 13 },
-  { number: 6, symbol: "C", name: "كربون", category: "nonmetal", row: 2, col: 14 },
-  { number: 7, symbol: "N", name: "نيتروجين", category: "nonmetal", row: 2, col: 15 },
-  { number: 8, symbol: "O", name: "أكسجين", category: "nonmetal", row: 2, col: 16 },
-  { number: 9, symbol: "F", name: "فلور", category: "halogen", row: 2, col: 17 },
-  { number: 10, symbol: "Ne", name: "نيون", category: "noble-gas", row: 2, col: 18 },
-  { number: 11, symbol: "Na", name: "صوديوم", category: "alkali", row: 3, col: 1 },
-  { number: 12, symbol: "Mg", name: "ماغنيسيوم", category: "alkaline-earth", row: 3, col: 2 },
-  { number: 13, symbol: "Al", name: "ألومنيوم", category: "post-transition", row: 3, col: 13 },
-  { number: 14, symbol: "Si", name: "سيليكون", category: "metalloid", row: 3, col: 14 },
-  { number: 15, symbol: "P", name: "فسفور", category: "nonmetal", row: 3, col: 15 },
-  { number: 16, symbol: "S", name: "كبريت", category: "nonmetal", row: 3, col: 16 },
-  { number: 17, symbol: "Cl", name: "كلور", category: "halogen", row: 3, col: 17 },
-  { number: 18, symbol: "Ar", name: "أرجون", category: "noble-gas", row: 3, col: 18 },
-  { number: 19, symbol: "K", name: "بوتاسيوم", category: "alkali", row: 4, col: 1 },
-  { number: 20, symbol: "Ca", name: "كالسيوم", category: "alkaline-earth", row: 4, col: 2 },
-  { number: 21, symbol: "Sc", name: "سكانديوم", category: "transition", row: 4, col: 3 },
-  { number: 22, symbol: "Ti", name: "تيتانيوم", category: "transition", row: 4, col: 4 },
-  { number: 23, symbol: "V", name: "فاناديوم", category: "transition", row: 4, col: 5 },
-  { number: 24, symbol: "Cr", name: "كروم", category: "transition", row: 4, col: 6 },
-  { number: 25, symbol: "Mn", name: "منجنيز", category: "transition", row: 4, col: 7 },
-  { number: 26, symbol: "Fe", name: "حديد", category: "transition", row: 4, col: 8 },
-  { number: 27, symbol: "Co", name: "كوبالت", category: "transition", row: 4, col: 9 },
-  { number: 28, symbol: "Ni", name: "نيكل", category: "transition", row: 4, col: 10 },
-  { number: 29, symbol: "Cu", name: "نحاس", category: "transition", row: 4, col: 11 },
-  { number: 30, symbol: "Zn", name: "زنك", category: "transition", row: 4, col: 12 },
-  { number: 31, symbol: "Ga", name: "غاليوم", category: "post-transition", row: 4, col: 13 },
-  { number: 32, symbol: "Ge", name: "جرمانيوم", category: "metalloid", row: 4, col: 14 },
-  { number: 33, symbol: "As", name: "زرنيخ", category: "metalloid", row: 4, col: 15 },
-  { number: 34, symbol: "Se", name: "سيلينيوم", category: "nonmetal", row: 4, col: 16 },
-  { number: 35, symbol: "Br", name: "بروم", category: "halogen", row: 4, col: 17 },
-  { number: 36, symbol: "Kr", name: "كريبتون", category: "noble-gas", row: 4, col: 18 },
-  { number: 37, symbol: "Rb", name: "روبيديوم", category: "alkali", row: 5, col: 1 },
-  { number: 38, symbol: "Sr", name: "سترونشيوم", category: "alkaline-earth", row: 5, col: 2 },
-  { number: 39, symbol: "Y", name: "إتريوم", category: "transition", row: 5, col: 3 },
-  { number: 40, symbol: "Zr", name: "زركونيوم", category: "transition", row: 5, col: 4 },
-  { number: 41, symbol: "Nb", name: "نيوبيوم", category: "transition", row: 5, col: 5 },
-  { number: 42, symbol: "Mo", name: "موليبديوم", category: "transition", row: 5, col: 6 },
-  { number: 43, symbol: "Tc", name: "تكنيشيوم", category: "transition", row: 5, col: 7 },
-  { number: 44, symbol: "Ru", name: "روثينيوم", category: "transition", row: 5, col: 8 },
-  { number: 45, symbol: "Rh", name: "روديوم", category: "transition", row: 5, col: 9 },
-  { number: 46, symbol: "Pd", name: "بالاديوم", category: "transition", row: 5, col: 10 },
-  { number: 47, symbol: "Ag", name: "فضة", category: "transition", row: 5, col: 11 },
-  { number: 48, symbol: "Cd", name: "كادميوم", category: "transition", row: 5, col: 12 },
-  { number: 49, symbol: "In", name: "إنديوم", category: "post-transition", row: 5, col: 13 },
-  { number: 50, symbol: "Sn", name: "قصدير", category: "post-transition", row: 5, col: 14 },
-  { number: 51, symbol: "Sb", name: "إثمد", category: "metalloid", row: 5, col: 15 },
-  { number: 52, symbol: "Te", name: "تيلوريوم", category: "metalloid", row: 5, col: 16 },
-  { number: 53, symbol: "I", name: "يود", category: "halogen", row: 5, col: 17 },
-  { number: 54, symbol: "Xe", name: "زينون", category: "noble-gas", row: 5, col: 18 },
-  { number: 55, symbol: "Cs", name: "سيزيوم", category: "alkali", row: 6, col: 1 },
-  { number: 56, symbol: "Ba", name: "باريوم", category: "alkaline-earth", row: 6, col: 2 },
-  { number: 72, symbol: "Hf", name: "هافنيوم", category: "transition", row: 6, col: 4 },
-  { number: 73, symbol: "Ta", name: "تانتالوم", category: "transition", row: 6, col: 5 },
-  { number: 74, symbol: "W", name: "تنجستن", category: "transition", row: 6, col: 6 },
-  { number: 75, symbol: "Re", name: "رينيوم", category: "transition", row: 6, col: 7 },
-  { number: 76, symbol: "Os", name: "أوزميوم", category: "transition", row: 6, col: 8 },
-  { number: 77, symbol: "Ir", name: "إيريديوم", category: "transition", row: 6, col: 9 },
-  { number: 78, symbol: "Pt", name: "بلاتين", category: "transition", row: 6, col: 10 },
-  { number: 79, symbol: "Au", name: "ذهب", category: "transition", row: 6, col: 11 },
-  { number: 80, symbol: "Hg", name: "زئبق", category: "transition", row: 6, col: 12 },
-  { number: 81, symbol: "Tl", name: "ثاليوم", category: "post-transition", row: 6, col: 13 },
-  { number: 82, symbol: "Pb", name: "رصاص", category: "post-transition", row: 6, col: 14 },
-  { number: 83, symbol: "Bi", name: "بزموت", category: "post-transition", row: 6, col: 15 },
-  { number: 84, symbol: "Po", name: "بولونيوم", category: "metalloid", row: 6, col: 16 },
-  { number: 85, symbol: "At", name: "أستاتين", category: "halogen", row: 6, col: 17 },
-  { number: 86, symbol: "Rn", name: "رادون", category: "noble-gas", row: 6, col: 18 },
-  { number: 87, symbol: "Fr", name: "فرانسيوم", category: "alkali", row: 7, col: 1 },
-  { number: 88, symbol: "Ra", name: "راديوم", category: "alkaline-earth", row: 7, col: 2 },
-  { number: 104, symbol: "Rf", name: "رذرفوردیوم", category: "transition", row: 7, col: 4 },
-  { number: 105, symbol: "Db", name: "دوبنيوم", category: "transition", row: 7, col: 5 },
-  { number: 106, symbol: "Sg", name: "سيبورجيوم", category: "transition", row: 7, col: 6 },
-  { number: 107, symbol: "Bh", name: "بوريوم", category: "transition", row: 7, col: 7 },
-  { number: 108, symbol: "Hs", name: "هاسيوم", category: "transition", row: 7, col: 8 },
-  { number: 109, symbol: "Mt", name: "مايتنيريوم", category: "unknown", row: 7, col: 9 },
-  { number: 110, symbol: "Ds", name: "دارمشتاتيوم", category: "unknown", row: 7, col: 10 },
-  { number: 111, symbol: "Rg", name: "رونتجينيوم", category: "unknown", row: 7, col: 11 },
-  { number: 112, symbol: "Cn", name: "كوبرنيسيوم", category: "unknown", row: 7, col: 12 },
-  { number: 113, symbol: "Nh", name: "نيهونيوم", category: "unknown", row: 7, col: 13 },
-  { number: 114, symbol: "Fl", name: "فليروفيوم", category: "unknown", row: 7, col: 14 },
-  { number: 115, symbol: "Mc", name: "موسكوفيوم", category: "unknown", row: 7, col: 15 },
-  { number: 116, symbol: "Lv", name: "ليفرموريوم", category: "unknown", row: 7, col: 16 },
-  { number: 117, symbol: "Ts", name: "تينيسين", category: "halogen", row: 7, col: 17 },
-  { number: 118, symbol: "Og", name: "أوغانيسون", category: "noble-gas", row: 7, col: 18 },
-  { number: 57, symbol: "La", name: "لانثانوم", category: "lanthanide", row: 9, col: 3 },
-  { number: 58, symbol: "Ce", name: "سيريوم", category: "lanthanide", row: 9, col: 4 },
-  { number: 59, symbol: "Pr", name: "براسيوديميوم", category: "lanthanide", row: 9, col: 5 },
-  { number: 60, symbol: "Nd", name: "نيوديميوم", category: "lanthanide", row: 9, col: 6 },
-  { number: 61, symbol: "Pm", name: "بروميثيوم", category: "lanthanide", row: 9, col: 7 },
-  { number: 62, symbol: "Sm", name: "ساماريوم", category: "lanthanide", row: 9, col: 8 },
-  { number: 63, symbol: "Eu", name: "يوروبيوم", category: "lanthanide", row: 9, col: 9 },
-  { number: 64, symbol: "Gd", name: "جادولينيوم", category: "lanthanide", row: 9, col: 10 },
-  { number: 65, symbol: "Tb", name: "تيربيوم", category: "lanthanide", row: 9, col: 11 },
-  { number: 66, symbol: "Dy", name: "ديسبروسيوم", category: "lanthanide", row: 9, col: 12 },
-  { number: 67, symbol: "Ho", name: "هولميوم", category: "lanthanide", row: 9, col: 13 },
-  { number: 68, symbol: "Er", name: "إربيوم", category: "lanthanide", row: 9, col: 14 },
-  { number: 69, symbol: "Tm", name: "ثوليوم", category: "lanthanide", row: 9, col: 15 },
-  { number: 70, symbol: "Yb", name: "إيتيربيوم", category: "lanthanide", row: 9, col: 16 },
-  { number: 71, symbol: "Lu", name: "لوتيتيوم", category: "lanthanide", row: 9, col: 17 },
-  { number: 89, symbol: "Ac", name: "أكتينيوم", category: "actinide", row: 10, col: 3 },
-  { number: 90, symbol: "Th", name: "ثوريوم", category: "actinide", row: 10, col: 4 },
-  { number: 91, symbol: "Pa", name: "بروتكتينيوم", category: "actinide", row: 10, col: 5 },
-  { number: 92, symbol: "U", name: "يورانيوم", category: "actinide", row: 10, col: 6 },
-  { number: 93, symbol: "Np", name: "نبتونيوم", category: "actinide", row: 10, col: 7 },
-  { number: 94, symbol: "Pu", name: "بلوتونيوم", category: "actinide", row: 10, col: 8 },
-  { number: 95, symbol: "Am", name: "أمريسيوم", category: "actinide", row: 10, col: 9 },
-  { number: 96, symbol: "Cm", name: "كوريوم", category: "actinide", row: 10, col: 10 },
-  { number: 97, symbol: "Bk", name: "بيركليوم", category: "actinide", row: 10, col: 11 },
-  { number: 98, symbol: "Cf", name: "كاليفورنيوم", category: "actinide", row: 10, col: 12 },
-  { number: 99, symbol: "Es", name: "آينشتاينيوم", category: "actinide", row: 10, col: 13 },
-  { number: 100, symbol: "Fm", name: "فرميوم", category: "actinide", row: 10, col: 14 },
-  { number: 101, symbol: "Md", name: "مندليفيوم", category: "actinide", row: 10, col: 15 },
-  { number: 102, symbol: "No", name: "نوبليوم", category: "actinide", row: 10, col: 16 },
-  { number: 103, symbol: "Lr", name: "لورنسيوم", category: "actinide", row: 10, col: 17 },
-];
-
 const PLACEHOLDERS = [
   { row: 6, col: 3, label: "57-71", sub: "La-Lu" },
   { row: 7, col: 3, label: "89-103", sub: "Ac-Lr" },
@@ -222,10 +82,10 @@ const specialOrganicIons: Ion[] = [
   { parts: [{ text: "NH" }, { text: "4", sub: true }, { text: "+", sup: true }], name: "أمونيوم", colorGroup: "gray" },
   { parts: [{ text: "OH" }, { text: "-", sup: true }], name: "هيدروكسيد", colorGroup: "gray" },
   { parts: [{ text: "HCO" }, { text: "3", sub: true }, { text: "-", sup: true }], name: "بيكربونات", colorGroup: "gray" },
-  { parts: [{ text: "HSO" }, { text: "4", sub: true }, { text: "-", sup: true }], name: "بيسلفات", colorGroup: "gray" },
+  { parts: [{ text: "HSO" }, { text: "4", sub: true }, { text: "-", sup: true }], name: "بيكبريتات", colorGroup: "gray" },
   { parts: [{ text: "H" }, { text: "2", sub: true }, { text: "PO" }, { text: "4", sub: true }, { text: "-", sup: true }], name: "ثنائي هيدروجين فوسفات", colorGroup: "gray" },
   { parts: [{ text: "CH" }, { text: "3", sub: true }, { text: "COO" }, { text: "-", sup: true }], name: "أسيتات", colorGroup: "gray" },
-  { parts: [{ text: "CN" }, { text: "-", sup: true }], name: "سياناید", colorGroup: "gray" },
+  { parts: [{ text: "CN" }, { text: "-", sup: true }], name: "سيانيد", colorGroup: "gray" },
 ];
 
 function IonCard({ ion }: { ion: Ion }) {
@@ -257,64 +117,6 @@ const TABS: { id: Tab; label: string; icon: React.ReactNode; ready: boolean }[] 
   { id: "ions", label: "الأيونات", icon: null, ready: true },
 ];
 
-interface ToolItem {
-  id: string;
-  number: number;
-  title: string;
-  desc: string;
-  icon: React.ReactNode;
-  iconBg: string;
-  ready: boolean;
-}
-
-const TOOLS: ToolItem[] = [
-  {
-    id: "balancer",
-    number: 1,
-    title: "موازن المعادلات",
-    desc: "وازن المعادلات الكيميائية المعقدة تلقائياً مع الحصول على تغذية مرتدة راجعة للحسابات الكيميائية (Stoichiometry).",
-    icon: <Scale size={20} className="text-red-500" />,
-    iconBg: "bg-red-50",
-    ready: false,
-  },
-  {
-    id: "molar-mass",
-    number: 2,
-    title: "الكتلة المولية",
-    desc: "احسب الأوزان الجزيئية فوراً مع تفصيل دقيق لكتلة كل عنصر على حدة.",
-    icon: <Calculator size={20} className="text-amber-500" />,
-    iconBg: "bg-amber-50",
-    ready: false,
-  },
-  {
-    id: "solubility",
-    number: 3,
-    title: "جدول الذوبانية",
-    desc: "استعرض بسرعة المخططات التفاعلية وقواعد ذوبانية المركبات الأيونية.",
-    icon: <Droplets size={20} className="text-emerald-500" />,
-    iconBg: "bg-emerald-50",
-    ready: false,
-  },
-  {
-    id: "virtual-lab",
-    number: 4,
-    title: "المختبر الافتراضي",
-    desc: "قم بإمالة الكأس وتفاعل مع جزيئات الماء داخل مشهد مختبر بسيط.",
-    icon: <FlaskConical size={20} className="text-[#6323e6] dark:text-[#9b78ff]" />,
-    iconBg: "bg-[#F3EEFF] dark:bg-[#1E103D]",
-    ready: false,
-  },
-  {
-    id: "spdf",
-    number: 5,
-    title: "أطلس مدارات SPDF",
-    desc: "استكشف جميع أشكال المدارات الذرية الـ16 باستخدام نماذج ثلاثية الأبعاد تفاعلية لكثافة الاحتمال.",
-    icon: <Atom size={20} className="text-violet-500" />,
-    iconBg: "bg-violet-50",
-    ready: false,
-  },
-];
-
 const VirtualLab = lazy(() => import("@/features/student/lab/VirtualLab"));
 
 export default function ChemistryLabPage() {
@@ -329,6 +131,9 @@ export default function ChemistryLabPage() {
   const labOpen = params.get("lab") === "1";
   const openLab = () => setParams({ lab: "1" });
   const closeLab = () => setParams({}, { replace: true });
+  // ── الأدوات (?tool=balance) ──
+  const tool = params.get("tool");
+  if (isTool(tool)) return <StudentLayout><div dir="rtl" className="p-4 sm:p-6 lg:p-8"><Tool id={tool} onBack={() => setParams({}, { replace: true })} /></div></StudentLayout>;
 
   return (
     <StudentLayout title="المعمل">
@@ -341,7 +146,7 @@ export default function ChemistryLabPage() {
               <span className="max-md:hidden">معمل الكيميائي</span><span className="pb-k md:hidden">معمل الكيميـــائي</span>
             </h1>
             <p className="text-white text-[11px] xs:text-xs sm:text-sm">
-              المختبر، والجدول الدوري، والأيونات في مكان واحد
+              المختبر، والأدوات، والجدول الدوري، والأيونات في مكان واحد
             </p>
           </div>
           <div className="relative z-10 w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-white/10 backdrop-blur border border-white/10 flex items-center justify-center flex-shrink-0">
@@ -572,19 +377,11 @@ export default function ChemistryLabPage() {
               <span aria-hidden className="absolute bottom-0 left-0 block h-[62%] w-full md:h-full md:w-[56%]"><LabBeaker /></span>
               <span className="absolute right-6 top-6 md:right-12 md:top-12">
                 <b className="block text-[clamp(28px,4.4vw,52px)] font-black leading-[1.4]">المختبر {kashida("الافتراضي", 2)}</b>
-                <span className="block max-w-[340px] text-[clamp(15px,1.6vw,20px)] font-bold leading-[1.8] max-md:max-w-[250px]">ارمي فلز في الميه، سخّن، ميّل الكاس، واكتشف كل التفاعلات</span>
+                <span className="block max-w-[260px] text-[clamp(15px,1.6vw,20px)] font-bold leading-[1.8] lg:max-w-[340px]">امسك فلز وارميه في الميه أو الحمض، سخّن، واكتشف 25 تفاعل</span>
                 <span className="mt-6 hidden h-[60px] w-fit items-center rounded-full bg-[#EACD2C] px-9 text-[19px] font-black text-[#17112B] transition-transform duration-300 group-hover:scale-[1.05] md:flex">{kashida("ادخل", 3)}</span>
               </span>
             </button>
-            <p className="lab-title mb-3 mt-7 text-[18px] font-black">أدوات جاية قريب</p>
-            <ul className="grid grid-cols-1 gap-x-10 md:grid-cols-2">
-              {TOOLS.filter((t) => t.id !== "virtual-lab").map((tool) => (
-                <li key={tool.id} className="lab-soon flex items-center gap-4 py-4">
-                  <span className="lab-stat flex h-[50px] w-[50px] shrink-0 items-center justify-center rounded-[16px]">{tool.icon}</span>
-                  <span><b className="lab-title block text-[16.5px] font-black leading-[1.6]">{tool.title}</b><span className="lab-muted block text-[14px] font-bold leading-[1.7]">{tool.desc}</span></span>
-                </li>
-              ))}
-            </ul>
+            <ToolCards open={(id) => { setParams({ tool: id }); window.scrollTo(0, 0); document.querySelector(".st-root > main")?.scrollTo(0, 0); }} />
           </div>
         )}
 
@@ -603,7 +400,6 @@ export default function ChemistryLabPage() {
           .lab-sheet { background: #FFFFFF; } html.dark .lab-sheet { background: #141417; }
           .lab-grab { background: #D9D9DC; } html.dark .lab-grab { background: #2A2A30; }
           .lab-title { color: #14101F; } html.dark .lab-title { color: #F5F5F7; }
-          .lab-soon { border-top: 1px solid #ECECEF; } html.dark .lab-soon { border-top-color: #232327; }
           .lab-stat { background: #F6F6F7; } html.dark .lab-stat { background: #1C1C21; }
         `}</style>
 

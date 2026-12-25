@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState, type ComponentType, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { PiArrowLeftBold, PiCaretDownBold, PiCheckBold, PiCheckFatFill, PiClockCountdownFill, PiCrownFill, PiExamFill, PiFilmSlateFill, PiHourglassMediumFill, PiMegaphoneFill, PiNotePencilFill, PiPlayFill, PiPushPinFill, PiQrCodeBold, PiSwordFill } from "react-icons/pi";
+import { PiArrowLeftBold, PiCaretDownBold, PiCheckBold, PiCheckFatFill, PiClockCountdownFill, PiExamFill, PiHourglassMediumFill, PiMegaphoneFill, PiNotePencilFill, PiPlayFill, PiPushPinFill, PiQrCodeBold, PiSwordFill } from "react-icons/pi";
 import { useApp } from "@/context/AppContext";
 import { kashida } from "@/components/ui/KTitle";
 import { Flask } from "@/components/ui/ChemDoodles";
@@ -186,7 +186,7 @@ export function DeskForum() {
   const { user } = useApp();
   const me = (user?.name || "أنت").trim().split(/\s+/)[0];
   return (
-    <Desk className="dk-in space-y-6">
+    <div className="dk dk-in space-y-6">
       <Panel className="px-5 py-8 md:px-8 md:py-10 lg:px-12 lg:py-12">
         <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr]">
           <div className="max-lg:text-center"><span className="rounded-full bg-[#EACD2C] px-5 text-[17px] font-black leading-[2.1] text-[#17112B] inline-block">قريب</span><b className="mt-4 block text-[clamp(31px,4.8vw,66px)] font-black leading-[1.4]">سؤال واحد، {kashida("ومين", 1)} الأسرع؟</b><p className="mt-1 text-[19px] font-bold leading-[1.85]">انت وزميل من صفّك قدام نفس السؤال. اللي يجاوب صح الأول ياخد النقطة.</p><div className="mt-7"><Go onClick={() => navigate("/dashboard/mistakes")}>استعد وصلّح أخطاءك <PiArrowLeftBold size={17} /></Go></div></div>
@@ -200,41 +200,7 @@ export function DeskForum() {
         <style>{`.fv-ok { background: #332B4D; } @media (prefers-reduced-motion: no-preference) { .fv-a { animation: fv-a 5s ease-in-out infinite; } .fv-b { animation: fv-b 5s ease-in-out infinite; } .fv-x { animation: fv-x 5s ease-in-out infinite; } .fv-ok { animation: fv-ok 5s linear infinite; } }
           @keyframes fv-a { 50% { transform: translateY(-9px) rotate(1.500deg); } } @keyframes fv-b { 50% { transform: translateY(9px) rotate(-1.500deg); } } @keyframes fv-x { 45%, 55% { rotate: 0deg; } 50% { rotate: 16deg; scale: 1.12; } } @keyframes fv-ok { 0%, 48% { background: #332B4D; color: #FFFFFF; } 54%, 94% { background: #EACD2C; color: #17112B; } }`}</style>
       </Panel>
-    </Desk>
-  );
-}
-
-/* ───────── الأبطال ───────── */
-type Row = { student_id: number; full_name: string; avatar_url: string | null; school_name: string | null; points: number; rank_in_grade: number };
-const two = (n?: string) => (n || "").trim().split(/\s+/).slice(0, 2).join(" ");
-const Face = ({ r, size, ring }: { r?: Row; size: number; ring?: boolean }) => <span className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full font-black ${ring ? "bg-[#EACD2C] text-[#17112B]" : "bg-[#17112B] text-white"}`} style={{ width: size, height: size, fontSize: size * 0.38 }}>{r?.avatar_url ? <img src={r.avatar_url} alt="" className="h-full w-full object-cover" /> : r ? r.full_name.trim()[0] : "؟"}</span>;
-function LeadersView({ rows, me, ahead }: { rows: Row[] | null; me: Row | null; ahead: Row | null }) {
-  const navigate = useNavigate();
-  if (!rows) return <Desk><Bones n={2} h={260} /></Desk>;
-  if (!rows.length) return <Desk><Nothing title="المركز الأول لسه فاضي" text="اجمع 50 نقطة من الدروس والامتحانات والواجبات، وخلّي اسمك أول اسم يظهر."><Go onClick={() => navigate("/dashboard/courses")}>ابدأ مذاكرة</Go></Nothing></Desk>;
-  const top = Math.max(1, rows[0].points);
-  return (
-    <Desk className="dk-in">
-      <Panel className="px-3 pt-7 md:px-6 md:pt-9 lg:px-12">
-        <div className="mx-auto flex max-w-[820px] items-end justify-center gap-2 md:gap-4 lg:gap-6">
-          {([[rows[1], 2, 150], [rows[0], 1, 208], [rows[2], 3, 112]] as const).map(([r, p, h], i) => (
-            <div key={p} className="flex min-w-0 flex-1 flex-col items-center">
-              {p === 1 && <PiCrownFill size={44} className="mb-1 text-[#EACD2C]" />}<Face r={r} size={p === 1 ? 92 : 70} ring={p === 1} />
-              <b className="mt-3 block w-full truncate text-center text-[clamp(16.500px,1.900vw,25px)] font-black leading-[1.5]">{r ? two(r.full_name) : "مستنيك"}</b><span className="text-[16px] font-extrabold tabular-nums">{r ? `${Math.round(r.points)} نقطة` : ""}</span>
-              <motion.div initial={{ height: 0 }} animate={{ height: h }} transition={{ duration: 0.8, delay: [0.15, 0.3, 0][i], ease: EASE }} className={`mt-4 w-full overflow-hidden rounded-t-[30px] pt-4 text-center text-[58px] font-black leading-none ${p === 1 ? "bg-[#EACD2C] text-[#17112B]" : "bg-white text-[#6323E6]"}`}>{p}</motion.div>
-            </div>))}
-        </div>
-      </Panel>
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1.6fr_1fr]">
-        <ul className="space-y-2.5">{rows.slice(3, 20).map((r, i) => { const mine = me && r.student_id === me.student_id; return <li key={r.student_id} className={`flex items-center gap-4 rounded-[25px] p-4 ${mine ? "dk-panel text-white" : "dk-card"}`}><b className={`w-9 text-center text-[21px] font-black tabular-nums ${mine ? "" : "dk-m"}`}>{r.rank_in_grade ?? i + 4}</b><Face r={r} size={54} ring={!!mine} /><span className="min-w-0 flex-1"><b className={`block truncate text-[18.5px] font-black leading-[1.6] ${mine ? "" : "dk-t"}`}>{r.full_name}</b><span className={`mt-1.5 block h-[7px] overflow-hidden rounded-full ${mine ? "bg-[#4814B0]" : "dk-track"}`}><i className={`block h-full rounded-full ${mine ? "bg-[#EACD2C]" : "dk-bar"}`} style={{ width: `${(r.points / top) * 100}%` }} /></span></span><b className={`text-[20px] font-black tabular-nums ${mine ? "" : "dk-t"}`}>{Math.round(r.points)}</b></li>; })}
-          {rows.length <= 3 && <li className="dk-m py-8 text-center text-[17px] font-bold">باقي الأماكن فاضية ومستنية أبطال</li>}</ul>
-        <div className="space-y-4">
-          <Panel yellow className="p-7"><span className="block text-[17px] font-extrabold">ترتيبك في صفّك</span><b className="block text-[68px] font-black leading-[1.25] tabular-nums">{me ? <bdi>#{me.rank_in_grade}</bdi> : "لسه"}</b><p className="text-[17px] font-bold leading-[1.75]">{me ? (ahead ? `فاضلك ${Math.max(1, Math.ceil(ahead.points - me.points))} نقطة وتعدّي ${two(ahead.full_name)}` : "انت الأول، حافظ على مكانك") : "اجمع 50 نقطة وهتظهر على اللوحة"}</p></Panel>
-          <div className="dk-card rounded-[32px] p-7"><b className="dk-t text-[21px] font-black">النقط بتيجي منين؟</b>{[[PiFilmSlateFill, "كمّل دروسك"], [PiExamFill, "حل امتحاناتك"], [PiNotePencilFill, "سلّم واجباتك"]].map(([I, t]) => { const Ic = I as typeof PiExamFill; return <p key={String(t)} className="dk-t mt-3.5 flex items-center gap-3.5 text-[18px] font-extrabold"><Ic size={28} className="dk-p" /> {String(t)}</p>; })}</div>
-          <button type="button" onClick={() => navigate("/leaderboard")} className="dk-chip flex h-[56px] w-full items-center justify-center gap-3 rounded-full text-[17px] font-black">لوحة كل الصفوف <PiArrowLeftBold size={16} /></button>
-        </div>
-      </div>
-    </Desk>
+    </div>
   );
 }
 
@@ -293,6 +259,5 @@ export const DeskHome = keep("home", HomeView, (p) => p.loading);
 export const DeskCourses = keep("courses", CoursesView, (p) => p.loading);
 export const DeskHomework = keep("homework", HomeworkView, (p) => p.loading);
 export const DeskExams = keep("exams", ExamsView, (p) => p.loading);
-export const DeskLeaders = keep("leaders", LeadersView, (p) => !p.rows);
 export const DeskNews = keep("news", NewsView, (p) => p.loading);
 export const DeskAttend = keep("attend", AttendView, (p) => !p.ready);

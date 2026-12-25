@@ -68,13 +68,13 @@ const isStandalone = () =>
 const GUEST_PAGES = [
   { label: "الرئيسية", icon: PiHouseDuotone, to: "/", tint: "#6323e6" },
   { label: "الكورسات", icon: PiBooksDuotone, to: "/#courses", tint: "#7C3AED" },
-  { label: "الأبطال", icon: PiTrophyDuotone, to: "/leaderboard", tint: "#CA8A04" },
+  { label: "الأبطال", icon: PiTrophyDuotone, to: "/dashboard/leaderboard", tint: "#CA8A04" },
 ];
 
 const PAGES = [
   { label: "الإشعارات", icon: PiBellDuotone, to: "/dashboard/announcements", tint: "#E11D48" },
   { label: "أخطائي", icon: PiWarningCircleDuotone, to: "/dashboard/mistakes", tint: "#EA580C" },
-  { label: "المسابقة", icon: PiChatsCircleDuotone, to: "/dashboard/forum", tint: "#0891B2" },
+  { label: "البطولة", icon: PiChatsCircleDuotone, to: "/dashboard/forum", tint: "#0891B2" },
   { label: "الأبطال", icon: PiTrophyDuotone, to: "/dashboard/leaderboard", tint: "#CA8A04" },
   { label: "الملفات", icon: PiFolderOpenDuotone, to: "/dashboard/files", tint: "#6323E6" },
   { label: "المعمل", icon: PiFlaskDuotone, to: "/dashboard/chemistry-lab", tint: "#059669" },

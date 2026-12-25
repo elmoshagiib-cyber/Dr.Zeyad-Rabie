@@ -26,7 +26,7 @@ const GUEST: Hit[] = [
   { k: "g5", t: "حساب جديد", w: "تسجيل اشتراك", to: "/register", I: PiUserPlusFill },
   { k: "g6", t: "تسجيل الدخول", w: "login حسابي", to: "/login", I: PiSignInBold },
 ];
-const WORDS: Record<string, string> = { "/dashboard/wallet": "فلوس شحن رصيد اشحن دفع", "/dashboard/exams": "اختبار درجات", "/dashboard/chemistry-lab": "معمل جدول دوري تجارب", "/profile": "بروفايل بياناتي فواتير باسورد", "/dashboard/forum": "مسابقة", "/dashboard/attendance": "غياب حضور سنتر" };
+const WORDS: Record<string, string> = { "/dashboard/wallet": "فلوس شحن رصيد اشحن دفع", "/dashboard/exams": "اختبار درجات", "/dashboard/chemistry-lab": "معمل جدول دوري تجارب موازن معادلات وزن كتلة مولية ذوبانية راسب مختبر", "/profile": "بروفايل بياناتي فواتير باسورد", "/dashboard/forum": "مسابقة", "/dashboard/attendance": "غياب حضور سنتر" };
 
 let kept: Data | null = null, keptAt = 0;
 async function load(): Promise<Data> {

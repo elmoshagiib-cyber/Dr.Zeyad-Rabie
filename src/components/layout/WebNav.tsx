@@ -1,6 +1,6 @@
 /**
  * نافبار الموقع (كل المقاسات، والتطبيق المثبّت ليه نافبار لوحده): بعرض الشاشة، واللوجو في نص الشاشة بالظبط.
- * الزائر: المود والبحث يمين، والقايمة شمال. الطالب: المحفظة والإشعارات وصورته يمين، والبحث والمود شمال.
+ * الزائر: المود والبحث يمين، والقايمة شمال. الطالب: المحفظة والإشعارات يمين، والمود وبعده صورته على آخر الشمال (البحث بزرار / من الكيبورد).
  */
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -52,7 +52,6 @@ export function WebNav({ unread, onParent }: { unread: number; onParent: () => v
                 <PiBellBold size={20} />
                 {unread > 0 && <span className="absolute right-[7px] top-[6px] h-2.5 w-2.5 rounded-full bg-[#EF4444]" />}
               </button>
-              <ProfileButton />
             </>
           ) : <>{mode}{search}</>}
         </div>
@@ -61,7 +60,7 @@ export function WebNav({ unread, onParent }: { unread: number; onParent: () => v
           {([["alkemiaei-brand.svg?v=3", "max-md:hidden dark:hidden"], ["alkemiaei-white.svg?v=2", "hidden md:dark:block"], ["alkemiaei-solo-brand.svg", "md:hidden dark:hidden"], ["alkemiaei-solo-white.svg", "hidden max-md:dark:block"]] as const).map(([f, c]) => <img key={f} src={`/images/brand/${f}`} alt="" className={`h-full w-full object-contain ${c}`} draggable={false} />)}
         </button>
         <div className="flex min-w-0 items-center justify-end gap-1.5 md:gap-2">
-          {user ? <>{search}{mode}</> : !loading && <GuestPanel onParent={onParent} />}
+          {user ? <>{mode}<ProfileButton /></> : !loading && <GuestPanel onParent={onParent} />}
         </div>
       </nav>
       <AnimatePresence>{find && <SiteSearch key="s" onClose={() => setFind(false)} />}</AnimatePresence>

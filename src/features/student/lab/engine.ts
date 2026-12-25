@@ -37,7 +37,7 @@ export class LabEngine {
   private color = hex("#4FB3F6");
   private pour: { left: number; acid: boolean } = { left: 0, acid: false };
   private bg = document.createElement("canvas"); private bottle = 0; private bottleAcid = false; private flow = 0; private calm = 0; private level = 0;
-  private gas = 0; private match = -1; private glow = 0; private glowC = "#EACD2C"; private _dark = false;
+  private hand: Piece | null = null; private hx = 0; private hy = 0; private aiming = 0; private aimT = 0; private gas = 0; private match = -1; private glow = 0; private glowC = "#EACD2C"; private _dark = false;
   power = 0; indicator: Indicator = "none";
   get dark() { return this._dark; }
   set dark(v: boolean) { this._dark = v; this.scene(); }
@@ -54,7 +54,7 @@ export class LabEngine {
     const ox = this.bx, oy = this.by, old = this.bw;
     this.W = W; this.H = H; this.dpr = Math.min(2, window.devicePixelRatio || 1);
     this.cv.width = W * this.dpr; this.cv.height = H * this.dpr;
-    this.bw = Math.round(clamp(Math.min(W * 0.46, H * 0.42), 130, 310)); this.bh = Math.round(this.bw * 1.12);
+    this.bw = Math.round(clamp(Math.min(W * 0.46, H * 0.42, (H - 246) / 1.12), 100, 310)); this.bh = Math.round(this.bw * 1.12);
     this.h = this.bw / 10.4;
     this.tableY = H - 62;
     this.bx = W / 2; this.by = this.tableY - 104 - this.bh / 2;
@@ -101,12 +101,24 @@ export class LabEngine {
 
   /* ───── أوامر ───── */
   add(acid: boolean) { this.bottleAcid = acid; if (this.n + this.pour.left < MAX - 8) this.pour = { left: Math.min(MAX - this.n, this.pour.left + 90), acid }; }
-  reset() { this.n = 0; this.pieces = []; this.dots = []; this.acid = this.base = this.milky = this.tintT = 0; this.tint = null; this.temp = 25; this.pour.left = 0; this.want = 0; this.gas = 0; this.match = -1; }
+  reset() { this.hand = null; this.n = 0; this.pieces = []; this.dots = []; this.acid = this.base = this.milky = this.tintT = 0; this.tint = null; this.temp = 25; this.pour.left = 0; this.want = 0; this.gas = 0; this.match = -1; }
   /** اختبار الغاز: شظية مشتعلة بتقرّب من فوهة الكاس */
   splint() { if (this.match < 0) this.match = 0; }
-  drop(m: Metal, x = this.bx, y = 26) {
+  /** فوهة الكاس: المكان اللي الفلز بيتساب فوقه */
+  get mouth() { return { x: this.bx, y: this.cy - this.bh / 2 - 34, w: this.bw, size: this.bw * 0.2 }; }
+  /** 0: مفيش سحب، 1: بيسحب فلز، 2: الفلز فوق الكاس */
+  aim(x?: number, y?: number) { this.aiming = x === undefined || y === undefined ? 0 : Math.abs(x - this.bx) < this.bw * 0.5 && y < this.cy + this.bh * 0.3 ? 2 : 1; return this.aiming; }
+  /** يمسك فلز من على الترابيزة أو من جوه الكاس */
+  take(x: number, y: number) {
+    const p = [...this.pieces].reverse().find((q) => !q.r && Math.hypot(q.x - x, q.y - y) < Math.max(26, this.size(q) * 0.8));
+    if (!p) return false;
+    p.held = true; p.told = false; p.mode = undefined; p.wet = 0; this.hand = p; this.hx = x; this.hy = y; return true;
+  }
+  carry(x: number, y: number) { this.hx = x; this.hy = y; this.aim(x, y); }
+  free(vx: number, vy: number) { const p = this.hand; if (!p) return; p.held = false; p.vx = clamp(vx, -900, 900); p.vy = clamp(vy, -700, 900); this.hand = null; this.aiming = 0; }
+  drop(m: Metal, x = this.bx, y = 26, vx = 0, vy = 0) {
     if (this.pieces.length > 3) this.pieces.shift();
-    this.pieces.push({ m, x: clamp(x, 20, this.W - 20), y: Math.max(20, y), vx: 0, vy: 0, life: 1, held: false, told: false, dir: Math.random() < 0.5 ? -1 : 1, wet: 0 });
+    this.pieces.push({ m, x: clamp(x, 20, this.W - 20), y: Math.max(20, y), vx: clamp(vx, -900, 900), vy: clamp(vy, -700, 900), life: 1, held: false, told: false, dir: Math.random() < 0.5 ? -1 : 1, wet: 0 });
   }
   /** لمس الكاس: الميل على قد السحب يمين وشمال */
   hit(x: number, y: number) { return Math.abs(x - this.bx) < this.bw * 0.72 && Math.abs(y - this.by) < this.bh * 0.68; }
@@ -220,7 +232,7 @@ export class LabEngine {
     // الفلزات
     const hw = this.bw / 2 - 12;
     this.pieces = this.pieces.filter((p) => {
-      if (p.held) return true;
+      if (p.held) { const k = Math.min(1, dt * 22); p.x += (this.hx - p.x) * k; p.y += (this.hy - p.y) * k; return true; }
       const size = this.size(p);
       const surf = this.surface(p.x);
       const [lx0, ly0] = this.local(p.x, p.y);
@@ -255,6 +267,9 @@ export class LabEngine {
         if (p.life <= 0) { if (r.boom) this.boom(p, r.flame!); return false; }
       }
       p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.x < size / 2 || p.x > this.W - size / 2) { p.x = clamp(p.x, size / 2, this.W - size / 2); p.vx *= -0.35; }
+      // خبط في جنب الكاس من بره
+      if (!inB) { const [ax, ay] = this.local(p.x, p.y); if (Math.abs(ax) < this.bw / 2 + size / 2 && ay > -this.bh / 2 + size * 0.2 && ay < this.bh / 2 && Math.abs(lx0) >= this.bw / 2) { p.x -= p.vx * dt; p.vx *= -0.3; } }
       // جوه الكاس أو على الترابيزة
       const [lx, ly] = this.local(p.x, p.y);
       if (inB || (Math.abs(lx) < this.bw / 2 && ly > -this.bh / 2)) {
@@ -413,6 +428,15 @@ export class LabEngine {
       c.fillStyle = col; c.beginPath(); c.roundRect(-22, 26, 44, 60, 10); c.fill();
       c.fillStyle = "#FFFFFF"; c.beginPath(); c.roundRect(-22, 42, 44, 26, 0); c.fill(); c.fillStyle = "#17112B"; c.font = "800 15px 'Geist Variable', Arial, sans-serif"; c.textAlign = "center"; c.save(); c.translate(0, 55.500); c.rotate(Math.PI); c.fillText(this.bottleAcid ? "HCl" : "H₂O", 0, 1); c.restore();
       c.restore();
+    }
+    // مكان ما يسيب الفلز
+    this.aimT += ((this.aiming ? 1 : 0) - this.aimT) * 0.16;
+    if (this.aimT > 0.03) {
+      const y = cy - bh / 2 - 4, on = this.aiming === 2, b = Math.sin(t * 5) * 5;
+      c.globalAlpha = this.aimT; c.strokeStyle = c.fillStyle = on ? "#EACD2C" : "#FFFFFF"; c.lineWidth = on ? 7 : 5; c.setLineDash(on ? [] : [12, 13]); c.lineDashOffset = -t * 26;
+      c.beginPath(); c.ellipse(this.bx, y, bw / 2 + 22, 20, 0, 0, 7); c.stroke(); c.setLineDash([]);
+      if (!on) { c.lineWidth = 7; c.beginPath(); c.moveTo(this.bx, y - 74 + b); c.lineTo(this.bx, y - 38 + b); c.moveTo(this.bx - 14, y - 52 + b); c.lineTo(this.bx, y - 37 + b); c.lineTo(this.bx + 14, y - 52 + b); c.stroke(); }
+      c.globalAlpha = 1;
     }
     // الشظية
     if (this.match >= 0) {

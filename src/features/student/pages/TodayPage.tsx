@@ -5,6 +5,7 @@
  *  3) الكورسات، والجديد، والنوتة، والأدوات
  * المقاسات بتتحسب على عرض المحتوى نفسه (@container) لأن السيدبار ممكن يبقى واسع أو ضيق.
  */
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { motion, MotionConfig } from "framer-motion";
 import { PiArrowLeftBold, PiCheckBold, PiPlayFill, PiWhatsappLogoFill } from "react-icons/pi";
@@ -26,8 +27,9 @@ import { EASE } from "@/features/web/CourseTile";
 import { WebStyle } from "@/features/web/WebStyle";
 import StudentLayout from "@/features/student/layout/StudentLayout";
 import { useUi } from "@/lib/ui";
+import { cheer, deep, lines, nextCheer, tall } from "./cheer";
 
-const hello = () => { const h = new Date().getHours(); return h >= 5 && h < 12 ? "صباح الخير" : h >= 12 && h < 17 ? "أهلًا" : "مساء الخير"; };
+const hello = () => { const h = new Date().getHours(); return h >= 5 && h < 12 ? "صباح الخيـــر يــا" : h >= 12 && h < 17 ? "أهـــلًا يــا" : "مساء الخيـــر يــا"; };
 const url = (v: LastLesson) => (v.courseId ? `/courses/${v.courseId}?lesson=${v.lessonId}` : `/dashboard/lesson/${v.lessonId}`);
 const mins = (n: number) => (n === 1 ? "دقيقة" : n === 2 ? "دقيقتين" : n <= 10 ? `${n} دقايق` : `${n} دقيقة`);
 
@@ -39,10 +41,32 @@ const Bar = ({ p, className = "" }: { p: number; className?: string }) => <span 
 const SNOW: [number, number, number, number][] = [[8, 0, 11, 6], [19, 4, 14, 4], [31, 8, 12, 7], [44, 2, 15, 4], [55, 6, 11, 5], [68, 10, 13, 6], [82, 3, 16, 4]];
 const Quote = ({ className }: { className: string }) => <svg aria-hidden viewBox="0 0 34 26" className={`h-[20px] w-[26px] shrink-0 ${className}`} fill="#EACD2C"><path d="M34 0H20V14H27C27 19 24.500 21.500 20 22V26C29 25.500 34 21 34 12ZM14 0H0V14H7C7 19 4.500 21.500 0 22V26C9 25.500 14 21 14 12Z" /></svg>;
 
+/** جملة التشجيع: سطر واحد طول ما هي مش معدّية الاسم اللي فوقها بأكتر من كلمتين، ولو عدّت بتنزل على سطرين */
+function Say({ t, under }: { t: string; under: RefObject<HTMLSpanElement | null> }) {
+  const box = useRef<HTMLParagraphElement>(null), probe = useRef<HTMLSpanElement>(null), [two, setTwo] = useState(false), [a, b] = lines(t);
+  useLayoutEffect(() => {
+    const fit = () => {
+      const p = box.current, q = probe.current, n = under.current; if (!p || !q || !n) return;
+      const text = (q.firstElementChild as HTMLElement).offsetWidth, two = text * (t.split(" ").slice(-2).join(" ").length / t.length);
+      setTwo(q.offsetWidth > p.clientWidth || text > n.offsetWidth + two + 8);
+    };
+    fit(); const ro = new ResizeObserver(fit); ro.observe(box.current!); document.fonts?.ready.then(fit);
+    return () => ro.disconnect();
+  }, [t, under]);
+  const row = "flex justify-center gap-2.5 whitespace-nowrap @min-[580px]:justify-start";
+  return (
+    <p ref={box} className="wd-say wb-t relative [overflow-x:clip] text-[19px] font-extrabold leading-[1.7] @min-[580px]:text-[21px] @min-[920px]:text-[25px]">
+      <span ref={probe} aria-hidden className="pointer-events-none invisible absolute right-0 top-0 flex gap-2.5 whitespace-nowrap"><span>{t}</span><Quote className="" /><Quote className="" /></span>
+      {two ? <><span className={`${row} items-start`}><Quote className="mt-[.2em]" />{a}</span><span className={`${row} items-end @min-[580px]:pr-9`}>{b}<Quote className="mb-[.2em] rotate-180" /></span></>
+        : <span className={row}><Quote className="mt-[.2em]" />{t}<Quote className="mb-[.2em] rotate-180 self-end" /></span>}
+    </p>
+  );
+}
+
 /** أول الصفحة: المستر على الجبل والصورة دايبة في لون الصفحة، واسم الطالب كبير عليها، وتحته آخر درس والزراير */
 function Stage({ name, say, last, fresh, go }: { name: string; say: string; last: LastLesson[] | null | undefined; fresh: boolean; go: (to: string) => void }) {
   const { user } = useApp(), { isDark } = useTheme(), phone = useIsPhone();
-  const v = last?.[0], more = (last || []).slice(1, 4), len = Math.max(4, name.length);
+  const v = last?.[0], more = (last || []).slice(1, 4), len = Math.max(4, name.length), nameEl = useRef<HTMLSpanElement>(null);
   const all = user?.grade ? `/grade/${encodeURIComponent(user.grade)}` : "/#courses";
   const soft = "wb-btn wd-2 flex h-[54px] flex-1 items-center justify-center rounded-full px-5 text-[17px] font-black @min-[580px]:h-[58px] @min-[580px]:text-[18px]";
   return (
@@ -54,8 +78,8 @@ function Stage({ name, say, last, fresh, go }: { name: string; say: string; last
           <span className="wd-snow pointer-events-none absolute inset-0 overflow-hidden">{SNOW.map(([x, d, t, z]) => <i key={x} style={{ left: `${x}%`, width: z, height: z, animationDelay: `-${d}s`, animationDuration: `${t}s` }} />)}</span>
         </div>
         <div className="relative -mt-[15%] text-center @min-[580px]:mr-0 @min-[580px]:mt-0 @min-[580px]:flex @min-[580px]:min-h-[430px] @min-[580px]:w-[52%] @min-[580px]:flex-col @min-[580px]:justify-center @min-[580px]:text-right @min-[920px]:min-h-[510px] @min-[920px]:w-[50%]">
-          <h1 className="wb-t text-[21px] font-black leading-[1.6] @min-[580px]:text-[25px] @min-[920px]:text-[30px]">{hello()} يا<b className="wd-name block font-black leading-[1.25]" style={{ ["--n" as string]: len }}>{name.length < 9 ? kashida(name, 1) : name}</b></h1>
-          <p className="mx-auto mt-1.5 flex w-fit max-w-full items-start gap-3 @min-[580px]:mx-0 @min-[580px]:mt-2.5"><Quote className="mt-1" /><span className="wb-t min-h-[1.8em] text-[17px] font-extrabold leading-[1.75] @min-[580px]:text-[18px] @min-[920px]:text-[20px]">{say}</span><Quote className="mb-1 rotate-180 self-end" /></p>
+          <h1 className="wb-t text-[21px] font-black leading-[1.5] @min-[580px]:text-[25px] @min-[920px]:text-[30px]">{hello()}<b className="wd-name block font-black" data-tall={tall(name) || undefined} data-deep={deep(name) || undefined} style={{ ["--n" as string]: len }}><span ref={nameEl}>{name.length < 9 ? kashida(name, 1) : name}</span></b></h1>
+          <Say t={say} under={nameEl} />
           <div className="mt-4 w-full @min-[580px]:mt-6 @min-[580px]:max-w-[500px]">
             {last === undefined ? <span aria-hidden className="wd-sk block h-[88px] animate-pulse rounded-[28px]" />
               : v ? <button type="button" onClick={() => go(url(v))} className="wb-btn wd-go2 flex w-full items-center gap-4 rounded-[28px] p-3.5 text-right @min-[580px]:p-4"><span className="flex h-[58px] w-[58px] shrink-0 items-center justify-center rounded-[20px] bg-[#EACD2C] text-[#17112B] @min-[580px]:h-[64px] @min-[580px]:w-[64px] @min-[580px]:rounded-[22px]"><PiPlayFill size={27} className="-mr-0.5" /></span><span className="min-w-0 flex-1"><b className="line-clamp-1 text-[19px] font-black leading-[1.6] @min-[580px]:text-[21px]">كمّل {v.title}</b><span className="mt-1.5 flex items-center gap-3"><Bar p={v.percent} className="h-2.5 flex-1" /><span className="shrink-0 text-[15px] font-extrabold leading-[1.5]">{v.leftMin > 0 ? `فاضل ${mins(v.leftMin)}` : "قرّبت تخلّصه"}</span></span></span></button>
@@ -102,7 +126,8 @@ export default function TodayPage() {
 function Today() {
   const navigate = useNavigate(), { user } = useApp(), { courses, enrolledIds, last } = useHomeFeed(), stats = useHomeStats();
   const n = (stats?.homeworks.length ?? 0) + (stats?.exams.length ?? 0), first = (user?.name || "").trim().split(/\s+/)[0] || "بطل";
-  const say = !stats ? "" : !stats.courses ? "اختار كورسك الأول وابدأ" : n === 0 ? "مفيش حاجة متأخرة عليك" : n === 1 ? "عليك حاجة واحدة بس تخلّصها" : n === 2 ? "عليك حاجتين تخلّصهم" : `عليك ${n} ${n <= 10 ? "حاجات" : "حاجة"} تخلّصها`;
+  const [say] = useState(() => cheer(stats ? n : null));
+  useEffect(() => nextCheer, []);
   const list = (courses || []).slice(0, 4), wide = list.length < 3;
   return (
     <MotionConfig reducedMotion="user">
@@ -134,6 +159,7 @@ function Today() {
       <style>{`
         .wd { background: none !important; } @media (min-width: 768px) { .wd-box { margin-top: -12px; } } .wd-help { margin-top: 44px; } .wd-wa { background: #F4F4F5; color: #0F7A4A; transition: background-color .2s; } html.dark .wd-wa { background: #17171B; color: #4ADE80; } @media (hover: hover) { .wd-wa:hover { background: #E8E8EB; } html.dark .wd-wa:hover { background: #26262B; } }
         @media (min-width: 768px) { @container (max-width: 919.9px) { .wd-note .np { width: 150px; height: 194px; } .wd-note h2 { font-size: 32px; } .wd-note .np-b { height: 50px; padding-inline: 20px; font-size: 16.5px; } } }
+        .wd-name { line-height: 1.12; margin-top: -.1em; } .wd-name[data-tall] { line-height: 1.3; margin-top: -.06em; } .wd-say { margin-top: 2px; } .wd-name[data-deep="1"] { margin-bottom: .1em; } .wd-name[data-deep="2"] { margin-bottom: .27em; }
         .wd-name { color: #6323E6; font-size: clamp(50px, min(19cqw, calc(124cqw / var(--n))), 92px); } html.dark .wd-name { color: #FFFFFF; } .wd-cut { left: -28px; right: -300px; } .wd-wide { left: -64px; } @media (min-width: 1024px) { .wd-cut { left: -40px; } .wd-wide { left: -52px; } } .wd-pic { width: 84%; }
         @container (min-width: 580px) { .wd-name { font-size: clamp(52px, min(11cqw, calc(62cqw / var(--n))), 124px); } .wd-pic { width: 62%; } } @container (min-width: 920px) { .wd-cut { left: -40px; } .wd-wide { left: 0; } }
         .wd-snow i { position: absolute; top: -8px; border-radius: 50%; background: #FFFFFF; opacity: 0; } @media (prefers-reduced-motion: no-preference) { .wd-snow i { animation: wd-snow linear infinite; } } @keyframes wd-snow { 0% { transform: none; opacity: 0; } 10% { opacity: .9; } 80% { opacity: .75; } 100% { transform: translate(16px, 400px); opacity: 0; } }

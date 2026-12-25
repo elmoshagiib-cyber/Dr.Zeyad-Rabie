@@ -31,7 +31,7 @@ const PAGE_TITLES: [RegExp, string][] = [
   [/^\/dashboard\/notes/, "نوت الحصص"],
   [/^\/dashboard\/questions/, "أسئلتي للمستر"],
   [/^\/dashboard\/attendance/, "حضوري"],
-  [/^\/dashboard\/forum/, "المسابقة"],
+  [/^\/dashboard\/forum/, "البطولة"],
   [/^\/dashboard\/leaderboard|^\/leaderboard/, "الأبطال"],
   [/^\/dashboard\/chemistry-lab/, "المعمل"],
   [/^\/dashboard\/home/, "لوحتي"],

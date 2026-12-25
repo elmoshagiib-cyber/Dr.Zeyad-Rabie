@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
-import { PiArrowDownBold, PiArrowUpBold, PiCheckBold, PiCopyBold, PiWhatsappLogoFill } from "react-icons/pi";
+import { PiArrowDownBold, PiArrowUpBold, PiWhatsappLogoFill } from "react-icons/pi";
 import StudentLayout from "@/features/student/layout/StudentLayout";
 import { kashida } from "@/components/ui/KTitle";
 import { useApp } from "@/context/AppContext";
@@ -16,13 +16,12 @@ export const moveName = (m: Move) => m.kind === "buy" ? `اشتراك في ${m.c
 export default function WalletPage() {
   const { user } = useApp(), w = useWallet(), [q] = useSearchParams();
   const need = Math.min(20000, Math.max(0, Math.ceil(Number(q.get("need")) || 0)));
-  const [sum, setSum] = useState(need ? String(need) : "200"), [ok, setOk] = useState(false);
+  const [sum, setSum] = useState(need ? String(need) : "200");
   const [moves, setMoves] = useState<Move[] | null>(null), [bad, setBad] = useState(false);
   const center = user?.studyType === "center", n = Number(sum) || 0;
   useEffect(() => { refreshWallet(); }, []);
   // الحركات بتتجاب تاني لما الرصيد يتغيّر
   useEffect(() => { let on = true; if (w && user?.studentId) loadMoves(Number(user.studentId)).then((m) => { if (on) { setMoves(m); setBad(false); } }, () => on && setBad(true)); return () => { on = false; }; }, [w?.balance, w?.number, user?.studentId]); // eslint-disable-line react-hooks/exhaustive-deps
-  const copy = async () => { try { await navigator.clipboard.writeText(w!.number); setOk(true); setTimeout(() => setOk(false), 1800); } catch { window.prompt("انسخ رقم المحفظة", w!.number); } };
   const chips = [...new Set([...(need ? [need] : []), ...SUMS])].slice(0, 5);
 
   return (
@@ -31,9 +30,8 @@ export default function WalletPage() {
         {!w ? <div className="wl-box rounded-[34px] px-6 py-16 text-center text-[20px] font-black leading-[1.8]">المحفظة مش متاحة دلوقتي<span className="wl-m block text-[16px] font-bold">جرّب كمان شوية</span></div> : <>
           <div className="grid gap-4 lg:grid-cols-2 lg:gap-5">
             {/* البطاقة */}
-            <div className="wl-box flex flex-col items-center justify-center gap-3 rounded-[34px] p-3 md:rounded-[40px] md:p-5">
-              <WalletCard w={w} name={user?.name || ""} className="max-w-[440px]" />
-              <button type="button" onClick={copy} className="wl-b wl-chip flex h-[52px] w-full max-w-[440px] cursor-pointer items-center justify-center gap-2 rounded-full text-[17px] font-black">{ok ? <><PiCheckBold size={18} /> اتنسخ</> : <><PiCopyBold size={18} /> انسخ رقم المحفظة</>}</button>
+            <div className="wl-box flex flex-col items-center justify-center rounded-[34px] px-4 py-5 md:rounded-[40px] md:p-8">
+              <WalletCard tools w={w} name={user?.name || ""} className="max-w-[460px]" />
             </div>
             {/* الشحن */}
             <section className="wl-box flex flex-col rounded-[34px] p-5 md:rounded-[40px] md:p-8">
@@ -62,7 +60,7 @@ export default function WalletPage() {
           </section>
         </>}
         <style>{`
-          .wl-card { background: #6323E6; } html.dark .wl-card { background: #4E18BF; } .wl-box { background: #F4F4F5; color: #14101F; } html.dark .wl-box { background: #17171B; color: #F5F5F7; }
+          .wl-box { background: #F4F4F5; color: #14101F; } html.dark .wl-box { background: #17171B; color: #F5F5F7; }
           .wl-t { color: #14101F; } html.dark .wl-t { color: #F5F5F7; } .wl-m { color: #5F5F67; } html.dark .wl-m { color: #A0A0AA; } .wl-h { color: #6323E6; } html.dark .wl-h { color: #FFFFFF; } .wl-up { color: #0F7A4A; } html.dark .wl-up { color: #4ADE80; }
           .wl-chip { background: #FFFFFF; color: #14101F; } html.dark .wl-chip { background: #26262B; color: #F5F5F7; } .wl-on { background: #17112B; color: #FFFFFF; } html.dark .wl-on { background: #EACD2C; color: #17112B; } .wl-in input::placeholder { color: #65656E; font-weight: 700; } html.dark .wl-in input::placeholder { color: #A0A0AA; } .wl-in:focus-within { box-shadow: inset 0 0 0 2.5px #6323E6; } html.dark .wl-in:focus-within { box-shadow: inset 0 0 0 2.5px #EACD2C; }
           .wl-go { background: #6323E6; color: #FFFFFF; } html.dark .wl-go { background: #EACD2C; color: #17112B; } .wl-row + .wl-row { border-top: 1.5px solid #E4E4E8; } html.dark .wl-row + .wl-row { border-color: #2B2B31; }
