@@ -5,7 +5,7 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { PiAtomFill, PiBellFill, PiBookOpenTextFill, PiCalendarCheckFill, PiCaretDoubleLeftBold, PiCaretDoubleRightBold, PiChalkboardTeacherFill, PiDownloadSimpleBold, PiExamFill, PiFilmSlateFill, PiFlaskFill, PiFolderOpenFill, PiNotebookFill, PiNotePencilFill, PiSignOutBold, PiSunFill, PiSwordFill, PiTrophyFill, PiUserFill, PiGaugeFill, PiWalletFill } from "react-icons/pi";
+import { PiAtomFill, PiBellFill, PiBookOpenTextFill, PiBroadcastFill, PiCalendarCheckFill, PiCaretDoubleLeftBold, PiCaretDoubleRightBold, PiChalkboardTeacherFill, PiDownloadSimpleBold, PiExamFill, PiFilmSlateFill, PiFlaskFill, PiFolderOpenFill, PiNotebookFill, PiNotePencilFill, PiSignOutBold, PiSunFill, PiSwordFill, PiTrophyFill, PiUserFill, PiGaugeFill, PiWalletFill } from "react-icons/pi";
 import { BarPattern } from "@/components/layout/BarArt";
 import { useApp } from "@/context/AppContext";
 import { getUi } from "@/lib/ui";
@@ -14,6 +14,7 @@ import { installApp, offerInstall } from "@/lib/install";
 import { readCache } from "@/lib/cached";
 import { openNotebook } from "@/features/notebook/open";
 import { unseen, useQuestions } from "@/features/notebook/askStore";
+import { useOnAir } from "@/features/live/LiveCard";
 
 type Item = { t: string; s?: string; to: string; I: typeof PiAtomFill; center?: boolean };
 /** المحفظة بتظهر لما تبقى متفعّلة بس */
@@ -22,6 +23,7 @@ export const ITEMS: Item[] = [
   { t: "يومي", to: "/dashboard/today", I: PiSunFill },
   { t: "لوحتي", to: "/dashboard/home", I: PiGaugeFill },
   { t: "كورساتي", to: "/dashboard/courses", I: PiBookOpenTextFill },
+  { t: "البث المباشر", s: "مباشر", to: "/dashboard/live", I: PiBroadcastFill },
   { t: "محفظتي", to: "/dashboard/wallet", I: PiWalletFill },
   { t: "الواجبات", to: "/dashboard/homework", I: PiNotePencilFill },
   { t: "الامتحانات", to: "/dashboard/exams", I: PiExamFill },
@@ -45,7 +47,7 @@ export function SideNav() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const art = useId();
-  const fresh = unseen(useQuestions());
+  const fresh = unseen(useQuestions()), air = useOnAir();
   const [small, setSmall] = useState(() => { try { return localStorage.getItem(KEY) === "1"; } catch { return false; } });
   const [xl, setXl] = useState(() => window.matchMedia("(min-width: 1280px)").matches);
   const mini = small || !xl;
@@ -83,7 +85,7 @@ export function SideNav() {
             return (
               <button key={to} ref={(el) => { refs.current[to] = el; }} type="button" aria-current={a ? "page" : undefined} onClick={() => (to === "#notes" ? openNotebook() : a || navigate(to))}
                 className={`sn-i relative flex w-full items-center font-black ${a ? "sn-a" : ""} ${mini ? "h-[66px] flex-col justify-center gap-[3px] pl-0 pr-3 text-[12.5px]" : "h-[48px] gap-3.5 pl-4 pr-8 text-[17px]"}`}>
-                <I size={mini ? 26 : 24} className="sn-ic shrink-0" /><span className="whitespace-nowrap leading-[1.5]">{mini ? s || t : t}</span>
+                {air && to === "/dashboard/live" && <i aria-label="شغال دلوقتي" className={`sn-air absolute h-3 w-3 rounded-full bg-[#E0312A] ${mini ? "right-[28px] top-2" : "left-6"}`} />}<I size={mini ? 26 : 24} className="sn-ic shrink-0" /><span className="whitespace-nowrap leading-[1.5]">{mini ? s || t : t}</span>
                 {!!n && <bdi className={`flex items-center justify-center rounded-full bg-[#EACD2C] font-black tabular-nums text-[#17112B] ${mini ? "absolute right-[26px] top-1.5 h-[21px] min-w-[21px] px-1 text-[12px]" : "mr-auto h-[26px] min-w-[26px] px-2 text-[14px]"}`}>{n}</bdi>}
               </button>
             );
@@ -103,6 +105,7 @@ export function SideNav() {
         .sn-i { transition: color .25s; } .sn-a { color: #6323E6; } html.dark .sn-a { color: #EACD2C; } .sn-ic { transition: transform .4s cubic-bezier(.34,1.56,.64,1); } .sn-a .sn-ic { transform: scale(1.1); }
         @media (prefers-reduced-motion: no-preference) { .sn-a { animation: sn-c .34s ease-in; } } @keyframes sn-c { 0%, 45% { color: #FFFFFF; } }
         @media (hover: hover) { .sn-i:not(.sn-a):hover { color: #EACD2C; } .sn-i:not(.sn-a):hover .sn-ic { transform: translateY(-3px) rotate(-8deg); } .sn-b:hover { color: #EACD2C; } }
+        .sn-air { box-shadow: 0 0 0 3px #FFFFFF; } @media (prefers-reduced-motion: no-preference) { .sn-air { animation: sn-air 1.5s ease-in-out infinite; } } @keyframes sn-air { 50% { opacity: .45; } }
         .sn button { cursor: pointer; -webkit-tap-highlight-color: transparent; } .sn button:focus-visible { outline: 3px solid #EACD2C; outline-offset: -4px; border-radius: 22px; }
       `}</style>
     </aside>

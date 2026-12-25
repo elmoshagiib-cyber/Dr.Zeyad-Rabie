@@ -53,6 +53,8 @@ const ALLOWED_TYPES: Record<string, string[]> = {
   "course-videos": [...VIDEO_TYPES, ...PDF_TYPES],
   // فولدرات الكتب والمذكرات: library/{folderId}
   library: [...PDF_TYPES, "image/jpeg", "image/png", "image/webp"],
+  // ملفات حصص البث المباشر: live/{sessionId}
+  live: [...PDF_TYPES, "image/jpeg", "image/png", "image/webp"],
 };
 
 const BLOCKED_EXTENSIONS = /\.(html?|svg|js|mjs|xml|xhtml|php|exe|sh|bat)$/i;
@@ -177,6 +179,15 @@ export default async function handler(req: any, res: any) {
       }
       const { data: box } = await supabase.from("file_folders").select("id").eq("id", boxId).maybeSingle();
       if (!box) {
+        return res.status(404).json({ error: "Folder not found" });
+      }
+    } else if (normalizedFolder.startsWith("live/")) {
+      const liveId = normalizedFolder.slice("live/".length);
+      if (!UUID_REGEX.test(liveId)) {
+        return res.status(400).json({ error: "Invalid folder" });
+      }
+      const { data: live } = await supabase.from("live_sessions").select("id").eq("id", liveId).maybeSingle();
+      if (!live) {
         return res.status(404).json({ error: "Folder not found" });
       }
     } else {

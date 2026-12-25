@@ -1,6 +1,7 @@
 /**
  * رئيسية الطالب على الكمبيوتر: على اليمين المذاكرة (كمّل، كورسات، أدوات)، وعلى الشمال عمود ثابت فيه اللي عليه وأسبوعه وسؤال النهارده.
  */
+import { HomeLive } from "@/features/live/LiveCard";
 import { useNavigate } from "react-router-dom";
 import { motion, MotionConfig } from "framer-motion";
 import { PiArrowLeftBold, PiPlayFill } from "react-icons/pi";
@@ -57,6 +58,7 @@ export default function WebStudent() {
               <h1 className="wb-h text-[clamp(33px,3.6vw,52px)] font-black leading-[1.45]">{hello()} يا {first || "بطل"}</h1>
               <p className="wb-m text-[17px] font-bold leading-[1.8] md:text-[19px]">{!stats ? "\u00A0" : !stats.courses ? "اختار كورسك الأول وابدأ" : n === 0 ? "مفيش حاجة متأخرة عليك، كمّل من مكان ما وقفت" : n === 1 ? "عليك حاجة واحدة بس النهارده" : n === 2 ? "عليك حاجتين تخلّصهم" : `عليك ${n} حاجات تخلّصها`}</p>
             </motion.header>
+            <HomeLive when="now" className="mb-11 md:mb-14" /><HomeLive when="later" className="mb-11 md:mb-14" />
 
             {last === undefined && (
               <section aria-hidden className="mb-11 md:mb-14"><div className="wt-img mb-5 h-[45px] w-[260px] animate-pulse rounded-[14px]" /><div className="grid gap-6 md:grid-cols-[1.45fr_1fr] md:gap-7"><div><div className="wt-img aspect-[16/9] animate-pulse rounded-[28px]" /><div className="h-[84px]" /></div><div className="space-y-5">{[0, 1, 2].map((i) => <div key={i} className="wt-img aspect-[16/9] w-[46%] animate-pulse rounded-[18px]" />)}</div></div></section>

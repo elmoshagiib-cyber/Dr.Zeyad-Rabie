@@ -33,6 +33,7 @@ const HIDDEN_PREFIXES = [
   "/register",
   "/reset-password",
   "/dashboard/lesson/",
+  "/dashboard/live/",
   "/dashboard/exams/",
   "/dashboard/homework/",
   "/dashboard/mistakes-review",

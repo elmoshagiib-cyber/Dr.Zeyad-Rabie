@@ -25,6 +25,7 @@ import { ExamTrend, FocusTimer, WhatsNew } from "@/features/home/components/Home
 import { NotesPeek } from "@/features/notebook/NotesPeek";
 import { EASE } from "@/features/web/CourseTile";
 import { WebStyle } from "@/features/web/WebStyle";
+import { HomeLive } from "@/features/live/LiveCard";
 import StudentLayout from "@/features/student/layout/StudentLayout";
 import { useUi } from "@/lib/ui";
 import { cheer, deep, lines, nextCheer, tall } from "./cheer";
@@ -132,8 +133,10 @@ function Today() {
   return (
     <MotionConfig reducedMotion="user">
       <StudentLayout><div className="wd-box @container"><div className="dk-in wb ws wd">
+          <HomeLive when="now" className="mb-5 @min-[580px]:mb-7" />
           <Stage name={first} say={say} last={last} fresh={!!stats && !stats.courses} go={navigate} />
 
+          <HomeLive when="later" className="mt-3 @min-[580px]:mt-5" />
           <div className="wd-now mt-3 @min-[580px]:mt-5">
             {!stats ? <div className="wd-wait animate-pulse" /> : stats.courses > 0 && <div className="wd-work"><HomeWork stats={stats} /></div>}
             <div className="wd-day no-scrollbar">

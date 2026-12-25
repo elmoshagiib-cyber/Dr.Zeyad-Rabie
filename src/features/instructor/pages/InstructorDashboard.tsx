@@ -2,13 +2,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { PiArrowLeftBold, PiBellRingingFill, PiCheckCircleFill, PiHandCoinsFill, PiKeyFill, PiNotePencilFill, PiPlusBold, PiQuestionFill, PiSealCheckFill, PiSwordFill, PiWalletFill, PiWhatsappLogoFill } from "react-icons/pi";
+import { PiArrowLeftBold, PiBellRingingFill, PiBroadcastFill, PiCheckCircleFill, PiHandCoinsFill, PiKeyFill, PiNotePencilFill, PiPlusBold, PiQuestionFill, PiSealCheckFill, PiSwordFill, PiWalletFill, PiWhatsappLogoFill } from "react-icons/pi";
 import { supabase } from "@/lib/supabase";
 import { useApp } from "@/context/AppContext";
 import { useOpenQuestions } from "@/features/instructor/layout/openQuestions";
 import { useToFix } from "@/features/instructor/layout/toFix";
 import { pages, seen, useStudents, type Stu } from "@/features/instructor/layout/students";
-import { ago, Bar, Btn, Card, Chips, Columns, Empty, Fail, few, num, Page, Panel, shortG, Stats, students, Tag, wa, Who } from "@/features/instructor/ui/kit";
+import { ago, Bar, Btn, Card, Chips, Columns, Empty, Fail, few, hm, num, Page, Panel, shortG, Stats, students, Tag, wa, Who } from "@/features/instructor/ui/kit";
 import { DAY, daysLeft, leftText, live, paid, useCore } from "@/features/instructor/ui/data";
 import { kashida } from "@/components/ui/KTitle";
 import { readCache, writeCache } from "@/lib/cached";
@@ -33,6 +33,9 @@ export function InstructorDashboard() {
   const go = useNavigate(), { user } = useApp(), asks = useOpenQuestions(), fix = useToFix(), all = useStudents(), { d: core, bad } = useCore();
   const [d, setD] = useState<D | undefined>(() => readCache<D>("ins-home4")), [fail, setFail] = useState(false), [day, setDay] = useState(DAYS - 1), [what, setWhat] = useState<What>("visits"), [who, setWho] = useState<Who2>("ending"), [n, setN] = useState(0);
   useEffect(() => { let on = true; load().then((x) => { if (on) { setD(x); setFail(false); writeCache("ins-home4", x); } }, () => on && setFail(true)); return () => { on = false; }; }, [n]);
+  // حصة شغالة دلوقتي أو خلال 24 ساعة
+  const [next, setNext] = useState<{ id: string; title: string; status: string; starts_at: string } | null>(null);
+  useEffect(() => { supabase.from("live_sessions").select("id, title, status, starts_at").in("status", ["live", "scheduled"]).lte("starts_at", new Date(Date.now() + DAY).toISOString()).gte("starts_at", new Date(Date.now() - DAY).toISOString()).order("starts_at").limit(10).then(({ data }) => { const l = (data || []) as { id: string; title: string; status: string; starts_at: string }[]; setNext(l.find((x) => x.status === "live") || l.find((x) => +new Date(x.starts_at) > Date.now() - 3 * 36e5) || null); }); }, []);
   const now = Date.now(), m0 = new Date(); m0.setDate(1); m0.setHours(0, 0, 0, 0); const p0 = new Date(m0); p0.setMonth(p0.getMonth() - 1);
   const cash = (a: number, b: number) => (d?.pays || []).reduce((x, p) => { const t = +new Date(p.at); return t >= a && t < b ? x + p.amount : x; }, 0);
   const month = cash(+m0, Infinity), before = cash(+p0, +m0);
@@ -58,6 +61,7 @@ export function InstructorDashboard() {
   }, [core, all]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const todo = [
+    { n: next ? 1 : 0, t: next?.status === "live" ? "البث المباشر شغال، افتح غرفة التحكم" : `بث «${next?.title}» ${next ? hm(next.starts_at) : ""}`, to: `/instructor/live/${next?.id}`, I: PiBroadcastFill },
     { n: asks, t: few(asks, "سؤال واحد مستني ردك", "سؤالين مستنيين ردك", "أسئلة مستنية ردك", "سؤال مستني ردك"), to: "/instructor/questions", I: PiQuestionFill },
     { n: fix, t: few(fix, "واجب واحد عايز تصحيح", "واجبين عايزين تصحيح", "واجبات عايزة تصحيح", "واجب عايز تصحيح"), to: "/instructor/submissions", I: PiNotePencilFill },
     { n: d?.center || 0, t: few(d?.center || 0, "طالب سنتر مستني تأكيدك", "طالبين سنتر مستنيين تأكيدك", "طلاب سنتر مستنيين تأكيدك", "طالب سنتر مستنيين تأكيدك"), to: "/instructor/wallets", I: PiSealCheckFill },

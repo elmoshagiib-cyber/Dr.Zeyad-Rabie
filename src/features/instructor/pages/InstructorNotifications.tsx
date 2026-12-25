@@ -3,14 +3,14 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import toast from "react-hot-toast";
-import { PiBellFill, PiCopySimpleBold, PiExamFill, PiFilmSlateFill, PiGiftFill, PiMegaphoneFill, PiNotePencilFill, PiPaperPlaneTiltFill, PiPauseBold, PiPencilSimpleBold, PiPlayBold, PiPlusBold, PiPushPinFill, PiTrashBold } from "react-icons/pi";
+import { PiBellFill, PiBroadcastFill, PiCopySimpleBold, PiExamFill, PiFilmSlateFill, PiGiftFill, PiMegaphoneFill, PiNotePencilFill, PiPaperPlaneTiltFill, PiPauseBold, PiPencilSimpleBold, PiPlayBold, PiPlusBold, PiPushPinFill, PiTrashBold } from "react-icons/pi";
 import { supabase } from "@/lib/supabase";
 import { match, pages, useStudents, type Stu } from "@/features/instructor/layout/students";
 import { live, paid, useCore } from "@/features/instructor/ui/data";
 import { ago, ask, Bones, Btn, Card, Chips, dmy, Empty, Fail, Field, GRADES, hm, Menu, num, Page, Search, Sheet, shortG, Stats, students as stu, Switch, Tag, Who } from "@/features/instructor/ui/kit";
 
 type N = { id: number; title: string; content: string; type: string; target_type: string; target_value: string | null; recipient_count: number; sent_at: string | null; created_at: string; is_pinned: boolean; is_active: boolean; is_banner: boolean; banner_end_at: string | null };
-const KIND: Record<string, { t: string; I: typeof PiBellFill; icon: string; color: string }> = { general: { t: "عام", I: PiBellFill, icon: "bell", color: "#6323E6" }, lecture: { t: "حصة جديدة", I: PiFilmSlateFill, icon: "book", color: "#3B82F6" }, exam: { t: "امتحان", I: PiExamFill, icon: "file", color: "#8B5CF6" }, homework: { t: "واجب", I: PiNotePencilFill, icon: "calendar", color: "#F59E0B" }, announcement: { t: "تنبيه", I: PiMegaphoneFill, icon: "bell", color: "#10B981" }, offer: { t: "عرض", I: PiGiftFill, icon: "gift", color: "#8B60F7" } };
+const KIND: Record<string, { t: string; I: typeof PiBellFill; icon: string; color: string }> = { general: { t: "عام", I: PiBellFill, icon: "bell", color: "#6323E6" }, lecture: { t: "حصة جديدة", I: PiFilmSlateFill, icon: "book", color: "#3B82F6" }, exam: { t: "امتحان", I: PiExamFill, icon: "file", color: "#8B5CF6" }, homework: { t: "واجب", I: PiNotePencilFill, icon: "calendar", color: "#F59E0B" }, announcement: { t: "تنبيه", I: PiMegaphoneFill, icon: "bell", color: "#10B981" }, live: { t: "بث مباشر", I: PiBroadcastFill, icon: "live", color: "#6323E6" }, offer: { t: "عرض", I: PiGiftFill, icon: "gift", color: "#8B60F7" } };
 const READY = ["نزلت حصة جديدة، ادخل اتفرج عليها قبل ما الدروس تتراكم عليك.", "عندك امتحان جديد على المنصة. راجع الأول وادخل حله.", "آخر ميعاد لتسليم الواجب بكرة، ماتنساش.", "ميعاد الحصة اتغير، شوف الميعاد الجديد في السنتر."];
 const LOCK = "التعديل محتاج تشغيل ملف قاعدة البيانات الجديد الأول";
 

@@ -1,11 +1,12 @@
 /** صفحات لوحة المستر بترتيب الاستعمال، وكل مجموعة بينها وبين اللي بعدها مسافة */
-import { PiBellFill, PiBookOpenTextFill, PiCalendarCheckFill, PiChalkboardTeacherFill, PiChartBarFill, PiFolderOpenFill, PiGaugeFill, PiKeyFill, PiMonitorPlayFill, PiNotePencilFill, PiReceiptFill, PiSwordFill, PiTrophyFill, PiUsersThreeFill, PiWalletFill } from "react-icons/pi";
+import { PiBellFill, PiBookOpenTextFill, PiBroadcastFill, PiCalendarCheckFill, PiChalkboardTeacherFill, PiChartBarFill, PiFolderOpenFill, PiGaugeFill, PiKeyFill, PiMonitorPlayFill, PiNotePencilFill, PiReceiptFill, PiSwordFill, PiTrophyFill, PiUsersThreeFill, PiWalletFill } from "react-icons/pi";
 export type Page = { t: string; s?: string; to: string; I: typeof PiBellFill; gap?: boolean };
 export const PAGES: Page[] = [
   { t: "الرئيسية", to: "/instructor", I: PiGaugeFill },
   { t: "الطلاب", to: "/instructor/students", I: PiUsersThreeFill, gap: true },
   { t: "أسئلة الطلاب", s: "الأسئلة", to: "/instructor/questions", I: PiChalkboardTeacherFill },
   { t: "الحضور", to: "/instructor/attendance", I: PiCalendarCheckFill },
+  { t: "البث المباشر", s: "مباشر", to: "/instructor/live", I: PiBroadcastFill },
   { t: "الكورسات", to: "/instructor/courses", I: PiBookOpenTextFill, gap: true },
   { t: "متابعة المشاهدة", s: "المشاهدة", to: "/instructor/watch-progress", I: PiMonitorPlayFill },
   { t: "تصحيح الواجبات", s: "التصحيح", to: "/instructor/submissions", I: PiNotePencilFill },

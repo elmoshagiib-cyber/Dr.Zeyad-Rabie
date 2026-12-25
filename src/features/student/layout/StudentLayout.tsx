@@ -24,7 +24,7 @@ function warm() {
   [
     () => import("@/features/student/pages/TodayPage"), () => import("@/features/student/pages/DashboardHomePage"), () => import("@/features/student/pages/MyCourses"), () => import("@/features/student/pages/HomeworkPage"), () => import("@/features/student/pages/ExamsPage"),
     () => import("@/features/student/pages/MyMistakesPage"), () => import("@/features/student/pages/NotesPage"), () => import("@/features/student/pages/QuestionsPage"), () => import("@/features/student/pages/ChemistryLabPage"),
-    () => import("@/features/student/pages/ForumPage"), () => import("@/features/student/pages/LeaderboardPage"), () => import("@/features/student/pages/AnnouncementsPage"), () => import("@/features/student/pages/ProfilePage"), () => import("@/features/attendance/MyAttendancePage"), () => import("@/features/files/FilesPage"),
+    () => import("@/features/student/pages/ForumPage"), () => import("@/features/student/pages/LeaderboardPage"), () => import("@/features/student/pages/AnnouncementsPage"), () => import("@/features/student/pages/ProfilePage"), () => import("@/features/attendance/MyAttendancePage"), () => import("@/features/files/FilesPage"), () => import("@/features/live/LivePage"), () => import("@/features/live/RoomPage"),
   ].reduce((p, l) => p.then(() => l().then(() => undefined, () => undefined)), Promise.resolve() as Promise<undefined | void>);
 }
 

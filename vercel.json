@@ -9,6 +9,10 @@
       "destination": "/index.html"
     }
   ],
+  "functions": {
+    "api/live.ts": { "maxDuration": 60 },
+    "api/youtube.ts": { "maxDuration": 30 }
+  },
   "crons": [
     {
       "path": "/api/send-launch-notification",

@@ -1,5 +1,7 @@
 import { getUi, isInstalled } from "@/lib/ui";
 import { PiWalletDuotone, PiExamDuotone, PiGaugeDuotone, PiGraduationCapDuotone, PiNotePencilDuotone } from "react-icons/pi";
+import { useOnAir } from "@/features/live/LiveCard";
+import { OnAir } from "@/features/live/bits";
 import { unseen, useQuestions } from "@/features/notebook/askStore";
 /**
  * القايمة الجانبية على الموبايل (بتفتح من زرار ☰ اللي في النافبار).
@@ -36,7 +38,7 @@ import {
 import { FaFacebookF, FaInstagram, FaYoutube, FaTiktok, FaWhatsapp } from "react-icons/fa";
 import { useApp } from "@/context/AppContext";
 import { useWallet } from "@/features/wallet/store";
-import { PiGraduationCapFill, PiBuildingsFill, PiGlobeHemisphereEastFill, PiHashBold, PiSealCheckFill, PiCaretLeftBold, PiHouseDuotone, PiBooksDuotone, PiTrophyDuotone, PiBellDuotone, PiWarningCircleDuotone, PiChatsCircleDuotone, PiFlaskDuotone, PiFolderOpenDuotone, PiCalendarCheckDuotone, PiNotebookDuotone, PiFilmSlateDuotone, PiChalkboardTeacherDuotone } from "react-icons/pi";
+import { PiGraduationCapFill, PiBuildingsFill, PiGlobeHemisphereEastFill, PiHashBold, PiSealCheckFill, PiCaretLeftBold, PiHouseDuotone, PiBooksDuotone, PiTrophyDuotone, PiBellDuotone, PiWarningCircleDuotone, PiChatsCircleDuotone, PiFlaskDuotone, PiFolderOpenDuotone, PiBroadcastDuotone, PiCalendarCheckDuotone, PiNotebookDuotone, PiFilmSlateDuotone, PiChalkboardTeacherDuotone } from "react-icons/pi";
 import { useTheme } from "@/context/ThemeContext";
 
 const SUPPORT_WA = "https://wa.me/201109414585";
@@ -72,6 +74,7 @@ const GUEST_PAGES = [
 ];
 
 const PAGES = [
+  { label: "البث المباشر", icon: PiBroadcastDuotone, to: "/dashboard/live", tint: "#E0312A" },
   { label: "الإشعارات", icon: PiBellDuotone, to: "/dashboard/announcements", tint: "#E11D48" },
   { label: "أخطائي", icon: PiWarningCircleDuotone, to: "/dashboard/mistakes", tint: "#EA580C" },
   { label: "البطولة", icon: PiChatsCircleDuotone, to: "/dashboard/forum", tint: "#0891B2" },
@@ -86,7 +89,7 @@ export function StudentDrawer({ open, onClose }: { open: boolean; onClose: () =>
   const { user, logout } = useApp();
   const wallet = useWallet();
   const isStudent = user?.role === "student";
-  const fresh = unseen(useQuestions());
+  const fresh = unseen(useQuestions()), air = useOnAir();
   const [canInstall, setCanInstall] = useState(false);
   const { isDark, toggleTheme } = useTheme();
   const first = (user?.name || "").trim().split(/\s+/)[0];
@@ -262,6 +265,7 @@ export function StudentDrawer({ open, onClose }: { open: boolean; onClose: () =>
                       </span>
                       <span className="sd-li-lbl flex-1 text-[14.5px] font-black">{it.label}</span>
                       {it.to === "/dashboard/questions" && fresh > 0 && <bdi className="flex h-6 min-w-6 items-center justify-center rounded-full bg-[#E5484D] px-1.5 text-[13px] font-black text-white">{fresh}</bdi>}
+                      {it.to === "/dashboard/live" && air && <OnAir />}
                       {on ? <span className="sd-li-dot h-2 w-2 rounded-full" /> : <PiCaretLeftBold size={14} className="sd-muted shrink-0" />}
                     </button>
                   );

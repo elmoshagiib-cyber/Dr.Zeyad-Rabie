@@ -6,10 +6,12 @@ import StudentLayout from "@/features/student/layout/StudentLayout";
 import { useApp } from "@/context/AppContext";
 import { supabase } from "@/lib/supabase";
 import { MEmpty, MTabs, MSecTitle } from "@/components/mobile/MKit";
-import { PiBellRingingDuotone, PiExamDuotone, PiNotePencilDuotone, PiPlayCircleDuotone, PiMegaphoneDuotone, PiPushPinFill, PiChecksBold, PiBellSlashDuotone } from "react-icons/pi";
+import { useNavigate } from "react-router-dom";
+import { PiBroadcastDuotone, PiBellRingingDuotone, PiExamDuotone, PiNotePencilDuotone, PiPlayCircleDuotone, PiMegaphoneDuotone, PiPushPinFill, PiChecksBold, PiBellSlashDuotone } from "react-icons/pi";
 
 export function AnnouncementsPage() {
   const { user } = useApp();
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [announcements, setAnnouncements] = useState<any[]>([]);
   const [mf, setMf] = useState<"all" | "new" | "pinned">("all");
@@ -45,7 +47,8 @@ export function AnnouncementsPage() {
         .order("created_at", { ascending: false, foreignTable: "notifications" });
 
       if (!error && data) {
-        setAnnouncements(data);
+        // وقت الإشعار متسجل بتوقيت جرينتش من غير علامة، فكان بيظهر متأخر ساعتين
+        setAnnouncements(data.map((a: any) => (a.notifications?.created_at && !/(Z|[+-]\d\d:?\d\d)$/.test(a.notifications.created_at) ? { ...a, notifications: { ...a.notifications, created_at: `${a.notifications.created_at}Z` } } : a)));
       } else {
         setAnnouncements([]);
       }
@@ -88,6 +91,7 @@ export function AnnouncementsPage() {
             .sort((a, b) => Number(!!b.notifications.is_pinned) - Number(!!a.notifications.is_pinned) || new Date(b.notifications.created_at).getTime() - new Date(a.notifications.created_at).getTime());
           const kind = (n: any) => {
             const t = `${n.type || ""} ${n.title || ""}`;
+            if (n.type === "live") return { I: PiBroadcastDuotone, c: "#E0312A" };
             if (/exam|quiz|امتحان/i.test(t)) return { I: PiExamDuotone, c: "#0891B2" };
             if (/homework|واجب/i.test(t)) return { I: PiNotePencilDuotone, c: "#D97706" };
             if (/lesson|video|درس|فيديو|محاضر/i.test(t)) return { I: PiPlayCircleDuotone, c: "#7C3AED" };
@@ -149,7 +153,7 @@ export function AnnouncementsPage() {
                           return (
                             <button
                               key={item.id}
-                              onClick={() => { setOpen(expanded ? null : item.id); if (isUnread) markAsRead(item.id); }}
+                              onClick={() => { if (isUnread) markAsRead(item.id); if (n.type === "live") return navigate("/dashboard/live"); setOpen(expanded ? null : item.id); }}
                               className={`an-row relative flex w-full items-start gap-3 px-3.5 py-3.5 text-right ${i ? "an-sep" : ""} ${isUnread ? "an-row--new" : ""}`}
                               style={{ ["--c" as any]: k.c }}
                             >

@@ -1,0 +1,85 @@
+/**
+ * البث المباشر على السيرفر.
+ * tick   ← من ساعة قاعدة البيانات أو من طالب عليه الدور: يبعت إشعارات الموبايل المستنية، ويبص على حالة البث على يوتيوب.
+ *          مفتوح من غير دخول لأنه مبياخدش أي بيانات ومبيرجعش أي بيانات، والشغل نفسه محجوز في القاعدة فمبيتكررش.
+ * push   ← الطالب بيسجّل جهازه للإشعارات
+ * file   ← رابط مؤقت لملف الحصة | unfile / remove ← المستر بيمسح ملف أو حصة كاملة بملفاتها
+ */
+import { DeleteObjectCommand, GetObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import webpush from "web-push";
+import { db, isId, run, Say, teacherOnly, whoIs } from "./_lib/server.js";
+import { PROVIDERS } from "./_lib/provider.js";
+
+let s3: S3Client | null = null;
+const r2 = () => (s3 ??= new S3Client({ region: "auto", endpoint: process.env.R2_ENDPOINT!, credentials: { accessKeyId: process.env.R2_ACCESS_KEY_ID!, secretAccessKey: process.env.R2_SECRET_ACCESS_KEY! } }));
+const Bucket = () => process.env.R2_BUCKET_NAME!;
+const drop = (keys: string[]) => Promise.all(keys.map((Key) => r2().send(new DeleteObjectCommand({ Bucket: Bucket(), Key }))));
+/** سيرفرات الإشعارات الرسمية بس */
+const PUSH = [/(^|\.)fcm\.googleapis\.com$/, /(^|\.)push\.services\.mozilla\.com$/, /(^|\.)notify\.windows\.com$/, /(^|\.)push\.apple\.com$/];
+
+async function sendPushes() {
+  if (!process.env.VAPID_PUBLIC_KEY || !process.env.VAPID_PRIVATE_KEY) return 0;
+  const { data, error } = await db.rpc("live_pushes"); if (error) throw error;
+  webpush.setVapidDetails(process.env.VAPID_SUBJECT || "https://www.zeyadrabie.com", process.env.VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY);
+  let sent = 0; const dead: string[] = [];
+  for (const m of (data || []) as { title: string; body: string; url: string; tag: string; subs: any[] }[]) {
+    const text = JSON.stringify({ title: m.title, body: m.body, url: m.url, tag: m.tag });
+    for (let i = 0; i < m.subs.length; i += 100) (await Promise.allSettled(m.subs.slice(i, i + 100).map((s) => webpush.sendNotification(s, text, { TTL: 1800, urgency: "high" })))).forEach((r, k) => {
+      if (r.status === "fulfilled") sent++; else if ([404, 410].includes((r.reason as any)?.statusCode)) dead.push(m.subs[i + k].endpoint);
+    });
+  }
+  if (dead.length) await db.from("push_subs").delete().in("endpoint", dead);
+  return sent;
+}
+async function lookAtVideos() {
+  const { data, error } = await db.rpc("live_due"); if (error) throw error;
+  const by: Record<string, any[]> = {}; (data || []).forEach((l: any) => (by[l.provider] ??= []).push(l));
+  for (const [name, list] of Object.entries(by)) {
+    const p = PROVIDERS[name]; if (!p) continue;
+    let seen; try { seen = await p.seen(list.map((l) => l.video_ref)); } catch (e) { if (e instanceof Say) continue; throw e; }
+    for (const l of list) { const s = seen[l.video_ref]; if (!s) continue; const { error: bad } = await db.rpc("live_seen", { p_id: l.id, p_start: s.start, p_end: s.end, p_views: s.viewers }); if (bad) throw bad; }
+  }
+  return (data || []).length;
+}
+
+export default run(async (req) => {
+  if (req.method !== "POST") throw new Say("method", 405);
+  const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
+  if (b.do === "tick") {
+    // الحالة الأول، عشان إشعار «بدأ دلوقتي» يطلع في نفس المرة
+    await lookAtVideos().catch((e) => console.error("LIVE LOOK:", e?.message));
+    await sendPushes().catch((e) => console.error("LIVE PUSH:", e?.message));
+    return { ok: true };
+  }
+  if (b.do === "push") {
+    const me = await whoIs(req), s = b.sub, e = s?.endpoint; let host = "";
+    try { const u = new URL(e); if (u.protocol === "https:") host = u.hostname; } catch { /* مرفوض تحت */ }
+    if (typeof e !== "string" || e.length > 1000 || !PUSH.some((x) => x.test(host)) || typeof s?.keys?.p256dh !== "string" || typeof s?.keys?.auth !== "string" || s.keys.p256dh.length > 200 || s.keys.auth.length > 100) throw new Say("bad");
+    const { data: st } = await db.from("students").select("id").eq("auth_id", me.uid).maybeSingle(); if (!st) throw new Say("forbidden", 403);
+    const { error } = await db.from("push_subs").upsert({ endpoint: e, student_id: st.id, sub: { endpoint: e, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth } } }); if (error) throw error;
+    return { ok: true };
+  }
+  if (b.do === "file") {
+    if (!isId(b.id)) throw new Say("bad");
+    const me = await whoIs(req), { data: f } = await db.from("live_files").select("name, path, mime, session_id").eq("id", b.id).maybeSingle(); if (!f) throw new Say("missing", 404);
+    if (!me.teacher) {
+      const [{ data: s }, { data: l }] = await Promise.all([db.from("students").select("*").eq("auth_id", me.uid).maybeSingle(), db.from("live_sessions").select("*").eq("id", f.session_id).maybeSingle()]);
+      if (!s || !l || !["live", "ended"].includes(l.status)) throw new Say("forbidden", 403);
+      const { data: ok } = await db.rpc("live_can", { s, l }); if (!ok) throw new Say("forbidden", 403);
+    }
+    const ext = f.path.includes(".") ? f.path.slice(f.path.lastIndexOf(".")).toLowerCase() : "", name = f.name.toLowerCase().endsWith(ext) ? f.name : f.name + ext;
+    const safe = encodeURIComponent(name).replace(/['()*]/g, (c: string) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+    return { url: await getSignedUrl(r2(), new GetObjectCommand({ Bucket: Bucket(), Key: f.path, ResponseContentType: f.mime, ResponseContentDisposition: `${b.save ? "attachment" : "inline"}; filename="file${ext}"; filename*=UTF-8''${safe}` }), { expiresIn: 600 }) };
+  }
+  if (b.do === "unfile" || b.do === "remove") {
+    await teacherOnly(req); if (!isId(b.id)) throw new Say("bad");
+    const one = b.do === "unfile", { data: files, error } = await db.from("live_files").select("path").eq(one ? "id" : "session_id", b.id); if (error) throw error;
+    if (!one) { const { data: l } = await db.from("live_sessions").select("status").eq("id", b.id).maybeSingle(); if (l?.status === "live") throw new Say("live_now", 409); }
+    // لو ملف ماتمسحش من التخزين بنقف، فميفضلش ملف من غير صاحب
+    if (files?.length) await drop(files.map((f) => f.path));
+    const { error: gone } = await db.from(one ? "live_files" : "live_sessions").delete().eq("id", b.id); if (gone) throw gone;
+    return { ok: true };
+  }
+  throw new Say("bad");
+});

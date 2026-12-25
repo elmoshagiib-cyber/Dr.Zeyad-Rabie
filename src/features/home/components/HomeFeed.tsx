@@ -3,6 +3,7 @@
  *  1) كورسات مقترحة — صور مصغّرة بتتعمل لها اسكرول بالعرض، والضغط بيفتح تفاصيل الكورس (CourseSheet).
  *  2) كمّل من آخر فيديو — آخر درس اتفرج عليه بنسبة التقدّم.
  */
+import { HomeLive } from "@/features/live/LiveCard";
 import { coursePeek } from "@/features/home/components/CourseSkeleton";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -376,6 +377,7 @@ export function HomeFeed() {
 
   return (
     <div dir="rtl" className="hf -mx-4 pb-4">
+      <HomeLive when="now" className="mb-6 px-4" /><HomeLive when="later" className="mb-6 px-4" />
       {/* كورسات مقترحة */}
       <section className="mt-1">
         <div className="mb-3 flex items-end justify-between px-4">

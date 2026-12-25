@@ -24,6 +24,7 @@ workbox: {
   maximumFileSizeToCacheInBytes: 5 * 1024 * 1024, // 5MB بدل 2MB الافتراضي
 
   navigateFallback: "/index.html",
+  navigateFallbackDenylist: [/^\/api\//], // رجوع جوجل بعد ربط يوتيوب لازم يوصل للسيرفر
 
   runtimeCaching: [
     {

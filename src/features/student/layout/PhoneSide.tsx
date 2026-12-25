@@ -12,6 +12,7 @@ import { openNotebook } from "@/features/notebook/open";
 import { unseen, useQuestions } from "@/features/notebook/askStore";
 import { readCache } from "@/lib/cached";
 import { installApp, offerInstall } from "@/lib/install";
+import { useOnAir } from "@/features/live/LiveCard";
 import { useItems } from "./SideNav";
 
 let last: { x: number; w: number } | null = null, scrolled = 0;
@@ -19,7 +20,7 @@ export function PhoneSide() {
   const { user, logout } = useApp();
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const art = useId(), fresh = unseen(useQuestions());
+  const art = useId(), fresh = unseen(useQuestions()), air = useOnAir();
   const items = useItems();
   const on = items.find((i) => pathname === i.to || pathname.startsWith(i.to + "/") || (i.to === "/dashboard/mistakes" && pathname.startsWith(i.to)))?.to;
   const box = useRef<HTMLElement>(null), refs = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -45,7 +46,7 @@ export function PhoneSide() {
           {at && <motion.i aria-hidden className="ps-on absolute bottom-0 left-0 top-[7px] block" initial={{ x: from.current?.x ?? at.x, width: from.current?.w ?? at.w }} animate={{ x: at.x, width: at.w }} transition={{ type: "spring", stiffness: 330, damping: 32 }} />}
           {items.map(({ t, s, to, I }) => { const a = to === on, n = count[to]; return (
             <button key={to} ref={(el) => { refs.current[to] = el; }} type="button" aria-label={t} aria-current={a ? "page" : undefined} onClick={() => (to === "#notes" ? openNotebook() : a || navigate(to))} className={`${cell} ${a ? "ps-a" : ""}`}>
-              <I size={25} /><span className="whitespace-nowrap leading-[1.45]">{s || t}</span>
+              {air && to === "/dashboard/live" && <i aria-label="شغال دلوقتي" className="absolute right-[18px] top-[9px] h-3 w-3 rounded-full bg-[#E0312A] shadow-[0_0_0_2.5px_#FFFFFF]" />}<I size={25} /><span className="whitespace-nowrap leading-[1.45]">{s || t}</span>
               {!!n && <bdi className="absolute right-[13px] top-[7px] flex h-[20px] min-w-[20px] items-center justify-center rounded-full bg-[#EACD2C] px-1 text-[12px] font-black tabular-nums text-[#17112B]">{n}</bdi>}
             </button>); })}
           {offerInstall() && <button type="button" onClick={installApp} className={cell}><PiDownloadSimpleBold size={25} /><span className="whitespace-nowrap leading-[1.45]">التطبيق</span></button>}
