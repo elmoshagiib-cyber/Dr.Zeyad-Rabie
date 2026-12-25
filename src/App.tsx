@@ -14,7 +14,7 @@ import { useVisitTracker } from "@/hooks/useVisitTracker";
 import StudentLayout from "@/features/student/layout/StudentLayout";
 import { useUi } from "@/lib/ui";
 // غيّر true/false هنا عشان تشغّل أو توقف وضع الصيانة
-const MAINTENANCE_MODE = false;
+const MAINTENANCE_MODE = true;
 
 // ============================================================
 // LAZY-LOADED PAGES (Code Splitting)
