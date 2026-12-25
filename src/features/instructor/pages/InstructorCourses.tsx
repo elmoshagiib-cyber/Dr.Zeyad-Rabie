@@ -1,4 +1,3 @@
-import { HeaderDoodles } from "@/components/ui/ChemDoodles";
 /* ============================================================
    instructor-courses (COMBINED FILE)
    يحتوي على كل الكومبوننتس الخاصة بصفحة "كورساتي" للمدرّس
@@ -69,7 +68,7 @@ const getGradeLabel = (grade?: string) => grade || "غير محدد";
 
 const formatDate = (date?: string) => {
   if (!date) return null;
-  return new Date(date).toLocaleDateString("ar-EG", {
+  return new Date(date).toLocaleDateString("ar-EG-u-nu-latn", {
     day: "numeric",
     month: "short",
   });
@@ -103,17 +102,13 @@ export function CourseHero({
       initial={{ opacity: 0, y: -20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: "easeOut" }}
-      className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-gradient-to-r from-[#4E18BF] to-[#7A45F0] px-4 sm:px-6 lg:px-8 py-5 sm:py-6 text-white shadow-lg"
+      className="ins-hero"
     >
-        <HeaderDoodles />
-      {/* Background Blur */}
-      <div className="absolute -left-20 -top-20 w-64 h-64 rounded-full bg-white/10 blur-[100px]" />
-      <div className="absolute -right-20 bottom-0 w-56 h-56 rounded-full bg-white/10 blur-[100px]" />
 
       <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
         {/* العنوان + الأيقونة */}
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-white/10 backdrop-blur border border-white/10 flex items-center justify-center flex-shrink-0">
+          <div className="ins-ic w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-white/10 backdrop-blur border border-white/10 flex items-center justify-center flex-shrink-0">
             <BookOpen className="text-amber-400" size={20} />
           </div>
           <div>
@@ -231,32 +226,16 @@ export function CourseStats({ courses }: CourseStatsProps) {
   ];
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
       {stats.map((item) => {
         const Icon = item.icon;
 
         return (
           <div
             key={item.title}
-            className="
-              group
-              relative
-              overflow-hidden
-              bg-white
-              rounded-3xl
-              border
-              border-slate-200
-              p-6
-              shadow-sm
-              transition-all
-              duration-300
-              hover:shadow-lg
-              hover:-translate-y-0.5
-              hover:border-slate-300
-            "
+            className="group ins-stat"
           >
             {/* خط علوي ملوّن */}
-            <div className={`absolute top-0 right-0 left-0 h-1 ${item.bar}`} />
 
             <div className="flex items-start justify-between">
               <div
@@ -563,7 +542,7 @@ export function CourseFilters({
   const activeFilters = (gradeFilter !== "all" ? 1 : 0) + (statusFilter !== "all" ? 1 : 0);
 
   return (
-    <div className="bg-white rounded-[30px] border border-slate-200 shadow-sm p-7">
+    <div className="ins-card p-5 md:p-7">
       {/* Header */}
       <div className="flex items-center justify-between mb-7">
         <div className="text-right">

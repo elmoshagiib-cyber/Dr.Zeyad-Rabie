@@ -61,24 +61,8 @@ export function EditCourseStats({ sectionsCount, sections }: Props) {
       {stats.map((stat) => (
         <div
           key={stat.label}
-          className="
-            group
-            relative
-            overflow-hidden
-            bg-white
-            rounded-2xl
-            border
-            border-slate-200
-            p-4
-            shadow-sm
-            transition-all
-            duration-300
-            hover:shadow-md
-            hover:-translate-y-0.5
-            hover:border-slate-300
-          "
+          className="group ins-stat"
         >
-          <div className={`absolute top-0 right-0 left-0 h-1 ${stat.bar}`} />
 
           <div className="flex items-center gap-3">
             <div

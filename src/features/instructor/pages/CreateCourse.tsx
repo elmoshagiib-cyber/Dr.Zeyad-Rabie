@@ -1,4 +1,3 @@
-import { HeaderDoodles } from "@/components/ui/ChemDoodles";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { DashboardLayout } from "@/features/instructor/layout/DashboardLayout";
@@ -234,7 +233,7 @@ function CoursePreview({
             </span>
           ) : (
             <div className="inline-flex items-center gap-1 rounded-lg p-1 bg-[#6323E6] dark:bg-[#7A45F0]">
-              <span className="bg-white text-[#111111] rounded-md px-3 py-[5px] min-w-[46px] text-center text-[13px] font-black">
+              <span className="bg-[#FFFFFF] text-[#111111] rounded-md px-3 py-[5px] min-w-[46px] text-center text-[13px] font-black">
                 {Number(price || 0).toFixed(2)}
               </span>
               <span className="px-2 text-[13px] font-black text-white">
@@ -588,11 +587,10 @@ export function CreateCourse() {
           initial={{ opacity: 0, y: -16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: "easeOut" }}
-          className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-[#6323E6] dark:bg-[#7A45F0] px-4 sm:px-6 lg:px-8 py-5 sm:py-6 text-white mb-6 flex items-center justify-between gap-4 [&>*:not([aria-hidden])]:relative [&>*:not([aria-hidden])]:z-10"
+          className="ins-hero flex items-center justify-between gap-4"
         >
-            <HeaderDoodles />
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-white/15 flex items-center justify-center flex-shrink-0">
+            <div className="ins-ic w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-white/15 flex items-center justify-center flex-shrink-0">
               <Sparkles className="text-white" size={20} />
             </div>
             <div className="min-w-0">

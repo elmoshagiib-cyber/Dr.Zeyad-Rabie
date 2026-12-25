@@ -1,3 +1,6 @@
+import { getUi, isInstalled } from "@/lib/ui";
+import { PiWalletDuotone, PiExamDuotone, PiGaugeDuotone, PiGraduationCapDuotone, PiNotePencilDuotone } from "react-icons/pi";
+import { unseen, useQuestions } from "@/features/notebook/askStore";
 /**
  * القايمة الجانبية على الموبايل (بتفتح من زرار ☰ اللي في النافبار).
  * للطالب: كارته، كل صفحات المنصة، نوتته، الإعدادات، الدعم، الخروج.
@@ -32,7 +35,8 @@ import {
 } from "lucide-react";
 import { FaFacebookF, FaInstagram, FaYoutube, FaTiktok, FaWhatsapp } from "react-icons/fa";
 import { useApp } from "@/context/AppContext";
-import { PiGraduationCapFill, PiBuildingsFill, PiGlobeHemisphereEastFill, PiHashBold, PiSealCheckFill, PiCaretLeftBold, PiHouseDuotone, PiBooksDuotone, PiTrophyDuotone, PiBellDuotone, PiWarningCircleDuotone, PiChatsCircleDuotone, PiFlaskDuotone, PiCalendarCheckDuotone, PiNotebookDuotone } from "react-icons/pi";
+import { useWallet } from "@/features/wallet/store";
+import { PiGraduationCapFill, PiBuildingsFill, PiGlobeHemisphereEastFill, PiHashBold, PiSealCheckFill, PiCaretLeftBold, PiHouseDuotone, PiBooksDuotone, PiTrophyDuotone, PiBellDuotone, PiWarningCircleDuotone, PiChatsCircleDuotone, PiFlaskDuotone, PiCalendarCheckDuotone, PiNotebookDuotone, PiFilmSlateDuotone, PiChalkboardTeacherDuotone } from "react-icons/pi";
 import { useTheme } from "@/context/ThemeContext";
 
 const SUPPORT_WA = "https://wa.me/201109414585";
@@ -57,7 +61,7 @@ if (typeof window !== "undefined") {
 }
 const isStandalone = () =>
   typeof window !== "undefined" &&
-  (window.matchMedia?.("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true);
+  (isInstalled() || window.matchMedia?.("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true);
 
 /** بيفتح نوتة الطالب اللي في الصفحة الرئيسية */
 
@@ -79,7 +83,9 @@ export function StudentDrawer({ open, onClose }: { open: boolean; onClose: () =>
   const navigate = useNavigate();
   const location = useLocation();
   const { user, logout } = useApp();
+  const wallet = useWallet();
   const isStudent = user?.role === "student";
+  const fresh = unseen(useQuestions());
   const [canInstall, setCanInstall] = useState(false);
   const { isDark, toggleTheme } = useTheme();
   const first = (user?.name || "").trim().split(/\s+/)[0];
@@ -135,7 +141,7 @@ export function StudentDrawer({ open, onClose }: { open: boolean; onClose: () =>
   };
 
   // طالب السنتر: "حضوري" أول حاجة
-  const pages = isStudent
+  const base = isStudent
     ? user?.studyType === "center"
       ? [
           { label: "حضوري", icon: PiCalendarCheckDuotone, to: "/dashboard/attendance", tint: "#16A34A" },
@@ -144,12 +150,22 @@ export function StudentDrawer({ open, onClose }: { open: boolean; onClose: () =>
         ]
       : PAGES
     : GUEST_PAGES;
+  // في الموقع مفيش شريط تحت، فالصفحات الأساسية بتبقى أول القايمة
+  const pages = isStudent && getUi() === "web"
+    ? [
+        { label: "لوحتي", icon: PiGaugeDuotone, to: "/dashboard/home", tint: "#6323E6" },
+        { label: "كورساتي", icon: PiGraduationCapDuotone, to: "/dashboard/courses", tint: "#6323E6" },
+        { label: "الواجبات", icon: PiNotePencilDuotone, to: "/dashboard/homework", tint: "#6323E6" },
+        { label: "الامتحانات", icon: PiExamDuotone, to: "/dashboard/exams", tint: "#6323E6" },
+        ...base,
+      ]
+    : base;
 
   if (typeof document === "undefined") return null;
   return createPortal(
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-[200] md:hidden" dir="rtl">
+        <div className="fixed inset-0 z-[200] web:md:hidden" dir="rtl">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -226,7 +242,8 @@ export function StudentDrawer({ open, onClose }: { open: boolean; onClose: () =>
               <p className={`sd-sec mb-2 px-1 text-[12px] font-bold ${isStudent ? "mt-2" : "mt-5"}`}>صفحات المنصة</p>
               <div className="sd-list overflow-hidden rounded-[20px]">
                 {[
-                  ...(isStudent ? [{ label: "نوتتي", icon: PiNotebookDuotone, to: "#notes", tint: "#6323E6" }] : []),
+                  ...(isStudent && wallet ? [{ label: "محفظتي", icon: PiWalletDuotone, to: "/dashboard/wallet", tint: "#6323E6" }] : []),
+                  ...(isStudent ? [{ label: "نوتتي", icon: PiNotebookDuotone, to: "#notes", tint: "#6323E6" }, { label: "نوت الحصص", icon: PiFilmSlateDuotone, to: "/dashboard/notes", tint: "#2563EB" }, { label: "أسئلتي للمستر", icon: PiChalkboardTeacherDuotone, to: "/dashboard/questions", tint: "#C026D3" }] : []),
                   ...pages,
                 ].map((it, idx) => {
                   const Icon = it.icon;
@@ -243,6 +260,7 @@ export function StudentDrawer({ open, onClose }: { open: boolean; onClose: () =>
                         <Icon size={21} />
                       </span>
                       <span className="sd-li-lbl flex-1 text-[14.5px] font-black">{it.label}</span>
+                      {it.to === "/dashboard/questions" && fresh > 0 && <bdi className="flex h-6 min-w-6 items-center justify-center rounded-full bg-[#E5484D] px-1.5 text-[13px] font-black text-white">{fresh}</bdi>}
                       {on ? <span className="sd-li-dot h-2 w-2 rounded-full" /> : <PiCaretLeftBold size={14} className="sd-muted shrink-0" />}
                     </button>
                   );

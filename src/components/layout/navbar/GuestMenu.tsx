@@ -35,7 +35,7 @@ export function GuestMenu({ open, onClose, onParent, className = "" }: { open: b
           animate={{ clipPath: "inset(0 0 0% 0 round 0 0 28px 28px)", opacity: 1 }}
           exit={{ clipPath: "inset(0 0 100% 0 round 0 0 28px 28px)", opacity: 0 }}
           transition={{ duration: 0.32, ease: [0.22, 0.8, 0.24, 1] }}
-          className={`nb-guest absolute z-0 space-y-2.5 rounded-b-[28px] px-4 pb-5 pt-[42px] md:hidden ${className}`}
+          className={`nb-guest absolute z-0 space-y-2.5 rounded-b-[28px] px-4 pb-5 pt-[42px] web:md:hidden ${className}`}
         >
           {links.map((l, i) => (
             <button key={l.to} type="button" onClick={() => { onClose(); navigate(l.to); }} className={`${i ? "nb-g2" : "nb-g1"} h-[52px] w-full rounded-[18px] text-[16px] font-black`}>{l.t}</button>

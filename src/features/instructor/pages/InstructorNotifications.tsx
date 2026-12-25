@@ -1,4 +1,3 @@
-import { HeaderDoodles } from "@/components/ui/ChemDoodles";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { DashboardLayout } from "@/features/instructor/layout/DashboardLayout";
@@ -135,7 +134,7 @@ export default function InstructorNotifications() {
 
       const lastSentNotif = (notificationsRes.data || []).find((n) => n.is_sent && n.sent_at);
       const lastSentDate = lastSentNotif
-        ? new Date(lastSentNotif.sent_at!).toLocaleDateString("ar-EG", {
+        ? new Date(lastSentNotif.sent_at!).toLocaleDateString("ar-EG-u-nu-latn", {
             year: "numeric",
             month: "short",
             day: "numeric",
@@ -458,15 +457,12 @@ const { error: studentNotifError } = await supabase
           <motion.div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-gradient-to-r from-[#4E18BF] to-[#7A45F0] px-4 sm:px-6 lg:px-8 py-5 sm:py-6 text-white shadow-lg mb-6 sm:mb-8"
+            className="ins-hero"
           >
-              <HeaderDoodles />
-            <div className="absolute -left-20 -top-20 w-64 h-64 rounded-full bg-white/10 blur-[100px]" />
-            <div className="absolute -right-20 bottom-0 w-56 h-56 rounded-full bg-white/10 blur-[100px]" />
 
             <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-white/10 backdrop-blur border border-white/10 flex items-center justify-center flex-shrink-0">
+                <div className="ins-ic w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-white/10 backdrop-blur border border-white/10 flex items-center justify-center flex-shrink-0">
                   <Bell className="text-amber-400" size={20} />
                 </div>
                 <div>
@@ -562,12 +558,8 @@ const { error: studentNotifError } = await supabase
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.08 }}
-                className="relative overflow-hidden bg-white rounded-2xl border border-slate-100 shadow-sm p-5 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5"
+                className="ins-stat"
               >
-                <span
-                  className="absolute inset-x-0 top-0 h-1.5"
-                  style={{ background: stat.accent }}
-                />
 
                 <div className="flex items-start justify-between gap-3">
                   <p className="text-xs sm:text-sm font-bold text-slate-600">{stat.title}</p>
@@ -1010,7 +1002,7 @@ const { error: studentNotifError } = await supabase
                             <td className="px-4 py-3">
                               <span className="text-xs font-bold text-slate-600">
                                 {notification.sent_at
-                                  ? new Date(notification.sent_at).toLocaleDateString("ar-EG", {
+                                  ? new Date(notification.sent_at).toLocaleDateString("ar-EG-u-nu-latn", {
                                       year: "numeric",
                                       month: "short",
                                       day: "numeric",
@@ -1115,7 +1107,7 @@ const { error: studentNotifError } = await supabase
                           {notification.sent_at && (
                             <span className="text-[10px] text-slate-500 flex items-center gap-1">
                               <Clock size={10} />
-                              {new Date(notification.sent_at).toLocaleDateString("ar-EG")}
+                              {new Date(notification.sent_at).toLocaleDateString("ar-EG-u-nu-latn")}
                             </span>
                           )}
                         </div>

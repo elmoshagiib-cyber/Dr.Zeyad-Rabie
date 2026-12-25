@@ -1,10 +1,11 @@
+import { CourseShow } from "@/features/web/CourseShow";
 /**
  * رئيسية الموقع للزائر (تابلت وكمبيوتر):
  * أول شاشة بتتحرك مع الماوس → حلقة المراحل التفاعلية → الكورسات → المميزات كروت بتتكوّم مع النزول → التطبيق → الأسئلة. والدعوة في الفوتر.
  */
 import { useEffect, useRef, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { motion, MotionConfig, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion";
+import { motion, MotionConfig, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import { PiArrowLeftBold, PiDownloadSimpleBold, PiUsersThreeFill, PiWhatsappLogoFill } from "react-icons/pi";
 import { kashida } from "@/components/ui/KTitle";
 import StagePicker from "@/features/home/components/StagePicker";
@@ -12,8 +13,10 @@ import { GuestFaq, useFreeCourse } from "@/features/home/components/GuestStart";
 import FeatureStack from "@/features/home/components/FeatureStack";
 import { AppQr } from "@/components/ui/AppQr";
 import { BarPattern } from "@/components/layout/BarArt";
-import { AppSystems, PhoneBody, PhoneStyle } from "@/features/home/components/AppShowcase";
-import CourseTile, { EASE } from "@/features/web/CourseTile";
+import { AppDevices } from "@/features/home/components/AppShowcase";
+import LiveDevices, { LiveTabs, useLive } from "@/features/home/components/LiveDevices";
+import { useUi } from "@/lib/ui";
+import { EASE } from "@/features/web/CourseTile";
 import TeacherArt from "@/features/web/TeacherArt";
 import { WebStyle } from "@/features/web/WebStyle";
 
@@ -22,7 +25,7 @@ type Feature = { title: string; description: string };
 const Box = ({ children, className = "" }: { children: ReactNode; className?: string }) => <div className={`mx-auto w-full max-w-[1240px] px-6 lg:px-8 ${className}`}>{children}</div>;
 /** العنوان بيطلع من تحت سطره */
 const Title = ({ children, className = "" }: { children: ReactNode; className?: string }) => (
-  <motion.span initial="off" whileInView="on" viewport={{ once: true, amount: 0.5 }} className="block overflow-hidden"><motion.h2 variants={{ off: { y: "105%" }, on: { y: 0 } }} transition={{ duration: 0.8, ease: EASE }} className={`wb-h text-[clamp(40px,4.6vw,66px)] font-black leading-[1.45] ${className}`}>{children}</motion.h2></motion.span>
+  <motion.span initial="off" whileInView="on" viewport={{ once: true, amount: 0.5 }} className="-mb-[.18em] block overflow-hidden pb-[.18em]"><motion.h2 variants={{ off: { y: "122%" }, on: { y: 0 } }} transition={{ duration: 0.8, ease: EASE }} className={`wb-h text-[clamp(40px,4.6vw,66px)] font-black leading-[1.45] ${className}`}>{children}</motion.h2></motion.span>
 );
 
 const QUOTE = "M34 0H20V14H27C27 19 24.500 21.500 20 22V26C29 25.500 34 21 34 12ZM14 0H0V14H7C7 19 4.500 21.500 0 22V26C9 25.500 14 21 14 12Z";
@@ -94,53 +97,40 @@ const Why = ({ features }: { features: Feature[] }) => (
   </section>
 );
 
-/** تلات تليفونات بتتفرد وانت نازل */
-const FAN = [["grade", -1], ["home", 0], ["course", 1]] as const;
-function FanPhone({ k, d, open }: { k: string; d: number; open: MotionValue<number> }) {
-  const x = useTransform(open, (v) => `${d * 55 * v}%`), rotate = useTransform(open, (v) => d * 8 * v), y = useTransform(open, (v) => Math.abs(d) * 62 * v + (1 - v) * 110);
-  return (
-    <motion.div style={{ x, rotate, y, zIndex: 3 - Math.abs(d), scale: 1 - Math.abs(d) * 0.08 }} className="absolute inset-x-0 top-0 mx-auto w-[290px] lg:-bottom-[48px] lg:top-auto lg:w-[min(330px,50%)]">
-      <motion.div whileHover={{ y: -16 }} transition={{ type: "spring", stiffness: 260, damping: 18 }} className="as-phone relative rounded-[42px] p-[7px]"><PhoneBody k={k} /></motion.div>
-    </motion.div>
-  );
-}
+/** التطبيق: الكلام والتحميل يمين، والمنصة شغالة على التابلت والتليفون شمال */
 function App({ onInstall }: { onInstall: () => void }) {
-  const box = useRef<HTMLDivElement>(null);
-  const still = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: box, offset: ["start 95%", "center 60%"] });
-  const spring = useSpring(scrollYProgress, { stiffness: 90, damping: 22 });
-  const full = useMotionValue(1);
+  const live = useLive();
   return (
-    <section id="app" className="scroll-mt-24 px-4 pb-20 pt-24 lg:px-6 lg:pt-32">
-      {/* التليفون اللي في النص طالع من فوق اللوح، والتلاتة بيتقصوا مع حافته اللي تحت */}
-      <div ref={box} className="wa-box relative mx-auto max-w-[1320px] text-[#17112B]">
-        <span aria-hidden className="absolute inset-0 overflow-hidden rounded-[44px] bg-[#EACD2C] lg:rounded-[60px]"><svg className="absolute inset-0 h-full w-full"><defs><BarPattern id="wa-art" color="#17112B" /></defs><rect width="100%" height="100%" fill="url(#wa-art)" opacity=".34" /></svg></span>
-        <div className="relative grid lg:grid-cols-[1fr_1.12fr] lg:items-center lg:pr-[clamp(48px,6vw,92px)]">
-          <div className="px-8 pt-14 text-center lg:px-0 lg:py-12 lg:text-right">
-            <h2 className="text-[clamp(56px,5.3vw,78px)] font-black leading-[1.32]">المنصة كلها <br className="max-lg:hidden" />في {kashida("موبايلك", 2)}</h2>
-            <p className="mt-2 text-[clamp(20px,1.6vw,23px)] font-bold leading-[1.8]">نزّل التطبيق وافتحها بدوسة واحدة</p>
-            {/* على الكمبيوتر: الكود بيوصّله لموبايله. على التابلت بينزّل على طول */}
-            <div className="mt-8 flex items-center gap-6 max-lg:hidden">
-              <motion.div initial={{ opacity: 0, scale: 0.7, rotate: -14 }} whileInView={{ opacity: 1, scale: 1, rotate: -3 }} viewport={{ once: true, amount: 0.6 }} transition={{ duration: 0.8, ease: EASE }} className="shrink-0 rounded-[28px] bg-white p-4"><AppQr className="block w-[clamp(112px,9.500vw,140px)]" /></motion.div>
+    <section id="app" className="scroll-mt-20 px-4 pb-20 pt-14 lg:px-6 lg:pt-16">
+      <div className="relative mx-auto max-w-[1380px] overflow-hidden rounded-[44px] bg-[#EACD2C] text-[#17112B] lg:rounded-[56px]">
+        <svg aria-hidden className="absolute inset-0 h-full w-full"><defs><BarPattern id="wa-art" color="#17112B" /></defs><rect width="100%" height="100%" fill="url(#wa-art)" opacity=".3" /></svg>
+        <div className="relative grid gap-10 px-7 py-11 lg:grid-cols-[minmax(0,.6fr)_minmax(0,1fr)] lg:items-center lg:gap-12 lg:px-[clamp(36px,4vw,64px)] lg:py-14">
+          <div className="max-lg:text-center">
+            <h2 className="text-[clamp(50px,4.500vw,70px)] font-black leading-[1.32]">المنصة كلها <br className="max-lg:hidden" />في {kashida("إيدك", 1)}</h2>
+            <p className="mt-3 text-[clamp(18px,1.450vw,21px)] font-bold leading-[1.8] text-balance">بتنزل تطبيق على موبايلك وعلى التابلت، وتفتحها بدوسة واحدة</p>
+            <AppDevices className="mt-5 gap-x-7 max-lg:justify-center" />
+            <div className="mt-7 flex items-center gap-4 max-lg:justify-center">
+              {/* على الكمبيوتر: الكود بيوصّله لجهازه. على التابلت بينزّل على طول */}
+              <div className="shrink-0 rounded-[24px] bg-white p-3 max-lg:hidden"><AppQr className="block w-[clamp(96px,7.800vw,116px)]" /></div>
               <div>
-                <b className="block text-[clamp(19px,1.65vw,23px)] font-black leading-[1.6]">صوّر الكود بموبايلك</b>
-                <AppSystems className="mt-1 whitespace-nowrap text-[clamp(14.500px,1.15vw,16.500px)]" />
+                <b className="mb-2.5 block text-[clamp(16.500px,1.300vw,19px)] font-black leading-[1.6] max-lg:hidden">صوّر الكود بجهازك</b>
+                <button type="button" onClick={onInstall} className="wb-btn inline-flex h-[56px] items-center gap-2.5 whitespace-nowrap rounded-full bg-[#6323E6] px-6 text-[17px] font-black text-white max-lg:h-[66px] max-lg:px-11 max-lg:text-[20px]"><PiDownloadSimpleBold size={23} /> <span className="lg:hidden">{kashida("نزّل التطبيق", 1)}</span><span className="max-lg:hidden">نزّله على الجهاز ده</span></button>
               </div>
             </div>
-            <button type="button" onClick={onInstall} className="wb-btn mt-8 inline-flex h-[66px] items-center gap-3 rounded-full bg-[#6323E6] px-10 text-[20px] font-black text-white"><PiDownloadSimpleBold size={25} /> <span className="lg:hidden">{kashida("نزّل التطبيق", 1)}</span><span className="max-lg:hidden">نزّله على الجهاز ده</span></button>
-            <AppSystems className="mt-4 justify-center text-[17px] lg:hidden" />
           </div>
-          <div className="relative mx-auto mt-9 h-[470px] w-full max-w-[640px] lg:mt-0 lg:h-auto lg:translate-x-6 lg:self-stretch xl:translate-x-16">{FAN.map(([k, d]) => <FanPhone key={k} k={k} d={d} open={still ? full : spring} />)}</div>
+          <div className="min-w-0">
+            <LiveDevices live={live} className="aspect-[100/69]" />
+            <LiveTabs live={live} className="mx-auto mt-5 max-w-[620px] rounded-full bg-[#CFB114] p-1.5" />
+          </div>
         </div>
       </div>
-      <style>{`.wa-box { clip-path: inset(-90px 0 0 0 round 44px); } @media (min-width: 1024px) { .wa-box { clip-path: inset(-90px 0 0 0 round 60px); } }`}</style>
-      <PhoneStyle />
     </section>
   );
 }
 
 export default function WebHome({ courses, features, onParent, onInstall }: { courses: Course[]; features: Feature[]; onParent: () => void; onInstall: () => void }) {
   const free = useFreeCourse();
+  const app = useUi() === "app";
   const { hash } = useLocation();
   // المجاني الأول، وبعده اللي متاح
   const list = [...(free && !courses.some((c) => c.id === free.id) ? [{ ...free, is_free: true } as Course] : []), ...courses].slice(0, 6);
@@ -158,12 +148,12 @@ export default function WebHome({ courses, features, onParent, onInstall }: { co
           <section className="py-16 lg:py-20">
             <Box>
               <Title>كورسات {kashida("متاحة", 2)} دلوقتي</Title>
-              <div className={`mt-8 grid gap-5 md:grid-cols-2 ${list.length > 2 ? "lg:grid-cols-3" : ""}`}>{list.map((c, i) => <CourseTile key={c.id} c={c} i={i} big={list.length < 3} />)}</div>
+              <div className={`mt-8 grid gap-5 md:grid-cols-2 lg:gap-6 ${list.length === 6 ? "lg:grid-cols-3" : ""}`}>{list.map((c, i) => { const w = !i && list.length % 2 === 1; return <CourseShow key={c.id} c={c} wide={w} className={w ? "md:col-span-2" : ""} />; })}</div>
             </Box>
           </section>
         )}
         <Why features={features} />
-        <App onInstall={onInstall} />
+        {!app && <App onInstall={onInstall} />}
         <section id="faq" className="scroll-mt-20 pb-24 pt-10">
           <Box className="grid gap-8 md:grid-cols-[1fr_1.6fr] lg:gap-16">
             <div className="md:sticky md:top-28 md:self-start">

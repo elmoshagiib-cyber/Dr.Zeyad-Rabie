@@ -100,7 +100,7 @@ export function MyMistakesPage() {
     <StudentLayout>
       <MotionConfig reducedMotion="user">
         <div className="mk mx-auto max-w-[1060px] pb-6">
-          <h1 className="mk-h mb-6 text-[clamp(32px,3.2vw,44px)] font-black leading-[1.5] max-md:hidden">{kashida("أخطائي", 2)}</h1>
+          <h1 className="mk-h mb-6 text-[clamp(32px,3.2vw,44px)] font-black leading-[1.5] app:hidden max-md:hidden">{kashida("أخطائي", 2)}</h1>
           <div className={`grid items-start gap-4 lg:gap-6 ${clear || !data ? "" : "xl:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)]"}`}>
             {/* الدورق */}
             <section className={`mk-hero relative overflow-hidden rounded-[32px] text-white ${clear ? "px-6 py-9 text-center" : "p-5 xl:p-7"}`}>

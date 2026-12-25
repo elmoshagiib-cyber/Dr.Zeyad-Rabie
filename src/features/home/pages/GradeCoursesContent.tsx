@@ -7,10 +7,7 @@ import { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
 import EmptyCourses from "@/features/home/components/EmptyCourses";
-import { Button } from "@/components/ui/Button";
 import { Clock, X } from "lucide-react";
-import { FaWhatsapp } from "react-icons/fa";
-import { ShieldCheck } from "lucide-react";
 import { COURSE_CATEGORIES } from "@/lib/courseCategories";
 interface GradeCoursesContentProps {
   grade: string;
@@ -20,9 +17,6 @@ export default function GradeCoursesContent({ grade }: GradeCoursesContentProps)
   const navigate = useNavigate();
   const [courses, setCourses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-const [showSubscriptionModal, setShowSubscriptionModal] = useState(false);
-const [subscriptionCode, setSubscriptionCode] = useState("");
-const [selectedCourse, setSelectedCourse] = useState<any>(null);
 const [myCourses, setMyCourses] = useState<string[]>([]);
 const [toast, setToast] = useState<{ id: number; message: string } | null>(null);
 const toastTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -103,30 +97,8 @@ if (!user) {
     return;
   }
 
-  setSelectedCourse(course);
-  setShowSubscriptionModal(true);
+  navigate(`/checkout/${course.id}`);
 };
-
-const activateSubscription = async () => {
-  const { data, error } = await supabase.rpc("redeem_subscription_code", {
-    p_code: subscriptionCode,
-    p_course_id: selectedCourse.id,
-  });
-
-  if (error || !data?.success) {
-    showToast(data?.error || "حدث خطأ أثناء تفعيل الاشتراك");
-    return;
-  }
-
-  await loadMyCourses();
-
-  setShowSubscriptionModal(false);
-  setSubscriptionCode("");
-  setSelectedCourse(null);
-
-  showToast("تم تفعيل الاشتراك بنجاح");
-};
-
 
 const formatDate = (date: string) => {
   if (!date) return "";
@@ -385,194 +357,6 @@ return (
         )
       )}
     </div>
-
-   {showSubscriptionModal && (
-  <div
-  className="
-    fixed
-    inset-0
-    z-50
-    flex
-    items-center
-    justify-center
-    bg-black/70
-    backdrop-blur-md
-    p-6
-    animate-in
-    fade-in
-    duration-300
-  "
->
-
-    <div
-className="
-  w-full
-  max-w-md
-  rounded-[30px]
-  bg-white
-  dark:bg-[#111111]
-  border
-  border-gray-200
-  dark:border-[#2A2A2A]
-  shadow-[0_25px_70px_rgba(15,23,42,.12)]
-  dark:shadow-[0_30px_70px_rgba(0,0,0,.65)]
-  p-8
-  animate-in
-  zoom-in-95
-  duration-300
-"
-    >
-
-      <div className="text-center">
-<div className="space-y-2"> </div>
-        <div
-  className="
-    mx-auto
-    mb-6
-    flex
-    h-20
-    w-20
-    items-center
-    justify-center
-    rounded-full
-    bg-[#F3EEFF]
-    dark:bg-[#1E103D]
-  "
->
-  <ShieldCheck
-    size={36}
-    className="text-[#6323e6] dark:text-[#c2aafb]"
-  />
-</div>
-
-        <h2 className="text-2xl font-black text-slate-900 dark:text-white">
-          تفعيل الاشتراك
-        </h2>
-
-        <p className="mt-3 text-gray-500
-dark:text-gray-400
-text-[15px]
-leading-7 leading-7">
-          أدخل كود الاشتراك الخاص بك لتفعيل الكورس.
-        </p>
-
-       <div
-  className="
-    mt-5
-    rounded-2xl
-    border
-    border-[#E4D8FF]
-    dark:border-[#2A2A2A]
-    bg-[#F3EEFF]
-    dark:bg-[#1A1A1A]
-    px-5
-    py-4
-  "
->
-  <h3
-    className="
-      text-lg
-      font-black
-      text-[#6323e6]
-      dark:text-[#c2aafb]
-      text-center
-    "
-  >
-    {selectedCourse?.title}
-  </h3>
-</div>
-
-
-      </div>
-
-      <input
-        type="text"
-        value={subscriptionCode}
-        onChange={(e) => setSubscriptionCode(e.target.value.toUpperCase())}
-        placeholder="XXXX-XXXX"
-className="
-  mt-7
-  w-full
-  rounded-2xl
-  border
-  border-gray-200
-  dark:border-[#2A2A2A]
-  bg-gray-50
-  dark:bg-[#181818]
-  px-5
-  py-4
-  text-center
-  text-lg
-  tracking-[6px]
-  font-black
-  text-[#6323e6]
-  outline-none
-  transition-all
-  duration-300
-  focus:border-[#6323e6]
-  focus:ring-4
-  focus:ring-[#6323e6]/20
-"
-      />
-
-      <Button
-  className="w-full mt-5"
-  onClick={activateSubscription}
->
-  تفعيل الاشتراك
-</Button>
-
-<Button
-  variant="outline"
-  className="
-    w-full
-    mt-3
-bg-green-50
-border-green-200
-text-green-700
-
-dark:bg-[#16281F]
-dark:border-[#245D3A]
-dark:text-green-400
-
-hover:bg-green-500
-hover:text-white
-    flex items-center justify-center gap-2
-  "
-  onClick={() =>
-  window.open(
-    `https://wa.me/201109414585?text=${encodeURIComponent(
-      `السلام عليكم، عايز الاشتراك في كورس ${selectedCourse?.title}`
-    )}`,
-    "_blank"
-  )
-}
->
-  <FaWhatsapp className="text-xl" />
-  شراء كود عبر واتساب
-</Button>
-
-      <Button
-        variant="ghost"
-        className="
-w-full
-mt-3
-text-gray-500
-dark:text-gray-400
-hover:text-[#6323e6]
-"
-        onClick={() => {
-          setShowSubscriptionModal(false);
-          setSubscriptionCode("");
-        }}
-      >
-        إلغاء
-      </Button>
-
-    </div>
-
-  </div>
-)}
 
   </>
 );

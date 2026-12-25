@@ -1,4 +1,3 @@
-import { HeaderDoodles } from "@/components/ui/ChemDoodles";
 import {
   MapPin,
   BookOpen,
@@ -34,6 +33,7 @@ import {
   Image as ImageIcon,
   Pencil,
   X,
+  Wallet,
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { DashboardLayout } from "@/features/instructor/layout/DashboardLayout";
@@ -87,7 +87,7 @@ interface SubscriptionPayment {
   student_type: "online" | "center";
   subscription_type: string;
   amount: number;
-  payment_method: "vodafone_cash" | "instapay";
+  payment_method: "vodafone_cash" | "instapay" | "wallet";
   payer_phone: string | null;
   payment_status: "pending" | "verified" | "rejected" | "cancelled";
   payment_verified_at: string | null;
@@ -293,7 +293,7 @@ const showToast = (message: string) => {
   const [subForm, setSubForm] = useState({
     course_id: "",
     student_type: "online" as "online" | "center",
-    payment_method: "vodafone_cash" as "vodafone_cash" | "instapay",
+    payment_method: "vodafone_cash" as "vodafone_cash" | "instapay" | "wallet",
     amount: SUBSCRIPTION_PRICING.online,
     payer_phone: "",
     subscription_code: "",
@@ -1077,10 +1077,10 @@ const addCourse = async () => {
 ${payment.subscription_code || "-"}
 
 تاريخ بداية الاشتراك:
-${new Date(payment.subscription_start_date).toLocaleDateString("ar-EG")}
+${new Date(payment.subscription_start_date).toLocaleDateString("ar-EG-u-nu-latn")}
 
 تاريخ انتهاء الاشتراك:
-${new Date(payment.subscription_end_date).toLocaleDateString("ar-EG")}
+${new Date(payment.subscription_end_date).toLocaleDateString("ar-EG-u-nu-latn")}
 
 طريقة التفعيل:
 ادخل إلى المنصة ثم اختر "تفعيل الاشتراك"، وبعدها اختر "${courseName}" وأدخل كود الاشتراك.
@@ -1537,15 +1537,12 @@ const totalWatchHours = Math.floor(realTotalWatchMinutes / 60);
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: "easeOut" }}
-          className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-gradient-to-r from-[#4E18BF] to-[#7A45F0] px-4 sm:px-6 lg:px-8 py-5 sm:py-6 text-white shadow-lg mb-6"
+          className="ins-hero"
         >
-            <HeaderDoodles />
-          <div className="absolute -left-20 -top-20 w-64 h-64 rounded-full bg-purple-500/10 blur-[100px]" />
-          <div className="absolute -right-20 bottom-0 w-56 h-56 rounded-full bg-purple-500/10 blur-[100px]" />
 
           <div className="relative z-10 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/10 backdrop-blur border border-white/10 flex items-center justify-center text-xl font-black overflow-hidden flex-shrink-0 relative">
+              <div className="ins-ic w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/10 backdrop-blur border border-white/10 flex items-center justify-center text-xl font-black overflow-hidden flex-shrink-0 relative">
                 {student.avatar_url ? (
                   <img src={student.avatar_url} alt={student.full_name} className="w-full h-full object-cover" />
                 ) : (
@@ -1576,6 +1573,14 @@ const totalWatchHours = Math.floor(realTotalWatchMinutes / 60);
                 >
                   <Plus size={18} className="ml-2" />
                   إضافة كورس
+                </Button>
+
+                <Button
+                  onClick={() => navigate(`/instructor/wallets?student=${student.id}`)}
+                  className="bg-[#EACD2C] hover:bg-[#DDBF1F] !text-[#17112B] rounded-xl font-bold h-12"
+                >
+                  <Wallet size={18} className="ml-2" />
+                  اشحن المحفظة
                 </Button>
 
                 <Button
@@ -1806,7 +1811,7 @@ const totalWatchHours = Math.floor(realTotalWatchMinutes / 60);
                     {permanentActiveExists
                       ? "اشتراك دائم"
                       : realSubscriptionEndDate
-                      ? new Date(realSubscriptionEndDate).toLocaleDateString("ar-EG")
+                      ? new Date(realSubscriptionEndDate).toLocaleDateString("ar-EG-u-nu-latn")
                       : "-"}
                   </p>
                 </div>
@@ -1902,7 +1907,7 @@ const totalWatchHours = Math.floor(realTotalWatchMinutes / 60);
               {lastWatchedProgress?.last_watched_at && (
                 <div className="mt-4 flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
                   <Calendar size={14} />
-                  آخر مشاهدة: {new Date(lastWatchedProgress.last_watched_at).toLocaleDateString("ar-EG")}
+                  آخر مشاهدة: {new Date(lastWatchedProgress.last_watched_at).toLocaleDateString("ar-EG-u-nu-latn")}
                 </div>
               )}
             </CardContent>
@@ -1966,13 +1971,13 @@ const totalWatchHours = Math.floor(realTotalWatchMinutes / 60);
                           <div className="flex items-center gap-2 flex-wrap text-[11px]">
                             <span className="flex items-center gap-1 px-2 py-1 rounded-lg bg-white dark:bg-[#111111] border border-gray-200 dark:border-[#2A2A2A] text-gray-600 dark:text-gray-300 font-bold">
                               <Calendar size={11} />
-                              اشترك في {course.created_at ? new Date(course.created_at).toLocaleDateString("ar-EG") : "-"}
+                              اشترك في {course.created_at ? new Date(course.created_at).toLocaleDateString("ar-EG-u-nu-latn") : "-"}
                             </span>
                             {course.expires_at ? (
                               new Date(course.expires_at) < new Date() ? (
                                 <span className="flex items-center gap-1 px-2 py-1 rounded-lg bg-red-50 dark:bg-red-950/30 text-red-600 dark:text-red-400 font-bold">
                                   <XCircle size={11} />
-                                  انتهى في {new Date(course.expires_at).toLocaleDateString("ar-EG")}
+                                  انتهى في {new Date(course.expires_at).toLocaleDateString("ar-EG-u-nu-latn")}
                                 </span>
                               ) : (
                                 <span className="flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400 font-bold">
@@ -2133,7 +2138,7 @@ const totalWatchHours = Math.floor(realTotalWatchMinutes / 60);
                               <div className="flex items-center gap-3 flex-shrink-0 min-w-[180px]">
                                 <span className="text-[10px] text-gray-400 whitespace-nowrap">
                                   {lesson.lastWatchedAt
-                                    ? new Date(lesson.lastWatchedAt).toLocaleDateString("ar-EG")
+                                    ? new Date(lesson.lastWatchedAt).toLocaleDateString("ar-EG-u-nu-latn")
                                     : "لم يشاهد"}
                                 </span>
                                 <span className="text-[10px] font-bold text-gray-500 dark:text-gray-400 whitespace-nowrap" dir="ltr">
@@ -2293,9 +2298,9 @@ const totalWatchHours = Math.floor(realTotalWatchMinutes / 60);
                               <td className="px-4 py-3 font-bold text-gray-900 dark:text-white whitespace-nowrap">{p.courseData?.title || "-"}</td>
                               <td className="px-4 py-3 text-gray-600 dark:text-gray-300 whitespace-nowrap">{p.student_type === "online" ? "أونلاين" : "سنتر"}</td>
                               <td className="px-4 py-3 font-bold text-gray-900 dark:text-white whitespace-nowrap">{p.amount} جنيه</td>
-                              <td className="px-4 py-3 text-gray-600 dark:text-gray-300 whitespace-nowrap">{p.payment_method === "vodafone_cash" ? "Vodafone Cash" : "InstaPay"}</td>
-                              <td className="px-4 py-3 text-gray-600 dark:text-gray-300 whitespace-nowrap">{new Date(p.subscription_start_date).toLocaleDateString("ar-EG")}</td>
-                              <td className="px-4 py-3 text-gray-600 dark:text-gray-300 whitespace-nowrap">{new Date(p.subscription_end_date).toLocaleDateString("ar-EG")}</td>
+                              <td className="px-4 py-3 text-gray-600 dark:text-gray-300 whitespace-nowrap">{p.payment_method === "wallet" ? "المحفظة" : p.payment_method === "vodafone_cash" ? "Vodafone Cash" : "InstaPay"}</td>
+                              <td className="px-4 py-3 text-gray-600 dark:text-gray-300 whitespace-nowrap">{new Date(p.subscription_start_date).toLocaleDateString("ar-EG-u-nu-latn")}</td>
+                              <td className="px-4 py-3 text-gray-600 dark:text-gray-300 whitespace-nowrap">{new Date(p.subscription_end_date).toLocaleDateString("ar-EG-u-nu-latn")}</td>
                               <td className="px-4 py-3">{paymentStatusBadge(p.payment_status)}</td>
                               <td className="px-4 py-3">{subscriptionStatusBadge(p)}</td>
                               <td className="px-4 py-3">
@@ -2458,10 +2463,10 @@ const totalWatchHours = Math.floor(realTotalWatchMinutes / 60);
                                   </span>
                                 </td>
                                 <td className="px-4 py-3 text-gray-600 dark:text-gray-300 whitespace-nowrap">
-                                  {hw.submitted_at ? new Date(hw.submitted_at).toLocaleString("ar-EG") : "-"}
+                                  {hw.submitted_at ? new Date(hw.submitted_at).toLocaleString("ar-EG-u-nu-latn") : "-"}
                                 </td>
                                 <td className="px-4 py-3 text-gray-600 dark:text-gray-300 whitespace-nowrap">
-                                  {hw.graded_at ? new Date(hw.graded_at).toLocaleString("ar-EG") : "-"}
+                                  {hw.graded_at ? new Date(hw.graded_at).toLocaleString("ar-EG-u-nu-latn") : "-"}
                                 </td>
                                 <td className="px-4 py-3">
                                   {hw.file_url ? (
@@ -2597,13 +2602,13 @@ const totalWatchHours = Math.floor(realTotalWatchMinutes / 60);
                               </td>
                               
                               <td className="px-4 py-3 text-gray-600 dark:text-gray-300 whitespace-nowrap">
-                                {exam.started_at ? new Date(exam.started_at).toLocaleString("ar-EG") : "-"}
+                                {exam.started_at ? new Date(exam.started_at).toLocaleString("ar-EG-u-nu-latn") : "-"}
                               </td>
                               <td className="px-4 py-3 text-gray-600 dark:text-gray-300 whitespace-nowrap">
                                 {exam.completed_at
-                                  ? new Date(exam.completed_at).toLocaleString("ar-EG")
+                                  ? new Date(exam.completed_at).toLocaleString("ar-EG-u-nu-latn")
                                   : exam.submitted_at
-                                  ? new Date(exam.submitted_at).toLocaleString("ar-EG")
+                                  ? new Date(exam.submitted_at).toLocaleString("ar-EG-u-nu-latn")
                                   : "-"}
                               </td>
                             </tr>
@@ -2664,7 +2669,7 @@ const totalWatchHours = Math.floor(realTotalWatchMinutes / 60);
                     <p className="text-xs font-bold text-gray-500 dark:text-gray-400">آخر دخول</p>
                   </div>
                   <p className="font-bold text-gray-900 dark:text-white text-sm">
-                    {student.last_login ? new Date(student.last_login).toLocaleString("ar-EG") : "لم يسجل دخول بعد"}
+                    {student.last_login ? new Date(student.last_login).toLocaleString("ar-EG-u-nu-latn") : "لم يسجل دخول بعد"}
                   </p>
                 </div>
 
@@ -2745,10 +2750,10 @@ const totalWatchHours = Math.floor(realTotalWatchMinutes / 60);
                               <td className="px-6 py-4 text-gray-600 dark:text-gray-300 whitespace-nowrap">{s.os || "-"}</td>
                               <td className="px-6 py-4 text-gray-600 dark:text-gray-300 whitespace-nowrap">{s.browser || "-"}</td>
                               <td className="px-6 py-4 text-gray-600 dark:text-gray-300 whitespace-nowrap">
-                                {new Date(s.last_activity_at).toLocaleString("ar-EG")}
+                                {new Date(s.last_activity_at).toLocaleString("ar-EG-u-nu-latn")}
                               </td>
                               <td className="px-6 py-4 text-gray-600 dark:text-gray-300 whitespace-nowrap">
-                                {new Date(s.first_login_at).toLocaleString("ar-EG")}
+                                {new Date(s.first_login_at).toLocaleString("ar-EG-u-nu-latn")}
                               </td>
                             </tr>
                           ))}
@@ -3045,6 +3050,7 @@ const totalWatchHours = Math.floor(realTotalWatchMinutes / 60);
                   >
                     <option value="vodafone_cash">Vodafone Cash</option>
                     <option value="instapay">InstaPay</option>
+                    {subForm.payment_method === "wallet" && <option value="wallet">المحفظة</option>}
                   </select>
                 </div>
               </div>
@@ -3186,13 +3192,13 @@ const totalWatchHours = Math.floor(realTotalWatchMinutes / 60);
             <div className="flex items-center justify-between">
               <span className="text-gray-400 text-[11px] font-bold">التاريخ</span>
               <span className="text-gray-900 font-black text-sm" dir="ltr">
-                {new Date(selectedInvoice.created_at).toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" })}
+                {new Date(selectedInvoice.created_at).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "long", year: "numeric" })}
               </span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-gray-400 text-[11px] font-bold">الوقت</span>
               <span className="text-gray-900 font-black text-sm" dir="ltr">
-                {new Date(selectedInvoice.created_at).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
+                {new Date(selectedInvoice.created_at).toLocaleTimeString("ar-EG-u-nu-latn", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
               </span>
             </div>
           </div>
@@ -3258,7 +3264,7 @@ const totalWatchHours = Math.floor(realTotalWatchMinutes / 60);
             <div className="flex items-center justify-between">
               <span className="text-gray-400 text-[11px] font-bold">طريقة الدفع</span>
               <span className="text-gray-900 font-black text-sm">
-                {selectedInvoice.payment_method === "vodafone_cash" ? "Vodafone Cash" : "InstaPay"}
+                {selectedInvoice.payment_method === "wallet" ? "المحفظة" : selectedInvoice.payment_method === "vodafone_cash" ? "Vodafone Cash" : "InstaPay"}
               </span>
             </div>
             <div className="flex items-center justify-between">

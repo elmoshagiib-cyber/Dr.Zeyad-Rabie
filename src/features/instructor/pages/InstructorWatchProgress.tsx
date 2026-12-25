@@ -1,4 +1,3 @@
-import { HeaderDoodles } from "@/components/ui/ChemDoodles";
 import { useState, useEffect, useMemo } from "react";
 import { motion } from "framer-motion";
 import { supabase } from "@/lib/supabase";
@@ -52,8 +51,8 @@ interface CourseOption {
 function formatDateTime(dateStr: string | null): string {
   if (!dateStr) return "—";
   const d = new Date(dateStr);
-  const datePart = d.toLocaleDateString("ar-EG", { day: "numeric", month: "short", year: "numeric" });
-  const timePart = d.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+  const datePart = d.toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short", year: "numeric" });
+  const timePart = d.toLocaleTimeString("ar-EG-u-nu-latn", { hour: "2-digit", minute: "2-digit" });
   return `${datePart} • ${timePart}`;
 }
 
@@ -92,7 +91,7 @@ function getStatus(r: ProgressRecord) {
 
 function formatDate(dateStr: string | null): string {
   if (!dateStr) return "—";
-  return new Date(dateStr).toLocaleDateString("ar-EG", {
+  return new Date(dateStr).toLocaleDateString("ar-EG-u-nu-latn", {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -438,15 +437,12 @@ const colorClasses: Record<
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: "easeOut" }}
-          className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-gradient-to-r from-[#4E18BF] to-[#7A45F0] px-4 sm:px-6 lg:px-8 py-5 sm:py-6 text-white shadow-lg mb-6"
+          className="ins-hero"
         >
-            <HeaderDoodles />
-          <div className="absolute -left-20 -top-20 w-64 h-64 rounded-full bg-white/10 blur-[100px]" />
-          <div className="absolute -right-20 bottom-0 w-56 h-56 rounded-full bg-white/10 blur-[100px]" />
 
           <div className="relative z-10 flex items-center justify-between gap-4 flex-wrap">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-white/10 backdrop-blur border border-white/10 flex items-center justify-center flex-shrink-0">
+              <div className="ins-ic w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-white/10 backdrop-blur border border-white/10 flex items-center justify-center flex-shrink-0">
                 <Users className="text-amber-400" size={20} />
               </div>
               <div>
@@ -491,11 +487,10 @@ const colorClasses: Record<
                   whileHover={{ y: -2 }}
                   transition={{ duration: 0.3, delay: i * 0.05 }}
                   onClick={() => setActiveTab(card.tab)}
-                  className={`relative overflow-hidden text-right rounded-2xl border bg-white dark:bg-[#111111] p-4 sm:p-5 shadow-sm hover:shadow-md transition-shadow ${c.border} ${
-                    active ? "ring-2 ring-[#6323E6]/30" : ""
+                  className={`relative overflow-hidden text-right ins-card p-4 sm:p-5 ${
+                    active ? "ins-card--on" : ""
                   }`}
                 >
-                  <div className={`absolute inset-0 bg-gradient-to-br ${c.gradient} pointer-events-none`} />
                   <div className="relative z-10 flex items-center justify-between gap-3">
                     <div className="min-w-0">
                       <p className="text-xs font-bold text-gray-500 dark:text-gray-400">

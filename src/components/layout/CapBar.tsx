@@ -2,6 +2,8 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { LiquidEdge } from "@/components/ui/Liquid";
+import { useUi } from "@/lib/ui";
+import { WebNav } from "@/components/layout/WebNav";
 import { useBarColor } from "@/lib/systemBars";
 import { ModeSwitch } from "@/components/ui/ModeSwitch";
 import { GuestMenu, MenuGlyph } from "@/components/layout/navbar/GuestMenu";
@@ -11,6 +13,7 @@ const ParentAccessModal = lazy(() => import("@/components/layout/navbar/ParentAc
 export function CapBar({ action, title }: { /** زرار مكان القايمة */ action?: ReactNode; /** عنوان مكان اللوجو */ title?: ReactNode }) {
   const navigate = useNavigate();
   useBarColor();
+  const web = useUi() === "web";
   const box = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [parent, setParent] = useState<boolean | null>(null);
@@ -22,6 +25,14 @@ export function CapBar({ action, title }: { /** زرار مكان القايمة
     document.addEventListener("keydown", esc);
     return () => { document.removeEventListener("pointerdown", out); document.removeEventListener("keydown", esc); };
   }, [open]);
+  // الموقع: نفس نافبار باقي الصفحات
+  if (web && !action) return (
+    <>
+      <div className="h-[58px]" />
+      <div className="fixed inset-x-0 top-0 z-50"><WebNav unread={0} onParent={() => setParent(true)} /></div>
+      {parent !== null && <Suspense fallback={null}><ParentAccessModal open={parent} onClose={() => setParent(false)} /></Suspense>}
+    </>
+  );
   return (
     <>
       <div ref={box} className="relative z-30">

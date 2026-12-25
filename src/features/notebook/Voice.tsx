@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { PiMicrophoneFill, PiPauseFill, PiPlayFill, PiStopFill, PiTrashBold } from "react-icons/pi";
 import toast from "react-hot-toast";
 import { supabase } from "@/lib/supabase";
-import { MAX_SEC, VOICE, type Voice } from "./questions";
+import { MAX_SEC, VOICE, type Voice } from "./askStore";
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 export const canRecord = () => typeof window !== "undefined" && "MediaRecorder" in window && !!navigator.mediaDevices?.getUserMedia;

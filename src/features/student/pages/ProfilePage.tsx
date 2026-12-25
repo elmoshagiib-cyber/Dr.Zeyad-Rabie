@@ -17,7 +17,8 @@ import { useApp } from "@/context/AppContext";
 import { useTheme } from "@/context/ThemeContext";
 import { CURRENT_STUDENT, COURSES, LEADERBOARD } from "@/data/mockData";
 import { supabase } from "@/lib/supabase";
-import { toPng } from "html-to-image";
+import { ReceiptSheet } from "@/features/receipt/ReceiptSheet";
+import { payName } from "@/features/checkout/parts";
 interface SubCourseInfo {
   id: string;
   title: string;
@@ -28,7 +29,7 @@ interface StudentSubscriptionPayment {
   invoice_number: string;
   student_type: "online" | "center";
   amount: number;
-  payment_method: "vodafone_cash" | "instapay";
+  payment_method: "vodafone_cash" | "instapay" | "wallet";
   payment_status: "pending" | "verified" | "rejected" | "cancelled";
   subscription_start_date: string;
   subscription_end_date: string;
@@ -367,7 +368,6 @@ const [subscriptionPayments, setSubscriptionPayments] = useState<StudentSubscrip
   const [loadingPayments, setLoadingPayments] = useState(true);
   const [showInvoiceModal, setShowInvoiceModal] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState<StudentSubscriptionPayment | null>(null);
-  const invoiceCardRef = useRef<HTMLDivElement>(null);
   const [downloadingImage, setDownloadingImage] = useState(false);
   const [copiedField, setCopiedField] = useState<string | null>(null);
   useEffect(() => {
@@ -555,27 +555,6 @@ const [subscriptionPayments, setSubscriptionPayments] = useState<StudentSubscrip
     setTimeout(() => setCopiedField(null), 2000);
   };
 
-  const downloadInvoiceAsImage = async () => {
-    if (!invoiceCardRef.current || !selectedInvoice) return;
-    setDownloadingImage(true);
-    try {
-      const dataUrl = await toPng(invoiceCardRef.current, {
-        backgroundColor: "#ffffff",
-        pixelRatio: 2,
-        cacheBust: true,
-      });
-      const link = document.createElement("a");
-      link.download = `فاتورة-${selectedInvoice.invoice_number}.png`;
-      link.href = dataUrl;
-      link.click();
-    } catch (err) {
-      console.error(err);
-      alert("حدث خطأ أثناء إنشاء الصورة");
-    } finally {
-      setDownloadingImage(false);
-    }
-  };
-
 const [showPasswordForm, setShowPasswordForm] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -633,7 +612,7 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
   };
 
   return (
-    <StudentLayout>
+    <StudentLayout title="حسابي" soft>
       <div className="max-w-5xl mx-auto px-3 pb-4 pt-0 sm:p-6 lg:p-8 space-y-5 sm:space-y-6 lg:space-y-8 max-md:flex max-md:flex-col">
         <input
           ref={fileInputRef}
@@ -864,16 +843,6 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
                 onChangePhoto={() => fileInputRef.current?.click()}
               />
 
-              <button
-                onClick={toggleDetails}
-                className="max-md:hidden mt-4 w-full max-w-[380px] mx-auto flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl sm:rounded-2xl bg-[#F3EEFF] dark:bg-[#1E103D] text-[#6323e6] dark:text-[#9b78ff] font-black text-xs sm:text-sm hover:bg-[#E4D8FF] dark:hover:bg-[#281652] transition-all duration-300"
-              >
-                {showDetails ? "إخفاء باقي البيانات" : "عرض باقي البيانات"}
-                <ChevronDown
-                  size={16}
-                  className={`transition-transform duration-300 ${showDetails ? "rotate-180" : ""}`}
-                />
-              </button>
             </div>
           </div>
 
@@ -963,7 +932,7 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
 
             {/* Personal Info */}
             {(
-            <div ref={detailsRef} className={`${showDetails ? "" : "md:hidden"} ${mt("account")}`}>
+            <div ref={detailsRef} className={mt("account")}>
             <Card className="max-md:hidden pf-sec bg-white dark:bg-[#111111] border border-gray-100 dark:border-[#2A2A2A] rounded-2xl sm:rounded-3xl shadow-sm animate-in fade-in slide-in-from-top-2 duration-300">
               <CardContent className="p-4 sm:p-6 lg:p-8">
                 <h2 className="text-lg sm:text-xl lg:text-2xl font-black text-[#6323e6] dark:text-white mb-4 sm:mb-6"><KTitle text="البيانات الشخصية" /></h2>
@@ -1159,146 +1128,11 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
 
           </div>
 
-        {showInvoiceModal && selectedInvoice && (() => {
-          const inv = selectedInvoice;
-          const st =
-            inv.payment_status === "verified"
-              ? { t: "تم الدفع", c: "#16A34A", bg: "#DCFCE7" }
-              : inv.payment_status === "rejected"
-              ? { t: "مرفوضة", c: "#DC2626", bg: "#FEE2E2" }
-              : inv.payment_status === "cancelled"
-              ? { t: "ملغية", c: "#64748B", bg: "#F1F5F9" }
-              : { t: "قيد المراجعة", c: "#D97706", bg: "#FEF3C7" };
-          const d = new Date(inv.created_at);
-          const close = () => { setShowInvoiceModal(false); setSelectedInvoice(null); };
-          return (
-            <div className="fixed inset-0 z-[130] flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center sm:p-4" onClick={close}>
-              <div dir="rtl" className="max-h-[94vh] w-full max-w-[420px] overflow-y-auto px-3 pb-3 pt-6 sm:p-0" onClick={(e) => e.stopPropagation()}>
-                {/* الإيصال (ده اللي بيتحمل كصورة) */}
-                <div ref={invoiceCardRef} className="inv relative overflow-hidden rounded-[28px] bg-white text-[#14101F]">
-                  {/* الهيدر */}
-                  <div className="inv-head relative overflow-hidden px-6 pb-7 pt-6 text-white">
-                    <span className="inv-grid" />
-                    <div className="relative flex items-center justify-between">
-                      <img src="/images/brand/alkemiaei-white.svg?v=2" alt="منصة الكيميائي" className="h-7 w-auto" />
-                      <span className="rounded-full px-3 py-1 text-[11.5px] font-black" style={{ color: st.c, background: st.bg }}>{st.t}</span>
-                    </div>
-                    <div className="relative mt-6 flex items-center gap-3">
-                      <span className="inv-ico flex h-12 w-12 items-center justify-center rounded-full" style={{ background: st.bg, color: st.c }}>
-                        {inv.payment_status === "verified" ? <CheckCircle size={26} strokeWidth={2.6} /> : inv.payment_status === "rejected" ? <X size={24} strokeWidth={2.8} /> : <Loader2 size={22} strokeWidth={2.6} />}
-                      </span>
-                      <div>
-                        <p className="text-[15px] font-black">{inv.payment_status === "verified" ? "تم الدفع بنجاح" : inv.payment_status === "rejected" ? "العملية اترفضت" : "بنراجع العملية"}</p>
-                        <p className="text-[11.5px] font-bold text-white/65">إيصال اشتراك كورس</p>
-                      </div>
-                    </div>
-                    <p className="relative mt-1 flex items-baseline gap-1.5" dir="ltr" style={{ justifyContent: "flex-end" }}>
-                      <span className="text-[15px] font-black text-white/80">ج.م</span>
-                      <span className="text-[44px] font-black leading-none tabular-nums">{inv.amount}</span>
-                    </p>
-                    <p className="relative mt-2 text-[12px] font-bold text-white/70">
-                      {d.toLocaleDateString("ar-EG-u-nu-latn", { weekday: "long", day: "numeric", month: "long", year: "numeric" })} · {d.toLocaleTimeString("ar-EG-u-nu-latn", { hour: "numeric", minute: "2-digit" })}
-                    </p>
-                  </div>
-
-                  {/* خط التقطيع */}
-                  <div className="relative h-6">
-                    <span className="absolute -right-3 top-0 h-6 w-6 rounded-full bg-[#1b1b1f]" />
-                    <span className="absolute -left-3 top-0 h-6 w-6 rounded-full bg-[#1b1b1f]" />
-                    <span className="absolute inset-x-5 top-1/2 border-t-2 border-dashed border-[#E5E1EF]" />
-                  </div>
-
-                  {/* التفاصيل */}
-                  <div className="px-6 pb-2">
-                    <p className="text-[11px] font-bold text-[#8A8A99]">الكورس</p>
-                    <p className="mt-0.5 text-[16px] font-black leading-snug">{inv.courseData?.title || "—"}</p>
-
-                    <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3.5">
-                      {[
-                        ["نوع الاشتراك", inv.student_type === "online" ? "أونلاين" : "سنتر"],
-                        ["طريقة الدفع", inv.payment_method === "vodafone_cash" ? "فودافون كاش" : "إنستاباي"],
-                        ["بداية الاشتراك", inv.subscription_start_date ? new Date(inv.subscription_start_date).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short", year: "numeric" }) : "—"],
-                        ["نهاية الاشتراك", inv.subscription_end_date ? new Date(inv.subscription_end_date).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short", year: "numeric" }) : "—"],
-                      ].map(([k, v]) => (
-                        <div key={k}>
-                          <p className="text-[11px] font-bold text-[#8A8A99]">{k}</p>
-                          <p className="mt-0.5 text-[13.5px] font-black">{v}</p>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="mt-5 space-y-2.5 rounded-[18px] bg-[#FAF8FC] px-4 py-3.5">
-                      <div className="flex items-center justify-between text-[13px] font-bold">
-                        <span className="text-[#8A8A99]">قيمة الاشتراك</span>
-                        <span className="tabular-nums" dir="ltr">{inv.amount} ج.م</span>
-                      </div>
-                      <div className="flex items-center justify-between text-[13px] font-bold">
-                        <span className="text-[#8A8A99]">رسوم الخدمة</span>
-                        <span className="tabular-nums" dir="ltr">0 ج.م</span>
-                      </div>
-                      <div className="border-t border-dashed border-[#E5E1EF] pt-2.5 flex items-center justify-between">
-                        <span className="text-[14px] font-black">الإجمالي</span>
-                        <span className="text-[17px] font-black text-[#6323e6] tabular-nums" dir="ltr">{inv.amount} ج.م</span>
-                      </div>
-                    </div>
-
-                    {inv.subscription_code && inv.payment_status === "verified" && (
-                      <div className="mt-4 rounded-[18px] border-2 border-dashed border-[#6323e6]/30 bg-[#F3EEFF] px-4 py-3.5 text-center">
-                        <p className="text-[11px] font-bold text-[#8A8A99]">كود الاشتراك</p>
-                        <p className="mt-1 text-[22px] font-black tracking-[4px] text-[#6323e6]" dir="ltr">{inv.subscription_code}</p>
-                      </div>
-                    )}
-
-                    <div className="mt-4 flex items-center justify-between gap-3">
-                      <span className="text-[11px] font-bold text-[#8A8A99]">رقم الفاتورة</span>
-                      <span className="break-all text-left text-[12.5px] font-black" dir="ltr">{inv.invoice_number}</span>
-                    </div>
-                  </div>
-
-                  {/* QR + شكر */}
-                  <div className="mx-6 mt-5 flex items-center gap-3 rounded-[18px] border border-dashed border-[#E5E1EF] p-3">
-                    <div className="shrink-0 rounded-[10px] bg-white p-1 ring-1 ring-[#EDEAF5]">
-                      <QRCode value={`ZR-INV:${inv.invoice_number}`} size={256} level="M" fgColor="#1F0A50" className="h-[64px] w-[64px]" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-[12.5px] font-black">إيصال موثّق</p>
-                      <p className="mt-0.5 text-[11px] font-bold leading-relaxed text-[#8A8A99]">احتفظ بالإيصال ده — رقم الفاتورة والـ QR بيثبتوا عملية الدفع.</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-center gap-2 pb-6 pt-4">
-                    <img src="/images/brand/alkemiaei-purple.svg?v=3" alt="" className="h-5 w-auto opacity-80" />
-                    <span className="text-[10.5px] font-bold text-[#A1A1AA]">· شكرًا لثقتك</span>
-                  </div>
-                </div>
-
-                {/* الأزرار */}
-                <div className="mt-3 grid grid-cols-[1fr_auto_auto] gap-2">
-                  <button
-                    onClick={downloadInvoiceAsImage}
-                    disabled={downloadingImage}
-                    className="flex h-12 items-center justify-center gap-2 rounded-[16px] bg-[#6323e6] text-[14px] font-black text-white disabled:opacity-70"
-                  >
-                    <ImageIcon size={17} /> {downloadingImage ? "بنجهّز الصورة…" : "حمّل الإيصال"}
-                  </button>
-                  <button
-                    onClick={() => copyToClipboard(inv.subscription_code || inv.invoice_number, inv.subscription_code ? "code" : "invoice")}
-                    className="flex h-12 items-center gap-1.5 rounded-[16px] bg-white/10 px-4 text-[13px] font-black text-white"
-                  >
-                    <Copy size={15} /> {copiedField ? "اتنسخ ✓" : inv.subscription_code ? "انسخ الكود" : "انسخ الرقم"}
-                  </button>
-                  <button onClick={close} className="flex h-12 items-center rounded-[16px] bg-white/10 px-4 text-[13px] font-black text-white">قفل</button>
-                </div>
-              </div>
-              <style>{`
-                .inv-head { background: #6323e6; }
-                .inv-ico { box-shadow: 0 0 0 5px rgba(255,255,255,.12); }
-                .inv-grid { position: absolute; inset: 0; pointer-events: none;
-                  background-image: linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px);
-                  background-size: 20px 20px; -webkit-mask-image: linear-gradient(to left, #000 10%, transparent 85%); mask-image: linear-gradient(to left, #000 10%, transparent 85%); }
-              `}</style>
-            </div>
-          );
-        })()}
+        {showInvoiceModal && selectedInvoice && <ReceiptSheet r={{
+          no: selectedInvoice.invoice_number, name: user?.name || "", grade: user?.gradeLabel || user?.grade || "", center: (studentType || selectedInvoice.student_type) === "center",
+          course: selectedInvoice.courseData?.title?.trim() || "اشتراك", amount: Number(selectedInvoice.amount), at: selectedInvoice.created_at, until: selectedInvoice.payment_status === "verified" ? selectedInvoice.subscription_end_date : null,
+          method: payName(selectedInvoice.payment_method, selectedInvoice.subscription_code), code: selectedInvoice.payment_status === "verified" ? selectedInvoice.subscription_code : null, status: selectedInvoice.payment_status,
+        }} onClose={() => { setShowInvoiceModal(false); setSelectedInvoice(null); }} />}
       </div>
     </StudentLayout>
   );

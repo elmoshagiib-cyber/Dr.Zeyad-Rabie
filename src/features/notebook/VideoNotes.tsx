@@ -7,7 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { PiCheckBold, PiNotePencilFill, PiNotebookFill, PiPaperPlaneTiltFill, PiPencilSimpleFill, PiPlayFill, PiTrashBold, PiXBold } from "react-icons/pi";
 import { useApp } from "@/context/AppContext";
 import toast from "react-hot-toast";
-import { ask, leftToday, loadQuestions, useQuestions, type Voice } from "./questions";
+import { ask, leftToday, loadQuestions, useQuestions, type Voice } from "./askStore";
 import { Recorder } from "./Voice";
 import { addNote, clock, openBook, removeNote, TAGS, useBook, type LessonNote, type Tag } from "./store";
 

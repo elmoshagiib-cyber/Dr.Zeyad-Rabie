@@ -1,4 +1,3 @@
-import { HeaderDoodles } from "@/components/ui/ChemDoodles";
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { supabase } from "@/lib/supabase";
@@ -334,7 +333,7 @@ export function InstructorHomeworkSubmissions() {
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
-    return new Intl.DateTimeFormat("ar-EG", {
+    return new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
       year: "numeric",
       month: "long",
       day: "numeric",
@@ -369,21 +368,18 @@ export function InstructorHomeworkSubmissions() {
 
   return (
     <DashboardLayout type="instructor" sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen}>
-      <div className="flex h-full overflow-hidden bg-white dark:bg-[#09090B] -m-4 sm:-m-4 md:-m-6 lg:-m-8" dir="rtl">
+      <div className="flex min-h-[calc(100dvh-110px)] is-sub" dir="rtl">
       <div className="flex-1 overflow-hidden flex flex-col">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: "easeOut" }}
-          className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-gradient-to-r from-[#4E18BF] to-[#7A45F0] px-4 sm:px-6 lg:px-8 py-5 sm:py-6 text-white shadow-lg mx-4 lg:mx-6 mt-4 lg:mt-6 flex-shrink-0"
+          className="ins-hero flex-shrink-0"
         >
-            <HeaderDoodles />
-          <div className="absolute -left-20 -top-20 w-64 h-64 rounded-full bg-white/10 blur-[100px]" />
-          <div className="absolute -right-20 bottom-0 w-56 h-56 rounded-full bg-white/10 blur-[100px]" />
 
           <div className="relative z-10 flex items-center gap-3">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-white/10 backdrop-blur border border-white/10 flex items-center justify-center flex-shrink-0">
+            <div className="ins-ic w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-white/10 backdrop-blur border border-white/10 flex items-center justify-center flex-shrink-0">
               <FileText className="text-amber-400" size={20} />
             </div>
             <div>
@@ -611,7 +607,7 @@ export function InstructorHomeworkSubmissions() {
 
                           <div className="flex items-center gap-2 text-xs text-gray-400 dark:text-gray-500">
                             <Calendar size={12} />
-                            <span>{new Date(submission.submitted_at).toLocaleDateString("ar-EG")}</span>
+                            <span>{new Date(submission.submitted_at).toLocaleDateString("ar-EG-u-nu-latn")}</span>
                           </div>
                         </button>
                       );

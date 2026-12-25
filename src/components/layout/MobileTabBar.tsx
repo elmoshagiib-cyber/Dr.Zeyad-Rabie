@@ -1,7 +1,7 @@
 /**
  * شريط التنقل اللي تحت على الموبايل: شريط بعرض الشاشة (بنفسجي في الفاتح وغامق في الداكن)، وفيه تجويف قاعدة فيه دايرة صفرا بأيقونة الصفحة المفتوحة.
  * التجويف والدايرة بيتزحلقوا مع بعض للتاب اللي اتداس عليه. صفحة مش في الشريط (زي البروفايل) = الشريط سادة.
- * بيظهر على الشاشات الصغيرة بس (أقل من lg)، ويستخبى في لوحة المدرس وصفحات الدخول وجوه الفيديو/الامتحان والماسح.
+ * بيظهر في التطبيق المثبّت بس (موبايل وتابلت)، ويستخبى في لوحة المدرس وصفحات الدخول وجوه الفيديو/الامتحان والماسح.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -12,6 +12,7 @@ import {
   PiClipboardTextBold, PiClipboardTextFill, PiScanBold, PiNotePencilBold, PiNotePencilFill,
 } from "react-icons/pi";
 import { BarPattern } from "@/components/layout/BarArt";
+import { useUi } from "@/lib/ui";
 import { useApp } from "@/context/AppContext";
 
 type Tab = {
@@ -26,6 +27,7 @@ type Tab = {
 
 const HIDDEN_PREFIXES = [
   "/instructor",
+  "/checkout",
   "/staff-login",
   "/login",
   "/register",
@@ -65,7 +67,8 @@ export function MobileTabBar() {
   const path = location.pathname;
   const hash = location.hash;
   // اللي معملش حساب بيتنقل من النافبار بس
-  const hidden = !isStudent || HIDDEN_PREFIXES.some((p) => path.startsWith(p));
+  const app = useUi() === "app";
+  const hidden = !app || !isStudent || HIDDEN_PREFIXES.some((p) => path.startsWith(p));
 
   // مساحة تحت الصفحة عشان الشريط ميغطيش آخر المحتوى
   useEffect(() => {
@@ -94,7 +97,7 @@ export function MobileTabBar() {
 
   useLayoutEffect(() => {
     if (!w) return;
-    const inner = Math.min(w, 560) - PAD * 2;
+    const inner = Math.min(w, w >= 768 ? 760 : 560) - PAD * 2;
     const to = (w + inner) / 2 - ((on < 0 ? 0 : on) + 0.5) * (inner / tabs.length);
     // أول ظهور، تغيير مقاس، أو راجع من صفحة مش في الشريط: يقف في مكانه على طول
     const jump = still || last.current.w !== w || last.current.on < 0;
@@ -130,7 +133,7 @@ export function MobileTabBar() {
 
   const Now = on < 0 ? null : tabs[on].iconOn || tabs[on].icon;
   return (
-    <nav aria-label="التنقل الرئيسي" dir="rtl" className="dock fixed inset-x-0 bottom-0 z-[90] lg:hidden" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+    <nav aria-label="التنقل الرئيسي" dir="rtl" className="dock fixed inset-x-0 bottom-0 z-[90]" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
       <div ref={bar} className="relative w-full" style={{ height: H }}>
         <svg aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[calc(100%+env(safe-area-inset-bottom))] w-full" style={{ clipPath: "inset(-12px 0 0 0)", overflow: "visible" }}>
           <defs><BarPattern id="dock-art" /></defs>
@@ -151,7 +154,7 @@ export function MobileTabBar() {
           </span>
         </motion.span>
 
-        <div className="relative mx-auto flex h-full max-w-[560px]" style={{ paddingInline: PAD }}>
+        <div className="relative mx-auto flex h-full max-w-[560px] md:max-w-[760px]" style={{ paddingInline: PAD }}>
           {tabs.map((t, i) => {
             const Icon = t.icon;
             const active = i === on;
@@ -178,9 +181,8 @@ export function MobileTabBar() {
         .dock-label { font-size: 12px; font-weight: 700; line-height: 1.35; opacity: .88; transition: opacity .2s; }
         .dock-btn--on .dock-label { font-weight: 900; opacity: 1; }
         .dock-btn:focus-visible { outline: 2.5px solid #EACD2C; outline-offset: -4px; border-radius: 16px; }
-        @media (max-width: 1023px) {
-          body.has-tabbar { padding-bottom: calc(108px + env(safe-area-inset-bottom)); }
-        }
+        body.has-tabbar { padding-bottom: calc(108px + env(safe-area-inset-bottom)); }
+        @media (min-width: 768px) { .dock-label { font-size: 14.500px; } }
       `}</style>
     </nav>
   );

@@ -152,7 +152,7 @@ export function MistakesReviewQuizPage() {
 
   if (loading) {
     return (
-      <StudentLayout>
+      <StudentLayout soft>
         <main className="flex-1 flex items-center justify-center min-h-[60vh]">
           <div className="w-10 h-10 border-4 border-[#6323E6] border-t-transparent rounded-full animate-spin" />
         </main>
@@ -163,16 +163,16 @@ export function MistakesReviewQuizPage() {
   if (finished) {
     const { correct, total } = calcResults();
     return (
-      <StudentLayout>
+      <StudentLayout soft>
         <main className="flex-1 overflow-y-auto">
           <div className="max-w-2xl mx-auto p-4 sm:p-6 space-y-4">
             <div className="bg-white dark:bg-[#111111] rounded-2xl sm:rounded-3xl shadow-lg border border-gray-100 dark:border-[#2A2A2A] p-6 sm:p-8 text-center">
-              <Trophy className="mx-auto text-teal-500 mb-3" size={40} />
+              <Trophy className="mx-auto text-[#6323E6] dark:text-[#EACD2C] mb-3" size={40} />
               <h2 className="text-xl font-black text-gray-900 dark:text-white mb-1">خلصت المراجعة!</h2>
               <p className="text-gray-500 dark:text-gray-400 text-sm mb-4">
                 جاوبت صح في {correct} من {total} سؤال
               </p>
-              <Button onClick={() => navigate("/dashboard/mistakes")} className="w-full bg-[#6323E6] hover:bg-[#8453F5]">
+              <Button onClick={() => navigate("/dashboard/mistakes")} className="w-full bg-[#6323E6] hover:bg-[#5219C8]">
                 العودة لمراجعة أخطائي
               </Button>
             </div>
@@ -217,14 +217,14 @@ export function MistakesReviewQuizPage() {
   }
 
   return (
-    <StudentLayout>
+    <StudentLayout soft>
       <main className="flex-1 overflow-y-auto">
         <div className="max-w-3xl mx-auto p-4 sm:p-6 space-y-4">
           <div className="bg-white dark:bg-[#111111] rounded-2xl border border-gray-200 dark:border-[#2A2A2A] p-4 flex items-center justify-between">
             <span className="font-bold text-sm text-gray-700 dark:text-gray-300">
               سؤال {currentQ + 1} من {questions.length}
             </span>
-            <span className="font-black text-[#7B4BF2]">{answeredCount} / {questions.length} تم الإجابة</span>
+            <span className="font-black text-[#6323E6] dark:text-[#EACD2C]">{answeredCount} / {questions.length} تم الإجابة</span>
           </div>
 
           {q && (
@@ -255,21 +255,21 @@ export function MistakesReviewQuizPage() {
             <button
               onClick={() => setCurrentQ((c) => Math.max(0, c - 1))}
               disabled={currentQ === 0}
-              className="flex-1 bg-teal-400 hover:bg-teal-500 disabled:opacity-40 text-white font-bold py-3 rounded-xl"
+              className="flex-1 bg-[#17112B] dark:bg-[#26262B] disabled:opacity-40 md:!rounded-full md:min-h-[58px] text-white font-bold py-3 rounded-xl"
             >
               السابق
             </button>
             {currentQ === questions.length - 1 ? (
               <button
                 onClick={handleFinishReview}
-                className="flex-1 bg-[#6323E6] hover:bg-[#8453F5] text-white font-bold py-3 rounded-xl"
+                className="flex-1 bg-[#6323E6] hover:bg-[#5219C8] text-white font-bold py-3 rounded-xl"
               >
                 إنهاء المراجعة
               </button>
             ) : (
               <button
                 onClick={() => setCurrentQ((c) => Math.min(questions.length - 1, c + 1))}
-                className="flex-1 bg-teal-400 hover:bg-teal-500 text-white font-bold py-3 rounded-xl"
+                className="flex-1 bg-[#6323E6] hover:bg-[#5219C8] md:!rounded-full md:min-h-[58px] text-white font-bold py-3 rounded-xl"
               >
                 التالي
               </button>

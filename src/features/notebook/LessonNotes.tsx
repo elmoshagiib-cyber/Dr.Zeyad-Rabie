@@ -7,7 +7,7 @@ import toast from "react-hot-toast";
 import { kashida } from "@/components/ui/KTitle";
 import { useApp } from "@/context/AppContext";
 import { Guide } from "./Guide";
-import { ask, useQuestions } from "./questions";
+import { ask, useQuestions } from "./askStore";
 import { clock, editNote, removeNote, TAGS, useBook, type LessonNote, type Tag } from "./store";
 
 export const jump = (n: LessonNote) => `/courses/${n.courseId}?lesson=${n.lessonId}&t=${Math.floor(n.t)}`;
@@ -15,7 +15,7 @@ const dot = (t: Tag | null) => (t === "ask" ? "#8B5CF6" : t === "exam" ? "#EACD2
 export const TagChip = ({ tag }: { tag: Tag | null }) => (tag ? <span className={`rounded-full px-3 text-[13px] font-black leading-[1.95] ${tag === "again" ? "bg-[#17112B] text-white dark:bg-[#F5F5F7] dark:text-[#17112B]" : ""}`} style={tag === "again" ? undefined : { background: TAGS[tag].bg, color: TAGS[tag].fg }}>{TAGS[tag].t}</span> : null);
 
 /** slot: العمود اللي على اليمين في الشاشات العريضة، بيتحط فيه البحث والتصنيف */
-export default function LessonNotes({ onGo, onAsks, slot }: { onGo: () => void; onAsks: () => void; slot?: HTMLElement | null }) {
+export default function LessonNotes({ onGo, onAsks, slot, page = false }: { onGo: () => void; onAsks: () => void; slot?: HTMLElement | null; page?: boolean }) {
   const { user } = useApp();
   const { book } = useBook();
   const asks = useQuestions();
@@ -41,7 +41,7 @@ export default function LessonNotes({ onGo, onAsks, slot }: { onGo: () => void; 
     return [...m.values()];
   }, [list]);
 
-  if (!book.notes.length) return <div className="h-full overflow-y-auto overscroll-contain px-5 pb-10 pt-5 lg:px-8 lg:pt-8"><Guide first onGo={onGo} /></div>;
+  if (!book.notes.length) return <div className={page ? "" : "h-full overflow-y-auto overscroll-contain px-5 pb-10 pt-5 lg:px-8 lg:pt-8"}><Guide first onGo={onGo} /></div>;
   const filters = ([["all", "الكل"], ["exam", TAGS.exam.t], ["again", TAGS.again.t], ["ask", TAGS.ask.t]] as [Tag | "all", string][]).map(([k, t]) => [k, t, k === "all" ? book.notes.length : book.notes.filter((n) => n.tag === k).length] as const).filter(([k, , c]) => c || k === "all" || k === f);
   const tools = (
     <>
@@ -52,13 +52,13 @@ export default function LessonNotes({ onGo, onAsks, slot }: { onGo: () => void; 
     </>
   );
   return (
-    <div className="h-full overflow-y-auto overscroll-contain px-5 pb-10 pt-4 lg:px-8 lg:pt-6">
-      {side ? slot && createPortal(tools, slot) : tools}
+    <div className={page ? "" : "h-full overflow-y-auto overscroll-contain px-5 pb-10 pt-4 lg:px-8 lg:pt-6"}>
+      {side ? slot && createPortal(tools, slot) : page ? <div className="lg:flex lg:items-center lg:gap-4 lg:[&>div]:mt-0 lg:[&>div]:mx-0 lg:[&>div]:px-0 lg:[&>label]:flex-1">{tools}</div> : tools}
       {!lessons.length && <p className="nb-m py-14 text-center text-[16px] font-bold">مفيش نوت هنا</p>}
       {lessons.map((ns, g) => {
         const s = [...ns].sort((a, b) => a.t - b.t), dur = Math.max(...s.map((n) => n.dur || 0), s[s.length - 1].t * 1.15, 60), top = s[0];
         return (
-          <section key={top.lessonId} className={g || !side ? "mt-7" : ""}>
+          <section key={top.lessonId} className={g ? "mt-7" : side ? "" : "mt-5"}>
             {/* شريط الدرس: زي شريط المشغّل، من الشمال لليمين */}
             <div className="nb-strip rounded-[28px] p-5 text-white sm:p-6">
               <div className="flex items-center gap-4">

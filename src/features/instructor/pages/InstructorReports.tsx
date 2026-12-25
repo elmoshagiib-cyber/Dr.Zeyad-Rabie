@@ -1,4 +1,3 @@
-import { HeaderDoodles } from "@/components/ui/ChemDoodles";
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import {
@@ -149,7 +148,7 @@ export function InstructorReports() {
     paidSubscriptionsCount > 0 ? Math.round(totalSalesAndProfit / paidSubscriptionsCount) : 0;
 
   const paymentMethodBreakdown = payments.reduce((acc, p) => {
-    const key = p.payment_method === "vodafone_cash" ? "Vodafone Cash" : "InstaPay";
+    const key = p.payment_method === "wallet" ? "المحفظة" : p.payment_method === "vodafone_cash" ? "فودافون كاش" : "إنستاباي";
     if (!acc[key]) acc[key] = { count: 0, total: 0 };
     acc[key].count += 1;
     acc[key].total += p.amount || 0;
@@ -171,14 +170,11 @@ export function InstructorReports() {
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: "easeOut" }}
-          className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-gradient-to-r from-[#4E18BF] to-[#7A45F0] px-4 sm:px-6 lg:px-8 py-5 sm:py-6 text-white shadow-lg mb-6"
+          className="ins-hero"
         >
-            <HeaderDoodles />
-          <div className="absolute -left-20 -top-20 w-64 h-64 rounded-full bg-white/10 blur-[100px]" />
-          <div className="absolute -right-20 bottom-0 w-56 h-56 rounded-full bg-white/10 blur-[100px]" />
 
           <div className="relative z-10 flex items-center gap-3">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-white flex items-center justify-center flex-shrink-0">
+            <div className="ins-ic w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-white flex items-center justify-center flex-shrink-0">
               <ClipboardList className="text-[#6323E6]" size={20} />
             </div>
             <div>
@@ -264,33 +260,33 @@ export function InstructorReports() {
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
                 {[
                   {
                     title: "عدد الاشتراكات المدفوعة",
-                    value: paidSubscriptionsCount.toLocaleString("ar-EG"),
+                    value: paidSubscriptionsCount.toLocaleString("ar-EG-u-nu-latn"),
                     icon: ShoppingCart,
                     accent: "#6323E6",
                     bg: "bg-purple-50 dark:bg-purple-950/30",
                   },
                   {
                     title: "إجمالي المبيعات والأرباح",
-                    value: `${totalSalesAndProfit.toLocaleString("ar-EG")} ج.م`,
+                    value: `${totalSalesAndProfit.toLocaleString("ar-EG-u-nu-latn")} ج.م`,
                     icon: Wallet,
                     accent: "#10B981",
                     bg: "bg-emerald-50 dark:bg-emerald-950/30",
                   },
                   {
                     title: "متوسط قيمة الاشتراك",
-                    value: `${avgSubscriptionValue.toLocaleString("ar-EG")} ج.م`,
+                    value: `${avgSubscriptionValue.toLocaleString("ar-EG-u-nu-latn")} ج.م`,
                     icon: TrendingUp,
                     accent: "#F59E0B",
                     bg: "bg-amber-50 dark:bg-amber-950/30",
                   },
                   {
                     title: "مدفوعات قيد المراجعة",
-                    value: pendingPayments.count.toLocaleString("ar-EG"),
-                    hint: pendingPayments.count > 0 ? `بقيمة ${pendingPayments.total.toLocaleString("ar-EG")} ج.م` : undefined,
+                    value: pendingPayments.count.toLocaleString("ar-EG-u-nu-latn"),
+                    hint: pendingPayments.count > 0 ? `بقيمة ${pendingPayments.total.toLocaleString("ar-EG-u-nu-latn")} ج.م` : undefined,
                     icon: AlertCircle,
                     accent: "#EF4444",
                     bg: "bg-red-50 dark:bg-red-950/30",
@@ -298,10 +294,9 @@ export function InstructorReports() {
                 ].map((stat) => (
                   <Card
                     key={stat.title}
-                    className="relative overflow-hidden bg-white dark:bg-[#111111] border border-gray-100 dark:border-[#2A2A2A] rounded-3xl shadow-sm"
+                    className="ins-stat"
                   >
-                    <span className="absolute inset-x-0 top-0 h-1.5" style={{ background: stat.accent }} />
-                    <CardContent className="p-5">
+                    <CardContent className="p-0">
                       <div className="flex items-start justify-between gap-3">
                         <p className="text-gray-600 dark:text-gray-300 text-xs font-bold">{stat.title}</p>
                         <div className={`w-10 h-10 rounded-xl ${stat.bg} flex items-center justify-center flex-shrink-0`}>
@@ -348,7 +343,7 @@ export function InstructorReports() {
                                   )}
                                 </span>
                                 <span className="text-xs font-bold text-gray-500 dark:text-gray-400">
-                                  {stats.count} عملية • {stats.total.toLocaleString("ar-EG")} ج.م
+                                  {stats.count} عملية • {stats.total.toLocaleString("ar-EG-u-nu-latn")} ج.م
                                 </span>
                               </div>
                               <div className="w-full h-2.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
@@ -384,7 +379,7 @@ export function InstructorReports() {
                               <div className="flex items-center justify-between mb-1.5">
                                 <span className="text-sm font-bold text-gray-800 dark:text-gray-200">{type}</span>
                                 <span className="text-xs font-bold text-gray-500 dark:text-gray-400">
-                                  {stats.count} طالب • {stats.total.toLocaleString("ar-EG")} ج.م
+                                  {stats.count} طالب • {stats.total.toLocaleString("ar-EG-u-nu-latn")} ج.م
                                 </span>
                               </div>
                               <div className="w-full h-2.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
@@ -436,7 +431,7 @@ export function InstructorReports() {
                                 </span>
                               </td>
                               <td className="px-4 py-2.5 font-bold text-gray-700 dark:text-gray-300">
-                                {(c.price * c.subscriptions).toLocaleString("ar-EG")} ج.م
+                                {(c.price * c.subscriptions).toLocaleString("ar-EG-u-nu-latn")} ج.م
                               </td>
                             </tr>
                           ))}
@@ -451,7 +446,7 @@ export function InstructorReports() {
                             <td className="px-4 py-3 font-black text-emerald-600">
                               {bestSelling
                                 .reduce((sum, c) => sum + c.price * c.subscriptions, 0)
-                                .toLocaleString("ar-EG")}{" "}
+                                .toLocaleString("ar-EG-u-nu-latn")}{" "}
                               ج.م
                             </td>
                           </tr>

@@ -1,4 +1,3 @@
-import { HeaderDoodles } from "@/components/ui/ChemDoodles";
 import { supabase } from "@/lib/supabase";
 import * as XLSX from "xlsx";
 import jsPDF from "jspdf";
@@ -253,7 +252,7 @@ const handleExport = (type: "excel" | "pdf") => {
       item.status === "expired" ? "منتهي" : "ملغي",
     الطالب: item.students?.full_name || "-",
     الهاتف: item.students?.phone || "-",
-    "تاريخ الإنشاء": new Date(item.created_at).toLocaleDateString("ar-EG"),
+    "تاريخ الإنشاء": new Date(item.created_at).toLocaleDateString("ar-EG-u-nu-latn"),
   }));
 
   if (type === "excel") {
@@ -452,15 +451,12 @@ return (
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: "easeOut" }}
-        className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-gradient-to-r from-[#4E18BF] to-[#7A45F0] px-4 sm:px-6 lg:px-8 py-5 sm:py-6 text-white shadow-lg mb-6 sm:mb-8"
+        className="ins-hero"
       >
-          <HeaderDoodles />
-        <div className="absolute -left-20 -top-20 w-64 h-64 rounded-full bg-white/10 blur-[100px]" />
-        <div className="absolute -right-20 bottom-0 w-56 h-56 rounded-full bg-white/10 blur-[100px]" />
 
         <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-white flex items-center justify-center flex-shrink-0">
+            <div className="ins-ic w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-white flex items-center justify-center flex-shrink-0">
               <KeyRound className="text-[#6323E6]" size={20} />
             </div>
             <div>
@@ -1023,7 +1019,7 @@ return (
                 <td className="px-6 py-4 whitespace-nowrap">
                   <span className="flex items-center gap-1.5 text-slate-600 text-xs font-bold">
                     <Calendar size={13} className="text-slate-400" />
-                    {new Date(item.created_at).toLocaleDateString("ar-EG")}
+                    {new Date(item.created_at).toLocaleDateString("ar-EG-u-nu-latn")}
                   </span>
                 </td>
 
@@ -1040,7 +1036,7 @@ return (
                       }`}
                     >
                       {isExpired ? <XCircle size={13} /> : <CheckCircle2 size={13} />}
-                      {new Date(item.expires_at).toLocaleDateString("ar-EG")}
+                      {new Date(item.expires_at).toLocaleDateString("ar-EG-u-nu-latn")}
                     </span>
                   ) : (
                     <span className="text-slate-400 text-xs font-bold">لم يُستخدم بعد</span>

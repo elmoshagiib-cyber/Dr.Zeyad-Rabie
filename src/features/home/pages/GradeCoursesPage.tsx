@@ -27,15 +27,15 @@ export default function GradeCoursesPage() {
             <span className="pgh-tile" aria-hidden><LayoutGrid size={24} /></span>
           </div>
 
-          <div className="relative mx-auto max-w-[1240px] px-6 pt-10 max-md:hidden lg:px-8">
-            <motion.h1 initial={{ opacity: 0, y: 36 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: [0.22, 0.8, 0.24, 1] }} className="gc-h text-[clamp(44px,5vw,72px)] font-black leading-[1.4]">{kashida(grade ? decodeURIComponent(grade) : "كل الكورسات", 2)}</motion.h1>
+          <div className="relative mx-auto max-w-[1240px] px-4 pb-6 pt-2 app:max-md:hidden md:px-6 md:pb-0 md:pt-10 lg:px-8">
+            <motion.h1 initial={{ opacity: 0, y: 36 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: [0.22, 0.8, 0.24, 1] }} className="gc-h text-[clamp(33px,5vw,72px)] font-black leading-[1.4]">{kashida(grade ? decodeURIComponent(grade) : "كل الكورسات", 2)}</motion.h1>
             {/* الصفوف التانية في نفس المرحلة */}
             {grade && (
-              <nav aria-label="صفوف المرحلة" className="mt-4 flex flex-wrap gap-2.5">
+              <nav aria-label="صفوف المرحلة" className="mt-4 flex flex-wrap gap-2 md:gap-2.5">
                 {["الأول", "الثاني", "الثالث"].map((n) => {
                   const g = `الصف ${n} ${decodeURIComponent(grade).includes("عدادي") ? "الإعدادي" : "الثانوي"}`;
                   const on = g === decodeURIComponent(grade);
-                  return <button key={g} type="button" aria-current={on ? "page" : undefined} onClick={() => navigate(`/grade/${encodeURIComponent(g)}`)} className={`h-12 cursor-pointer rounded-full px-6 text-[16.5px] font-extrabold transition-colors ${on ? "bg-[#6323E6] text-white" : "gc-tab"}`}>{g.replace("الصف ", "")}</button>;
+                  return <button key={g} type="button" aria-current={on ? "page" : undefined} onClick={() => navigate(`/grade/${encodeURIComponent(g)}`)} className={`h-12 cursor-pointer rounded-full px-[15px] text-[15.5px] md:px-6 md:text-[16.5px] font-extrabold transition-colors ${on ? "bg-[#6323E6] text-white" : "gc-tab"}`}>{g.replace("الصف ", "")}</button>;
                 })}
               </nav>
             )}

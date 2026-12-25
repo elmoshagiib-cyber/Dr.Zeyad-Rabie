@@ -38,13 +38,11 @@ import { useApp } from "@/context/AppContext";
 import { supabase } from "@/lib/supabase";
 import { useEffect, useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ShieldCheck } from "lucide-react";
 import { kashida, KTitle } from "@/components/ui/KTitle";
 import { BarPattern } from "@/components/layout/BarArt";
 import { WebStyle } from "@/features/web/WebStyle";
-import { Button } from "@/components/ui/Button";
-import { FaWhatsapp } from "react-icons/fa";
 import { openSafe } from "@/lib/safeUrl";
+import { CourseHint } from "@/features/notebook/CourseHint";
 import { NoteMarks, VideoNotes } from "@/features/notebook/VideoNotes";
 import {
   PiShareNetworkBold, PiArrowRightBold, PiPlayFill, PiClockBold, PiQuestionBold, PiVideoBold, PiClipboardTextBold, PiNotePencilBold,
@@ -136,8 +134,6 @@ export function CourseDetailPage() {
   const [units, setUnits] = useState<any[]>([]);
   const [course, setCourse] = useState<any>(null);
   const [courseThumbnailUrl, setCourseThumbnailUrl] = useState("");
-  const [showSubscriptionModal, setShowSubscriptionModal] = useState(false);
-  const [subscriptionCode, setSubscriptionCode] = useState("");
 
   const [videoPlayerOpen, setVideoPlayerOpen] = useState(false);
   const [videoPlayerUrl, setVideoPlayerUrl] = useState("");
@@ -496,8 +492,7 @@ useEffect(() => {
       return;
     }
 
-    setShowSubscriptionModal(true);
-    return;
+    navigate(`/checkout/${course.id}`);
   };
 
   const lessonsCount = units.reduce(
@@ -528,26 +523,6 @@ useEffect(() => {
     const previousLesson = allLessonsFlat[idx - 1];
     return !isLessonCompleted(previousLesson);
   };
-
-  const activateSubscription = async () => {
-  if (!course) return;
-
-  const { data, error } = await supabase.rpc("redeem_subscription_code", {
-    p_code: subscriptionCode,
-    p_course_id: course.id,
-  });
-
-  if (error || !data?.success) {
-    showToast(data?.error || "حدث خطأ أثناء تفعيل الاشتراك");
-    return;
-  }
-
-  setIsEnrolled(true);
-  setShowSubscriptionModal(false);
-  setSubscriptionCode("");
-
-  showToast("تم تفعيل الاشتراك بنجاح");
-};
 
   const videosCount = units.reduce(
     (t, u) => t + u.lessons.filter((l: any) => l.type === "video").length,
@@ -1680,7 +1655,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
           <svg aria-hidden className="absolute inset-0 h-full w-full"><defs><BarPattern id="cd-art" /></defs><rect width="100%" height="100%" fill="url(#cd-art)" opacity=".55" /></svg>
           <div className="relative grid items-center gap-10 p-10 md:grid-cols-[1.1fr_1fr] lg:gap-14 lg:p-14">
             <div>
-              <button type="button" onClick={() => navigate(-1)} className="cdw-back flex cursor-pointer items-center gap-2 text-[16px] font-extrabold text-white/85 hover:text-white"><PiArrowRightBold size={18} /> رجوع</button>
+              <button type="button" onClick={() => navigate(-1)} className="cdw-back flex app:hidden cursor-pointer items-center gap-2 text-[16px] font-extrabold text-white/85 hover:text-white"><PiArrowRightBold size={18} /> رجوع</button>
               <h1 className="mt-5 text-[clamp(34px,4vw,58px)] font-black leading-[1.4]">{course.title}</h1>
               <p className="mt-2 text-[17px] font-bold text-white/85">
                 {[course.grade && String(course.grade).replace("الصف ", ""), `آخر تحديث ${new Date(course.updated_at || course.created_at || Date.now()).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "long", year: "numeric" })}`].filter(Boolean).join(" · ")}
@@ -1748,6 +1723,8 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
             {unitsReady && <span className="wb-m text-[19px] font-bold">{units.length} جزء</span>}
           </div>
           {!unitsReady && <div className="max-md:hidden"><UnitBones /></div>}
+
+          {unitsReady && allLessonsFlat.length > 0 && <CourseHint onTry={isEnrolled ? () => { const l = allLessonsFlat[0]; openVideoPlayer(l.id, l.title, l.description, l.chapters, l.thumbnail); } : undefined} />}
 
           <div className="space-y-3 max-md:space-y-2 sm:space-y-4">
             {units.map((unit, unitIdx) => {
@@ -2114,74 +2091,9 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
         </div>
       </div>
 
-      {showSubscriptionModal && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-6">
-          <div className="w-full max-w-md rounded-[30px] bg-white dark:bg-[#111111] border border-gray-200 dark:border-[#2A2A2A] shadow-[0_25px_70px_rgba(15,23,42,.12)] dark:shadow-[0_30px_70px_rgba(0,0,0,.65)] p-8">
-            <div className="text-center">
-              <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-[#F3EEFF] dark:bg-[#1E103D]">
-                <ShieldCheck size={36} className="text-[#6323e6] dark:text-[#9b78ff]" />
-              </div>
-
-              <h2 className="text-3xl font-black text-gray-900 dark:text-white">
-                تفعيل الاشتراك
-              </h2>
-
-              <p className="mt-3 text-gray-500 dark:text-gray-400 leading-7">
-                أدخل كود الاشتراك الخاص بك لتفعيل الكورس.
-              </p>
-
-              <div className="mt-5 rounded-2xl border border-[#E4D8FF] dark:border-[#2A2A2A] bg-[#F3EEFF] dark:bg-[#1A1A1A] px-5 py-4">
-                <h3 className="text-lg font-black text-[#6323e6] dark:text-[#9b78ff] text-center">
-                  {course?.title}
-                </h3>
-              </div>
-            </div>
-
-            <input
-              type="text"
-              value={subscriptionCode}
-              onChange={(e) => setSubscriptionCode(e.target.value.toUpperCase())}
-              placeholder="XXXX-XXXX"
-              className="mt-7 w-full rounded-2xl border border-gray-200 dark:border-[#2A2A2A] bg-gray-50 dark:bg-[#181818] px-5 py-4 text-center text-lg tracking-[6px] font-black text-[#6323e6] dark:text-[#9b78ff] outline-none transition-all duration-300 focus:border-[#6323e6] dark:focus:border-[#6323e6] focus:ring-4 focus:ring-[#6323e6]/20 dark:focus:ring-[#6323e6]/20"
-            />
-
-            <Button className="w-full mt-5" onClick={activateSubscription}>
-              تفعيل الاشتراك
-            </Button>
-
-            <Button
-              variant="outline"
-              className="w-full mt-3 bg-green-50 border-green-200 text-green-700 dark:bg-[#16281F] dark:border-[#245D3A] dark:text-green-400 hover:bg-green-500 hover:text-white flex items-center justify-center gap-2"
-              onClick={() =>
-                window.open(
-                  `https://wa.me/201109414585?text=${encodeURIComponent(
-                    `السلام عليكم، عايز الاشتراك في كورس ${course?.title}`
-                  )}`,
-                  "_blank"
-                )
-              }
-            >
-              <FaWhatsapp className="text-xl" />
-              شراء كود عبر واتساب
-            </Button>
-
-            <Button
-              variant="ghost"
-              className="w-full mt-3 text-gray-500 dark:text-gray-400 hover:text-[#6323e6] dark:hover:text-[#9b78ff]"
-              onClick={() => {
-                setShowSubscriptionModal(false);
-                setSubscriptionCode("");
-              }}
-            >
-              إلغاء
-            </Button>
-          </div>
-        </div>
-      )}
-
       {videoPlayerOpen && (
         <div
-          className={`cdm-player fixed inset-0 z-50 max-lg:z-[95] bg-black/95 backdrop-blur-md flex items-center justify-center ${
+          className={`cdm-player fixed inset-0 z-50 max-lg:z-[95] app:z-[95] bg-black/95 backdrop-blur-md flex items-center justify-center ${
             playerStage === "info" ? "p-4" : "p-0"
           }`}
           onClick={closeVideoPlayer}

@@ -1,3 +1,4 @@
+import { Chips } from "@/features/student/desk/kit";
 import { lazy, Suspense, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { FlaskConical, X, Scale, Calculator, Droplets, Atom } from "lucide-react";
@@ -330,7 +331,7 @@ export default function ChemistryLabPage() {
   const closeLab = () => setParams({}, { replace: true });
 
   return (
-    <StudentLayout>
+    <StudentLayout title="المعمل">
       <div dir="rtl" className="p-4 sm:p-6 lg:p-8 space-y-5 sm:space-y-6">
 
         {/* Header - نفس هوية الداشبورد */}
@@ -361,22 +362,7 @@ export default function ChemistryLabPage() {
             </button>
           ))}
         </div>
-        <div className="max-md:hidden bg-gray-100 dark:bg-[#1A1A1A] rounded-2xl p-1.5 inline-flex flex-wrap gap-1">
-          {TABS.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 ${
-                activeTab === tab.id
-                  ? "bg-white dark:bg-[#111111] text-[#6323e6] dark:text-[#9b78ff] shadow-sm"
-                  : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
-              }`}
-            >
-              {tab.icon}
-              {tab.label}
-            </button>
-          ))}
-        </div>
+        <div className="max-md:hidden"><Chips value={activeTab} onChange={setActiveTab} items={TABS.map((t) => [t.id, t.label] as [Tab, string])} /></div>
 
         {/* ── تاب الجدول ── */}
         {activeTab === "table" && (

@@ -13,7 +13,7 @@ import { useVisitTracker } from "@/hooks/useVisitTracker";
 import StudentLayout from "@/features/student/layout/StudentLayout";
 
 // غيّر true/false هنا عشان تشغّل أو توقف وضع الصيانة
-const MAINTENANCE_MODE = true;
+const MAINTENANCE_MODE = false;
 
 // ============================================================
 // LAZY-LOADED PAGES (Code Splitting)
@@ -71,11 +71,16 @@ const ExamsPage = lazy(() =>
   import("@/features/student/pages/ExamsPage").then((m) => ({ default: m.ExamsPage }))
 );
 const ForumPage = lazy(() => import("@/features/student/pages/ForumPage"));
+const CheckoutPage = lazy(() => import("@/features/checkout/CheckoutPage"));
+const WalletPage = lazy(() => import("@/features/wallet/WalletPage"));
+const InstructorWallets = lazy(() => import("@/features/instructor/pages/InstructorWallets"));
 const AttendanceScanPage = lazy(() => import("@/features/attendance/AttendanceScanPage"));
 const MyAttendancePage = lazy(() => import("@/features/attendance/MyAttendancePage"));
 const InstructorAttendance = lazy(() => import("@/features/instructor/pages/InstructorAttendance"));
 const DashboardHomePage = lazy(() => import("@/features/student/pages/DashboardHomePage"));
 const ChemistryLabPage = lazy(() => import("@/features/student/pages/ChemistryLabPage"));
+const NotesPage = lazy(() => import("@/features/student/pages/NotesPage").then((m) => ({ default: m.NotesPage })));
+const QuestionsPage = lazy(() => import("@/features/student/pages/QuestionsPage").then((m) => ({ default: m.QuestionsPage })));
 const MyMistakesPage = lazy(() =>
   import("@/features/student/pages/MyMistakesPage").then((m) => ({ default: m.MyMistakesPage }))
 );
@@ -327,6 +332,11 @@ function AppRoutes() {
         {/* Public */}
         <Route path="/" element={<HomePage />} />
         <Route path="/courses/:slug" element={<CourseDetailPage />} />
+        <Route path="/dashboard/wallet" element={<ProtectedRoute roles={["student"]}><WalletPage /></ProtectedRoute>} />
+        <Route path="/instructor/wallets" element={<ProtectedRoute roles={["instructor"]}><InstructorWallets /></ProtectedRoute>} />
+        {["/checkout/:id", "/checkout/:id/code"].map((path) => (
+          <Route key={path} path={path} element={<ProtectedRoute roles={["student"]}><CheckoutPage /></ProtectedRoute>} />
+        ))}
         <Route path="/leaderboard" element={<LeaderboardFullPage />} />
 
         <Route path="/staff-login" element={<StaffLoginPage />} />
@@ -440,6 +450,24 @@ function AppRoutes() {
           element={
             <ProtectedRoute roles={["student"]}>
               <LeaderboardPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/dashboard/notes"
+          element={
+            <ProtectedRoute roles={["student"]}>
+              <NotesPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/dashboard/questions"
+          element={
+            <ProtectedRoute roles={["student"]}>
+              <QuestionsPage />
             </ProtectedRoute>
           }
         />
@@ -590,7 +618,7 @@ function AppRoutes() {
           }
         />
 
-        <Route path="/instructor/subscription-codes" element={<SubscriptionCodes />} />
+        <Route path="/instructor/subscription-codes" element={<ProtectedRoute roles={["instructor"]}><SubscriptionCodes /></ProtectedRoute>} />
 
         <Route
           path="/instructor/reports"

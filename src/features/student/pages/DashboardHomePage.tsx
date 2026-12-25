@@ -1,3 +1,4 @@
+import { DeskHome } from "@/features/student/desk/Pages";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Bookmark, Lightbulb, CheckSquare, ArrowRight, PlayCircle, Clock3, ClipboardList, CheckCircle2 } from "lucide-react";
@@ -15,6 +16,7 @@ export default function DashboardHomePage() {
   const [loading, setLoading] = useState(true);
   const [activeCoursesCount, setActiveCoursesCount] = useState(0);
   const [completedCoursesCount, setCompletedCoursesCount] = useState(0);
+  const [lessonsCount, setLessonsCount] = useState({ done: 0, total: 0 });
   const [overallProgress, setOverallProgress] = useState(0);
   const [weeklyData, setWeeklyData] = useState<
     { day: string; current: number; previous: number }[]
@@ -187,6 +189,7 @@ export default function DashboardHomePage() {
       );
 
       setCompletedCoursesCount(completedCoursesTemp);
+      setLessonsCount({ done: completedLessons, total: totalLessons });
       setOverallProgress(totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0);
       setLoading(false);
     };
@@ -206,7 +209,9 @@ export default function DashboardHomePage() {
   };
 
   return (
-    <StudentLayout>
+    <StudentLayout title="لوحتي">
+      <DeskHome loading={loading} done={lessonsCount.done} total={lessonsCount.total} courses={activeCoursesCount} views={videoWatchCount} seconds={totalWatchSeconds} exams={examFinishCount} week={weeklyData as any} scores={avgExamScores as any} />
+      <div className="web:hidden md:hidden">
       <div className="p-4 sm:p-6 lg:p-8 space-y-5 sm:space-y-6">
 
         {/* Header */}
@@ -222,7 +227,7 @@ export default function DashboardHomePage() {
         >
           <div className="relative z-10 text-right">
             <h1 className="text-lg xs:text-xl sm:text-2xl md:text-3xl font-black text-white mb-1 sm:mb-1.5">
-              <span className="max-md:hidden">لوحة التحكم</span><span className="pb-k md:hidden">لوحـــة التحكم</span>
+              <span className="pb-k md:hidden">لوحـــة التحكم</span>
             </h1>
             <p className="text-white text-[11px] xs:text-xs sm:text-sm">
               نظرة عامة على نشاطك التعليمي وتقدمك
@@ -485,6 +490,7 @@ export default function DashboardHomePage() {
               </Card>
             </div>
           </>
+      </div>
       </div>
     </StudentLayout>
   );

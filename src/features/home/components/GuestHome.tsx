@@ -1,3 +1,4 @@
+import { CourseShow } from "@/features/web/CourseShow";
 /**
  * الرئيسية على الموبايل للي لسه معملش حساب:
  * ترحيب (تسجيل، دخول، ولي أمر) → المراحل → كورسات متاحة → ليه المنصة → التطبيق → دعوة للتسجيل → تواصل.
@@ -7,6 +8,7 @@ import { useEffect, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, MotionConfig } from "framer-motion";
 import { PiUsersThreeFill } from "react-icons/pi";
+import { isInstalled } from "@/lib/ui";
 import { kashida } from "@/components/ui/KTitle";
 import heroDark from "@/assets/hero-dark.webp";
 import heroLight from "@/assets/hero-light.webp";
@@ -45,7 +47,14 @@ export default function GuestHome({ courses, features, onParent, onInstall }: {
   // المجاني ليه مكانه لوحده
   const paid = courses.filter((c) => c.id !== free?.id);
   // فاتح من التطبيق نفسه؟ يبقى مفيش داعي نقوله نزّله
-  const inApp = window.matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true;
+  const inApp = isInstalled();
+  // لينك لقسم معيّن من النافبار (#app ليه تعامله جوه القسم)
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (!id || id === "app") return;
+    const t = setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }), 600);
+    return () => clearTimeout(t);
+  }, []);
 
   // صفحة الصف بتتحمّل في الخلفية عشان تفتح على طول أول ما يدوس
   useEffect(() => {
@@ -95,33 +104,16 @@ export default function GuestHome({ courses, features, onParent, onInstall }: {
         {paid.length > 0 && (
           <section data-nav="الكورسات" className="pt-12">
             <Head title="كورسات متاحة دلوقتي" />
-            <div className="gh-row flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1">
-              {paid.map((c) => {
-                const src = img(c.thumbnail) || img(c.cover_image);
-                return (
-                  <button key={c.id} type="button" onClick={() => navigate(`/courses/${c.id}`, coursePeek(c))} className={`gh-card shrink-0 snap-center overflow-hidden rounded-[24px] text-right active:scale-[.985] ${paid.length === 1 ? "w-full" : "w-[78vw] max-w-[310px]"}`}>
-                    <span className="gh-thumb relative block aspect-[16/9.4] overflow-hidden">
-                      <span aria-hidden className="gh-thumb-d absolute inset-0 m-auto h-16 w-16"><Flask /></span>
-                      {src && <img src={src} alt="" loading="lazy" className="relative h-full w-full object-cover" onError={(e) => ((e.currentTarget as HTMLImageElement).style.visibility = "hidden")} />}
-                    </span>
-                    <span className="block p-4">
-                      <span className="gh-t line-clamp-1 text-[16px] font-black leading-7">{c.title}</span>
-                      <span className="mt-1.5 flex items-center justify-between">
-                        <span className="gh-m text-[13px] font-bold">{(c.grade || "").replace("الصف ", "")}</span>
-                        <span className="gh-price rounded-[10px] px-2.5 py-1 text-[13px] font-black tabular-nums">{c.is_free ? "مجاني" : c.price ? `${Number(c.price)} جنيه` : "التفاصيل"}</span>
-                      </span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+            {paid.length === 1 ? <div className="px-4"><CourseShow c={paid[0]} wide /></div> : (
+              <div className="gh-row flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1">{paid.map((c) => <CourseShow key={c.id} c={c} className="!w-[84vw] !max-w-[350px] shrink-0 snap-center" />)}</div>
+            )}
           </section>
         )}
 
         {free && <FreeTry course={free} />}
 
         {/* ── ليه ── */}
-        <section data-nav="ليه مستر زياد؟" className="pt-12">
+        <section id="why" data-nav="ليه مستر زياد؟" className="scroll-mt-20 pt-12">
           <Head title="ليه تختار مستر زياد؟" />
           <FeatureStack features={features} />
         </section>

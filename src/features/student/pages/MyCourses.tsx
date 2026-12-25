@@ -1,3 +1,4 @@
+import { DeskCourses } from "@/features/student/desk/Pages";
 import { useNavigate } from "react-router-dom";
 import { BookOpen, Search, PlayCircle, ChevronLeft } from "lucide-react";
 import StudentLayout from "@/features/student/layout/StudentLayout";
@@ -144,7 +145,9 @@ const [doneIds, setDoneIds] = useState<Set<string>>(new Set());
   };
 
   return (
-    <StudentLayout>
+    <StudentLayout title="كورساتي">
+      <DeskCourses loading={loading} enrolled={enrolledCourses} browse={browseCourses} done={doneIds as any} />
+      <div className="web:hidden md:hidden">
       <>
         <style>{`
           .mc-card { background: #FFFFFF; box-shadow: inset 0 0 0 1px #EAEAEC; }
@@ -184,7 +187,7 @@ const [doneIds, setDoneIds] = useState<Set<string>>(new Set());
           >
             <div className="relative z-10 text-right">
               <h1 className="text-lg xs:text-xl sm:text-2xl md:text-3xl font-black text-white mb-1 sm:mb-1.5">
-                <span className="max-md:hidden">كورساتي</span><span className="pb-k md:hidden">كورســـاتي</span>
+                <span className="pb-k md:hidden">كورســـاتي</span>
               </h1>
               <p className="text-white text-[11px] xs:text-xs sm:text-sm">
                 {enrolledCourses.length} كـورس مشتـرك فيـه
@@ -206,42 +209,7 @@ const [doneIds, setDoneIds] = useState<Set<string>>(new Set());
             </div>
           </div>
           {/* فلتر التصنيفات */}
-          {!loading && (
-            <div className="hidden md:flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
-              {[
-  { value: "mine", label: "كورساتي" },
-  { value: "all", label: "الكل" },
-  ...COURSE_CATEGORIES.filter(
-    (c) => c.label !== "الامتحانات الشاملة لطلبة اليوتيوب"
-  ),
-].map(
-                (cat) => {
-                  const active = currentCategory === cat.value;
-                  return (
-                    <button
-                      key={cat.value}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => setActiveCategory(cat.value)}
-                      className={`
-                        inline-flex items-center justify-center gap-1.5
-                        min-h-[44px] px-5 py-2.5 rounded-2xl border-2
-                        text-[13px] sm:text-[15px] font-black text-center
-                        cursor-pointer transition-all duration-300
-                        ${
-                          active
-                            ? "bg-[#6323e6] border-[#6323e6] text-white dark:bg-[#6323e6] dark:border-[#6323e6]"
-                            : "bg-white dark:bg-[#151515] border-gray-200 dark:border-[#262626] text-[#6323e6] dark:text-white hover:border-[#6323e6] hover:text-[#9b78ff] dark:hover:border-[#6323e6] dark:hover:text-[#9b78ff]"
-                        }
-                      `}
-                    >
-                      {cat.label}
-                    </button>
-                  );
-                }
-              )}
-            </div>
-          )}
+          {!loading && null}
           {/* Loading skeleton */}
           {loading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -258,21 +226,7 @@ const [doneIds, setDoneIds] = useState<Set<string>>(new Set());
             <div className="md:hidden">
               <MEmpty icon={<PiBookOpenTextBold size={30} />} title="لسه مشتركتش في أي كورس" text="اتفرّج على كورسات صفّك واشترك في اللي يناسبك" cta="تصفّح الكورسات" to={(user as any)?.grade ? `/grade/${(user as any).grade}` : "/"} />
             </div>
-            <div className="max-md:hidden flex flex-col items-center justify-center py-20 text-center">
-              <div className="w-20 h-20 rounded-full bg-[#F3EEFF] dark:bg-[#1E103D] flex items-center justify-center mb-5">
-                <BookOpen className="text-[#7B4BF2]" size={36} />
-              </div>
-              <h3 className="text-base sm:text-lg font-black text-[#6323e6] dark:text-white">
-                {currentCategory === "mine"
-                  ? "لسه مشتركتش في أي كورس"
-                  : "مفيش كورسات في التصنيف ده دلوقتي"}
-              </h3>
-              <p className="text-slate-500 dark:text-gray-400 text-xs sm:text-sm mt-2 max-w-xs">
-                {currentCategory === "mine"
-                  ? "اختار أي تصنيف من فوق وتصفح الكورسات المتاحة"
-                  : "جرّب تصنيف تاني من الأعلى"}
-              </p>
-            </div>
+            
             </>
           ) : (
             <>
@@ -346,241 +300,13 @@ const [doneIds, setDoneIds] = useState<Set<string>>(new Set());
               );
             })()}
 
-            <div className="hidden md:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
-              {filteredCourses.map((course: any) => {
-                const sections = course.course_sections || [];
-                const lectures = sections.reduce(
-                  (sum: number, section: any) =>
-                    sum +
-                    (section.course_items?.filter((i: any) => i.type === "video").length || 0),
-                  0
-                );
-
-                const isExpanded = expandedId === course.id;
-                const description: string = course.description || "";
-                const isLongDescription = description.length > 150;
-                const isEnrolled = enrolledIds.has(String(course.id));
-
-                return (
-                  <div
-                    key={course.id}
-                    className="
-                      group
-                      bg-white
-                      dark:bg-[#151515]
-                      border
-                      border-gray-200
-                      dark:border-[#262626]
-                      shadow-[0_4px_20px_rgba(0,0,0,.06)]
-                      hover:shadow-[0_10px_35px_rgba(0,0,0,.1)]
-                      rounded-[26px]
-                      overflow-hidden
-                      cursor-pointer
-                      transition-all
-                      duration-300
-                    "
-                  >
-                    {/* Thumbnail */}
-                    <div className="p-3 sm:p-3.5 pb-0">
-                      <div
-                        className="relative aspect-[1000/563] overflow-hidden rounded-2xl"
-                        onClick={() => navigate(`/courses/${course.id}`)}
-                      >
-                        <img
-                          src={
-                            course.thumbnail
-                              ? /^https?:\/\//i.test(course.thumbnail)
-                                ? course.thumbnail
-                                : `${import.meta.env.VITE_R2_PUBLIC_URL}/${course.thumbnail}`
-                              : "https://images.unsplash.com/photo-1554475901-4538ddfbccc2?w=600"
-                          }
-                          alt={course.title}
-                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                          onError={(e) => {
-                            (e.target as HTMLImageElement).src =
-                              "https://images.unsplash.com/photo-1554475901-4538ddfbccc2?w=600&h=250&fit=crop";
-                          }}
-                        />
-
-                        {/* عدد المحاضرات */}
-                        <span
-                          className="
-                            absolute top-3 left-3
-                            bg-black/70 backdrop-blur-sm
-                            text-white
-                            text-xs font-semibold
-                            px-2.5 py-1
-                            rounded-full
-                          "
-                        >
-                          {isEnrolled
-                            ? `${lectures} محاضرة`
-                            : getCategoryLabel(course.category) || "كورس"}
-                        </span>
-
-                        <div className="
-                          absolute inset-0 opacity-0 group-hover:opacity-100
-                          transition-opacity duration-700
-                          bg-gradient-to-r from-transparent via-white/15 to-transparent
-                          -translate-x-full group-hover:translate-x-full
-                          transition-transform duration-500
-                        " />
-                      </div>
-                    </div>
-
-                    {/* Content */}
-                    <div className="p-4 sm:p-5 lg:p-6 flex flex-col gap-3">
-                      <h3
-                        className="
-                          text-[21px] sm:text-[24px] leading-tight
-                          font-black text-[#6323e6] dark:text-white
-                          line-clamp-2
-                          group-hover:text-[#9b78ff] dark:group-hover:text-[#9b78ff]
-                          transition-colors duration-300
-                          cursor-pointer
-                        "
-                        onClick={() => navigate(`/courses/${course.id}`)}
-                      >
-                        {course.title}
-                      </h3>
-
-                      {/* الخط الفاصل تحت العنوان */}
-                      <div className="flex items-center gap-0 mt-3">
-                        <span className="w-[8px] h-[8px] rounded-full bg-[#6323e6] dark:bg-white group-hover:bg-[#6323e6] dark:group-hover:bg-[#6323e6] transition-colors duration-300 flex-shrink-0" />
-                        <span className="flex-1 h-[3px] -mx-px bg-[#6323e6] dark:bg-white group-hover:bg-[#6323e6] dark:group-hover:bg-[#6323e6] transition-colors duration-300" />
-                        <span className="w-[8px] h-[8px] rounded-full bg-[#6323e6] dark:bg-white group-hover:bg-[#6323e6] dark:group-hover:bg-[#6323e6] transition-colors duration-300 flex-shrink-0" />
-                      </div>
-
-                      {/* الوصف مع عرض تفاصيل / أقل */}
-                      {description && (
-                        <div className="mt-4">
-                          <p
-                            className={`
-                              text-[13px] sm:text-[14px]
-                              leading-6 sm:leading-7
-                              font-medium
-                              text-[#6323e6] dark:text-white
-                              whitespace-pre-line break-words
-                              ${!isExpanded && isLongDescription ? "line-clamp-3" : ""}
-                            `}
-                          >
-                            {description}
-                          </p>
-
-                          {isLongDescription && (
-                            <button
-                              onClick={() =>
-                                setExpandedId(isExpanded ? null : course.id)
-                              }
-                              className="
-                                mt-2 inline-flex items-center gap-1
-                                text-[12px] sm:text-[13px] font-bold text-[#6323e6]
-                                dark:text-white
-                                hover:text-[#9b78ff]
-                                dark:hover:text-[#9b78ff]
-                                transition-colors
-                              "
-                            >
-                              {isExpanded ? "أقل ▲" : "عرض تفاصيل ▼"}
-                            </button>
-                          )}
-                        </div>
-                      )}
-
-                      {/* زر الدخول */}
-                      <div className="mt-7 border-t border-slate-200 dark:border-[#262626] pt-5">
-                        <button
-                          onClick={() => navigate(`/courses/${course.id}`)}
-                          className="
-                            w-full h-12
-                            rounded-xl
-                            font-black text-[15px]
-                            text-white
-                            bg-[#6323e6]
-                            border-2 border-[#6323e6]
-                            hover:bg-transparent
-                            hover:text-[#9b78ff]
-                            !shadow-none
-                            cursor-pointer
-                            transition-all duration-300
-                          "
-                        >
-                          الدخول للكورس
-                        </button>
-                      </div>
-
-                      {/* بادچ الاشتراك + التواريخ */}
-                      <div className="mt-3 pt-5 border-t border-gray-200 dark:border-[#262626]">
-                        <div className="flex items-end justify-between gap-6">
-                          {!isEnrolled && !course.is_free ? (
-                            <div className="inline-flex items-center gap-1 rounded-lg p-1 shrink-0 bg-[#6323e6] dark:bg-[#6323e6]">
-                              <span className="bg-white text-[#111111] rounded-md px-3 py-[5px] min-w-[46px] text-center text-[13px] font-black">
-                                {Number(course.price).toFixed(2)}
-                              </span>
-                              <span className="px-2 text-[13px] font-black text-white">
-                                جنيهًا
-                              </span>
-                            </div>
-                          ) : (
-                          <div className="inline-flex items-center gap-1 rounded-lg p-1 shrink-0">
-                            <span
-                              className="
-                                flex items-center gap-1.5
-                                bg-emerald-50 dark:bg-emerald-500/10
-                                text-emerald-600 dark:text-emerald-400
-                                rounded-md px-4 py-[6px]
-                                text-[13px] font-black
-                                whitespace-nowrap
-                                cursor-default select-none
-                              "
-                            >
-                              <svg
-                                className="w-4 h-4 shrink-0"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="3"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                              >
-                                <path d="M20 6L9 17l-5-5" />
-                              </svg>
-                              {isEnrolled ? "تم الاشتراك" : "كورس مجاني"}
-                            </span>
-                          </div>
-                          )}
-
-                          <div className="flex flex-col w-fit gap-2.5">
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-[12px] font-medium text-[#6323e6] dark:text-white whitespace-nowrap">
-                                {formatDate(course.updated_at || course.created_at)}
-                              </span>
-                              <span className="flex items-center justify-center w-7 h-7 rounded-full shrink-0 bg-[#F3EEFF] text-[#6323e6] dark:bg-[#6323e6] dark:text-white">
-                                <HiArrowPath className="text-[14px]" />
-                              </span>
-                            </div>
-
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-[12px] font-medium text-[#6323e6] dark:text-white whitespace-nowrap">
-                                {formatDate(course.created_at)}
-                              </span>
-                              <span className="flex items-center justify-center w-7 h-7 rounded-full shrink-0 bg-[#F3EEFF] text-[#6323e6] dark:bg-[#6323e6] dark:text-white">
-                                <HiDocumentPlus className="text-[14px]" />
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+            
             </>
           )}
 
         </div>
       </>
+      </div>
     </StudentLayout>
   );
 }

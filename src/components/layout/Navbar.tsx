@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import { useUi } from "@/lib/ui";
 import { kashida } from "@/components/ui/KTitle";
 import { PiBellBold, PiCaretLeftBold } from "react-icons/pi";
 
@@ -27,15 +28,19 @@ const PAGE_TITLES: [RegExp, string][] = [
   [/^\/dashboard\/mistakes-review/, "مراجعة أخطائي"],
   [/^\/dashboard\/announcements/, "الإشعارات"],
   [/^\/dashboard\/mistakes$/, "أخطائي"],
+  [/^\/dashboard\/notes/, "نوت الحصص"],
+  [/^\/dashboard\/questions/, "أسئلتي للمستر"],
   [/^\/dashboard\/attendance/, "حضوري"],
   [/^\/dashboard\/forum/, "المسابقة"],
   [/^\/dashboard\/leaderboard|^\/leaderboard/, "الأبطال"],
   [/^\/dashboard\/chemistry-lab/, "المعمل"],
   [/^\/dashboard\/home/, "لوحتي"],
+  [/^\/dashboard\/wallet/, "محفظتي"],
   [/^\/profile/, "حسابي"],
   [/^\/grade\//, "الكورسات"],
   [/^\/stage\//, "الصفوف"],
   [/^\/courses\//, "تفاصيل الكورس"],
+  [/^\/checkout\//, "الاشتراك"],
 ];
 function mobilePageTitle(path: string) {
   for (const [re, t] of PAGE_TITLES) if (re.test(path)) return t;
@@ -52,8 +57,9 @@ export function Navbar(_: { brand?: boolean } = {}) {
 
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  // الموبايل: الصفحات الداخلية بيظهر فيها رجوع + اسم الصفحة بس
-  const pageTitle = mobilePageTitle(pathname);
+  // الموبايل: الصفحات الداخلية بيظهر فيها رجوع + اسم الصفحة بس (في التطبيق، الموقع فيه اللوجو دايمًا)
+  const app = useUi() === "app";
+  const pageTitle = app ? mobilePageTitle(pathname) : null;
   const { user, loading: authLoading } = useApp();
   const guest = !user && !authLoading;
 // الموبايل: النافبار بيستخبى وانت نازل، ويرجع أول ما تطلع لفوق
@@ -65,6 +71,7 @@ useEffect(() => {
   const onScroll = (e: Event) => {
     if (window.innerWidth >= 768) return setNavHidden(false);
     const t = e.target as any;
+    if (t?.closest?.(".pp")) return;
     const page = t === document || t === window;
     const y = page ? window.scrollY : t?.scrollTop ?? 0;
     if (t !== lastEl) { lastEl = t; last = y; return; }
@@ -77,6 +84,8 @@ useEffect(() => {
   return () => document.removeEventListener("scroll", onScroll, { capture: true } as any);
 }, []);
 useEffect(() => { setNavHidden(false); setMobileOpen(false); }, [pathname]);
+// شريط أقسام الطالب على الموبايل (PhoneSide) بيطلع مكان النافبار لما يستخبى
+useEffect(() => { document.documentElement.toggleAttribute("data-nav-up", navHidden); return () => document.documentElement.removeAttribute("data-nav-up"); }, [navHidden]);
 // قايمة الزائر بتقفل لما يدوس بره أو Escape
 useEffect(() => {
   if (!mobileOpen) return;
@@ -270,11 +279,11 @@ useEffect(() => {
         )}
       </AnimatePresence>
 
-<WebNav unread={unreadCount} />
+<WebNav unread={unreadCount} onParent={() => setParentOpen(true)} />
 
-<div ref={menuBox} data-guest={guest || undefined} data-open={(guest && mobileOpen) || undefined} className="nb-holder relative md:hidden">
+<div ref={menuBox} data-guest={guest || undefined} data-open={(guest && mobileOpen) || undefined} className="nb-holder relative web:hidden">
   <nav aria-label="النافبار" className="nav-app relative">
-    <div className="nb-row relative flex h-[62px] items-center justify-between px-3">
+    <div className="nb-row relative flex h-[62px] items-center justify-between px-3 md:px-5">
       <div className="flex items-center">
         <button type="button" onClick={() => (guest ? setMobileOpen((o) => !o) : setDrawerOpen(true))} aria-label="فتح القايمة" aria-expanded={drawerOpen || mobileOpen} className="nb-round">
           <MenuGlyph open={guest ? mobileOpen : drawerOpen || mobileOpen} />
@@ -284,7 +293,7 @@ useEffect(() => {
 
       {/* في النص: اللوجو في الرئيسية، واسم الصفحة في الباقي */}
       {pageTitle ? (
-        <h1 className="nb-ptitle absolute left-1/2 max-w-[64%] -translate-x-1/2 whitespace-nowrap py-1 text-[19px] font-black leading-[1.6]">{kashida(pageTitle, 3)}</h1>
+        <h1 className="nb-ptitle absolute left-1/2 max-w-[64%] -translate-x-1/2 whitespace-nowrap py-1 text-[19px] font-black leading-[1.6] md:text-[23px]">{kashida(pageTitle, 3)}</h1>
       ) : (
         <button type="button" onClick={() => navigate("/")} aria-label="الرئيسية" className="absolute left-1/2 -translate-x-1/2 transition-transform active:scale-[.97]">
           <img src="/images/brand/alkemiaei-white.svg?v=2" alt="منصة الكيميائي" className="h-[clamp(33px,10.8vw,42px)] w-auto max-w-none" draggable={false} />

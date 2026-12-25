@@ -27,6 +27,10 @@
 
 @variant dark (&:where(.dark, .dark *));
 
+/* المتصفح ولا التطبيق المثبّت (src/lib/ui.ts) */
+@custom-variant web (html[data-ui="web"] &);
+@custom-variant app (html[data-ui="app"] &);
+
 @theme {
   --font-family-sans: "Thmanyah Sans", sans-serif;
   --color-purple-brand: #6323E6;
@@ -1285,7 +1289,6 @@ html.dark .pb-more { background: #1A1A1F; color: #F5F5F7; }
 }
 
 /* ══════════ نافبار الموبايل: نظيف ومسطح — القايمة يمين، الشعار في النص، الإشعارات والوضع شمال ══════════ */
-@media (max-width: 767px) {
   /* شريط بنفسجي سادة، وحافته من تحت سايل (LiquidEdge) */
   .nav-app { z-index: 1; background: #6323E6; }
   /* الزائر: كبسولة صغيرة زي أنبوبة الاختبار، بتتملي وهو نازل */
@@ -1299,11 +1302,12 @@ html.dark .pb-more { background: #1A1A1F; color: #F5F5F7; }
   .nb-round { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; color: #FFFFFF; transition: transform .15s, background-color .15s; -webkit-tap-highlight-color: transparent; }
   .nb-round:active { transform: scale(.92); background: rgba(255,255,255,.16); } .nb-round:focus-visible { outline: 2.5px solid #EACD2C; outline-offset: -2px; }
   .nb-atom { fill: #EACD2C; }
+  .nb-ptitle { color: #FFFFFF; }
   .nb-guest { background: #6323e6; }
   .nb-g1 { background: #EACD2C; color: #1F1A05; } .nb-g2 { background: #4814b0; color: #FFFFFF; }
   .nb-guest button { -webkit-tap-highlight-color: transparent; transition: transform .15s; } .nb-guest button:active { transform: scale(.98); } .nb-guest button:focus-visible { outline: 2.5px solid #FFFFFF; outline-offset: 2px; }
   .pb-k { letter-spacing: 0; }
-}
+
 /* ══════════ الموبايل: هيدر الصفحات — كارت بريميم بلون المنصة ══════════
    ورق مربعات خفيف (أكاديمي) + حلقة بنزين كبيرة شفافة + أيقونة زجاجية + العنوان المرسوم أبيض */
 @media (max-width: 767px) {
@@ -1402,7 +1406,6 @@ html.dark .pb-more { background: #1A1A1F; color: #F5F5F7; }
 .lq-run { animation: lq-run linear infinite; } @media (prefers-reduced-motion: reduce) { .lq-run { animation: none; } }
 @media (max-width: 767px) {
   .nav-inner .nb-menu, .nav-inner .nb-mode, .nav-inner .nb-logo, .nav-inner .nb-actions { display: none !important; }
-  .nb-ptitle { color: #FFFFFF; }
 }
 
 /* الموبايل: اسم الصفحة بقى في النافبار — الهيدر الكبير مش محتاجينه */

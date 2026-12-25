@@ -51,7 +51,7 @@ export function GuestFaq({ free, bare = false }: { free: boolean; /** من غي�
     { q: "نسيت كلمة السر، أعمل إيه؟", a: "كلّم الدعم على واتساب من الرقم المسجّل عندنا، وهيساعدك ترجع لحسابك." },
   ];
   return (
-    <section data-nav="أسئلة بتتكرر" className={bare ? "gf-bare" : "px-5 pt-16"}>
+    <section id={bare ? undefined : "faq"} data-nav="أسئلة بتتكرر" className={bare ? "gf-bare" : "scroll-mt-20 px-5 pt-16"}>
       {!bare && <h2 className="gh-h text-[26px] font-black leading-[1.5]">أسئلة {kashida("بتتكرر", 2)}</h2>}
       <ul className="mt-3">
         {list.map((f, i) => {

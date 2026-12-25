@@ -1,3 +1,4 @@
+import { DeskHomework } from "@/features/student/desk/Pages";
 import { FileText, CheckCircle, Clock, Award } from "lucide-react";
 import StudentLayout from "@/features/student/layout/StudentLayout";
 import { KTitle } from "@/components/ui/KTitle";
@@ -136,7 +137,9 @@ export function HomeworkPage() {
   };
 
   return (
-    <StudentLayout>
+    <StudentLayout title="الواجبات">
+      <DeskHomework loading={loading} list={homeworks} state={getHomeworkStatus as any} />
+      <div className="web:hidden md:hidden">
       <main className="flex-1 md:overflow-y-auto">
         <div className="px-4 sm:px-6 lg:px-8 py-5 sm:py-6 lg:py-8">
           {/* Header */}
@@ -154,7 +157,7 @@ export function HomeworkPage() {
           >
             <div className="relative z-10 text-right">
               <h1 className="text-lg xs:text-xl sm:text-2xl md:text-3xl lg:text-4xl font-black text-white mb-1 sm:mb-1.5">
-                <span className="max-md:hidden">الواجبات</span><span className="pb-k md:hidden">الواجبـــات</span>
+                <span className="pb-k md:hidden">الواجبـــات</span>
               </h1>
               <p className="text-white text-[11px] xs:text-xs sm:text-sm md:text-sm lg:text-base">
                 متابعة وتسليم جميع الواجبات الدراسية
@@ -275,177 +278,13 @@ export function HomeworkPage() {
           </div>
 
           {/* Loading */}
-          {loading ? (
-            <div className="max-md:hidden flex items-center justify-center py-16 sm:py-20">
-              <div className="w-9 h-9 sm:w-10 sm:h-10 border-4 border-[#6323E6]/20 border-t-[#6323E6] rounded-full animate-spin" />
-            </div>
-          ) : homeworks.length === 0 ? (
-            <div className="max-md:hidden bg-white dark:bg-[#111111] border border-gray-100 dark:border-[#2A2A2A] rounded-2xl sm:rounded-3xl p-6 sm:p-8 md:p-10 text-center">
-              <FileText className="mx-auto text-gray-300 dark:text-gray-700 mb-4" size={36} />
-              <h2 className="text-base sm:text-lg md:text-xl font-black text-[#6323e6] dark:text-white mb-2">لا توجد واجبات</h2>
-              <p className="text-xs sm:text-sm md:text-base text-gray-500 dark:text-gray-400">لا توجد واجبات متاحة حالياً.</p>
-            </div>
-          ) : null}
+          {loading ? null : homeworks.length === 0 ? null : null}
 
           {/* سجل الواجبات - جدول تفصيلي زي صفحة تفاصيل الطالب */}
-          {!loading && homeworks.length > 0 && (
-            <div className="max-md:hidden mt-8 sm:mt-10">
-              <h2 className="text-base sm:text-lg md:text-xl lg:text-2xl font-black text-[#6323e6] dark:text-white mb-3.5 sm:mb-4"><KTitle text="سجل الواجبات" /></h2>
-
-              {/* الموبايل: كروت بدل الجدول */}
-              <div className="flex flex-col gap-2.5 md:hidden">
-                {homeworks.slice(0, mShow).map((hw: any) => {
-                  const status = getHomeworkStatus(hw);
-                  const hasGrade = hw.submission?.grade !== null && hw.submission?.grade !== undefined;
-                  const total = hw.total_score || 100;
-                  const percent = hasGrade ? Math.round((hw.submission.grade / total) * 100) : null;
-                  return (
-                    <button
-                      key={hw.id}
-                      onClick={() => navigate(`/dashboard/homework/${hw.course_item_id}`)}
-                      className="pb-card w-full rounded-[20px] p-3.5 text-right"
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="pb-title line-clamp-2 text-[14.5px] font-black leading-[1.45]">{hw.title}</p>
-                          <p className="pb-muted mt-0.5 truncate text-[12px] font-bold">{hw.courseTitle}</p>
-                        </div>
-                        {hasGrade ? (
-                          <span className="shrink-0 rounded-[12px] bg-[#6323e6] px-3 py-1.5 text-[14px] font-black text-white dark:bg-[#6D28D9]">{percent}%</span>
-                        ) : null}
-                      </div>
-                      <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                        <span
-                          className={`rounded-full px-2.5 py-1 text-[11.5px] font-black ${
-                            status === "not_submitted"
-                              ? "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400"
-                              : status === "corrected"
-                              ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400"
-                              : "pb-chip"
-                          }`}
-                        >
-                          {status === "not_submitted" ? "لم يتم التسليم" : status === "submitted" ? "تم التسليم" : "تم التصحيح"}
-                        </span>
-                        {hasGrade && <span className="pb-chip rounded-full px-2.5 py-1 text-[11.5px] font-black">{hw.submission.grade} / {total}</span>}
-                        {hw.submission?.submitted_at && (
-                          <span className="pb-muted px-1 text-[11.5px] font-bold">
-                            {new Date(hw.submission.submitted_at).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short" })}
-                          </span>
-                        )}
-                      </div>
-                    </button>
-                  );
-                })}
-                {mShow < homeworks.length && (
-                  <button onClick={() => setMShow((n) => n + 10)} className="pb-more h-11 rounded-[16px] text-[13.5px] font-black">
-                    عرض المزيد
-                  </button>
-                )}
-              </div>
-
-              <div className="hidden md:block bg-white dark:bg-[#111111] border border-gray-100 dark:border-[#2A2A2A] rounded-2xl sm:rounded-3xl overflow-hidden">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-xs sm:text-sm md:text-sm lg:text-base">
-                    <thead>
-                      <tr className="bg-gray-50 dark:bg-[#1A1A1A] text-gray-500 dark:text-gray-400">
-                        <th className="text-right font-bold px-3 sm:px-4 py-2.5 sm:py-3 whitespace-nowrap">#</th>
-                        <th className="text-right font-bold px-3 sm:px-4 py-2.5 sm:py-3 whitespace-nowrap">اسم الواجب</th>
-                        <th className="text-right font-bold px-3 sm:px-4 py-2.5 sm:py-3 whitespace-nowrap">الكورس</th>
-                        <th className="text-right font-bold px-3 sm:px-4 py-2.5 sm:py-3 whitespace-nowrap">الدرجة</th>
-                        <th className="text-right font-bold px-3 sm:px-4 py-2.5 sm:py-3 whitespace-nowrap">النسبة</th>
-                        <th className="text-right font-bold px-3 sm:px-4 py-2.5 sm:py-3 whitespace-nowrap">الحالة</th>
-                        <th className="text-right font-bold px-3 sm:px-4 py-2.5 sm:py-3 whitespace-nowrap">تاريخ التسليم</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {homeworks
-                        .slice((tablePage - 1) * tablePerPage, tablePage * tablePerPage)
-                        .map((hw, idx) => {
-                          const status = getHomeworkStatus(hw);
-                          const hasGrade = hw.submission?.grade !== null && hw.submission?.grade !== undefined;
-                          const total = hw.total_score || 100;
-                          const percent = hasGrade ? Math.round((hw.submission.grade / total) * 100) : null;
-
-                          return (
-                            <tr key={hw.id} className="border-t border-gray-100 dark:border-[#2A2A2A]">
-                              <td className="px-3 sm:px-4 py-2.5 sm:py-3 font-bold text-[#6323e6] dark:text-white">
-                                {(tablePage - 1) * tablePerPage + idx + 1}
-                              </td>
-                              <td className="px-3 sm:px-4 py-2.5 sm:py-3 font-bold text-[#6323e6] dark:text-white whitespace-nowrap">
-                                {hw.title}
-                              </td>
-                              <td className="px-3 sm:px-4 py-2.5 sm:py-3 text-gray-600 dark:text-gray-300 whitespace-nowrap">
-                                {hw.courseTitle}
-                              </td>
-                              <td className="px-3 sm:px-4 py-2.5 sm:py-3 font-bold text-[#6323e6] dark:text-white">
-                                {hasGrade ? `${hw.submission.grade} / ${total}` : "-"}
-                              </td>
-                              <td className="px-3 sm:px-4 py-2.5 sm:py-3">
-                                {hasGrade ? (
-                                  <span className="font-black text-[#7B4BF2]">{percent}%</span>
-                                ) : (
-                                  "-"
-                                )}
-                              </td>
-                              <td className="px-3 sm:px-4 py-2.5 sm:py-3">
-                                <span
-                                  className={`px-2 py-1 rounded-lg text-[10px] sm:text-xs font-black whitespace-nowrap border ${
-                                    status === "not_submitted"
-                                      ? "bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-900"
-                                      : status === "submitted"
-                                      ? "bg-[#F3EEFF] dark:bg-[#1E103D] text-[#7B4BF2] border-[#E4D8FF] dark:border-[#2A2A2A]"
-                                      : "bg-[#F3EEFF] dark:bg-[#1E103D] text-[#7B4BF2] border-[#E4D8FF] dark:border-[#2A2A2A]"
-                                  }`}
-                                >
-                                  {status === "not_submitted" && "لم يتم التسليم"}
-                                  {status === "submitted" && "تم التسليم"}
-                                  {status === "corrected" && "تم التصحيح"}
-                                </span>
-                              </td>
-                              <td className="px-3 sm:px-4 py-2.5 sm:py-3 text-gray-600 dark:text-gray-300 whitespace-nowrap">
-                                {hw.submission?.submitted_at
-                                  ? new Date(hw.submission.submitted_at).toLocaleString("ar-EG-u-nu-latn")
-                                  : "-"}
-                              </td>
-                            </tr>
-                          );
-                        })}
-                    </tbody>
-                  </table>
-                </div>
-
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-3 sm:px-4 py-3.5 sm:py-4 border-t border-gray-100 dark:border-[#2A2A2A]">
-                  <span className="text-[11px] sm:text-xs font-bold text-[#7B4BF2]">
-                    {(tablePage - 1) * tablePerPage + 1} -{" "}
-                    {Math.min(tablePage * tablePerPage, homeworks.length)} من {homeworks.length}
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => setTablePage((p) => Math.max(1, p - 1))}
-                      disabled={tablePage === 1}
-                      className="w-8 h-8 rounded-lg border border-gray-200 dark:border-[#2A2A2A] flex items-center justify-center disabled:opacity-40"
-                    >
-                      ‹
-                    </button>
-                    <span className="w-8 h-8 rounded-lg bg-[#6323E6] text-white flex items-center justify-center text-xs font-black">
-                      {tablePage}
-                    </span>
-                    <button
-                      onClick={() =>
-                        setTablePage((p) => (p * tablePerPage < homeworks.length ? p + 1 : p))
-                      }
-                      disabled={tablePage * tablePerPage >= homeworks.length}
-                      className="w-8 h-8 rounded-lg border border-gray-200 dark:border-[#2A2A2A] flex items-center justify-center disabled:opacity-40"
-                    >
-                      ›
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
+          {!loading && homeworks.length > 0 && null}
         </div>
       </main>
+      </div>
     </StudentLayout>
   );
 }

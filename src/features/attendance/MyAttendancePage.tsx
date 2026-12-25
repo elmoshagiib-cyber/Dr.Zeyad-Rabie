@@ -1,3 +1,4 @@
+import { DeskAttend } from "@/features/student/desk/Pages";
 /**
  * حضوري: ملخص حضور طالب السنتر (حضر / اتأخر / غاب) وكل حصة بحالتها.
  */
@@ -61,12 +62,14 @@ export default function MyAttendancePage() {
   const ringColor = pct >= 85 ? "#16A34A" : pct >= 65 ? "#D97706" : "#DC2626";
 
   return (
-    <StudentLayout>
+    <StudentLayout title="حضوري">
+      <DeskAttend list={sessions as any} p={p} l={l} a={a} center={!!isCenter} ready={!!data} />
+      <div className="web:hidden md:hidden">
       <main className="flex-1 md:overflow-y-auto">
         <div className="px-4 sm:px-6 lg:px-8 py-5 sm:py-6 lg:py-8">
           <div className="page-band relative mb-6 flex items-center justify-between gap-4 overflow-hidden rounded-2xl bg-[#6323e6] px-4 py-5 sm:mb-8 sm:rounded-3xl sm:px-6 sm:py-6 md:px-8 md:py-7">
             <div className="relative z-10 text-right">
-              <h1 className="mb-1 text-lg font-black text-white sm:text-2xl md:text-3xl lg:text-4xl"><span className="max-md:hidden">حضوري</span><span className="pb-k md:hidden">حضـــوري</span></h1>
+              <h1 className="mb-1 text-lg font-black text-white sm:text-2xl md:text-3xl lg:text-4xl"><span className="pb-k md:hidden">حضـــوري</span></h1>
               <p className="text-[11px] text-white sm:text-sm lg:text-base">حضورك وغيابك في حصص السنتر</p>
             </div>
             <div data-sym="At" data-num="85" className="page-band-icon relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15 sm:h-11 sm:w-11 sm:rounded-2xl">
@@ -209,6 +212,7 @@ export default function MyAttendancePage() {
         html.dark .ma-badge { color: color-mix(in srgb, var(--c) 60%, white); }
         .ma-live { background: #15803D; }
       `}</style>
+      </div>
     </StudentLayout>
   );
 }

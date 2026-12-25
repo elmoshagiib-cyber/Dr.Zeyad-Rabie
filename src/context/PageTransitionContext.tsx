@@ -63,8 +63,8 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
   );
 
   const transitionTo = useCallback<TransitionFn>((path) => {
-    // على الموبايل: انتقال مباشر وسريع زي التطبيقات (الفقاعة للكمبيوتر بس)
-    if (window.matchMedia("(max-width: 1023px)").matches) return navigate(path);
+    // الموبايل وصفحات الطالب: انتقال مباشر وسريع (الفقاعة للوحة المدرس على الكمبيوتر بس)
+    if (!path.startsWith("/instructor") || window.matchMedia("(max-width: 1023px)").matches) return navigate(path);
     setTransition((current) =>
       // لو فيه انتقال شغال بالفعل، متعملش دبل-تريجر
       current ?? {

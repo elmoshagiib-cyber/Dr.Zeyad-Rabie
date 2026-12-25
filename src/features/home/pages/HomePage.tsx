@@ -10,10 +10,10 @@ import toast from "react-hot-toast";
 
 import InstallToast from "@/components/ui/InstallToast";
 import { ParentAccessModal } from "@/components/layout/navbar/ParentAccessModal";
-import { openNotebook } from "@/features/notebook/open";
+import { getUi, useUi } from "@/lib/ui";
 import { useCached } from "@/lib/cached";
 
-import { NotebookPen, X as CloseIcon } from "lucide-react";
+import { X as CloseIcon } from "lucide-react";
 
 // كل رئيسية (زائر/طالب، موبايل/كمبيوتر) بتتحمّل لوحدها، واللي هتظهر بنبدأ نحمّلها فورًا
 const parts = {
@@ -23,7 +23,7 @@ const parts = {
 const WebHome = lazy(parts.WebHome), WebStudent = lazy(parts.WebStudent), HomeFeed = lazy(parts.HomeFeed), GuestHome = lazy(parts.GuestHome);
 try {
   const w = window.innerWidth;
-  (localStorage.getItem("user") ? (w >= 1024 ? parts.WebStudent : parts.HomeFeed) : w < 768 ? parts.GuestHome : parts.WebHome)().catch(() => {});
+  (localStorage.getItem("user") ? (getUi() === "web" || w >= 768 ? parts.WebStudent : parts.HomeFeed) : w < 768 ? parts.GuestHome : parts.WebHome)().catch(() => {});
 } catch { /* هيتحمّل وقتها */ }
 const NONE: any[] = [];
 
@@ -31,11 +31,12 @@ export function HomePage() {
     
   
 const { user, loading: authLoading } = useApp();
+  const app = useUi() === "app";
   // الموبايل من غير حساب ليه رئيسية لوحده
   const guestPhone = useIsPhone() && !user;
-  const [wide, setWide] = useState(() => window.matchMedia("(min-width: 1024px)").matches);
+  const [wide, setWide] = useState(() => window.matchMedia("(min-width: 768px)").matches);
   useEffect(() => {
-    const m = window.matchMedia("(min-width: 1024px)");
+    const m = window.matchMedia("(min-width: 768px)");
     const on = () => setWide(m.matches);
     m.addEventListener("change", on);
     return () => m.removeEventListener("change", on);
@@ -172,49 +173,21 @@ return (
 
       {!guestPhone && !authLoading && (
         !user ? <WebHome courses={courses} features={FEATURES} onParent={() => setShowParentModal(true)} onInstall={installApp} />
-        : wide ? <WebStudent />
-        : <section id="courses" className="scroll-mt-24 px-4 pb-20 pt-[88px] sm:px-6 md:pt-[110px]"><div className="mx-auto max-w-[1150px]"><HomeFeed /></div></section>
+        : !app || wide ? <WebStudent />
+        : <section id="courses" className="scroll-mt-24 px-4 pb-20 pt-[88px] sm:px-6"><div className="mx-auto max-w-[1150px]"><HomeFeed /></div></section>
       )}
       {authLoading && <div className="min-h-screen" />}
       </Suspense>
 
-{/* نوتة الطالب */}
-{user && !wide && <button
-  onClick={() => openNotebook()}
-  className="
-    fixed
-    max-md:hidden
-    bottom-[178px]
-    lg:bottom-[112px]
-    left-4
-    sm:left-6
-    z-[95]
-    w-14
-    h-14
-    sm:w-16
-    sm:h-16
-    rounded-full
-    bg-[#6323e6]
-    dark:bg-[#6323e6]
-    flex
-    items-center
-    justify-center
-    hover:scale-110
-    transition-all
-    duration-300
-  "
-  aria-label="نوتة الطالب"
->
-  <NotebookPen className="text-white w-6 h-6 sm:w-7 sm:h-7" />
-</button>}
+
 
 
 <div
   className="
     fixed
     max-md:hidden
-    bottom-[104px]
-    lg:bottom-6
+    bottom-6
+    app:bottom-[104px]
     left-4
     sm:left-6
     z-[95]

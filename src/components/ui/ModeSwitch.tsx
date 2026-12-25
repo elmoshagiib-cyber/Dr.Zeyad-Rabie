@@ -5,8 +5,8 @@
 import { motion, MotionConfig, type TargetAndTransition } from "framer-motion";
 import { useTheme } from "@/context/ThemeContext";
 
-/** المقاس العادي للموبايل، والكبير بارتفاع زراير نافبار الويب */
-const SIZE = { m: { W: 56, H: 30, KNOB: 24, PAD: 3 }, l: { W: 80, H: 44, KNOB: 36, PAD: 4 } };
+/** المقاس العادي للموبايل، والكبير بنفس ارتفاع زراير نافبار الموقع (40) */
+const SIZE = { m: { W: 56, H: 30, KNOB: 24, PAD: 3 }, l: { W: 66, H: 40, KNOB: 32, PAD: 4 } };
 const MOVE = { duration: 0.65, ease: [0.45, 0, 0.15, 1] } as const;
 
 export function ModeSwitch({ className = "", size = "m" }: { className?: string; size?: "m" | "l" }) {
@@ -16,8 +16,8 @@ export function ModeSwitch({ className = "", size = "m" }: { className?: string;
   return (
     <MotionConfig reducedMotion="user">
       <motion.button type="button" role="switch" aria-checked={isDark} aria-label="الوضع الداكن" onClick={(e) => toggleTheme(e.currentTarget)} whileTap={{ scale: 0.95 }} dir="ltr"
-        style={{ width: W }} className={`mode-sw relative block h-11 shrink-0 rounded-full outline-none [-webkit-tap-highlight-color:transparent] ${className}`}>
-        <span aria-hidden className="mode-track absolute inset-x-0 block overflow-hidden rounded-full" style={{ height: H, top: (44 - H) / 2 }}>
+        style={{ width: W, height: Math.max(H, 40) }} className={`mode-sw relative block shrink-0 rounded-full outline-none [-webkit-tap-highlight-color:transparent] ${className}`}>
+        <span aria-hidden className="mode-track absolute inset-x-0 block overflow-hidden rounded-full" style={{ height: H, top: (Math.max(H, 40) - H) / 2 }}>
           <svg viewBox="0 0 66 34" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 block h-full w-full" fill="none">
             <motion.rect width="66" height="34" {...go({ fill: "#EACD2C" }, { fill: "#2A1170" })} />
             {/* الشمس */}

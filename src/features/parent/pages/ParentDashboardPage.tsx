@@ -662,7 +662,7 @@ export default function ParentDashboardPage() {
                   { label: "اسم الطالب", value: student.full_name },
                   { label: "الكورس", value: selectedInvoice.course_title || "-" },
                   { label: "نوع الاشتراك", value: selectedInvoice.student_type === "online" ? "أونلاين" : "سنتر" },
-                  { label: "طريقة الدفع", value: selectedInvoice.payment_method === "vodafone_cash" ? "Vodafone Cash" : "InstaPay" },
+                  { label: "طريقة الدفع", value: selectedInvoice.payment_method === "wallet" ? "من المحفظة" : selectedInvoice.payment_method === "vodafone_cash" ? "Vodafone Cash" : "InstaPay" },
                   { label: "تاريخ الاشتراك", value: new Date(selectedInvoice.subscription_start_date).toLocaleDateString("ar-EG") },
                   { label: "تاريخ الانتهاء", value: new Date(selectedInvoice.subscription_end_date).toLocaleDateString("ar-EG") },
                 ].map((row) => (

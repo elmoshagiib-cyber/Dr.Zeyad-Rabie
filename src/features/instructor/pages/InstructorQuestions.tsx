@@ -3,12 +3,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { PiCheckBold, PiPaperPlaneTiltFill, PiPencilSimpleBold, PiTrashBold } from "react-icons/pi";
 import { Loader2, MessageCircleQuestion, Search } from "lucide-react";
 import toast from "react-hot-toast";
-import { HeaderDoodles } from "@/components/ui/ChemDoodles";
 import { DashboardLayout } from "@/features/instructor/layout/DashboardLayout";
 import { supabase } from "@/lib/supabase";
 import { shortGrade } from "@/lib/grade";
 import { Recorder, VoicePlay } from "@/features/notebook/Voice";
-import { uploadVoice, VOICE, type Question, type Voice } from "@/features/notebook/questions";
+import { uploadVoice, VOICE, type Question, type Voice } from "@/features/notebook/askStore";
 import { clock } from "@/features/notebook/store";
 import { refreshOpenQuestions } from "@/features/instructor/layout/openQuestions";
 
@@ -51,7 +50,7 @@ function Card({ q, onDone, onDelete }: { q: Row; onDone: (r: Partial<Row>) => vo
         <div className="min-w-0 flex-1"><b className="block truncate text-[16.5px] font-black leading-[1.6]">{q.students?.full_name || "طالب"}</b><span className="iq-m block text-[13.5px] font-bold leading-[1.6]">{[shortGrade(q.students?.grade), ago(q.created_at)].filter(Boolean).join("، ")}</span></div>
         <button type="button" aria-label="امسح السؤال" onClick={onDelete} className="iq-m flex h-10 w-10 shrink-0 items-center justify-center"><PiTrashBold size={19} /></button>
       </div>
-      <p className="mt-3 flex items-center gap-2.5 text-[14.5px] font-extrabold leading-[1.7]"><span className="rounded-full bg-[#EACD2C] px-3 tabular-nums text-[#17112B]"><bdi>{clock(q.at_second)}</bdi></span><span className="min-w-0 flex-1 truncate">{q.lesson_title}<span className="iq-m font-bold">{q.course_title ? `، ${q.course_title}` : ""}</span></span></p>
+      <p className="mt-3 flex items-center gap-2.5 text-[14.5px] font-extrabold leading-[1.7]">{!q.lesson_id ? "سؤال عام" : <><span className="rounded-full bg-[#EACD2C] px-3 tabular-nums text-[#17112B]"><bdi>{clock(q.at_second)}</bdi></span><span className="min-w-0 flex-1 truncate">{q.lesson_title}<span className="iq-m font-bold">{q.course_title ? `، ${q.course_title}` : ""}</span></span></>}</p>
       {q.body && <p dir="auto" className="mt-3 whitespace-pre-wrap text-[18px] font-extrabold leading-[1.85]">{q.body}</p>}
       {q.audio_path ? <div className="mt-3 flex"><VoicePlay path={q.audio_path} sec={q.audio_seconds} /></div> : !q.body && <p className="iq-m mt-3 text-[14.5px] font-bold">سؤال صوتي، التسجيل اتمسح</p>}
       {edit ? (
@@ -103,17 +102,16 @@ export function InstructorQuestions() {
   return (
     <DashboardLayout type="instructor" sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen}>
       <div dir="rtl" className="iq min-h-screen bg-white pb-16 dark:bg-[#09090B]">
-        <div className="relative mx-4 mt-4 overflow-hidden rounded-[24px] bg-[#6323E6] px-4 py-5 text-white dark:bg-[#4E18BF] sm:mx-6 sm:mt-6 sm:rounded-[28px] sm:px-7 sm:py-6">
-          <HeaderDoodles />
+        <div className="ins-hero">
           <div className="relative z-10 flex flex-wrap items-center gap-x-8 gap-y-4">
-            <div className="flex min-w-0 flex-1 items-center gap-3.5"><span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[17px] bg-[#EACD2C] text-[#17112B]"><MessageCircleQuestion size={25} /></span><div><h1 className="text-[clamp(22px,5.4vw,30px)] font-black leading-[1.45]">أسئلة الطلاب</h1><p className="text-[14px] font-bold leading-[1.7]">{open === null ? "بنعد الأسئلة" : open ? (open === 1 ? "سؤال واحد مستني ردك" : open === 2 ? "سؤالين مستنيين ردك" : `${open} ${open <= 10 ? "أسئلة مستنية" : "سؤال مستني"} ردك`) : "رديت على كل الأسئلة"}</p></div></div>
+            <div className="flex min-w-0 flex-1 items-center gap-3.5"><span className="ins-ic flex h-12 w-12 shrink-0 items-center justify-center rounded-[17px] bg-[#EACD2C] text-[#17112B]"><MessageCircleQuestion size={25} /></span><div><h1 className="text-[clamp(22px,5.4vw,30px)] font-black leading-[1.45]">أسئلة الطلاب</h1><p className="text-[14px] font-bold leading-[1.7]">{open === null ? "بنعد الأسئلة" : open ? (open === 1 ? "سؤال واحد مستني ردك" : open === 2 ? "سؤالين مستنيين ردك" : `${open} ${open <= 10 ? "أسئلة مستنية" : "سؤال مستني"} ردك`) : "رديت على كل الأسئلة"}</p></div></div>
             <div className="w-full sm:w-[250px]"><span className="flex justify-between text-[13px] font-extrabold"><span>مساحة التسجيلات</span><bdi className="tabular-nums">{(bytes / 1048576).toFixed(1)} / 300 MB</bdi></span><span className="mt-1.5 block h-[8px] overflow-hidden rounded-full bg-[#4814B0] dark:bg-[#2E0A75]"><i className="block h-full rounded-full bg-[#EACD2C]" style={{ width: `${Math.max(bytes ? 2 : 0, pct)}%` }} /></span></div>
           </div>
         </div>
         <div className="mx-4 mt-5 sm:mx-6">
           <div className="flex flex-wrap items-center gap-2.5">
             {([["open", "مستنية رد"], ["done", "اترد عليها"]] as [View, string][]).map(([k, t]) => <button key={k} type="button" aria-pressed={view === k} onClick={() => setView(k)} className={`h-11 rounded-full px-5 text-[14.5px] font-black ${view === k ? "bg-[#6323E6] text-white" : "iq-in"}`}>{t}{k === "open" && open ? <bdi className="mr-2 tabular-nums">{open}</bdi> : null}</button>)}
-            <label className="iq-in flex h-11 min-w-[200px] flex-1 items-center gap-2.5 rounded-full px-4 sm:max-w-[320px] sm:mr-auto"><Search size={17} className="iq-m shrink-0" /><input value={find} onChange={(e) => setFind(e.target.value)} placeholder="دوّر باسم الطالب" className="h-full min-w-0 flex-1 bg-transparent text-[15px] font-bold outline-none" /></label>
+            <label className="iq-in flex h-11 min-w-[200px] flex-1 items-center gap-2.5 rounded-full px-4 sm:max-w-[320px] sm:mr-auto"><Search size={17} className="iq-m shrink-0" /><input data-raw value={find} onChange={(e) => setFind(e.target.value)} placeholder="دوّر باسم الطالب" className="h-full min-w-0 flex-1 bg-transparent text-[15px] font-bold outline-none" /></label>
           </div>
           {!rows ? <div className="flex justify-center py-20"><Loader2 className="animate-spin text-[#6323E6]" /></div>
             : bad ? <div className="py-16 text-center"><p className="text-[17px] font-black">الأسئلة ماحمّلتش</p><button type="button" onClick={() => load()} className="mt-4 h-11 rounded-full bg-[#6323E6] px-7 text-[15px] font-black text-white">جرّب تاني</button></div>

@@ -1,4 +1,3 @@
-import { HeaderDoodles } from "@/components/ui/ChemDoodles";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -186,14 +185,11 @@ export function InstructorSubscriptions() {
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: "easeOut" }}
-        className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-gradient-to-r from-[#4E18BF] to-[#7A45F0] px-4 sm:px-6 lg:px-8 py-5 sm:py-6 text-white shadow-lg mb-6"
+        className="ins-hero"
       >
-          <HeaderDoodles />
-        <div className="absolute -left-20 -top-20 w-64 h-64 rounded-full bg-white/10 blur-[100px]" />
-        <div className="absolute -right-20 bottom-0 w-56 h-56 rounded-full bg-white/10 blur-[100px]" />
 
         <div className="relative z-10 flex items-center gap-3">
-          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-white flex items-center justify-center flex-shrink-0">
+          <div className="ins-ic w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-white flex items-center justify-center flex-shrink-0">
             <Receipt className="text-[#6323E6]" size={20} />
           </div>
           <div>
@@ -432,10 +428,10 @@ export function InstructorSubscriptions() {
                             {r.course?.title || "-"}
                           </td>
                           <td className="px-4 py-3 text-gray-600 dark:text-gray-300 whitespace-nowrap">
-                            {new Date(r.subscription_start_date).toLocaleDateString("ar-EG")}
+                            {new Date(r.subscription_start_date).toLocaleDateString("ar-EG-u-nu-latn")}
                           </td>
                           <td className="px-4 py-3 text-gray-600 dark:text-gray-300 whitespace-nowrap">
-                            {new Date(r.subscription_end_date).toLocaleDateString("ar-EG")}
+                            {new Date(r.subscription_end_date).toLocaleDateString("ar-EG-u-nu-latn")}
                           </td>
                           <td className="px-4 py-3">{statusBadge(r)}</td>
                           <td className="px-4 py-3">

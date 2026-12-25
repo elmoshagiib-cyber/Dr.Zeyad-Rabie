@@ -12,7 +12,6 @@ import {
   CheckCircle2, Clock3, XCircle, Download, Radio, CalendarClock, Ban, RefreshCw,
 } from "lucide-react";
 import { DashboardLayout } from "@/features/instructor/layout/DashboardLayout";
-import { HeaderDoodles } from "@/components/ui/ChemDoodles";
 import { supabase } from "@/lib/supabase";
 
 const GRADES = [
@@ -56,8 +55,8 @@ type ReportRow = {
 const pad = (n: number) => String(n).padStart(2, "0");
 const toDate = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const toTime = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-const fmtDay = (iso: string) => new Date(iso).toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" });
-const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" });
+const fmtDay = (iso: string) => new Date(iso).toLocaleDateString("ar-EG-u-nu-latn", { weekday: "long", day: "numeric", month: "long" });
+const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString("ar-EG-u-nu-latn", { hour: "numeric", minute: "2-digit" });
 const shortGrade = (g: string) => g.replace("الصف ", "");
 
 function phaseOf(s: Session, now = Date.now()) {
@@ -529,11 +528,10 @@ export function InstructorAttendance() {
   return (
     <DashboardLayout type="instructor" sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen}>
       <div dir="rtl" className="min-h-screen bg-white pb-16 dark:bg-[#09090B]">
-        <div className="relative mx-4 mt-4 overflow-hidden rounded-[24px] bg-gradient-to-r from-[#4E18BF] to-[#7A45F0] px-4 py-5 text-white shadow-lg sm:mx-6 sm:mt-6 sm:rounded-[28px] sm:px-6 sm:py-6 lg:px-8">
-          <HeaderDoodles />
+        <div className="ins-hero">
           <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/10 sm:h-12 sm:w-12 sm:rounded-2xl">
+              <div className="ins-ic flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/10 sm:h-12 sm:w-12 sm:rounded-2xl">
                 <CalendarCheck size={20} />
               </div>
               <div className="min-w-0">

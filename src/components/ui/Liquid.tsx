@@ -33,7 +33,7 @@ export function LiquidEdge() {
     return () => { document.removeEventListener("scroll", on, { capture: true } as EventListenerOptions); clearTimeout(t); };
   }, [push, still]);
   return (
-    <motion.span aria-hidden className="nb-edge pointer-events-none absolute inset-x-0 top-[calc(100%-1px)] block h-[15px] origin-top md:hidden" style={{ scaleY }}>
+    <motion.span aria-hidden className="nb-edge pointer-events-none absolute inset-x-0 top-[calc(100%-1px)] block h-[15px] origin-top web:md:hidden" style={{ scaleY }}>
       <span className="dark:hidden">
         <Wave hang back color="#EACD2C" w={210} h={15} dur={11} className="top-0" />
         <Wave hang color="#6323E6" w={170} h={11} dur={7} className="top-0" />
