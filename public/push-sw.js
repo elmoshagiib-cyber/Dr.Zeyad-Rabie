@@ -11,7 +11,7 @@ self.addEventListener("push", (event) => {
   const title = data.title || "منصة مستر زياد ربيع";
   const options = {
     body: data.body || "المنصة فتحت! ادخل دلوقتي.",
-    icon: data.tag ? "/teacher-192.png" : "/favicon-192.png",
+    icon: data.tag ? "/teacher-192.png?v=2" : "/favicon-192.png",
     badge: "/badge-96.png", // رسمة بيضا، الأندرويد بيعرضها جنب الساعة
     dir: "rtl",
     lang: "ar",

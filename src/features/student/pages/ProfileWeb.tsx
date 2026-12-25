@@ -6,9 +6,7 @@ import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import QRCode from "react-qr-code";
 import { AnimatePresence, motion } from "framer-motion";
-import { PiCameraFill, PiCaretDownBold, PiCaretLeftBold, PiCheckBold, PiCircleNotchBold, PiEyeBold, PiEyeSlashBold, PiMedalFill, PiPlusBold, PiStarFill, PiVideoFill, PiWalletFill } from "react-icons/pi";
-import { Chem } from "@/components/ui/Chem";
-import { LabArt } from "@/components/ui/LabArt";
+import { PiCameraFill, PiCaretDownBold, PiCaretLeftBold, PiCheckBold, PiCircleNotchBold, PiEyeBold, PiEyeSlashBold, PiPlusBold } from "react-icons/pi";
 import { kashida } from "@/components/ui/KTitle";
 import { askForCity, CITY_READY } from "@/features/student/components/CityPrompt";
 import { money, useWallet } from "@/features/wallet/store";
@@ -31,11 +29,18 @@ const Slip = ({ live }: { live: boolean }) => (
   <svg aria-hidden viewBox="0 0 44 54" className="h-[54px] w-11 shrink-0"><path d="M5 0H39A5 5 0 0 1 44 5V49L38.500 54L33 49L27.500 54L22 49L16.500 54L11 49L5.500 54L0 49V5A5 5 0 0 1 5 0Z" className="pw-slip" /><path d="M5 0H39A5 5 0 0 1 44 5V17H0V5A5 5 0 0 1 5 0Z" fill={live ? "#6323E6" : "#8C8C96"} /><circle cx="22" cy="17" r="6.500" fill={live ? "#EACD2C" : "#C9C9D0"} /><path d="M10 31H34M16 39H28" className="pw-slip-l" strokeWidth="3" strokeLinecap="round" /></svg>
 );
 
-const Fig = ({ k, to, I, children }: { k: string; to: string; I: typeof PiStarFill; children: ReactNode }) => (
-  <Link to={to} className="pw-fig flex items-center gap-3.5 md:gap-4">
-    <span className="pw-fi flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-[16px] md:h-[56px] md:w-[56px] md:rounded-[20px]"><I className="h-[24px] w-[24px] md:h-[29px] md:w-[29px]" /></span>
-    <span className="min-w-0"><span className="block text-[15px] font-bold leading-[1.5] text-white/85 md:text-[16.500px]">{k}</span><b className="block whitespace-nowrap text-[clamp(23px,2.800vw,34px)] font-black leading-[1.3] tabular-nums">{children}</b></span>
-  </Link>
+/** سداسي حلقة البنزين بأركان ناعمة، ومنه إطار الصورة والرسمة اللي وراها */
+const hex = (cx: number, cy: number, r: number, q: number) => {
+  const p = Array.from({ length: 6 }, (_, i) => [cx + r * Math.sin((i * Math.PI) / 3), cy - r * Math.cos((i * Math.PI) / 3)]), at = (i: number, j: number) => { const [x, y] = p[i % 6], [u, v] = p[(j + 6) % 6]; return `${(x + ((u - x) * q) / r).toFixed(1)} ${(y + ((v - y) * q) / r).toFixed(1)}`; };
+  return `M${p.map(([x, y], i) => `${at(i, i + 5)}Q${x.toFixed(1)} ${y.toFixed(1)} ${at(i, i + 1)}`).join("L")}Z`;
+};
+const RIM = hex(100, 104, 98, 24), PHOTO = hex(100, 104, 86, 21);
+/** سلسلة حلقات مرتبطة بروابط، مرة واحدة كبيرة بدل نقشة متكررة */
+const S3 = Math.sqrt(3), RINGS = [[0, 0], [1, 0], [2, 0], [0.5, 1], [1.5, 1], [2.5, 1], [1, 2], [2, -2], [2.5, -1]].map(([x, y]) => [x * S3 * 70 + 90, y * 105 + 190]);
+const Chain = () => <svg aria-hidden viewBox="0 0 480 400" preserveAspectRatio="xMidYMid slice" className="pw-chain absolute inset-y-0 left-0 h-full"><g fill="none" stroke="#FFFFFF" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">{RINGS.map(([x, y], i) => <path key={i} d={hex(x, y, 70, 1)} />)}{[0, 4, 8].map((i) => <circle key={i} cx={RINGS[i][0]} cy={RINGS[i][1]} r="40" />)}</g></svg>;
+
+const Fig = ({ k, to, children }: { k: string; to: string; children: ReactNode }) => (
+  <Link to={to} className="pw-fig block min-w-0"><b className="block whitespace-nowrap text-[clamp(23px,6.6vw,28px)] font-black leading-[1.25] md:text-[clamp(34px,2.700vw,42px)] tabular-nums">{children}</b><span className="mt-0.5 flex items-center gap-1.5 text-[15.500px] font-extrabold leading-[1.6] md:text-[17px]">{k}<PiCaretLeftBold size={13} className="pw-ar max-md:hidden" /></span></Link>
 );
 
 const Row = ({ k, children }: { k: string; children: ReactNode }) => <div className="pw-row flex min-h-[62px] items-center justify-between gap-5 py-3"><dt className="pw-m shrink-0 text-[16.500px] font-bold">{k}</dt><dd className="text-left text-[17.500px] font-black leading-[1.6] md:text-[18.500px]">{children}</dd></div>;
@@ -66,33 +71,33 @@ export function ProfileWeb({ name, avatar, busy, onPhoto, grade, gradeKey, cente
   const live = bills.filter((b) => b.status === "verified" && b.until && new Date(b.until) > new Date()), shown = all ? bills : bills.slice(0, 4);
   const num = (v?: string) => (v ? <bdi dir="ltr" className="tabular-nums">{v}</bdi> : "مش متسجّل");
   const qr = JSON.stringify({ p: "zeyadrabie", id: id ?? null, code: code || null, name, type: center ? "center" : "online" });
+  const figs = <>
+    {w && <Fig k="المحفظة" to="/dashboard/wallet">{money(w.balance)} <small className="text-[13.500px] font-black md:text-[18px]">جنيه</small></Fig>}
+    <Fig k="كورساتك" to="/dashboard/courses">{live.length}</Fig>
+    <Fig k="نقاطك" to="/dashboard/leaderboard">{Math.round(stats?.points || 0)}</Fig>
+    {!!stats?.rank && <Fig k="ترتيبك" to="/dashboard/leaderboard">{stats.rank}</Fig>}
+  </>;
   return (
     <div className="dk-in pw">
-      {/* لوحة الطالب: صورته جوه خانة من الجدول الدوري، ورقمها كوده */}
-      <section className="pw-top relative overflow-hidden rounded-[34px] text-white md:rounded-[44px]">
-        <div className="relative">
-          <Chem o={0.17} k={1.35} />
-          <div className="relative flex items-center gap-4 p-5 md:gap-8 md:p-8 lg:px-10">
-            <div className="relative shrink-0">
-              <div className="pw-el w-[118px] rounded-[28px] bg-[#EACD2C] p-2 text-[#17112B] md:w-[176px] md:rounded-[38px] md:p-3">
-                <p className="flex items-baseline justify-between px-1.5 pb-1 text-[14px] font-extrabold leading-[1.6] md:px-2 md:pb-1.5 md:text-[17px]"><span>كود</span><bdi dir="ltr" className="text-[17px] font-black tabular-nums md:text-[23px]">{code || "—"}</bdi></p>
-                <span className="block aspect-square overflow-hidden rounded-[21px] bg-[#17112B] text-[#EACD2C] md:rounded-[28px]">{avatar && broken !== avatar ? <img src={avatar} alt="" className="h-full w-full object-cover" onError={() => setBroken(avatar)} /> : <span aria-hidden className="flex h-full w-full items-center justify-center text-[52px] font-black leading-none md:text-[84px]">{name.trim()[0]}</span>}</span>
-              </div>
-              <button type="button" onClick={onPhoto} disabled={busy} aria-label="غيّر صورتك" className="pw-b absolute -bottom-2 -left-2 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white text-[#17112B] md:-bottom-3 md:-left-3 md:h-[54px] md:w-[54px]">{busy ? <PiCircleNotchBold size={21} className="animate-spin" /> : <PiCameraFill size={23} />}</button>
+      {/* كارنيه الطالب: الجزء البنفسجي ليه، والكعب الأبيض للسنتر */}
+      <section className="pw-card relative flex flex-col text-white lg:flex-row">
+        <div className="pw-top relative min-w-0 flex-1 overflow-hidden rounded-[34px] p-5 md:rounded-[44px] md:p-8 lg:p-10">
+          <Chain />
+          <div className="relative flex items-center gap-4 md:gap-8 lg:gap-10">
+            <div className="relative w-[116px] shrink-0 md:w-[186px] lg:w-[216px]">
+              <svg viewBox="0 0 200 208" role="img" aria-label={`صورة ${name}`} className="block h-auto w-full"><defs><clipPath id="pw-hex"><path d={PHOTO} /></clipPath></defs><path d={RIM} fill="#EACD2C" /><path d={PHOTO} fill="#17112B" />{avatar && broken !== avatar ? <image href={avatar} x="14" y="18" width="172" height="172" preserveAspectRatio="xMidYMid slice" clipPath="url(#pw-hex)" onError={() => setBroken(avatar)} /> : <text x="100" y="128" textAnchor="middle" fontSize="80" fontWeight="900" fill="#EACD2C">{name.trim()[0]}</text>}</svg>
+              <button type="button" onClick={onPhoto} disabled={busy} aria-label="غيّر صورتك" className="pw-b pw-cam absolute bottom-0 left-0 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white text-[#17112B] md:h-[52px] md:w-[52px]">{busy ? <PiCircleNotchBold size={21} className="animate-spin" /> : <PiCameraFill size={22} />}</button>
             </div>
-            <div className="min-w-0 flex-1"><h2 className="text-[clamp(22px,3.700vw,46px)] font-black leading-[1.45] [text-wrap:balance]">{name}</h2>
-              <p className="mt-1 text-[16.500px] font-extrabold leading-[1.65] md:mt-2 md:text-[21px]">{grade}<span className="block text-[#EACD2C]">{center ? "طالب سنتر" : "طالب أونلاين"}</span></p></div>
-            {center ? <figure className="hidden shrink-0 rounded-[34px] bg-white p-4 text-center text-[#17112B] md:block"><QRCode value={qr} size={256} level="M" fgColor="#17112B" className="h-[122px] w-[122px]" /><figcaption className="pt-2 text-[16px] font-black leading-[1.5]">كارنيه السنتر</figcaption></figure>
-              : <LabArt className="-mb-8 hidden h-[214px] w-auto shrink-0 self-end lg:block" />}
+            <div className="min-w-0 flex-1">
+              <h2 className="text-[clamp(23px,3.300vw,48px)] font-black leading-[1.45] [text-wrap:balance]">{name}</h2>
+              <p className="mt-1 text-[16px] font-extrabold leading-[1.7] md:mt-1.5 md:text-[20px]">{grade} <span className="whitespace-nowrap text-[#EACD2C] max-md:block md:mr-3">{center ? "طالب سنتر" : "طالب أونلاين"}</span></p>
+              <div className="pw-figs mt-7 hidden xl:flex">{figs}</div>
+            </div>
           </div>
-          {center && <div className="relative mx-5 mb-5 flex items-center gap-4 rounded-[24px] bg-white p-3 text-[#17112B] md:hidden"><QRCode value={qr} size={256} level="M" fgColor="#17112B" className="h-[84px] w-[84px] shrink-0" /><p className="text-[17px] font-black leading-[1.7]">كارنيه السنتر<span className="block text-[15.500px] font-bold text-[#5F5F67]">وريه وانت داخل الحصة</span></p></div>}
+          <div className="pw-figs relative mt-6 flex md:mt-7 xl:hidden">{figs}</div>
         </div>
-        <div className="pw-figs relative grid grid-cols-2 md:grid-cols-4">
-          {w && <Fig k="المحفظة" to="/dashboard/wallet" I={PiWalletFill}>{money(w.balance)} <small className="text-[15px] font-black">جنيه</small></Fig>}
-          <Fig k="كورساتك" to="/dashboard/courses" I={PiVideoFill}>{live.length}</Fig>
-          <Fig k="نقاطك" to="/dashboard/leaderboard" I={PiStarFill}>{Math.round(stats?.points || 0)}</Fig>
-          {!!stats?.rank && <Fig k="ترتيبك" to="/dashboard/leaderboard" I={PiMedalFill}>{stats.rank}</Fig>}
-        </div>
+        {center ? <figure className="pw-stub flex shrink-0 items-center rounded-[34px] bg-[#EACD2C] text-[#17112B] md:rounded-[44px] lg:flex-col lg:justify-center lg:text-center gap-4 p-4 md:gap-6 md:p-5 lg:w-[250px] lg:gap-3 lg:p-6"><span className="shrink-0 rounded-[22px] bg-white p-3 lg:rounded-[28px] lg:p-4"><QRCode value={qr} size={256} level="M" fgColor="#17112B" className="h-[92px] w-[92px] md:h-[116px] md:w-[116px] lg:h-[152px] lg:w-[152px]" /></span><figcaption className="min-w-0"><span className="block text-[16px] font-black leading-[1.6] md:text-[18px]">كارنيه السنتر</span><bdi dir="ltr" className="block text-right text-[36px] font-black leading-[1.15] tabular-nums md:text-[44px] lg:text-center lg:text-[42px]">{code || "—"}</bdi></figcaption></figure>
+          : <div className="pw-stub flex shrink-0 items-center rounded-[34px] bg-[#EACD2C] text-[#17112B] md:rounded-[44px] lg:flex-col lg:justify-center lg:text-center justify-between gap-4 px-6 py-4 md:px-8 lg:w-[220px] lg:p-6"><span className="text-[17px] font-black leading-[1.6] md:text-[19px]">كودك</span><bdi dir="ltr" className="text-[38px] font-black leading-[1.15] tabular-nums md:text-[50px]">{code || "—"}</bdi></div>}
       </section>
 
       <div className="mt-4 grid items-start gap-4 md:mt-5 md:gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
@@ -121,10 +126,12 @@ export function ProfileWeb({ name, avatar, busy, onPhoto, grade, gradeKey, cente
         </section>
       </div>
       <style>{`
-        .pw-top { background: #6323E6; } html.dark .pw-top { background: #35108A; } .pw-fi { background: #6323E6; color: #EACD2C; } html.dark .pw-fi { background: #3F149C; }
-        .pw-figs { background: #4814B0; } html.dark .pw-figs { background: #25096A; } .pw-fig { padding: 15px 16px; border-color: #6A3BD0; } html.dark .pw-fig { border-color: #451D9C; } .pw-fig:nth-child(even) { border-right-width: 1.5px; } .pw-fig:nth-child(n+3) { border-top-width: 1.5px; } .pw-fig:last-child:nth-child(odd) { grid-column: 1 / -1; }
-        @media (min-width: 768px) { .pw-figs { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; } .pw-fig { padding: 19px 26px; grid-column: auto !important; } .pw-fig:nth-child(n) { border-top-width: 0; border-right-width: 0; } .pw-fig + .pw-fig { border-right-width: 1.5px !important; } }
-        @media (hover: hover) { a.pw-fig { transition: background-color .2s; } a.pw-fig:hover { background: #3B0F94; } .pw-bill:hover b { color: #6323E6; } html.dark .pw-bill:hover b { color: #EACD2C; } }
+        .pw-top { background: #6323E6; } html.dark .pw-top { background: #4814B0; } .pw-chain { opacity: .15; }
+        .pw-figs { justify-content: space-between; gap: 12px; } @media (min-width: 1280px) { .pw-figs { justify-content: flex-start; gap: clamp(26px, 3.4vw, 62px); } }
+        .pw-ar { opacity: .75; transition: transform .25s; } @media (hover: hover) { .pw-fig:hover b { color: #EACD2C; } .pw-fig:hover .pw-ar { transform: translateX(-4px); } .pw-bill:hover b { color: #6323E6; } html.dark .pw-bill:hover b { color: #EACD2C; } }
+        /* خط القطع بين الكارنيه وكعبه */
+        .pw-stub { position: relative; } .pw-stub::before { content: ""; position: absolute; top: -2px; left: 38px; right: 38px; border-top: 4px dotted #17112B; }
+        @media (min-width: 1024px) { .pw-stub::before { top: 48px; bottom: 48px; left: auto; right: -2px; border-top: 0; border-right: 4px dotted #17112B; } }
         .pw-box { background: #F4F4F5; color: #14101F; } html.dark .pw-box { background: #17171B; color: #F5F5F7; } .pw-m { color: #5F5F67; } html.dark .pw-m { color: #A0A0AA; } .pw-h { color: #6323E6; } html.dark .pw-h { color: #FFFFFF; } .pw-link { color: #6323E6; } html.dark .pw-link { color: #EACD2C; }
         .pw-row + .pw-row, dl + .pw-row { border-top: 1.5px solid #E2E2E6; } html.dark :is(.pw-row + .pw-row, dl + .pw-row) { border-color: #2B2B31; } .pw-in, .pw-sk { background: #FFFFFF; } html.dark :is(.pw-in, .pw-sk) { background: #26262B; } .pw-in input::placeholder { color: #65656E; } html.dark .pw-in input::placeholder { color: #A0A0AA; } label.pw-in:focus-within { box-shadow: inset 0 0 0 2.5px #6323E6; } html.dark label.pw-in:focus-within { box-shadow: inset 0 0 0 2.5px #EACD2C; } .pw-bar { background: #DCDCE1; } html.dark .pw-bar { background: #33333A; }
         .pw-main { background: #6323E6; color: #FFFFFF; } .pw-add, html.dark .pw-main { background: #EACD2C; color: #17112B; } .pw-bad { color: #C2321F; } html.dark .pw-bad { color: #FF9C8C; } .pw-good { color: #0F7A4A; } html.dark .pw-good { color: #4ADE80; }
