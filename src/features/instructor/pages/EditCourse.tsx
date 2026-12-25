@@ -1,15 +1,15 @@
-import { useEffect, useState, useRef, type ReactElement } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { DashboardLayout } from "@/features/instructor/layout/DashboardLayout";
+import toast from "react-hot-toast";
 import { supabase } from "@/lib/supabase";
 import { uploadToR2 } from "@/lib/r2";
-import { BookOpen } from "lucide-react";
-import { motion } from "framer-motion";
-import { EditCourseHeader } from "@/features/instructor/components/edit-course/EditCourseHeader";
-import { EditCourseStats } from "@/features/instructor/components/edit-course/EditCourseStats";
-import { EditCourseSettings } from "@/features/instructor/components/edit-course/EditCourseSettings";
-import { EditCourseLinkItem } from "@/features/instructor/components/edit-course/EditCourseLinkItem";
-import { EditCoursePdfItem } from "@/features/instructor/components/edit-course/EditCoursePdfItem";
+import { AnimatePresence, motion } from "framer-motion";
+import { PiArrowDownBold, PiArrowSquareOutBold, PiArrowUpBold, PiCaretDownBold, PiCheckBold, PiCopySimpleBold, PiExamFill, PiEyeBold, PiEyeSlashBold, PiFilePdfFill, PiFilmSlateFill, PiFloppyDiskFill, PiGearSixBold, PiImageBold, PiLinkBold, PiListPlusBold, PiNotePencilFill, PiPlusBold, PiTrashBold, PiXBold } from "react-icons/pi";
+import { Drop } from "@/features/instructor/ui/Drop";
+import { COURSE_CATEGORIES } from "@/lib/courseCategories";
+import { reloadCore } from "@/features/instructor/ui/data";
+import { parseBulk } from "@/features/instructor/pages/InstructorForum";
+import { ask, guard, Bar, Bones, Btn, Card, Chips, EASE, Empty, Fail, few, Field, GRADES, Menu, num, Page, Pick, Sheet, shortG, Stats, Switch, Tag } from "@/features/instructor/ui/kit";
 // ============================================================
 // TYPES & INTERFACES
 // ============================================================
@@ -19,6 +19,7 @@ type ItemType = "video" | "pdf" | "quiz" | "homework" | "link";
 interface VideoItem {
   type: "video";
   id: string;
+  visible?: boolean;
   title: string;
   description: string;
   fileName: string;
@@ -43,6 +44,7 @@ file?: File;
 export interface PdfItem {
   type: "pdf";
   id: string;
+  visible?: boolean;
   title: string;
   description: string;
   fileName: string;
@@ -60,6 +62,7 @@ file?: File;
 export interface LinkItem {
   type: "link";
   id: string;
+  visible?: boolean;
   title: string;
   description: string;
   url: string;
@@ -80,6 +83,7 @@ interface Question {
 interface QuizItem {
   type: "quiz";
   id: string;
+  visible?: boolean;
   title: string;
   description: string;
   duration: number;
@@ -93,6 +97,7 @@ interface QuizItem {
 interface HomeworkItem {
   type: "homework";
   id: string;
+  visible?: boolean;
   title: string;
   description: string;
   dueDate: string;
@@ -199,7 +204,7 @@ function createDefaultVideo(): VideoItem {
   return {
     type: "video",
     id: generateId(),
-    title: "درس فيديو جديد",
+    title: "",
     description: "",
     fileName: "",
     fileSize: 0,
@@ -221,7 +226,7 @@ function createDefaultPdf(): PdfItem {
   return {
     type: "pdf",
     id: generateId(),
-    title: "ملف PDF جديد",
+    title: "",
     description: "",
     fileName: "",
     fileSize: 0,
@@ -239,7 +244,7 @@ function createDefaultLink(): LinkItem {
   return {
     type: "link",
     id: generateId(),
-    title: "رابط جديد",
+    title: "",
     description: "",
     url: "",
   };
@@ -262,13 +267,13 @@ function createDefaultQuiz(): QuizItem {
   return {
     type: "quiz",
     id: generateId(),
-    title: "اختبار جديد",
+    title: "",
     description: "",
     duration: 30,
     passingScore: 60,
     attempts: 3,
     visibility: "public",
-    published: false,
+    published: true,
     questions: [createDefaultQuestion()],
   };
 }
@@ -277,18 +282,50 @@ function createDefaultHomework(): HomeworkItem {
   return {
     type: "homework",
     id: generateId(),
-    title: "واجب منزلي جديد",
+    title: "",
     description: "",
     dueDate: "",
-    totalScore: 100,
+    totalScore: 10,
     allowLateSubmission: false,
     instructionsFile: "",
     instructionsFileName: "",
     submissionTypes: ["text"],
     visibility: "public",
-    published: false,
+    published: true,
     questions: [],
   };
+}
+
+/** صورة من اللي بيتحفظ بس (من غير حالة الرفع والفتح والقفل) عشان نعرف فيه تعديل ولا لأ */
+const pack = (c: Course) => c.thumbnailUrl + JSON.stringify(c, (k, v) => (["thumbnailUrl", "uploadProgress", "uploadedBytes", "totalBytes", "status", "file", "fileName", "collapsed", "thumbnailUploading", "thumbnailUploadProgress"].includes(k) ? undefined : v));
+
+/**
+ * الأسئلة بتتعدّل في مكانها. قبل كده كانت بتتمسح وتتعمل من جديد مع كل حفظ،
+ * فإجابات الطلاب القديمة كانت بتبقى على أسئلة مش موجودة.
+ */
+async function saveQuestions(kind: "exam" | "homework", parent: number, list: Question[]) {
+  const Q = kind === "exam" ? "exam_questions" : "homework_questions", C = kind === "exam" ? "question_choices" : "homework_question_choices", fk = kind === "exam" ? "exam_id" : "homework_id";
+  const { data: old, error } = await supabase.from(Q).select("id").eq(fk, parent);
+  if (error) throw error;
+  const had = new Set(((old || []) as { id: string | number }[]).map((x) => String(x.id))), keep = new Set(list.map((q) => q.id)), gone = [...had].filter((x) => !keep.has(x));
+  if (gone.length) { const { error: e } = await supabase.from(Q).delete().in("id", gone); if (e) throw e; }
+  const mine = [...had].filter((x) => keep.has(x)), { data: ch, error: e1 } = mine.length ? await supabase.from(C).select("*").in("question_id", mine).order("sort_order") : { data: [], error: null };
+  if (e1) throw e1;
+  for (let i = 0; i < list.length; i++) {
+    const q = list[i], essay = q.questionType === "essay";
+    const row = { [fk]: parent, title: q.title, type: q.questionType, points: Number(q.points) || 1, sort_order: i + 1, image_url: q.imageUrl || null, explanation: q.explanation || null, ...(kind === "exam" ? { correct_answer: essay ? q.correctText || "" : q.correctAnswer } : { correct_answer: essay ? null : q.correctAnswer, correct_text: essay ? q.correctText || "" : null }) } as any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    const { data, error: e2 } = had.has(q.id) ? await supabase.from(Q).update(row).eq("id", q.id).select("id").single() : await supabase.from(Q).insert(row).select("id").single();
+    if (e2 || !data) throw e2 || new Error("السؤال ماتحفظش");
+    q.id = String(data.id);
+    const now = ((ch || []) as { id: string | number; question_id: string | number; text: string; is_correct?: boolean }[]).filter((c) => String(c.question_id) === q.id), want = essay ? [] : q.choices;
+    for (let c = 0; c < want.length; c++) {
+      const v = { text: want[c], sort_order: c + 1, ...(kind === "exam" ? { is_correct: c === q.correctAnswer } : {}) }, o = now[c];
+      if (o && o.text === want[c] && (kind !== "exam" || !!o.is_correct === (c === q.correctAnswer))) continue;
+      const { error: e3 } = o ? await supabase.from(C).update(v).eq("id", o.id) : await supabase.from(C).insert({ question_id: data.id, ...v });
+      if (e3) throw e3;
+    }
+    if (now.length > want.length) { const { error: e4 } = await supabase.from(C).delete().in("id", now.slice(want.length).map((x) => x.id)); if (e4) throw e4; }
+  }
 }
 
 // ============================================================
@@ -304,26 +341,21 @@ export function EditCourse() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
-  const [activeTab, setActiveTab] = useState<"content" | "settings">("content");
   const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [showSettingsModal, setShowSettingsModal] = useState(false);
+  const [showSettingsModal, setShowSettingsModal] = useState(() => new URLSearchParams(window.location.search).has("settings"));
   const [deletingCourse, setDeletingCourse] = useState(false);
-  const [openDropdownSectionId, setOpenDropdownSectionId] = useState<string | null>(null);
 const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
 const [thumbnailPreview, setThumbnailPreview] = useState<string>("");
 const [thumbnailUploading, setThumbnailUploading] = useState(false);
 const [thumbnailUploadProgress, setThumbnailUploadProgress] = useState(0);
-const [expandedQuestions, setExpandedQuestions] = useState<Record<string, boolean>>({});
-const [collapsedItems, setCollapsedItems] = useState<Record<string, boolean>>({});
 const uploadControllersRef = useRef<Record<string, AbortController>>({});
-const [isDirty, setIsDirty] = useState(false);
-const isInitialLoad = useRef(true);
+const snap = useRef(""), isDirty = !!course && !!snap.current && pack(course) !== snap.current;
+const [openItem, setOpenItem] = useState(""), [bulk, setBulk] = useState<{ s: string; i: CourseItem } | null>(null);
   // ── Load Course ──────────────────────────────────────────
   async function loadCourse() {
     if (!id) return;
-    isInitialLoad.current = true;
+    snap.current = "";
     setLoading(true);
     setError(null);
     try {
@@ -424,6 +456,7 @@ case "video":
   return {
     type: "video",
     id: item.id,
+    visible: item.is_visible !== false,
     title: item.title || "",
     description: item.description || "",
     fileName: "",
@@ -446,6 +479,7 @@ case "pdf":
   return {
     type: "pdf",
     id: item.id,
+    visible: item.is_visible !== false,
     title: item.title || "",
     description: item.description || "",
     fileName: "",
@@ -463,6 +497,7 @@ case "link":
   return {
     type: "link",
     id: item.id,
+    visible: item.is_visible !== false,
     title: item.title || "",
     description: item.description || "",
     url: item.url || "",
@@ -496,6 +531,7 @@ case "link":
     return {
       type: "quiz",
       id: item.id,
+      visible: item.is_visible !== false,
       title: item.title,
       description: exam?.description || "",
       duration: exam?.duration || 30,
@@ -538,6 +574,7 @@ case "link":
     return {
       type: "homework",
       id: item.id,
+      visible: item.is_visible !== false,
       title: item.title,
       description: hw?.description || "",
       dueDate: hw?.due_date || "",
@@ -562,10 +599,10 @@ case "link":
 })),
       };
                   
-setCourse(loadedCourse);
+setCourse(loadedCourse); snap.current = pack(loadedCourse);
 
 if (data.thumbnail) {
-  setThumbnailPreview(data.thumbnail);
+  setThumbnailPreview(/^https?:/.test(data.thumbnail) ? data.thumbnail : `${import.meta.env.VITE_R2_PUBLIC_URL}/${data.thumbnail}`);
 }
 
 // ==========================================
@@ -596,14 +633,7 @@ for (const section of loadedCourse.sections) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
-  // تتبّع التعديلات غير المحفوظة لتحذير المستخدم قبل مغادرة الصفحة
-  useEffect(() => {
-    if (isInitialLoad.current) {
-      isInitialLoad.current = false;
-      return;
-    }
-    setIsDirty(true);
-  }, [course]);
+  useEffect(() => { guard.on = isDirty; return () => { guard.on = false; }; }, [isDirty]);
 
   useEffect(() => {
     function handleBeforeUnload(e: BeforeUnloadEvent) {
@@ -621,10 +651,10 @@ async function saveCourse() {
   if (!course) return;
 
   const stillUploading = course.sections.some((s) =>
-    s.items.some((i) => i.type === "video" && i.status === "uploading")
+    s.items.some((i) => (i.type === "video" || i.type === "pdf") && i.status === "uploading")
   );
   if (stillUploading) {
-    alert("يوجد فيديو قيد الرفع حاليًا، برجاء الانتظار حتى ينتهي الرفع قبل الحفظ.");
+    toast.error("فيه ملف لسه بيترفع، استنى يخلص وبعدها احفظ");
     return;
   }
 
@@ -738,6 +768,7 @@ for (const section of course.sections) {
       type: item.type,
       title: item.title,
       sort_order: i + 1,
+      is_visible: item.visible !== false,
     };
 
     // ==========================
@@ -820,7 +851,7 @@ Object.assign(payload,{
           (sum, q) => sum + (Number(q.points) || 0),
           0
         ),
-        is_visible: item.visibility === "public",
+        is_visible: item.visible !== false,
         is_published: item.published,
         course_item_id: item.id,
       };
@@ -854,73 +885,7 @@ Object.assign(payload,{
         if (error) throw error;
       }
 
-      // حذف الأسئلة القديمة
-      const { data: oldQuestions } = await supabase
-        .from("exam_questions")
-        .select("id")
-        .eq("exam_id", examId);
-
-      if (oldQuestions?.length) {
-        await supabase
-          .from("question_choices")
-          .delete()
-          .in(
-            "question_id",
-            oldQuestions.map((q) => q.id)
-          );
-
-        await supabase
-          .from("exam_questions")
-          .delete()
-          .eq("exam_id", examId);
-      }
-
-for (let qIndex = 0; qIndex < item.questions.length; qIndex++) {
-  const question = item.questions[qIndex];
-
-  const isEssay = question.questionType === "essay";
-
-  const { data: newQuestion, error } = await supabase
-    .from("exam_questions")
-    .insert({
-      exam_id: examId,
-      title: question.title,
-      type: isEssay
-        ? "essay"
-        : question.questionType === "true_false"
-        ? "true_false"
-        : "multiple_choice",
-      points: Number(question.points) || 1,
-      sort_order: qIndex + 1,
-      image_url: question.imageUrl || null,
-      explanation: question.explanation || null,
-
-      // للمقالي احفظ الإجابة النموذجية
-correct_answer: isEssay
-  ? ((question as any).correctText || "")
-  : question.correctAnswer,
-    })
-    .select()
-    .single();
-
-  if (error) throw error;
-
-  // السؤال المقالي ملوش اختيارات
-  if (isEssay) continue;
-
-  for (let cIndex = 0; cIndex < question.choices.length; cIndex++) {
-    const { error } = await supabase
-      .from("question_choices")
-      .insert({
-        question_id: newQuestion.id,
-        text: question.choices[cIndex],
-        sort_order: cIndex + 1,
-        is_correct: !isEssay && cIndex === question.correctAnswer,
-      });
-
-    if (error) throw error;
-  }
-}
+      await saveQuestions("exam", examId, item.questions);
     }
 
    // ==========================
@@ -972,67 +937,7 @@ correct_answer: isEssay
         if (error) throw error;
       }
 
-      // حذف أسئلة الواجب القديمة
-      const { data: oldHwQuestions } = await supabase
-        .from("homework_questions")
-        .select("id")
-        .eq("homework_id", homeworkId);
-
-      if (oldHwQuestions?.length) {
-        await supabase
-          .from("homework_question_choices")
-          .delete()
-          .in(
-            "question_id",
-            oldHwQuestions.map((q) => q.id)
-          );
-
-        await supabase
-          .from("homework_questions")
-          .delete()
-          .eq("homework_id", homeworkId);
-      }
-
-      for (let qIndex = 0; qIndex < item.questions.length; qIndex++) {
-        const question = item.questions[qIndex];
-        const isEssay = question.questionType === "essay";
-
-        const { data: newHwQuestion, error } = await supabase
-          .from("homework_questions")
-          .insert({
-            homework_id: homeworkId,
-            title: question.title,
-            type: isEssay
-              ? "essay"
-              : question.questionType === "true_false"
-              ? "true_false"
-              : "multiple_choice",
-            points: Number(question.points) || 1,
-            sort_order: qIndex + 1,
-            image_url: question.imageUrl || null,
-            explanation: question.explanation || null,
-            correct_answer: isEssay ? null : question.correctAnswer,
-            correct_text: isEssay ? question.correctText || "" : null,
-          })
-          .select()
-          .single();
-
-        if (error) throw error;
-
-        if (isEssay) continue;
-
-        for (let cIndex = 0; cIndex < question.choices.length; cIndex++) {
-          const { error } = await supabase
-            .from("homework_question_choices")
-            .insert({
-              question_id: newHwQuestion.id,
-              text: question.choices[cIndex],
-              sort_order: cIndex + 1,
-            });
-
-          if (error) throw error;
-        }
-      }
+      await saveQuestions("homework", homeworkId, item.questions);
     }
   }
 }
@@ -1117,12 +1022,13 @@ if (deletedItemIds.length > 0) {
 }
 
     setSaveSuccess(true);
-    setIsDirty(false);
+    snap.current = pack(course);
+    toast.success("كل التعديلات اتحفظت"); reloadCore();
     setTimeout(() => setSaveSuccess(false), 3000);
   } catch (err: any) {
 
 
-  alert(err?.message || "حدث خطأ أثناء حفظ الدورة");
+  console.error(err); toast.error("الحفظ ماكملش. اتأكد من النت ودوس احفظ تاني");
 } finally {
     setSaving(false);
   }
@@ -1139,7 +1045,7 @@ if (deletedItemIds.length > 0) {
       if (error) throw error;
       navigate("/instructor/courses");
     } catch (err: any) {
-      alert(err?.message || "حدث خطأ أثناء حذف الدورة");
+      console.error(err); toast.error("المسح مانفعش");
     } finally {
       setDeletingCourse(false);
     }
@@ -1191,6 +1097,7 @@ async function handleThumbnailChange(
     // 4. حفظ R2 Key في الحقل الفعلي اللي بيتبعت للداتابيز
     // ==========================================
     updateCourseField("thumbnailUrl", data.key);
+    setThumbnailPreview(`${import.meta.env.VITE_R2_PUBLIC_URL}/${data.key}`);
 
     // ==========================================
     // 6. الرفع خلص
@@ -1213,7 +1120,7 @@ async function handleThumbnailChange(
     setThumbnailPreview("");
     setThumbnailFile(null);
 
-    alert("فشل رفع صورة الدورة");
+    toast.error("الصورة ماترفعتش");
   }
 }
 
@@ -1221,7 +1128,7 @@ async function handleThumbnailChange(
   function addSection() {
     const newSection: Section = {
       id: generateId(),
-      title: "قسم جديد",
+      title: "",
       collapsed: false,
       items: [],
     };
@@ -1248,13 +1155,10 @@ async function handleThumbnailChange(
     });
   }
 
-  function removeSection(sectionId: string) {
+  async function removeSection(sectionId: string) {
     const section = course?.sections.find((s) => s.id === sectionId);
     const itemsCount = section?.items.length || 0;
-    const message = itemsCount > 0
-      ? `هذا القسم يحتوي على ${itemsCount} عنصر (فيديو/ملف/اختبار). هل أنت متأكد من حذفه بالكامل؟`
-      : "هل أنت متأكد من حذف هذا القسم؟";
-    if (!window.confirm(message)) return;
+    if (!(await ask({ t: `تمسح «${section?.title}»؟`, s: itemsCount ? `فيه ${few(itemsCount, "حاجة واحدة", "حاجتين", "حاجات", "حاجة")} جواه هتتمسح معاه أول ما تحفظ.` : undefined, yes: "امسحه", bad: true }))) return;
     setCourse((prev) =>
       prev
         ? { ...prev, sections: prev.sections.filter((s) => s.id !== sectionId) }
@@ -1338,11 +1242,11 @@ async function handleThumbnailChange(
           }
         : prev
     );
-    setOpenDropdownSectionId(null);
+    setOpenItem(newItem.id);
   }
 
-  function removeItem(sectionId: string, itemId: string) {
-    if (!window.confirm("هل أنت متأكد من حذف هذا العنصر؟")) return;
+  async function removeItem(sectionId: string, itemId: string) {
+    if (!(await ask({ t: "تمسحه من الكورس؟", s: "هيختفي من عند الطلاب أول ما تحفظ، ومعاه الدرجات لو كان امتحان أو واجب.", yes: "امسحه", bad: true }))) return;
     setCourse((prev) =>
       prev
         ? {
@@ -1374,12 +1278,6 @@ async function handleThumbnailChange(
     });
   }
 
-  function toggleItemCollapse(itemId: string) {
-  setCollapsedItems((prev) => ({
-    ...prev,
-    [itemId]: !prev[itemId],
-  }));
-}
 
   function updateItem(sectionId: string, itemId: string, updates: Partial<CourseItem>) {
     setCourse((prev) =>
@@ -1599,7 +1497,7 @@ setCourse((prev) => {
     });
 
     console.error("Video Upload Error:", err);
-    alert("فشل رفع الفيديو: " + (err?.message || "خطأ غير معروف"));
+    toast.error("الفيديو ماترفعش: " + (err?.message || "النت فصل"));
   } finally {
     delete uploadControllersRef.current[itemId];
   }
@@ -1747,7 +1645,7 @@ async function uploadPdf(
     });
 
     console.error("PDF Upload Error:", err);
-    alert("فشل رفع الملف: " + (err?.message || "خطأ غير معروف"));
+    toast.error("الملف ماترفعش: " + (err?.message || "النت فصل"));
   }
 }
 // ── Get Signed Thumbnail URL ─────────────────────────────
@@ -1855,10 +1753,7 @@ async function uploadVideoThumbnail(
 
     URL.revokeObjectURL(previewUrl);
 
-    alert(
-      "فشل رفع صورة الغلاف: " +
-      (err?.message || "خطأ غير معروف")
-    );
+    toast.error("صورة الفيديو ماترفعتش");
 
     updateItem(sectionId, itemId, {
       thumbnailUrl: "",
@@ -1904,7 +1799,7 @@ async function uploadHomeworkInstructions(
     });
   } catch (err: any) {
     console.error("Homework Instructions Upload Error:", err);
-    alert("فشل رفع ملف التعليمات: " + (err?.message || "خطأ غير معروف"));
+    toast.error("الملف ماترفعش");
   }
 }
 
@@ -1926,7 +1821,7 @@ async function uploadHomeworkInstructions(
       updateQuestion(sectionId, quizId, questionId, { imageUrl: data.url });
     } catch (err: any) {
       console.error("Question Image Upload Error:", err);
-      alert("فشل رفع صورة السؤال: " + (err?.message || "خطأ غير معروف"));
+      toast.error("الصورة ماترفعتش");
     }
   }
 
@@ -2172,7 +2067,7 @@ async function uploadHomeworkInstructions(
       updateHomeworkQuestion(sectionId, hwId, questionId, { imageUrl: data.url });
     } catch (err: any) {
       console.error("Homework Question Image Upload Error:", err);
-      alert("فشل رفع صورة السؤال: " + (err?.message || "خطأ غير معروف"));
+      toast.error("الصورة ماترفعتش");
     }
   }
 
@@ -2206,1500 +2101,125 @@ async function uploadHomeworkInstructions(
     );
   }
 
-  // ── UI Close Dropdown on outside click ──────────────────
-  function handleBackdropClick() {
-    setOpenDropdownSectionId(null);
-  }
+  // ── العرض ───────────────────────────────────────────────
+  if (loading) return <Page title="محتوى الكورس"><Card><Bones n={5} h={84} /></Card></Page>;
+  if (error || !course) return <Page title="محتوى الكورس"><Card>{error ? <Fail again={loadCourse} /> : <Empty t="الكورس ده مش موجود"><Btn tone="pri" onClick={() => navigate("/instructor/courses")}>كل الكورسات</Btn></Empty>}</Card></Page>;
 
-  // ── Render Item Badge ────────────────────────────────────
-  function renderItemTypeBadge(type: ItemType) {
-    const config = {
-      video: {
-        label: "فيديو",
-        bg: "bg-purple-50",
-        text: "text-purple-700",
-        border: "border-purple-200",
-        icon: (
-          <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M8 5v14l11-7z" />
-          </svg>
-        ),
-      },
-      pdf: {
-        label: "PDF",
-        bg: "bg-rose-50",
-        text: "text-rose-700",
-        border: "border-rose-200",
-        icon: (
-          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
-        ),
-      },
-      quiz: {
-        label: "اختبار",
-        bg: "bg-violet-50",
-        text: "text-violet-700",
-        border: "border-violet-200",
-        icon: (
-          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-          </svg>
-        ),
-      },
-      homework: {
-        label: "واجب",
-        bg: "bg-amber-50",
-        text: "text-amber-700",
-        border: "border-amber-200",
-        icon: (
-          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-          </svg>
-        ),
-      },
-      link: {
-        label: "رابط",
-        bg: "bg-cyan-50",
-        text: "text-cyan-700",
-        border: "border-cyan-200",
-        icon: (
-          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M13.828 10.172a4 4 0 010 5.656l-3 3a4 4 0 01-5.656-5.656l1.5-1.5M10.172 13.828a4 4 0 010-5.656l3-3a4 4 0 015.656 5.656l-1.5 1.5" />
-          </svg>
-        ),
-      },
-    };
-    const c = config[type];
-    return (
-      <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold border ${c.bg} ${c.text} ${c.border}`}>
-        {c.icon}
-        {c.label}
-      </span>
-    );
-  }
+  const every = course.sections.flatMap((x) => x.items), count = (t: ItemType) => every.filter((i) => i.type === t).length, set = (sid: string, i: CourseItem, v: Record<string, unknown>) => updateItem(sid, i.id, v as Partial<CourseItem>);
+  const add = (sid: string, t: ItemType) => { setCourse((c) => c && { ...c, sections: c.sections.map((x) => (x.id === sid ? { ...x, collapsed: false } : x)) }); addItem(sid, t); };
+  const holes = every.filter((i) => !i.title.trim() || (i.type === "video" && !i.videoUrl && !i.storagePath && i.status !== "uploading") || (i.type === "quiz" && !i.questions.length)).length;
+  const save = () => { const bad = course.sections.flatMap((x) => x.items).find((i) => !i.title.trim()), q = course.sections.flatMap((x) => x.items).find((i) => (i.type === "quiz" || i.type === "homework") && i.questions.some((y) => !y.title.trim() && !y.imageUrl)); if (bad) { setOpenItem(bad.id); return void toast.error("فيه حاجة من غير اسم"); } if (q) { setOpenItem(q.id); return void toast.error("فيه سؤال فاضي، اكتبه أو امسحه"); } if (course.sections.some((x) => !x.title.trim())) return void toast.error("فيه قسم من غير اسم"); saveCourse(); };
 
-  // ── Render Video Item ────────────────────────────────────
-  function renderVideoItem(sectionId: string,  item: VideoItem, itemIndex: number, totalItems: number)  {
-    return (
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-200 hover:shadow-md hover:border-slate-300">
-        {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 bg-gradient-to-l from-purple-50 to-transparent border-b border-slate-100">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-purple-100 flex items-center justify-center text-purple-600">
-              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
-            </div>
-            <div>
-              {renderItemTypeBadge("video")}
-            </div>
-          </div>
-          <div className="flex items-center gap-1">
-
-            <button
-  type="button"
-  onClick={() => toggleItemCollapse(item.id)}
-  className="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all"
-  title="إظهار / إخفاء"
->
-  <svg
-    className={`w-4 h-4 transition-transform duration-300 ${
-      collapsedItems[item.id] ? "" : "rotate-180"
-    }`}
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={2}
-    viewBox="0 0 24 24"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M19 9l-7 7-7-7"
-    />
-  </svg>
-</button>
-
-            <button
-              onClick={() => moveItem(sectionId, itemIndex, "up")}
-              disabled={itemIndex === 0}
-              className="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
-              title="تحريك لأعلى"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 15l7-7 7 7" /></svg>
-            </button>
-            <button
-              onClick={() => moveItem(sectionId, itemIndex, "down")}
-              disabled={itemIndex === totalItems - 1}
-              className="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
-              title="تحريك لأسفل"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" /></svg>
-            </button>
-            <button
-              onClick={() => removeItem(sectionId, item.id)}
-              className="p-2 rounded-xl text-slate-400 hover:text-red-500 hover:bg-red-50 transition-all"
-              title="حذف"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
-            </button>
-          </div>
-        </div>
-        {/* Body */}
-        {!collapsedItems[item.id] && (
-        <div className="p-5 space-y-4">
-          <div className="grid grid-cols-1 gap-4">
-            <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">عنوان الفيديو</label>
-              <input
-                type="text"
-                value={item.title}
-                onChange={(e) => updateItem(sectionId, item.id, { title: e.target.value } as Partial<VideoItem>)}
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent text-slate-800 bg-slate-50 hover:bg-white transition-colors text-sm"
-                placeholder="أدخل عنوان الفيديو"
-              />
-            </div>
-<div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">الوصف</label>
-              <textarea
-                value={item.description}
-                onChange={(e) => updateItem(sectionId, item.id, { description: e.target.value } as Partial<VideoItem>)}
-                rows={2}
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent text-slate-800 bg-slate-50 hover:bg-white transition-colors text-sm resize-none"
-                placeholder="وصف مختصر للفيديو"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">مدة الفيديو</label>
-              <input
-                type="text"
-                value={item.duration}
-                onChange={(e) => updateItem(sectionId, item.id, { duration: e.target.value } as Partial<VideoItem>)}
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent text-slate-800 bg-slate-50 hover:bg-white transition-colors text-sm"
-                placeholder="مثال: 15:30 أو 15 دقيقة"
-              />
-            </div>
-          </div>
-
-          {/* Upload Area */}
-          <div>
-            <label className="block text-sm font-semibold text-slate-700 mb-2">رفع الفيديو</label>
-            {item.status === "idle" || item.status === "error" ? (
-              <label className="flex flex-col items-center justify-center w-full h-36 border-2 border-dashed border-slate-300 rounded-2xl cursor-pointer bg-slate-50 hover:bg-purple-50 hover:border-purple-400 transition-all group">
-                <div className="flex flex-col items-center gap-2 text-slate-400 group-hover:text-purple-500 transition-colors">
-                  <svg className="w-10 h-10" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-                  </svg>
-                  <span className="text-sm font-medium">اسحب الفيديو هنا أو انقر للرفع</span>
-                  <span className="text-xs text-slate-400">MP4, MOV, AVI — حجم أقصى 2GB</span>
-                </div>
-                <input
-                  type="file"
-                  accept="video/*"
-                  className="hidden"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) uploadVideo(sectionId, item.id, file);
-                  }}
-                />
-              </label>
-            ) : item.status === "uploading" ? (
-  <div className="w-full p-5 border border-purple-200 rounded-2xl bg-purple-50 space-y-3">
-    <div className="flex items-center justify-between text-sm">
-      <div className="flex items-center gap-2 text-purple-700 font-medium">
-        <svg className="w-4 h-4 animate-spin" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-        </svg>
-        جاري الرفع...
-      </div>
-      <span className="text-purple-600 font-bold">{item.uploadProgress}%</span>
-    </div>
-    <div className="w-full bg-purple-200 rounded-full h-2 overflow-hidden">
-      <div
-        className="bg-purple-600 h-2 rounded-full transition-all duration-200"
-        style={{ width: `${item.uploadProgress}%` }}
-      />
-    </div>
-    <div className="flex items-center justify-between text-xs text-purple-600">
-      <span className="truncate">{item.fileName}</span>
-      <span className="flex-shrink-0 mr-2 font-medium">
-        {formatFileSize(item.uploadedBytes)} / {formatFileSize(item.totalBytes)}
-      </span>
-    </div>
-    <div className="flex items-center justify-between">
-      <p className="text-xs text-purple-500">
-        متبقي: {formatFileSize(item.totalBytes - item.uploadedBytes)}
-      </p>
-      <button
-        type="button"
-        onClick={() => cancelVideoUpload(sectionId, item.id)}
-        className="text-xs font-semibold text-red-600 hover:text-red-700 underline underline-offset-2"
-      >
-        إلغاء الرفع
-      </button>
-    </div>
-  </div>
-) : (
-              <div className="w-full p-4 border border-emerald-200 rounded-2xl bg-emerald-50 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-600 flex-shrink-0">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-emerald-800 truncate">{item.fileName}</p>
-                  <p className="text-xs text-emerald-600">{formatFileSize(item.fileSize)}</p>
-                </div>
-                <label className="text-xs text-emerald-600 hover:text-emerald-800 cursor-pointer underline underline-offset-2 font-medium">
-                  تغيير
-                  <input type="file" accept="video/*" className="hidden" onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) uploadVideo(sectionId, item.id, file);
-                  }} />
-                </label>
-              </div>
-            )}
-          </div>
-
-          {/* Chapters */}
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <label className="block text-sm font-semibold text-slate-700">فصول الفيديو (Chapters)</label>
-              <button
-                type="button"
-                onClick={() => addChapter(sectionId, item.id)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-600 text-white text-xs font-semibold hover:bg-purple-700 transition-colors"
-              >
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" /></svg>
-                إضافة فصل
-              </button>
-            </div>
-
-            {item.chapters.length === 0 ? (
-              <div className="text-center py-4 text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200 text-xs">
-                لا توجد فصول مضافة — الشهور اختيارية وتساعد الطالب على التنقل داخل الفيديو
-              </div>
-            ) : (
-              <div className="space-y-2">
-                {item.chapters.map((chapter, cIdx) => (
-                  <div key={cIdx} className="flex items-center gap-2">
-                    <span className="w-6 h-6 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-bold flex-shrink-0">
-                      {cIdx + 1}
-                    </span>
-                    <input
-                      type="text"
-                      value={chapter.title}
-                      onChange={(e) => updateChapter(sectionId, item.id, cIdx, { title: e.target.value })}
-                      className="flex-1 px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 text-slate-800 bg-slate-50 text-sm"
-                      placeholder="عنوان الفصل"
-                    />
-                    <input
-                      type="text"
-                      defaultValue={formatSecondsToTime(chapter.time)}
-                      onBlur={(e) => updateChapter(sectionId, item.id, cIdx, { time: parseTimeToSeconds(e.target.value) })}
-                      className="w-24 px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 text-slate-800 bg-slate-50 text-sm text-center"
-                      placeholder="00:00"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => removeChapter(sectionId, item.id, cIdx)}
-                      className="p-2 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 transition-all flex-shrink-0"
-                    >
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-            <p className="text-xs text-slate-400 mt-1.5">اكتب الوقت بصيغة mm:ss أو h:mm:ss (مثال: 12:37)</p>
-          </div>
-
-         {/* Video Thumbnail (Cover Image) */}
-<div>
-  <label className="block text-sm font-semibold text-slate-700 mb-2">
-    صورة غلاف الفيديو (اختياري)
-  </label>
-
-  <p className="text-xs text-slate-400 mb-2">
-    تظهر للطالب قبل تشغيل الفيديو مباشرة، وتختفي تلقائيًا بعد ثوانٍ ليبدأ الفيديو.
-    لو لم يتم رفع صورة، سيبدأ الفيديو مباشرة بدون شاشة تمهيدية.
-  </p>
-
-  {item.thumbnailUrl ? (
-    <div className="relative inline-block">
-      <img
-        src={item.thumbnailUrl}
-        alt="غلاف الفيديو"
-        className="w-56 aspect-video object-cover rounded-xl border border-slate-200"
-      />
-
-      {/* Progress أثناء رفع الصورة */}
-      {item.thumbnailUploading && (
-        <div className="absolute inset-x-0 bottom-0 p-2 bg-black/60 rounded-b-xl">
-          <div className="flex items-center justify-between text-[10px] text-white mb-1">
-            <span>جاري الرفع...</span>
-            <span className="font-bold">
-              {item.thumbnailUploadProgress || 0}%
-            </span>
-          </div>
-
-          <div className="w-full bg-white/30 rounded-full h-1.5 overflow-hidden">
-            <div
-              className="bg-white h-1.5 rounded-full transition-all duration-200"
-              style={{
-                width: `${item.thumbnailUploadProgress || 0}%`,
-              }}
-            />
-          </div>
-        </div>
-      )}
-
-      {/* زر حذف الصورة */}
-      {!item.thumbnailUploading && (
-        <>
-          <button
-            type="button"
-            onClick={() =>
-updateItem(sectionId, item.id, {
-  thumbnailUrl: "",
-  thumbnailPath: "",
-} as Partial<VideoItem>)
-            }
-            className="absolute -top-2 -left-2 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center shadow hover:bg-red-600 transition-colors"
-          >
-            <svg
-              className="w-3.5 h-3.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2.5}
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M6 18L18 6M6 6l12 12"
-              />
-            </svg>
-          </button>
-
-          {/* زر تغيير الصورة */}
-          <label className="absolute bottom-1 right-1 text-[11px] bg-black/60 text-white px-2 py-1 rounded-md cursor-pointer hover:bg-black/80 transition-colors">
-            تغيير
-
-            <input
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) {
-                  uploadVideoThumbnail(sectionId, item.id, file);
-                }
-              }}
-            />
-          </label>
-        </>
-      )}
-    </div>
-  ) : item.thumbnailUploading ? (
-    <div className="w-56 p-4 border border-purple-200 rounded-xl bg-purple-50 space-y-2.5">
-      <div className="flex items-center justify-between text-xs">
-        <div className="flex items-center gap-1.5 text-purple-700 font-medium">
-          <svg
-            className="w-3.5 h-3.5 animate-spin"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-            />
-          </svg>
-
-          جاري الرفع...
-        </div>
-
-        <span className="text-purple-600 font-bold">
-          {item.thumbnailUploadProgress || 0}%
-        </span>
-      </div>
-
-      <div className="w-full bg-purple-200 rounded-full h-1.5 overflow-hidden">
-        <div
-          className="bg-purple-600 h-1.5 rounded-full transition-all duration-200"
-          style={{
-            width: `${item.thumbnailUploadProgress || 0}%`,
-          }}
-        />
-      </div>
-    </div>
-  ) : (
-    <label className="flex flex-col items-center justify-center w-56 aspect-video border-2 border-dashed border-slate-300 rounded-xl cursor-pointer bg-slate-50 hover:bg-purple-50 hover:border-purple-400 transition-all group">
-      <div className="flex flex-col items-center gap-1.5 text-slate-400 group-hover:text-purple-500 transition-colors">
-        <svg
-          className="w-7 h-7"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={1.5}
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
-          />
-        </svg>
-
-        <span className="text-xs font-medium">
-          رفع صورة الغلاف
-        </span>
-      </div>
-
-      <input
-        type="file"
-        accept="image/*"
-        className="hidden"
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-
-          if (file) {
-            uploadVideoThumbnail(sectionId, item.id, file);
-          }
-        }}
-      />
-    </label>
-  )}
-</div>
-        </div>
-        )}
-      </div>
-    );
-  }
-
-  // ── Render Quiz Item ─────────────────────────────────────
-  function renderQuizItem(sectionId: string, item: QuizItem, itemIndex: number, totalItems: number) {
-    return (
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-200 hover:shadow-md">
-        {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 bg-gradient-to-l from-violet-50 to-transparent border-b border-slate-100">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-violet-100 flex items-center justify-center text-violet-600">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg>
-            </div>
-            {renderItemTypeBadge("quiz")}
-          </div>
-          <div className="flex items-center gap-1">
-            <button
-  type="button"
-  onClick={() => toggleItemCollapse(item.id)}
-  className="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all"
-  title="إظهار / إخفاء"
->
-  <svg
-    className={`w-4 h-4 transition-transform duration-300 ${
-      collapsedItems[item.id] ? "" : "rotate-180"
-    }`}
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={2}
-    viewBox="0 0 24 24"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M19 9l-7 7-7-7"
-    />
-  </svg>
-</button>
-            <button onClick={() => moveItem(sectionId, itemIndex, "up")} disabled={itemIndex === 0} className="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed transition-all">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 15l7-7 7 7" /></svg>
-            </button>
-            <button onClick={() => moveItem(sectionId, itemIndex, "down")} disabled={itemIndex === totalItems - 1} className="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed transition-all">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" /></svg>
-            </button>
-            <button onClick={() => removeItem(sectionId, item.id)} className="p-2 rounded-xl text-slate-400 hover:text-red-500 hover:bg-red-50 transition-all">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
-            </button>
-          </div>
-        </div>
-        {!collapsedItems[item.id] && (
-
-<div className="p-5 space-y-5">
-          {/* Quiz Meta */}
-          <div className="grid grid-cols-1 gap-4">
-            <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">عنوان الاختبار</label>
-              <input type="text" value={item.title} onChange={(e) => updateItem(sectionId, item.id, { title: e.target.value } as Partial<QuizItem>)} className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent text-slate-800 bg-slate-50 hover:bg-white transition-colors text-sm" placeholder="عنوان الاختبار" />
-            </div>
-            <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">الوصف</label>
-              <textarea value={item.description} onChange={(e) => updateItem(sectionId, item.id, { description: e.target.value } as Partial<QuizItem>)} rows={2} className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent text-slate-800 bg-slate-50 hover:bg-white transition-colors text-sm resize-none" placeholder="وصف مختصر للاختبار" />
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1.5">المدة (دقيقة)</label>
-              <input type="number" min={1} value={item.duration} onChange={(e) => updateItem(sectionId, item.id, { duration: Number(e.target.value) } as Partial<QuizItem>)} className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500 text-slate-800 bg-slate-50 text-sm" />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1.5">عدد المحاولات</label>
-              <input type="number" min={1} value={item.attempts} onChange={(e) => updateItem(sectionId, item.id, { attempts: Number(e.target.value) } as Partial<QuizItem>)} className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500 text-slate-800 bg-slate-50 text-sm" />
-            </div>
-          </div>
-         
-
-          {/* Questions */}
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <h4 className="text-sm font-bold text-slate-800">الأسئلة ({item.questions.length})</h4>
-              <button
-                onClick={() => addQuestion(sectionId, item.id)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-violet-600 text-white text-xs font-semibold hover:bg-violet-700 transition-colors shadow-sm shadow-violet-200"
-              >
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" /></svg>
-                إضافة سؤال
-              </button>
-            </div>
-            <div className="space-y-3">
-              {item.questions.map((q, qIdx) => {
-                const isExpanded = expandedQuestions[q.id] !== false;
-                return (
-                  <div key={q.id} className="border border-slate-200 rounded-2xl overflow-hidden bg-slate-50">
-                    <div
-                      className="flex items-center justify-between px-4 py-3 cursor-pointer hover:bg-slate-100 transition-colors"
-                      onClick={() => setExpandedQuestions((prev) => ({ ...prev, [q.id]: !isExpanded }))}
-                    >
-                      <div className="flex items-center gap-3">
-                        <span className="w-6 h-6 rounded-full bg-violet-100 text-violet-700 flex items-center justify-center text-xs font-bold flex-shrink-0">
-                          {qIdx + 1}
-                        </span>
-                        <span className="text-sm font-medium text-slate-700 truncate max-w-xs">
-                          {q.title || "سؤال بدون عنوان"}
-                        </span>
-                        <span className="text-xs px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-500">
-                          {q.questionType === "multiple_choice" ? "اختيار متعدد" : "صح/خطأ"}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
-                        <button onClick={() => moveQuestion(sectionId, item.id, qIdx, "up")} disabled={qIdx === 0} className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-white disabled:opacity-30 disabled:cursor-not-allowed transition-all">
-                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 15l7-7 7 7" /></svg>
-                        </button>
-                        <button onClick={() => moveQuestion(sectionId, item.id, qIdx, "down")} disabled={qIdx === item.questions.length - 1} className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-white disabled:opacity-30 disabled:cursor-not-allowed transition-all">
-                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" /></svg>
-                        </button>
-                        <button onClick={() => removeQuestion(sectionId, item.id, q.id)} className="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 transition-all">
-                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-                        </button>
-                        <svg className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" /></svg>
-                      </div>
-                    </div>
-                    {isExpanded && (
-                      <div className="px-4 pb-4 space-y-4 bg-white border-t border-slate-100">
-                        <div className="pt-3 grid grid-cols-1 gap-3">
-                          <div>
-                            <label className="block text-xs font-semibold text-slate-600 mb-1">نص السؤال</label>
-                            <textarea
-                              value={q.title}
-                              onChange={(e) => updateQuestion(sectionId, item.id, q.id, { title: e.target.value })}
-                              rows={2}
-                              className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500 text-slate-800 bg-slate-50 text-sm resize-none"
-                              placeholder="اكتب نص السؤال هنا..."
-                            />
-                          </div>
-                         <div>
-                            <label className="block text-xs font-semibold text-slate-600 mb-2">صورة السؤال (اختياري)</label>
-                            {q.imageUrl ? (
-                              <div className="relative inline-block">
-                                <img src={q.imageUrl} alt="صورة السؤال" className="max-h-40 rounded-xl border border-slate-200" />
-                                <button
-                                  onClick={() => updateQuestion(sectionId, item.id, q.id, { imageUrl: "" })}
-                                  className="absolute -top-2 -left-2 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center shadow hover:bg-red-600 transition-colors"
-                                >
-                                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-                                </button>
-                              </div>
-                            ) : (
-                              <label className="flex items-center gap-3 px-4 py-3 border-2 border-dashed border-slate-300 rounded-xl cursor-pointer hover:border-violet-400 hover:bg-violet-50 transition-all group w-fit">
-                                <svg className="w-5 h-5 text-slate-400 group-hover:text-violet-500 transition-colors" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
-                                <span className="text-sm text-slate-500 group-hover:text-violet-600 transition-colors">رفع صورة للسؤال</span>
-                                <input type="file" accept="image/*" className="hidden" onChange={(e) => {
-                                  const file = e.target.files?.[0];
-                                  if (file) uploadQuestionImage(sectionId, item.id, q.id, file);
-                                }} />
-                              </label>
-                            )}
-                          </div>
-                          <div className="grid grid-cols-2 gap-3">
-                            <div>
-                              <label className="block text-xs font-semibold text-slate-600 mb-1">نوع السؤال</label>                              <select
-                                value={q.questionType}
-                                onChange={(e) => {
-  const newType = e.target.value as Question["questionType"];
-
-  updateQuestion(sectionId, item.id, q.id, {
-    questionType: newType,
-    choices:
-      newType === "essay"
-        ? []
-        : newType === "true_false"
-        ? ["صح", "خطأ"]
-        : ["", "", "", ""],
-    correctAnswer: 0,
-  });
-}}
-                                className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500 text-slate-800 bg-slate-50 text-sm"
-                              >
-                                <option value="multiple_choice">اختيار متعدد</option>
-                                <option value="true_false">صح / خطأ</option>
-                               
-                              </select>
-                            </div>
-                            <div>
-                              <label className="block text-xs font-semibold text-slate-600 mb-1">الدرجات</label>
-                              <input type="number" min={1} value={q.points} onChange={(e) => updateQuestion(sectionId, item.id, q.id, { points: Number(e.target.value) })} className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500 text-slate-800 bg-slate-50 text-sm" />
-                            </div>
-                          </div>
-             {true && (
-  <div>
-    <label className="block text-xs font-semibold text-slate-600 mb-2">
-      الخيارات والإجابة الصحيحة
-    </label>
-
-    <div className="space-y-2">
-      {q.choices.map((choice, cIdx) => (
-        <div key={cIdx} className="flex items-center gap-2">
-          <button
-            onClick={() =>
-              updateQuestion(sectionId, item.id, q.id, {
-                correctAnswer: cIdx,
-              })
-            }
-            className={`w-6 h-6 rounded-full border-2 flex-shrink-0 flex items-center justify-center transition-all ${
-              q.correctAnswer === cIdx
-                ? "border-emerald-500 bg-emerald-500"
-                : "border-slate-300 hover:border-emerald-400"
-            }`}
-          >
-            {q.correctAnswer === cIdx && (
-              <svg
-                className="w-3.5 h-3.5 text-white"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={3}
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M5 13l4 4L19 7"
-                />
-              </svg>
-            )}
-          </button>
-
-          <input
-            type="text"
-            value={choice}
-            disabled={q.questionType === "true_false"}
-            onChange={(e) => {
-              const newChoices = [...q.choices];
-              newChoices[cIdx] = e.target.value;
-
-              updateQuestion(sectionId, item.id, q.id, {
-                choices: newChoices,
-              });
-            }}
-            className="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500 text-slate-800 bg-slate-50 text-sm disabled:opacity-60 disabled:cursor-not-allowed"
-            placeholder={`الخيار ${cIdx + 1}`}
-          />
-        </div>
-      ))}
-    </div>
-  </div>
-)}
-
-{false && (
-  <div>
-    <label className="block text-xs font-semibold text-slate-600 mb-2">
-      الإجابة النموذجية (اختياري)
-    </label>
-
-    <textarea
-      value={(q as any).correctText || ""}
-      onChange={(e) =>
-        updateQuestion(sectionId, item.id, q.id, {
-          correctText: e.target.value,
-        } as any)
-      }
-      rows={5}
-      className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500 text-slate-800 bg-slate-50 text-sm resize-none"
-      placeholder="اكتب الإجابة النموذجية هنا..."
-    />
-  </div>
-)}
-
-<div>
-  <label className="block text-xs font-semibold text-slate-600 mb-1">
-    ملاحظة / شرح الإجابة (اختياري)
-  </label>
-  <textarea
-    value={q.explanation || ""}
-    onChange={(e) => updateQuestion(sectionId, item.id, q.id, { explanation: e.target.value })}
-    rows={3}
-    className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500 text-slate-800 bg-slate-50 text-sm resize-none"
-    placeholder="اكتب شرحًا يوضح سبب صحة الإجابة، يظهر للطالب بعد التسليم..."
-  />
-</div>
-
-</div>
-</div>
-)}
-</div>
-
-);
-})}
-
-{item.questions.length === 0 && (
-  <div className="text-center py-8 text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-    <svg
-      className="w-10 h-10 mx-auto mb-2 opacity-40"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.5}
-      viewBox="0 0 24 24"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-      />
-    </svg>
-
-    <p className="text-sm font-medium">لا توجد أسئلة بعد</p>
-  </div>
-)}
-              
-              {item.questions.length === 0 && (
-                <div className="text-center py-8 text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-                  <svg className="w-10 h-10 mx-auto mb-2 opacity-40" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                  <p className="text-sm font-medium">لا توجد أسئلة بعد</p>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-        )}
-      </div>
-    );
-  }
-
-  // ── Render Homework Item ─────────────────────────────────
-  function renderHomeworkItem(sectionId: string, item: HomeworkItem, itemIndex: number, totalItems: number) {
-    const submissionOptions: { key: HomeworkItem["submissionTypes"][number]; label: string; icon: ReactElement }[] = [
-      {
-        key: "text",
-        label: "نص",
-        icon: <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h7" /></svg>,
-      },
-      {
-        key: "pdf",
-        label: "PDF",
-        icon: <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>,
-      },
-      {
-        key: "image",
-        label: "صورة",
-        icon: <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>,
-      },
-      {
-        key: "multiple_files",
-        label: "ملفات متعددة",
-        icon: <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>,
-      },
-    ];
-
-    return (
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-200 hover:shadow-md">
-        <div className="flex items-center justify-between px-5 py-4 bg-gradient-to-l from-amber-50 to-transparent border-b border-slate-100">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-amber-100 flex items-center justify-center text-amber-600">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
-            </div>
-            {renderItemTypeBadge("homework")}
-          </div>
-          <div className="flex items-center gap-1">
-            <button
-  type="button"
-  onClick={() => toggleItemCollapse(item.id)}
-  className="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all"
-  title="إظهار / إخفاء"
->
-  <svg
-    className={`w-4 h-4 transition-transform duration-300 ${
-      collapsedItems[item.id] ? "" : "rotate-180"
-    }`}
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={2}
-    viewBox="0 0 24 24"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M19 9l-7 7-7-7"
-    />
-  </svg>
-</button>
-            <button onClick={() => moveItem(sectionId, itemIndex, "up")} disabled={itemIndex === 0} className="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed transition-all">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 15l7-7 7 7" /></svg>
-            </button>
-            <button onClick={() => moveItem(sectionId, itemIndex, "down")} disabled={itemIndex === totalItems - 1} className="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed transition-all">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" /></svg>
-            </button>
-            <button onClick={() => removeItem(sectionId, item.id)} className="p-2 rounded-xl text-slate-400 hover:text-red-500 hover:bg-red-50 transition-all">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
-            </button>
-          </div>
-        </div>
-        {!collapsedItems[item.id] && (
-
-<div className="p-5 space-y-4">
-          <div className="grid grid-cols-1 gap-4">
-            <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">عنوان الواجب</label>
-              <input type="text" value={item.title} onChange={(e) => updateItem(sectionId, item.id, { title: e.target.value } as Partial<HomeworkItem>)} className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent text-slate-800 bg-slate-50 hover:bg-white transition-colors text-sm" placeholder="عنوان الواجب" />
-            </div>
-            <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">التعليمات والوصف</label>
-              <textarea value={item.description} onChange={(e) => updateItem(sectionId, item.id, { description: e.target.value } as Partial<HomeworkItem>)} rows={3} className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent text-slate-800 bg-slate-50 hover:bg-white transition-colors text-sm resize-none" placeholder="اكتب تعليمات الواجب هنا..." />
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1.5">الدرجة الكلية</label>
-              <input type="number" min={1} value={item.totalScore} onChange={(e) => updateItem(sectionId, item.id, { totalScore: Number(e.target.value) } as Partial<HomeworkItem>)} className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 text-slate-800 bg-slate-50 text-sm" />
-            </div>
-          </div>
-
-
-
-           {/* Questions */}
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <h4 className="text-sm font-bold text-slate-800">أسئلة الواجب ({item.questions.length})</h4>
-              <button
-                onClick={() => addHomeworkQuestion(sectionId, item.id)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500 text-white text-xs font-semibold hover:bg-amber-600 transition-colors shadow-sm shadow-amber-200"
-              >
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" /></svg>
-                إضافة سؤال
-              </button>
-            </div>
-
-            {item.questions.length === 0 && (
-              <div className="text-center py-6 text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-200 mb-2">
-                <p className="text-sm font-medium">مفيش أسئلة لسه — دوس "إضافة سؤال" لو عايز الواجب يبقى تفاعلي بدل رفع ملف</p>
-              </div>
-            )}
-
-            <div className="space-y-3">
-              {item.questions.map((q, qIdx) => {
-                const isExpanded = expandedQuestions[q.id] !== false;
-                const isEssay = q.questionType === "essay";
-                return (
-                  <div key={q.id} className="border border-slate-200 rounded-2xl overflow-hidden bg-slate-50">
-                    <div
-                      className="flex items-center justify-between px-4 py-3 cursor-pointer hover:bg-slate-100 transition-colors"
-                      onClick={() => setExpandedQuestions((prev) => ({ ...prev, [q.id]: !isExpanded }))}
-                    >
-                      <div className="flex items-center gap-3">
-                        <span className="w-6 h-6 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-xs font-bold flex-shrink-0">
-                          {qIdx + 1}
-                        </span>
-                        <span className="text-sm font-medium text-slate-700 truncate max-w-xs">
-                          {q.title || "سؤال بدون عنوان"}
-                        </span>
-                        <span className="text-xs px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-500">
-                          {q.questionType === "multiple_choice" ? "اختيار متعدد" : q.questionType === "true_false" ? "صح/خطأ" : "مقالي"}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
-                        <button onClick={() => moveHomeworkQuestion(sectionId, item.id, qIdx, "up")} disabled={qIdx === 0} className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-white disabled:opacity-30 disabled:cursor-not-allowed transition-all">
-                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 15l7-7 7 7" /></svg>
-                        </button>
-                        <button onClick={() => moveHomeworkQuestion(sectionId, item.id, qIdx, "down")} disabled={qIdx === item.questions.length - 1} className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-white disabled:opacity-30 disabled:cursor-not-allowed transition-all">
-                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" /></svg>
-                        </button>
-                        <button onClick={() => removeHomeworkQuestion(sectionId, item.id, q.id)} className="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 transition-all">
-                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-                        </button>
-                        <svg className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" /></svg>
-                      </div>
-                    </div>
-                    {isExpanded && (
-                      <div className="px-4 pb-4 space-y-4 bg-white border-t border-slate-100">
-                        <div className="pt-3 grid grid-cols-1 gap-3">
-                          <div>
-                            <label className="block text-xs font-semibold text-slate-600 mb-1">نص السؤال</label>
-                            <textarea
-                              value={q.title}
-                              onChange={(e) => updateHomeworkQuestion(sectionId, item.id, q.id, { title: e.target.value })}
-                              rows={2}
-                              className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 text-slate-800 bg-slate-50 text-sm resize-none"
-                              placeholder="مثال: اقرأ الفقرة صفحة 12 من الكتاب ثم أجب..."
-                            />
-                          </div>
-
-                          <div>
-                            <label className="block text-xs font-semibold text-slate-600 mb-2">صورة السؤال (اختياري)</label>
-                            {q.imageUrl ? (
-                              <div className="relative inline-block">
-                                <img src={q.imageUrl} alt="صورة السؤال" className="max-h-40 rounded-xl border border-slate-200" />
-                                <button
-                                  onClick={() => updateHomeworkQuestion(sectionId, item.id, q.id, { imageUrl: "" })}
-                                  className="absolute -top-2 -left-2 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center shadow hover:bg-red-600 transition-colors"
-                                >
-                                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-                                </button>
-                              </div>
-                            ) : (
-                              <label className="flex items-center gap-3 px-4 py-3 border-2 border-dashed border-slate-300 rounded-xl cursor-pointer hover:border-amber-400 hover:bg-amber-50 transition-all group w-fit">
-                                <svg className="w-5 h-5 text-slate-400 group-hover:text-amber-500 transition-colors" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
-                                <span className="text-sm text-slate-500 group-hover:text-amber-600 transition-colors">رفع صورة للسؤال</span>
-                                <input type="file" accept="image/*" className="hidden" onChange={(e) => {
-                                  const file = e.target.files?.[0];
-                                  if (file) uploadHomeworkQuestionImage(sectionId, item.id, q.id, file);
-                                }} />
-                              </label>
-                            )}
-                          </div>
-
-                          <div className="grid grid-cols-2 gap-3">
-                            <div>
-                              <label className="block text-xs font-semibold text-slate-600 mb-1">نوع السؤال</label>
-                              <select
-                                value={q.questionType}
-                                onChange={(e) => {
-                                  const newType = e.target.value as Question["questionType"];
-                                  updateHomeworkQuestion(sectionId, item.id, q.id, {
-                                    questionType: newType,
-                                    choices:
-                                      newType === "essay"
-                                        ? []
-                                        : newType === "true_false"
-                                        ? ["صح", "خطأ"]
-                                        : ["", "", "", ""],
-                                    correctAnswer: 0,
-                                  });
-                                }}
-                                className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 text-slate-800 bg-slate-50 text-sm"
-                              >
-                                <option value="multiple_choice">اختيار متعدد</option>
-                                <option value="true_false">صح / خطأ</option>
-                                <option value="essay">مقالي</option>
-                              </select>
-                            </div>
-                            <div>
-                              <label className="block text-xs font-semibold text-slate-600 mb-1">الدرجات</label>
-                              <input type="number" min={1} value={q.points} onChange={(e) => updateHomeworkQuestion(sectionId, item.id, q.id, { points: Number(e.target.value) })} className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 text-slate-800 bg-slate-50 text-sm" />
-                            </div>
-                          </div>
-
-                          {!isEssay && (
-                            <div>
-                              <label className="block text-xs font-semibold text-slate-600 mb-2">الخيارات والإجابة الصحيحة</label>
-                              <div className="space-y-2">
-                                {q.choices.map((choice, cIdx) => (
-                                  <div key={cIdx} className="flex items-center gap-2">
-                                    <button
-                                      onClick={() => updateHomeworkQuestion(sectionId, item.id, q.id, { correctAnswer: cIdx })}
-                                      className={`w-6 h-6 rounded-full border-2 flex-shrink-0 flex items-center justify-center transition-all ${
-                                        q.correctAnswer === cIdx
-                                          ? "border-emerald-500 bg-emerald-500"
-                                          : "border-slate-300 hover:border-emerald-400"
-                                      }`}
-                                    >
-                                      {q.correctAnswer === cIdx && (
-                                        <svg className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" strokeWidth={3} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
-                                      )}
-                                    </button>
-                                    <input
-                                      type="text"
-                                      value={choice}
-                                      disabled={q.questionType === "true_false"}
-                                      onChange={(e) => {
-                                        const newChoices = [...q.choices];
-                                        newChoices[cIdx] = e.target.value;
-                                        updateHomeworkQuestion(sectionId, item.id, q.id, { choices: newChoices });
-                                      }}
-                                      className="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 text-slate-800 bg-slate-50 text-sm disabled:opacity-60 disabled:cursor-not-allowed"
-                                      placeholder={`الخيار ${cIdx + 1}`}
-                                    />
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-
-                          {isEssay && (
-                            <div>
-                              <label className="block text-xs font-semibold text-slate-600 mb-2">الإجابة النموذجية (تساعد المعلم وقت التصحيح اليدوي)</label>
-                              <textarea
-                                value={q.correctText || ""}
-                                onChange={(e) => updateHomeworkQuestion(sectionId, item.id, q.id, { correctText: e.target.value })}
-                                rows={4}
-                                className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 text-slate-800 bg-slate-50 text-sm resize-none"
-                                placeholder="اكتب الإجابة النموذجية هنا..."
-                              />
-                            </div>
-                          )}
-
-                          <div>
-                            <label className="block text-xs font-semibold text-slate-600 mb-1">ملاحظة / شرح الإجابة (اختياري)</label>
-                            <textarea
-                              value={q.explanation || ""}
-                              onChange={(e) => updateHomeworkQuestion(sectionId, item.id, q.id, { explanation: e.target.value })}
-                              rows={2}
-                              className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 text-slate-800 bg-slate-50 text-sm resize-none"
-                              placeholder="يظهر للطالب بعد التسليم..."
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Toggles */}
-          <div className="flex flex-wrap gap-6">
-           
-            
-          </div>
-
-        </div>
-        )}
-      </div>
-    );
-  }
-
-  // ── Render Single Item ───────────────────────────────────
-  function renderItem(sectionId: string, item: CourseItem, itemIndex: number, totalItems: number) {
-    switch (item.type) {
-      case "video":
-        return renderVideoItem(sectionId, item, itemIndex, totalItems);
-      case "pdf":
-        return (
-          <EditCoursePdfItem
-            sectionId={sectionId}
-            item={item}
-            itemIndex={itemIndex}
-            totalItems={totalItems}
-            collapsed={!!collapsedItems[item.id]}
-            onToggleCollapse={() => toggleItemCollapse(item.id)}
-            onMoveUp={() => moveItem(sectionId, itemIndex, "up")}
-            onMoveDown={() => moveItem(sectionId, itemIndex, "down")}
-            onRemove={() => removeItem(sectionId, item.id)}
-            onUpdate={(updates) => updateItem(sectionId, item.id, updates)}
-            onUploadFile={(file) => uploadPdf(sectionId, item.id, file)}
-          />
-        );
-      case "quiz":
-        return renderQuizItem(sectionId, item, itemIndex, totalItems);
-      case "homework":
-        return renderHomeworkItem(sectionId, item, itemIndex, totalItems);
-      case "link":
-        return (
-          <EditCourseLinkItem
-            sectionId={sectionId}
-            item={item}
-            itemIndex={itemIndex}
-            totalItems={totalItems}
-            collapsed={!!collapsedItems[item.id]}
-            onToggleCollapse={() => toggleItemCollapse(item.id)}
-            onMoveUp={() => moveItem(sectionId, itemIndex, "up")}
-            onMoveDown={() => moveItem(sectionId, itemIndex, "down")}
-            onRemove={() => removeItem(sectionId, item.id)}
-            onUpdate={(updates) => updateItem(sectionId, item.id, updates)}
-          />
-        );
-    }
-  }
-
-  // ── Render Section Card ──────────────────────────────────
-  function renderSectionCard(section: Section, sectionIndex: number, totalSections: number) {
-    const isDropdownOpen = openDropdownSectionId === section.id;
-    return (
-      <div key={section.id} className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-visible transition-all duration-200 hover:shadow-md">
-        {/* Section Header */}
-        <div className="flex items-center gap-3 px-6 py-4 border-b border-slate-100 bg-gradient-to-l from-slate-50 to-white">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#6323E6] to-[#7A45F0] flex items-center justify-center text-white text-sm font-bold shadow-sm shadow-indigo-200 flex-shrink-0">
-            {sectionIndex + 1}
-          </div>
-          <input
-            type="text"
-            value={section.title}
-            onChange={(e) => renameSection(section.id, e.target.value)}
-            className="flex-1 text-base font-bold text-slate-800 bg-transparent border-none outline-none focus:bg-slate-50 focus:px-2 focus:rounded-lg transition-all"
-            placeholder="اسم القسم"
-          />
-          <div className="flex items-center gap-1 mr-auto">
-            <button onClick={() => moveSectionUp(sectionIndex)} disabled={sectionIndex === 0} className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed transition-all" title="تحريك لأعلى">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 15l7-7 7 7" /></svg>
-            </button>
-            <button onClick={() => moveSectionDown(sectionIndex)} disabled={sectionIndex === totalSections - 1} className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed transition-all" title="تحريك لأسفل">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" /></svg>
-            </button>
-            <button onClick={() => duplicateSection(section.id)} className="p-2 rounded-xl text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition-all" title="تكرار القسم">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
-            </button>
-            <button onClick={() => removeSection(section.id)} className="p-2 rounded-xl text-slate-400 hover:text-red-500 hover:bg-red-50 transition-all" title="حذف القسم">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
-            </button>
-          </div>
-        </div>
-
-        {/* Section Content */}
-        {!section.collapsed && (
-          <div className="p-5 space-y-4">
-            {/* Items */}
-            {section.items.length > 0 && (
-              <div className="space-y-3">
-                {section.items.map((item, itemIndex) => (
-                  <div key={item.id}>
-                    {renderItem(section.id, item, itemIndex, section.items.length)}
-                  </div>
-                ))}
-              </div>
-            )}
-            {section.items.length === 0 && (
-              <div className="flex flex-col items-center justify-center py-10 text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-                <svg className="w-12 h-12 mb-3 opacity-40" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                </svg>
-                <p className="text-sm font-medium">لا يوجد محتوى في هذا القسم</p>
-                <p className="text-xs mt-1 text-slate-400">انقر على "إضافة محتوى" لإضافة فيديو أو ملف أو اختبار</p>
-              </div>
-            )}
-
-            {/* Add Item Button with Dropdown */}
-            <div className="relative">
-              <button
-                onClick={() => setOpenDropdownSectionId(isDropdownOpen ? null : section.id)}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-2xl border-2 border-dashed border-purple-300 text-[#6323E6] font-semibold text-sm hover:border-[#6323E6] hover:bg-purple-50 transition-all"
-              >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" /></svg>
-                إضافة محتوى
-              </button>
-              {isDropdownOpen && (
-                <>
-                  <div className="fixed inset-0 z-10" onClick={handleBackdropClick} />
-                  <div className="absolute bottom-full mb-2 right-0 left-0 z-20 bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
-                    <div className="p-2 space-y-1">
-                      {[
-                        {
-                          type: "video" as ItemType,
-                          label: "فيديو",
-                          desc: "رفع درس فيديو",
-                          color: "text-purple-600 bg-purple-50 hover:bg-purple-100",
-                          iconBg: "bg-purple-100",
-                          icon: <svg className="w-5 h-5 text-purple-600" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>,
-                        },
-                        {
-                          type: "pdf" as ItemType,
-                          label: "ملف PDF",
-                          desc: "رفع مستند PDF",
-                          color: "text-rose-600 bg-rose-50 hover:bg-rose-100",
-                          iconBg: "bg-rose-100",
-                          icon: <svg className="w-5 h-5 text-rose-600" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>,
-                        },
-                        {
-                          type: "quiz" as ItemType,
-                          label: "اختبار",
-                          desc: "إنشاء اختبار تفاعلي",
-                          color: "text-violet-600 bg-violet-50 hover:bg-violet-100",
-                          iconBg: "bg-violet-100",
-                          icon: <svg className="w-5 h-5 text-violet-600" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg>,
-                        },
-                        {
-                          type: "homework" as ItemType,
-                          label: "واجب منزلي",
-                          desc: "إضافة واجب للطلاب",
-                          color: "text-amber-600 bg-amber-50 hover:bg-amber-100",
-                          iconBg: "bg-amber-100",
-                          icon: <svg className="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>,
-                        },
-                        {
-                          type: "link" as ItemType,
-                          label: "رابط خارجي",
-                          desc: "إضافة رابط لموقع أو ملف خارجي",
-                          color: "text-cyan-600 bg-cyan-50 hover:bg-cyan-100",
-                          iconBg: "bg-cyan-100",
-                          icon: <svg className="w-5 h-5 text-cyan-600" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M13.828 10.172a4 4 0 010 5.656l-3 3a4 4 0 01-5.656-5.656l1.5-1.5M10.172 13.828a4 4 0 010-5.656l3-3a4 4 0 015.656 5.656l-1.5 1.5" /></svg>,
-                        },
-                      ].map((opt) => (
-                        <button
-                          key={opt.type}
-                          onClick={() => addItem(section.id, opt.type)}
-                          className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl transition-all ${opt.color}`}
-                        >
-                          <div className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${opt.iconBg}`}>
-                            {opt.icon}
-                          </div>
-                          <div className="text-right">
-                            <p className="text-sm font-semibold">{opt.label}</p>
-                            <p className="text-xs opacity-70">{opt.desc}</p>
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  // ── Render Content Tab ───────────────────────────────────
-  function renderContentTab() {
-    if (!course) return null;
-    return (
-      <div className="space-y-5">
-        {course.sections.map((section, sectionIndex) => (
-          <div key={section.id}>
-            {renderSectionCard(section, sectionIndex, course.sections.length)}
-          </div>
-        ))}
-        <button
-          onClick={addSection}
-          className="w-full flex items-center justify-center gap-2 px-6 py-4 rounded-2xl border-2 border-dashed border-slate-300 text-slate-500 font-semibold hover:border-[#6323E6] hover:text-[#6323E6] hover:bg-purple-50 transition-all"
-        >
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" /></svg>
-          إضافة قسم جديد
-        </button>
-      </div>
-    );
-  }
-
-  // ── Render Settings Tab ──────────────────────────────────
-  function renderSettingsTab() {
-    if (!course) return null;
-    return (
-      <EditCourseSettings
-        course={course}
-        updateCourseField={updateCourseField}
-        thumbnailPreview={thumbnailPreview}
-        thumbnailFile={thumbnailFile}
-        thumbnailUploading={thumbnailUploading}
-        thumbnailUploadProgress={thumbnailUploadProgress}
-        setThumbnailPreview={setThumbnailPreview}
-        setThumbnailFile={setThumbnailFile}
-        handleThumbnailChange={handleThumbnailChange}
-        onOpenDeleteModal={() => setShowDeleteModal(true)}
-      />
-    );
-  }
-  
-  // ── Loading State ────────────────────────────────────────
-  if (loading) {
-    return (
-      <DashboardLayout type="instructor" sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen}>
-        <div dir="rtl" className="min-h-screen bg-white flex items-center justify-center">
-          <div className="text-center space-y-4">
-            <div className="relative w-16 h-16 mx-auto">
-              <div className="absolute inset-0 rounded-full border-4 border-indigo-100" />
-              <div className="absolute inset-0 rounded-full border-4 border-indigo-600 border-t-transparent animate-spin" />
-            </div>
-            <div>
-              <p className="text-base font-semibold text-slate-700">جاري تحميل الدورة...</p>
-              <p className="text-sm text-slate-400 mt-1">يرجى الانتظار</p>
-            </div>
-          </div>
-        </div>
-      </DashboardLayout>
-    );
-  }
-
-  // ── Error State ──────────────────────────────────────────
-  if (error || !course) {
-    return (
-      <DashboardLayout type="instructor" sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen}>
-        <div dir="rtl" className="min-h-screen bg-white flex items-center justify-center p-6">
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-10 text-center max-w-md w-full space-y-5">
-            <div className="w-16 h-16 mx-auto rounded-2xl bg-red-100 flex items-center justify-center">
-              <svg className="w-8 h-8 text-red-500" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-            <div>
-              <h2 className="text-lg font-bold text-slate-800">خطأ في التحميل</h2>
-              <p className="text-sm text-slate-500 mt-2">{error || "الدورة غير موجودة"}</p>
-            </div>
-            <div className="flex gap-3 justify-center">
-              <button onClick={loadCourse} className="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700 transition-colors">
-                إعادة المحاولة
-              </button>
-              <button onClick={() => navigate("/instructor/courses")} className="px-5 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm hover:bg-slate-200 transition-colors">
-                العودة للدورات
-              </button>
-            </div>
-          </div>
-        </div>
-      </DashboardLayout>
-    );
-  }
-
-  // ── MAIN RENDER ──────────────────────────────────────────
   return (
-    <DashboardLayout type="instructor" sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen}>
-      <div dir="rtl" className="min-h-screen bg-white">
-
-        {/* Hero Header */}
-        <EditCourseHeader
-          courseTitle={course.title}
-          onBack={() => {
-            if (isDirty && !window.confirm("لديك تغييرات غير محفوظة، هل تريد الخروج بدون حفظ؟")) return;
-            navigate("/instructor/courses");
-          }}
-          onOpenSettings={() => setShowSettingsModal(true)}
-          onDelete={() => setShowDeleteModal(true)}
-          onSave={saveCourse}
-          saving={saving}
-          saveSuccess={saveSuccess}
-        />
-
-        {/* Page Content */}
-        <div className="mx-4 sm:mx-6 py-8 space-y-6">
-
-          {/* Stats Row */}
-          <EditCourseStats sectionsCount={course.sections.length} sections={course.sections} />
-
-          {/* المحتوى فقط — الإعدادات بقت في مودال منفصل */}
-          <div>
-            {renderContentTab()}
+    <Page title={course.title.trim() || "كورس"} n={0} sub={`${shortG(course.grade)}، ${course.isFree ? "مجاني" : `${num(course.price)} جنيه`}`} side={<><Btn tone="pri" I={saveSuccess ? PiCheckBold : PiFloppyDiskFill} disabled={saving || !isDirty} onClick={save}>{saving ? "بنحفظ" : isDirty ? "احفظ" : "محفوظ"}</Btn><Btn I={PiGearSixBold} onClick={() => setShowSettingsModal(true)}>الإعدادات</Btn><Btn I={PiArrowSquareOutBold} label="شوفه زي الطالب" href={`/courses/${course.id}`} /></>}>
+      <Stats items={[{ k: "فيديوهات", v: num(count("video")) }, { k: "امتحانات", v: num(count("quiz")) }, { k: "واجبات", v: num(count("homework")) }, { k: "ملفات وروابط", v: num(count("pdf") + count("link")) }, { k: "عند الطلاب", v: <span className="mt-1.5 flex items-center gap-3 text-[18px]"><Switch label="منشور" on={course.published} set={(v) => updateCourseField("published", v)} />{course.published ? "منشور" : "مخفي"}</span> }]} />
+      {holes > 0 && <p className="ip-card flex items-center gap-2 rounded-[22px] px-5 py-3.5 text-[16px] font-extrabold">{few(holes, "فيه حاجة واحدة ناقصة", "فيه حاجتين ناقصين", "حاجات ناقصة", "حاجة ناقصة")}: اسم أو فيديو أو أسئلة</p>}
+      {course.sections.map((sec, si) => (
+        <section key={sec.id} className="ip-card rounded-[28px] p-3 md:p-4">
+          <div className="flex items-center gap-2 md:gap-3">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#6323E6] text-[18px] font-black tabular-nums text-white">{si + 1}</span>
+            <input data-raw="" value={sec.title} onChange={(e) => renameSection(sec.id, e.target.value)} placeholder="اسم القسم، مثلًا: الباب الأول" aria-label="اسم القسم" className="is-raw ec-sec h-12 min-w-0 flex-1 rounded-[15px] bg-transparent px-3 text-[20px] font-black outline-none" />
+            <span className="is-m shrink-0 text-[15px] font-bold max-sm:hidden">{sec.items.length ? few(sec.items.length, "حاجة واحدة", "حاجتين", "حاجات", "حاجة") : "فاضي"}</span>
+            <Menu label="خيارات القسم" items={[...(si ? [{ t: "طلّعه لفوق", I: PiArrowUpBold, go: () => moveSectionUp(si) }] : []), ...(si < course.sections.length - 1 ? [{ t: "نزّله لتحت", I: PiArrowDownBold, go: () => moveSectionDown(si) }] : []), { t: "اعمل نسخة", I: PiCopySimpleBold, go: () => duplicateSection(sec.id) }, { t: "امسح القسم", I: PiTrashBold, bad: true, go: () => removeSection(sec.id) }]} />
+            <button type="button" aria-expanded={!sec.collapsed} aria-label={sec.collapsed ? "افتح القسم" : "اقفل القسم"} onClick={() => toggleCollapseSection(sec.id)} className="ip-in flex h-11 w-11 shrink-0 items-center justify-center rounded-full"><PiCaretDownBold size={18} className={`transition-transform duration-300 ${sec.collapsed ? "" : "rotate-180"}`} /></button>
           </div>
-
-          {/* Bottom Save Button */}
-          <div className="flex justify-start pb-10">
-            <button
-              onClick={saveCourse}
-              disabled={saving}
-              className={`inline-flex items-center gap-2 px-8 py-3.5 rounded-2xl font-bold text-base shadow-lg transition-all ${
-                saveSuccess
-                  ? "bg-emerald-500 text-white shadow-emerald-200"
-                  : "bg-indigo-600 text-white hover:bg-indigo-700 shadow-indigo-200 hover:shadow-xl hover:shadow-indigo-200 hover:-translate-y-0.5"
-              } disabled:opacity-70 disabled:cursor-not-allowed disabled:transform-none`}
-            >
-              {saving ? (
-                <>
-                  <svg className="w-5 h-5 animate-spin" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
-                  جاري الحفظ...
-                </>
-              ) : saveSuccess ? (
-                <>
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
-                  تم الحفظ بنجاح
-                </>
-              ) : (
-                <>
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" /></svg>
-                  حفظ جميع التغييرات
-                </>
-              )}
-            </button>
-          </div>
-        </div>
-
-        {/* Settings Modal */}
-        {showSettingsModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => setShowSettingsModal(false)} />
-            <div className="relative bg-slate-50 rounded-3xl shadow-2xl border border-slate-200 max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col">
-
-              {/* Modal Header */}
-              <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-white flex-shrink-0">
-                <h3 className="text-lg font-bold text-slate-900">إعدادات الدورة</h3>
-                <button
-                  onClick={() => setShowSettingsModal(false)}
-                  className="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all"
-                >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-                </button>
-              </div>
-
-              {/* Modal Body — scrollable */}
-              <div className="overflow-y-auto p-6">
-                {renderSettingsTab()}
-              </div>
-
-              {/* Modal Footer */}
-              <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-slate-200 bg-white flex-shrink-0">
-                <button
-                  onClick={() => setShowSettingsModal(false)}
-                  className="px-5 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm hover:bg-slate-200 transition-colors"
-                >
-                  إلغاء
-                </button>
-                <button
-                  onClick={async () => {
-                    await saveCourse();
-                    setShowSettingsModal(false);
-                  }}
-                  disabled={saving}
-                  className="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700 transition-colors shadow-sm shadow-indigo-200 disabled:opacity-70 disabled:cursor-not-allowed"
-                >
-                  {saving ? "جاري الحفظ..." : "حفظ وإغلاق"}
-                </button>
-              </div>
-
-            </div>
-          </div>
-        )}
-
-        {/* Delete Confirmation Modal */}
-        {showDeleteModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => setShowDeleteModal(false)} />
-            <div className="relative bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-md w-full p-8 space-y-6">
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-2xl bg-red-100 flex items-center justify-center flex-shrink-0">
-                  <svg className="w-7 h-7 text-red-500" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                  </svg>
+          {!sec.collapsed && <div className="mt-3 space-y-1.5">
+            {sec.items.map((i, ii) => { const on = openItem === i.id, K = KIND[i.type]; return (
+              <article key={i.id} className={`ip-in rounded-[22px] ${on ? "ec-open" : ""} ${i.visible === false ? "ec-off" : ""}`}>
+                <div className="flex items-center gap-2 p-2.5 pl-2">
+                  <button type="button" aria-expanded={on} onClick={() => setOpenItem(on ? "" : i.id)} className="flex min-w-0 flex-1 items-center gap-3 text-right"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[15px] bg-[#EACD2C] text-[#17112B]"><K.I size={23} /></span><span className="min-w-0 flex-1"><b className={`block truncate text-[17px] font-black leading-[1.55] ${i.title.trim() ? "" : "is-m"}`}>{i.title.trim() || `${K.t} من غير اسم`}</b><span className="is-m block truncate text-[14.500px] font-bold leading-[1.55]">{about(i)}</span></span>{i.visible === false && <Tag>مخفي</Tag>}{(i.type === "video" || i.type === "pdf") && i.status === "uploading" && <Tag tone="warn">{`\u200E${i.uploadProgress}%`}</Tag>}<PiCaretDownBold size={17} className={`shrink-0 transition-transform duration-300 ${on ? "rotate-180" : ""}`} /></button>
+                  <Menu items={[{ t: i.visible === false ? "أظهره للطلاب" : "اخفيه عن الطلاب", I: i.visible === false ? PiEyeBold : PiEyeSlashBold, go: () => set(sec.id, i, { visible: i.visible === false }) }, ...(ii ? [{ t: "طلّعه لفوق", I: PiArrowUpBold, go: () => moveItem(sec.id, ii, "up" as const) }] : []), ...(ii < sec.items.length - 1 ? [{ t: "نزّله لتحت", I: PiArrowDownBold, go: () => moveItem(sec.id, ii, "down" as const) }] : []), { t: "امسحه", I: PiTrashBold, bad: true, go: () => removeItem(sec.id, i.id) }]} />
                 </div>
-                <div>
-                  <h3 className="text-lg font-bold text-slate-900">تأكيد حذف الدورة</h3>
-                  <p className="text-sm text-slate-500 mt-1">هذا الإجراء لا يمكن التراجع عنه</p>
-                </div>
-              </div>
-              <div className="bg-red-50 rounded-2xl p-4 border border-red-100">
-                <p className="text-sm text-red-700">
-                  سيتم حذف دورة <strong className="font-bold">"{course.title}"</strong> وجميع محتوياتها بشكل نهائي، بما في ذلك {course.sections.length} قسم وجميع الفيديوهات والملفات والاختبارات والواجبات.
-                </p>
-              </div>
-              <div className="flex gap-3">
-                <button
-                  onClick={() => setShowDeleteModal(false)}
-                  className="flex-1 px-5 py-3 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm hover:bg-slate-200 transition-colors"
-                >
-                  إلغاء
-                </button>
-                <button
-                  onClick={deleteCourse}
-                  disabled={deletingCourse}
-                  className="flex-1 px-5 py-3 rounded-xl bg-red-600 text-white font-semibold text-sm hover:bg-red-700 transition-colors shadow-sm shadow-red-200 disabled:opacity-60 disabled:cursor-not-allowed"
-                >
-                  {deletingCourse ? "جاري الحذف..." : "نعم، احذف الدورة"}
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-    </DashboardLayout>
+                <AnimatePresence initial={false}>{on && <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: EASE }} className="overflow-hidden"><div className="ip-line mx-3 space-y-5 px-1 pb-5 pt-4 md:mx-4">{editor(sec.id, i)}</div></motion.div>}</AnimatePresence>
+              </article>); })}
+            <div className="ec-add flex flex-wrap items-center gap-2 rounded-[22px] p-2.5"><b className="px-2 text-[15.500px] font-black">ضيف</b>{(Object.keys(KIND) as ItemType[]).map((t) => { const K = KIND[t]; return <button key={t} type="button" onClick={() => add(sec.id, t)} className="ip-in flex h-11 items-center gap-2 rounded-full px-4 text-[15.500px] font-black"><K.I size={19} className="ip-pri" /> {K.t}</button>; })}</div>
+          </div>}
+        </section>))}
+      <button type="button" onClick={addSection} className="ec-add flex h-[66px] w-full items-center justify-center gap-2.5 rounded-[28px] text-[18px] font-black"><PiPlusBold size={20} /> قسم جديد</button>
+
+      <AnimatePresence>{isDirty && <motion.div initial={{ y: 90, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 90, opacity: 0 }} transition={{ type: "spring", stiffness: 320, damping: 32 }} className="sticky bottom-0 z-30 mx-auto w-full max-w-[560px]"><div className="ip-ink flex items-center justify-between gap-3 rounded-full p-2 pr-6 text-white shadow-[0_18px_44px_-16px_rgba(0,0,0,.6)]"><b className="text-[16px] font-black">فيه تعديلات لسه ماتحفظتش</b><Btn tone="yel" I={PiFloppyDiskFill} disabled={saving} onClick={save}>{saving ? "بنحفظ" : "احفظ"}</Btn></div></motion.div>}</AnimatePresence>
+      <AnimatePresence>
+        {showSettingsModal && <Sheet key="s" wide title="إعدادات الكورس" onClose={() => setShowSettingsModal(false)} foot={<><Btn tone="pri" className="flex-1" disabled={saving || thumbnailUploading || !isDirty} onClick={async () => { await saveCourse(); setShowSettingsModal(false); }}>{thumbnailUploading ? "الصورة بتترفع" : saving ? "بنحفظ" : isDirty ? "احفظ" : "مفيش تعديل"}</Btn><Btn tone="bad" I={PiTrashBold} disabled={deletingCourse} onClick={async () => { if (await ask({ t: "تمسح الكورس كله؟", s: "هيتمسح بكل فيديوهاته وامتحاناته واشتراكات الطلاب فيه، ومش هيرجع. لو عايز توقفه بس، اخفيه.", yes: "امسحه", bad: true })) { guard.on = false; deleteCourse(); } }}>امسحه</Btn></>}>{settings()}</Sheet>}
+        {bulk && <Bulk key="b" onClose={() => setBulk(null)} onAdd={(q) => { const i = bulk.i as QuizItem | HomeworkItem, cur = (course.sections.flatMap((x) => x.items).find((x) => x.id === i.id) as QuizItem).questions.filter((x) => x.title.trim() || x.imageUrl); set(bulk.s, i, { questions: [...cur, ...q] }); setBulk(null); }} />}
+      </AnimatePresence>
+      <style>{`
+        .ec-sec:hover, .ec-sec:focus { background: var(--in); } .ec-add { background: transparent; box-shadow: inset 0 0 0 2px var(--line); } button.ec-add:hover { background: var(--card); } .ec-off > div:first-child > button { opacity: .55; } .ec-open { box-shadow: 0 0 0 2.5px #6323E6; } html.dark .ec-open { box-shadow: 0 0 0 2.5px #EACD2C; }
+        .ec-in, .ip-card .ip-in .ip-inp, .ip-card .ip-in .ip-field { background: var(--card) !important; } .ip-in .ip-chip, .ip-in .ip-btn--soft, .ip-in .ip-tag--mute { background: var(--card); } html.dark .ip-in .ip-tag--mute, html.dark .ip-in .ip-dots:hover { background: #33333A; }
+        .ec-right { box-shadow: inset 0 0 0 2.5px #1E9A64; }
+      `}</style>
+    </Page>
   );
+
+  /* ───────── محرر كل نوع ───────── */
+  function editor(sid: string, i: CourseItem) {
+    const name = <Field label="الاسم"><input value={i.title} maxLength={120} onChange={(e) => set(sid, i, { title: e.target.value })} placeholder={KIND[i.type].ph} className="ip-inp" /></Field>, desc = <Field label="وصف قصير"><textarea rows={2} value={i.description} onChange={(e) => set(sid, i, { description: e.target.value })} placeholder="مش لازم" className="ip-inp" /></Field>;
+    // لو لسه مكتبش اسم بناخد اسم الملف
+    const named = (f: File) => { if (!i.title.trim()) set(sid, i, { title: f.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim() }); };
+    if (i.type === "video") { const has = !!(i.videoUrl || i.storagePath); return <>
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]"><div className="space-y-5">{name}
+        <div><Lab>الفيديو</Lab>{i.status === "uploading" ? <div className="ec-in rounded-[20px] p-4"><div className="mb-2 flex items-center justify-between gap-3"><b className="min-w-0 truncate text-[16px] font-black">{i.fileName || "بيترفع"}</b><span className="shrink-0 text-[15px] font-bold"><bdi dir="ltr">{formatFileSize(i.uploadedBytes)} / {formatFileSize(i.totalBytes)}</bdi></span></div><Bar v={i.uploadProgress} /><div className="mt-3 flex items-center justify-between"><span className="is-m text-[14.500px] font-bold">متقفلش الصفحة لحد ما يخلص</span><Btn small onClick={() => cancelVideoUpload(sid, i.id)}>وقّف الرفع</Btn></div></div>
+          : <Drop accept="video/*" done={has} t={has ? "الفيديو مرفوع" : i.status === "error" ? "الرفع ماكملش، جرّب تاني" : "ارفع الفيديو"} s={has ? [i.duration, i.fileSize ? formatFileSize(i.fileSize) : ""].filter(Boolean).join("، ") || "دوس عشان تغيّره" : "اسحبه هنا أو دوس واختاره"} go={(f) => { named(f); uploadVideo(sid, i.id, f); }} />}</div>{desc}</div>
+        <div className="space-y-5"><div><Lab>صورة الغلاف</Lab><Drop image accept="image/*" pic={i.thumbnailUrl} busy={i.thumbnailUploading ? i.thumbnailUploadProgress || 0 : undefined} t="ارفع صورة" s="بتظهر قبل ما الفيديو يشتغل" go={(f) => uploadVideoThumbnail(sid, i.id, f)} clear={i.thumbnailPath ? () => set(sid, i, { thumbnailUrl: "", thumbnailPath: "" }) : undefined} /></div><Field label="المدة" hint="بتتحسب لوحدها مع الرفع"><input dir="ltr" value={i.duration} onChange={(e) => set(sid, i, { duration: e.target.value })} placeholder="45:00" className="ip-inp text-right" /></Field><Row t="معاينة مجانية" s="أي طالب يشوفها من غير اشتراك" on={i.freePreview} set={(v) => set(sid, i, { freePreview: v })} /></div></div>
+      <div><div className="mb-2 flex items-center justify-between gap-3"><Lab>أجزاء الحصة</Lab><Btn small I={PiPlusBold} onClick={() => addChapter(sid, i.id)}>جزء</Btn></div>{i.chapters.length ? <ul className="space-y-1.5">{i.chapters.map((c, n) => <li key={n} className="flex items-center gap-2"><TimeIn v={c.time} set={(time) => updateChapter(sid, i.id, n, { time })} /><input value={c.title} onChange={(e) => updateChapter(sid, i.id, n, { title: e.target.value })} placeholder="اسم الجزء" aria-label="اسم الجزء" className="ip-inp min-w-0 flex-1" /><Btn small I={PiXBold} label="امسح الجزء" onClick={() => removeChapter(sid, i.id, n)} /></li>)}</ul> : <p className="is-m text-[15px] font-bold leading-[1.8]">قسّم الحصة لأجزاء، والطالب ينط للجزء اللي عايزه على طول</p>}</div>
+    </>; }
+    if (i.type === "pdf") return <>{name}<div><Lab>الملف</Lab>{i.status === "uploading" ? <div className="ec-in rounded-[20px] p-4"><b className="mb-2 block text-[16px] font-black">{i.fileName}</b><Bar v={i.uploadProgress} /></div> : <Drop accept=".pdf,application/pdf" done={!!(i.pdfUrl || i.storagePath)} t={i.pdfUrl || i.storagePath ? "الملف مرفوع" : "ارفع الملف"} s={i.fileSize ? formatFileSize(i.fileSize) : "PDF"} go={(f) => { named(f); uploadPdf(sid, i.id, f); }} />}</div>{desc}<Row t="الطالب يقدر ينزّله" on={i.allowDownload} set={(v) => set(sid, i, { allowDownload: v })} /></>;
+    if (i.type === "link") return <>{name}<Field label="الرابط" bad={i.url && !/^https?:\/\/\S+\.\S+/.test(i.url) ? "الرابط لازم يبدأ بـ https://" : ""}><input dir="ltr" value={i.url} onChange={(e) => set(sid, i, { url: e.target.value.trim() })} placeholder="https://" className="ip-inp text-left" /></Field>{desc}</>;
+    const quiz = i.type === "quiz", total = i.questions.reduce((n, q) => n + (Number(q.points) || 0), 0), upd = (qid: string, v: Partial<Question>) => (quiz ? updateQuestion : updateHomeworkQuestion)(sid, i.id, qid, v), rem = quiz ? removeQuestion : removeHomeworkQuestion, move = quiz ? moveQuestion : moveHomeworkQuestion, pic = quiz ? uploadQuestionImage : uploadHomeworkQuestionImage;
+    return <>
+      {name}{desc}
+      {quiz ? <div className="grid grid-cols-2 gap-3 md:grid-cols-4"><Num label="المدة بالدقيقة" v={i.duration} set={(v) => set(sid, i, { duration: v })} /><Num label="كام محاولة" v={i.attempts} set={(v) => set(sid, i, { attempts: v })} /><Num label="النجاح من %" v={i.passingScore} max={100} set={(v) => set(sid, i, { passingScore: v })} /><div><Lab>مجموع الدرجات</Lab><b className="ec-in flex h-[50px] items-center rounded-[17px] px-4 text-[18px] font-black tabular-nums">{total}</b></div></div>
+        : <><div className="grid grid-cols-1 gap-3 sm:grid-cols-2"><Num label="الدرجة الكلية" v={i.totalScore} set={(v) => set(sid, i, { totalScore: v })} hint={i.questions.length && total !== Number(i.totalScore) ? <button type="button" onClick={() => set(sid, i, { totalScore: total })} className="font-extrabold underline underline-offset-4">مجموع الأسئلة {total}، خلّيها كده</button> : undefined} /><Field label="آخر ميعاد للتسليم"><input type="datetime-local" value={local(i.dueDate)} onChange={(e) => set(sid, i, { dueDate: e.target.value ? new Date(e.target.value).toISOString() : "" })} className="ip-inp" /></Field></div><Row t="يسلّم حتى بعد الميعاد" on={i.allowLateSubmission} set={(v) => set(sid, i, { allowLateSubmission: v })} /></>}
+      <div><div className="mb-2 flex flex-wrap items-center justify-between gap-3"><Lab>الأسئلة{i.questions.length ? ` (${i.questions.length})` : ""}</Lab><span className="flex gap-2"><Btn small I={PiListPlusBold} onClick={() => setBulk({ s: sid, i })}>أسئلة كتير</Btn><Btn small tone="pri" I={PiPlusBold} onClick={() => (quiz ? addQuestion : addHomeworkQuestion)(sid, i.id)}>سؤال</Btn></span></div>
+        {!i.questions.length ? <p className="is-m py-3 text-[15.500px] font-bold">لسه مفيش أسئلة</p> : <ol className="space-y-2">{i.questions.map((q, n) => <Quest key={q.id} q={q} n={n} last={n === i.questions.length - 1} essay={!quiz} upd={(v) => upd(q.id, v)} rem={() => rem(sid, i.id, q.id)} move={(d) => move(sid, i.id, n, d)} pic={(f) => pic(sid, i.id, q.id, f)} />)}</ol>}</div>
+    </>;
+  }
+  function settings() {
+    const c = course!, free = (v: boolean) => { updateCourseField("isFree", v); if (v) updateCourseField("category", "free"); else if (c.category === "free") updateCourseField("category", "term1"); };
+    return <div className="grid gap-6 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]"><div className="space-y-5">
+      <Field label="اسم الكورس"><input value={c.title} maxLength={80} onChange={(e) => updateCourseField("title", e.target.value)} className="ip-inp" /></Field>
+      <Field label="الوصف"><textarea rows={4} maxLength={600} value={c.description} onChange={(e) => updateCourseField("description", e.target.value)} className="ip-inp" /></Field>
+      <Field label="الصف"><Pick label="الصف" value={c.grade} onChange={(v) => updateCourseField("grade", v)} items={GRADES.map((g) => [g, shortG(g)])} className="ec-pk w-full !rounded-[17px]" /></Field>
+      <Field label="بيظهر في قسم" hint="القسم اللي الكورس هيبقى تحته في صفحة الصف"><Pick label="القسم" value={c.category} onChange={(v) => { updateCourseField("category", v); if ((v === "free") !== c.isFree) updateCourseField("isFree", v === "free"); }} items={COURSE_CATEGORIES.map((x) => [x.value, x.label])} className="ec-pk w-full !rounded-[17px]" /></Field>
+      {!c.isFree && <Field label="السعر أونلاين" hint="سعر السنتر بيتحدد من صفحة المحافظ"><input inputMode="numeric" value={c.price || ""} onChange={(e) => updateCourseField("price", Number(e.target.value.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/\D/g, "").slice(0, 5)) || 0)} className="ip-inp" /></Field>}
+    </div><div className="space-y-4">
+      <div><Lab>صورة الكورس</Lab><Drop image accept="image/*" pic={thumbnailPreview} busy={thumbnailUploading ? thumbnailUploadProgress : undefined} t="ارفع صورة" s="بالعرض، 16:9" go={(f) => { if (f.size > 5 * 1048576) return void toast.error("الصورة أكبر من 5 ميجا"); handleThumbnailChange({ target: { files: [f] } } as unknown as React.ChangeEvent<HTMLInputElement>); }} /></div>
+      <Row soft t="منشور" s="الطلاب شايفينه ويقدروا يشتركوا" on={c.published} set={(v) => updateCourseField("published", v)} /><Row soft t="مجاني" on={c.isFree} set={free} /><Row soft t="بالترتيب" s="الحصة بتتفتح لما اللي قبلها يخلص" on={c.sequentialViewingEnabled} set={(v) => updateCourseField("sequentialViewingEnabled", v)} />
+      {c.sequentialViewingEnabled && <div><Lab>الحصة تتحسب خلصت بعد</Lab><Chips value={String(c.minWatchPercentage || 90)} onChange={(v) => updateCourseField("minWatchPercentage", Number(v))} items={[...new Set([60, 70, 80, 90, 100, c.minWatchPercentage || 90])].sort((a, b) => a - b).map((x) => [String(x), `\u200E${x}%`] as [string, string])} className="flex-wrap" /></div>}
+    </div><style>{`.ec-pk.ip-pick--on { background: var(--card) !important; color: var(--t) !important; } html.dark .ec-pk.ip-pick--on { background: #26262C !important; }`}</style></div>;
+  }
+}
+
+const KIND: Record<ItemType, { t: string; I: typeof PiPlusBold; ph: string }> = { video: { t: "فيديو", I: PiFilmSlateFill, ph: "مثلًا: الحصة الأولى، العناصر الانتقالية" }, quiz: { t: "امتحان", I: PiExamFill, ph: "مثلًا: امتحان على الحصة الأولى" }, homework: { t: "واجب", I: PiNotePencilFill, ph: "مثلًا: واجب الحصة الأولى" }, pdf: { t: "ملف", I: PiFilePdfFill, ph: "مثلًا: مذكرة الباب الأول" }, link: { t: "رابط", I: PiLinkBold, ph: "مثلًا: تجربة على يوتيوب" } };
+const local = (s: string) => { if (!s) return ""; const d = new Date(s); return Number.isNaN(+d) ? "" : new Date(+d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
+const qs = (n: number) => few(n, "سؤال واحد", "سؤالين", "أسئلة", "سؤال");
+function about(i: CourseItem) {
+  if (i.type === "video") return i.status === "uploading" ? "بيترفع دلوقتي" : !i.videoUrl && !i.storagePath ? "لسه من غير فيديو" : ["فيديو", i.duration, i.chapters.length ? few(i.chapters.length, "جزء واحد", "جزئين", "أجزاء", "جزء") : "", i.freePreview ? "معاينة مجانية" : ""].filter(Boolean).join("، ");
+  if (i.type === "quiz") return i.questions.length ? `امتحان، ${qs(i.questions.length)}، ${few(Number(i.duration) || 0, "دقيقة", "دقيقتين", "دقايق", "دقيقة")}` : "امتحان من غير أسئلة";
+  if (i.type === "homework") return `واجب${i.questions.length ? `، ${qs(i.questions.length)}` : ""}${i.dueDate ? `، لحد ${new Date(i.dueDate).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "long" })}` : ""}`;
+  return i.type === "pdf" ? (i.pdfUrl || i.storagePath ? `ملف${i.fileSize ? `، ${formatFileSize(i.fileSize)}` : ""}` : "لسه من غير ملف") : i.url || "لسه من غير رابط";
+}
+const Lab = ({ children }: { children: React.ReactNode }) => <span className="mb-1.5 block text-[15.500px] font-extrabold leading-[1.6]">{children}</span>;
+const Row = ({ t, s, on, set, soft }: { t: string; s?: string; on: boolean; set: (v: boolean) => void; soft?: boolean }) => <div className={`flex items-center justify-between gap-3 rounded-[20px] p-4 ${soft ? "" : "ec-in"}`} style={soft ? { background: "var(--card)" } : undefined}><span><b className="block text-[16px] font-black leading-[1.6]">{t}</b>{s && <span className="is-m block text-[14.500px] font-bold leading-[1.6]">{s}</span>}</span><Switch label={t} on={on} set={set} /></div>;
+const Num = ({ label, v, set, max = 9999, hint }: { label: string; v: number; set: (v: number) => void; max?: number; hint?: React.ReactNode }) => <Field label={label} hint={hint}><input inputMode="numeric" value={v || ""} onChange={(e) => set(Math.min(max, Number(e.target.value.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/\D/g, "")) || 0))} className="ip-inp" /></Field>;
+/** وقت الجزء: بيتكتب زي ما هو وبيتحسب لما تخرج من الخانة */
+function TimeIn({ v, set }: { v: number; set: (n: number) => void }) { const [t, setT] = useState(formatSecondsToTime(v) || "00:00"); return <input dir="ltr" value={t} onChange={(e) => setT(e.target.value)} onBlur={() => { const n = parseTimeToSeconds(t) || 0; set(n); setT(formatSecondsToTime(n) || "00:00"); }} aria-label="بيبدأ عند" placeholder="00:00" className="ip-inp !w-[104px] shrink-0 text-center" />; }
+function Quest({ q, n, last, essay, upd, rem, move, pic }: { q: Question; n: number; last: boolean; essay: boolean; upd: (v: Partial<Question>) => void; rem: () => void; move: (d: "up" | "down") => void; pic: (f: File) => void }) {
+  const [open, setOpen] = useState(!q.title.trim()), file = useRef<HTMLInputElement>(null), type = q.questionType;
+  const kind = (t: Question["questionType"]) => upd({ questionType: t, correctAnswer: 0, choices: t === "true_false" ? ["صح", "غلط"] : t === "essay" ? [] : q.choices.length > 2 ? q.choices : ["", "", "", ""] });
+  return <li className="ec-in rounded-[20px]"><div className="flex items-center gap-2 p-2 pr-3"><button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex min-w-0 flex-1 items-center gap-3 text-right"><b className="ip-in flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[15px] font-black tabular-nums">{n + 1}</b><b className={`min-w-0 flex-1 truncate text-[16px] font-black ${q.title.trim() ? "" : "is-m"}`}>{q.title.trim() || "سؤال فاضي"}</b><span className="is-m shrink-0 text-[14.500px] font-bold max-sm:hidden">{type === "essay" ? "مقالي" : type === "true_false" ? "صح وغلط" : "اختيارات"}، {few(Number(q.points) || 0, "درجة", "درجتين", "درجات", "درجة")}</span><PiCaretDownBold size={15} className={`shrink-0 transition-transform duration-300 ${open ? "rotate-180" : ""}`} /></button><Menu items={[...(n ? [{ t: "طلّعه لفوق", I: PiArrowUpBold, go: () => move("up") }] : []), ...(last ? [] : [{ t: "نزّله لتحت", I: PiArrowDownBold, go: () => move("down") }]), { t: "امسحه", I: PiTrashBold, bad: true, go: rem }]} /></div>
+    {open && <div className="space-y-3 px-3 pb-4 pt-1">
+      <textarea rows={2} value={q.title} onChange={(e) => upd({ title: e.target.value })} placeholder="اكتب السؤال" aria-label="السؤال" className="ip-inp ec-w" />
+      <div className="flex flex-wrap items-center gap-2"><Chips value={type} onChange={kind} items={[["multiple_choice", "اختيارات"], ["true_false", "صح وغلط"], ...(essay ? [["essay", "مقالي"] as [Question["questionType"], string]] : [])]} /><label className="ip-in flex h-11 items-center gap-2 rounded-full px-4 text-[15px] font-black">الدرجة <input data-raw="" inputMode="numeric" value={q.points || ""} onChange={(e) => upd({ points: Number(e.target.value.replace(/\D/g, "").slice(0, 3)) || 0 })} aria-label="الدرجة" className="is-raw w-9 bg-transparent text-center text-[16px] font-black outline-none" /></label><button type="button" onClick={() => file.current?.click()} className="ip-in flex h-11 items-center gap-2 rounded-full px-4 text-[15px] font-black"><PiImageBold size={19} /> {q.imageUrl ? "غيّر الصورة" : "صورة"}</button><input ref={file} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) pic(f); }} /></div>
+      {q.imageUrl && <span className="relative inline-block"><img src={q.imageUrl} alt="" className="max-h-[190px] rounded-[16px]" /><button type="button" onClick={() => upd({ imageUrl: "" })} aria-label="شيل الصورة" className="absolute left-2 top-2 flex h-9 w-9 items-center justify-center rounded-full bg-[#17112B] text-white"><PiXBold size={15} /></button></span>}
+      {type === "essay" ? <textarea rows={2} value={q.correctText || ""} onChange={(e) => upd({ correctText: e.target.value })} placeholder="الإجابة النموذجية، بتظهرلك وإنت بتصحح" aria-label="الإجابة النموذجية" className="ip-inp ec-w" />
+        : <><div className="grid gap-2 md:grid-cols-2">{q.choices.map((c, k) => { const on = q.correctAnswer === k; return <span key={k} className={`ip-in flex h-[52px] items-center gap-2 rounded-[17px] pl-2 pr-1.5 ${on ? "ec-right" : ""}`}><button type="button" role="radio" aria-checked={on} aria-label={`الاختيار ${k + 1} هو الصح`} onClick={() => upd({ correctAnswer: k })} className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] ${on ? "bg-[#1E9A64] text-white" : "ec-in is-m"}`}><PiCheckBold size={18} /></button><input data-raw="" value={c} readOnly={type === "true_false"} onChange={(e) => upd({ choices: q.choices.map((x, y) => (y === k ? e.target.value : x)) })} placeholder={`اختيار ${k + 1}`} aria-label={`اختيار ${k + 1}`} className="is-raw h-full min-w-0 flex-1 bg-transparent text-[16.500px] font-bold outline-none" />{type !== "true_false" && q.choices.length > 2 && <button type="button" aria-label="شيل الاختيار" onClick={() => upd({ choices: q.choices.filter((_, y) => y !== k), correctAnswer: q.correctAnswer > k ? q.correctAnswer - 1 : q.correctAnswer === k ? 0 : q.correctAnswer })} className="is-m flex h-9 w-9 items-center justify-center"><PiXBold size={14} /></button>}</span>; })}</div>{type !== "true_false" && q.choices.length < 6 && <button type="button" onClick={() => upd({ choices: [...q.choices, ""] })} className="is-m flex h-9 items-center gap-1.5 text-[15px] font-black"><PiPlusBold size={14} /> اختيار كمان</button>}</>}
+      <input value={q.explanation || ""} onChange={(e) => upd({ explanation: e.target.value })} placeholder="ليه دي الإجابة؟ بتظهر للطالب بعد التسليم" aria-label="توضيح الإجابة" className="ip-inp ec-w" />
+      <style>{`.ip-card .ip-in .ec-in .ip-inp.ec-w { background: var(--in) !important; } .ec-in .ip-chip { background: var(--in) !important; }`}</style>
+    </div>}</li>;
+}
+function Bulk({ onClose, onAdd }: { onClose: () => void; onAdd: (q: Question[]) => void }) {
+  const [t, setT] = useState(""), all = parseBulk(t), good = all.filter((x) => x.ok), bad = all.length - good.length;
+  // أول اختيار هو الصح في اللي بيتلصق، وبنغيّر مكانه عشان مايبقاش دايمًا الأول
+  const go = () => onAdd(good.map((x) => { const right = x.choices[0], c = [...x.choices]; for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return { ...createDefaultQuestion(), title: x.title, choices: c, correctAnswer: c.indexOf(right) }; }));
+  return <Sheet title="أسئلة كتير مرة واحدة" onClose={onClose} form={() => good.length && go()} foot={<Btn tone="pri" type="submit" disabled={!good.length} className="flex-1">{good.length ? `ضيف ${qs(good.length)}` : "ضيفهم"}</Btn>}><p className="is-m mb-3 text-[16px] font-bold leading-[1.9]">كل سؤال في سطر، وبين كل حاجة والتانية علامة | وأول اختيار هو الصح. أو الزقهم من الإكسل على طول.</p><textarea data-first="" rows={9} value={t} onChange={(e) => setT(e.target.value)} placeholder={"رمز الحديد؟ | Fe | F | Fr | Ir\nأعلى حالة تأكسد للمنجنيز؟ | +7 | +2 | +4"} className="ip-inp" />{bad > 0 && <p className="ip-hot mt-2 text-[15px] font-extrabold">{few(bad, "سطر ناقص", "سطرين ناقصين", "سطور ناقصة", "سطر ناقص")}: لازم سؤال واختيارين على الأقل</p>}</Sheet>;
 }

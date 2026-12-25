@@ -9,13 +9,14 @@ import { useTheme } from "@/context/ThemeContext";
 const SIZE = { m: { W: 56, H: 30, KNOB: 24, PAD: 3 }, l: { W: 66, H: 40, KNOB: 32, PAD: 4 } };
 const MOVE = { duration: 0.65, ease: [0.45, 0, 0.15, 1] } as const;
 
-export function ModeSwitch({ className = "", size = "m" }: { className?: string; size?: "m" | "l" }) {
+/** ctl: وضع لوحة المستر المنفصل عن وضع الموقع */
+export function ModeSwitch({ className = "", size = "m", ctl }: { className?: string; size?: "m" | "l"; ctl?: { isDark: boolean; toggle: () => void } }) {
   const { W, H, KNOB, PAD } = SIZE[size], FAR = W - KNOB - PAD;
-  const { isDark, toggleTheme } = useTheme();
+  const site = useTheme(), isDark = ctl ? ctl.isDark : site.isDark;
   const go = (light: TargetAndTransition, dark: TargetAndTransition) => ({ initial: false as const, animate: isDark ? dark : light, transition: MOVE });
   return (
     <MotionConfig reducedMotion="user">
-      <motion.button type="button" role="switch" aria-checked={isDark} aria-label="الوضع الداكن" onClick={(e) => toggleTheme(e.currentTarget)} whileTap={{ scale: 0.95 }} dir="ltr"
+      <motion.button type="button" role="switch" aria-checked={isDark} aria-label="الوضع الداكن" onClick={(e) => (ctl ? ctl.toggle() : site.toggleTheme(e.currentTarget))} whileTap={{ scale: 0.95 }} dir="ltr"
         style={{ width: W, height: Math.max(H, 40) }} className={`mode-sw relative block shrink-0 rounded-full outline-none [-webkit-tap-highlight-color:transparent] ${className}`}>
         <span aria-hidden className="mode-track absolute inset-x-0 block overflow-hidden rounded-full" style={{ height: H, top: (Math.max(H, 40) - H) / 2 }}>
           <svg viewBox="0 0 66 34" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 block h-full w-full" fill="none">

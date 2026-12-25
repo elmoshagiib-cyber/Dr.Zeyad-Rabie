@@ -1,16 +1,22 @@
-/** أقسام لوحة المدرس: خمس أقسام على الجنب، وصفحات كل قسم فوق */
-import { PiBellFill, PiBookOpenTextFill, PiChartBarFill, PiUsersThreeFill, PiWalletFill } from "react-icons/pi";
-export type Page = { t: string; to: string };
-export const SECTIONS: { t: string; I: typeof PiBellFill; pages: Page[] }[] = [
-  { t: "الرئيسية", I: PiChartBarFill, pages: [{ t: "نظرة عامة", to: "/instructor" }, { t: "التقارير", to: "/instructor/reports" }] },
-  { t: "الكورسات", I: PiBookOpenTextFill, pages: [{ t: "كورساتي", to: "/instructor/courses" }, { t: "كورس جديد", to: "/instructor/courses/create" }, { t: "الملفات", to: "/instructor/files" }, { t: "تصحيح الواجبات", to: "/instructor/submissions" }, { t: "متابعة المشاهدة", to: "/instructor/watch-progress" }] },
-  { t: "الطلاب", I: PiUsersThreeFill, pages: [{ t: "كل الطلاب", to: "/instructor/students" }, { t: "أسئلة الطلاب", to: "/instructor/questions" }, { t: "الحضور", to: "/instructor/attendance" }, { t: "الأبطال", to: "/instructor/leaderboard" }, { t: "البطولة", to: "/instructor/forum" }] },
-  { t: "الفلوس", I: PiWalletFill, pages: [{ t: "المحافظ", to: "/instructor/wallets" }, { t: "أكواد الاشتراك", to: "/instructor/subscription-codes" }, { t: "الاشتراكات", to: "/instructor/subscriptions" }] },
-  { t: "الإشعارات", I: PiBellFill, pages: [{ t: "الإشعارات", to: "/instructor/notifications" }] },
+/** صفحات لوحة المستر بترتيب الاستعمال، وكل مجموعة بينها وبين اللي بعدها مسافة */
+import { PiBellFill, PiBookOpenTextFill, PiCalendarCheckFill, PiChalkboardTeacherFill, PiChartBarFill, PiFolderOpenFill, PiGaugeFill, PiKeyFill, PiMonitorPlayFill, PiNotePencilFill, PiReceiptFill, PiSwordFill, PiTrophyFill, PiUsersThreeFill, PiWalletFill } from "react-icons/pi";
+export type Page = { t: string; s?: string; to: string; I: typeof PiBellFill; gap?: boolean };
+export const PAGES: Page[] = [
+  { t: "الرئيسية", to: "/instructor", I: PiGaugeFill },
+  { t: "الطلاب", to: "/instructor/students", I: PiUsersThreeFill, gap: true },
+  { t: "أسئلة الطلاب", s: "الأسئلة", to: "/instructor/questions", I: PiChalkboardTeacherFill },
+  { t: "الحضور", to: "/instructor/attendance", I: PiCalendarCheckFill },
+  { t: "الكورسات", to: "/instructor/courses", I: PiBookOpenTextFill, gap: true },
+  { t: "متابعة المشاهدة", s: "المشاهدة", to: "/instructor/watch-progress", I: PiMonitorPlayFill },
+  { t: "تصحيح الواجبات", s: "التصحيح", to: "/instructor/submissions", I: PiNotePencilFill },
+  { t: "الملفات", to: "/instructor/files", I: PiFolderOpenFill },
+  { t: "المحافظ", to: "/instructor/wallets", I: PiWalletFill, gap: true },
+  { t: "أكواد الاشتراك", s: "الأكواد", to: "/instructor/subscription-codes", I: PiKeyFill },
+  { t: "الاشتراكات", to: "/instructor/subscriptions", I: PiReceiptFill },
+  { t: "التقارير", to: "/instructor/reports", I: PiChartBarFill },
+  { t: "البطولة", to: "/instructor/forum", I: PiSwordFill, gap: true },
+  { t: "الأبطال", to: "/instructor/leaderboard", I: PiTrophyFill },
+  { t: "الإشعارات", to: "/instructor/notifications", I: PiBellFill },
 ];
-/** أطول مسار مطابق، فصفحة تعديل طالب بتفضل منوّرة على «كل الطلاب» */
-export function where(path: string) {
-  let best = { s: 0, p: 0, n: -1 };
-  SECTIONS.forEach((s, i) => s.pages.forEach((p, j) => { if ((path === p.to || (p.to !== "/instructor" && path.startsWith(p.to + "/"))) && p.to.length > best.n) best = { s: i, p: j, n: p.to.length }; }));
-  return best;
-}
+/** أطول مسار مطابق، فصفحة تعديل طالب بتفضل منوّرة على «الطلاب» */
+export const where = (path: string) => PAGES.filter((p) => path === p.to || (p.to !== "/instructor" && path.startsWith(p.to + "/"))).sort((a, b) => b.to.length - a.to.length)[0]?.to;

@@ -1,484 +1,53 @@
-import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
-import {
-  Receipt,
-  Users,
-  Ban,
-  CheckCircle2,
-  Layers,
-  Search,
-  RotateCcw,
-  Eye,
-  Clock,
-} from "lucide-react";
-import { Button } from "@/components/ui/Button";
-import { DashboardLayout } from "@/features/instructor/layout/DashboardLayout";
-import { Card, CardContent } from "@/components/ui/Card";
-import { Avatar } from "@/components/ui/Avatar";
+/** الاشتراكات: مين مشترك في إيه وبيخلص إمتى، والتجديد والوقف من نفس المكان */
+import { useEffect, useMemo, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { AnimatePresence } from "framer-motion";
+import { PiArrowsClockwiseBold, PiDownloadSimpleBold, PiPauseBold, PiPlayBold, PiPlusBold, PiUserBold, PiWhatsappLogoBold } from "react-icons/pi";
 import { supabase } from "@/lib/supabase";
+import { match, useStudents, type Stu } from "@/features/instructor/layout/students";
+import { daysLeft, leftText, live, paid, useCore, type Course, type Sub } from "@/features/instructor/ui/data";
+import { ask, Btn, Card, dmy, Empty, Fail, GRADES, num, Page, Pick, saveCsv, Search, shortG, Stats, Table, Tag, wa, Who } from "@/features/instructor/ui/kit";
+import { stopSub, SubSheet } from "@/features/instructor/ui/SubSheet";
 
-interface StudentLite {
-  id: number;
-  full_name: string;
-  phone: string;
-  grade: string;
-  governorate: string | null;
-  is_blocked: boolean;
-  avatar_url: string | null;
-}
-
-interface CourseLite {
-  id: string;
-  title: string;
-  grade: string;
-}
-
-interface SubscriptionRow {
-  id: number;
-  student_id: number;
-  course_id: string;
-  subscription_start_date: string;
-  subscription_end_date: string;
-  payment_status: "pending" | "verified" | "rejected" | "cancelled";
-  subscription_code: string | null;
-  created_at: string;
-  student?: StudentLite;
-  course?: CourseLite;
-}
-
-type StatusFilter = "all" | "active" | "expired";
+type P = { student_id: number; course_id: string; amount: number; payment_method: string; subscription_code: string | null; created_at: string; notes: string | null };
+type Row = Sub & { s: Stu; c?: Course; p?: P; left: number; cash: boolean };
+type F = "live" | "ending" | "over" | "free" | "off";
+export const wayName = (m?: string | null, code?: string | null) => (code ? "كود" : m === "wallet" ? "المحفظة" : m === "instapay" ? "إنستاباي" : m === "vodafone_cash" ? "فودافون كاش" : "");
 
 export function InstructorSubscriptions() {
-  const navigate = useNavigate();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [loading, setLoading] = useState(true);
-
-  const [rows, setRows] = useState<SubscriptionRow[]>([]);
-  const [governorates, setGovernorates] = useState<string[]>([]);
-
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
-  const [governorateFilter, setGovernorateFilter] = useState("all");
-  const [gradeFilter, setGradeFilter] = useState("all");
-  const [search, setSearch] = useState("");
-
-  const [page, setPage] = useState(1);
-  const perPage = 15;
-
-  const loadData = async () => {
-    setLoading(true);
-
-    const { data: paymentsData, error } = await supabase
-      .from("subscription_payments")
-      .select("*")
-      .order("created_at", { ascending: false });
-
-    if (error || !paymentsData) {
-      setRows([]);
-      setLoading(false);
-      return;
-    }
-
-    const studentIds = [...new Set(paymentsData.map((p: any) => p.student_id))];
-    const courseIds = [...new Set(paymentsData.map((p: any) => p.course_id))];
-
-    const [{ data: studentsData }, { data: coursesData }] = await Promise.all([
-      studentIds.length
-        ? supabase
-            .from("students")
-            .select("id, full_name, phone, grade, governorate, is_blocked, avatar_url")
-            .in("id", studentIds)
-        : Promise.resolve({ data: [] as any[] }),
-      courseIds.length
-        ? supabase.from("courses").select("id, title, grade").in("id", courseIds)
-        : Promise.resolve({ data: [] as any[] }),
-    ]);
-
-    const merged: SubscriptionRow[] = paymentsData.map((p: any) => ({
-      ...p,
-      student: studentsData?.find((s: any) => s.id === p.student_id),
-      course: coursesData?.find((c: any) => c.id === p.course_id),
-    }));
-
-    setRows(merged);
-
-    const govs = [
-      ...new Set((studentsData || []).map((s: any) => s.governorate).filter(Boolean)),
-    ] as string[];
-    setGovernorates(govs);
-
-    setLoading(false);
-  };
-
-  useEffect(() => {
-    loadData();
-  }, []);
-
-  const now = new Date();
-
-  const isRowActive = (r: SubscriptionRow) =>
-    r.payment_status === "verified" && new Date(r.subscription_end_date) > now;
-
-  // ── الإحصائيات ────────────────────────────────────────
-  const verifiedRows = rows.filter((r) => r.payment_status === "verified");
-  const uniqueSubscribedStudents = new Set(verifiedRows.map((r) => r.student_id)).size;
-  const blockedSubscriptionsCount = rows.filter((r) => r.student?.is_blocked).length;
-  const activeSubscriptionsCount = rows.filter(isRowActive).length;
-  const totalSubscriptionsCount = rows.length;
-  const pendingSubscriptionsCount = rows.filter((r) => r.payment_status === "pending").length;
-
-  // ── الفلاتر ──────────────────────────────────────────
-  const filteredRows = rows.filter((r) => {
-    if (statusFilter === "active" && !isRowActive(r)) return false;
-    if (statusFilter === "expired" && (isRowActive(r) || r.payment_status !== "verified"))
-      return false;
-
-    if (governorateFilter !== "all" && r.student?.governorate !== governorateFilter) return false;
-    if (gradeFilter !== "all" && r.student?.grade !== gradeFilter) return false;
-
-    if (search.trim()) {
-      const q = search.trim().toLowerCase();
-      const matchesName = r.student?.full_name?.toLowerCase().includes(q);
-      const matchesPhone = r.student?.phone?.includes(q);
-      const matchesCode = r.subscription_code?.toLowerCase().includes(q);
-      if (!matchesName && !matchesPhone && !matchesCode) return false;
-    }
-
-    return true;
-  });
-
-  const resetFilters = () => {
-    setStatusFilter("all");
-    setGovernorateFilter("all");
-    setGradeFilter("all");
-    setSearch("");
-    setPage(1);
-  };
-
-  const statusBadge = (r: SubscriptionRow) => {
-    if (r.payment_status !== "verified") {
-      return (
-        <span className="px-2 py-1 rounded-lg text-xs font-black whitespace-nowrap bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400">
-          {r.payment_status === "pending"
-            ? "قيد المراجعة"
-            : r.payment_status === "rejected"
-            ? "مرفوض"
-            : "ملغي"}
-        </span>
-      );
-    }
-    return isRowActive(r) ? (
-      <span className="px-2 py-1 rounded-lg text-xs font-black whitespace-nowrap bg-emerald-50 text-emerald-600 dark:bg-emerald-950/30 dark:text-emerald-400">
-        نشط
-      </span>
-    ) : (
-      <span className="px-2 py-1 rounded-lg text-xs font-black whitespace-nowrap bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400">
-        منتهي
-      </span>
-    );
-  };
-
+  const go = useNavigate(), [url, setUrl] = useSearchParams(), all = useStudents(), { d, bad } = useCore();
+  const [pays, setPays] = useState<P[] | null>(null), [q, setQ] = useState(""), [add, setAdd] = useState<true | Row | null>(null), [n, setN] = useState(0);
+  const f = (url.get("f") || "live") as F, course = url.get("c") || "", grade = url.get("g") || "";
+  const put = (k: string, v: string) => { const p = new URLSearchParams(url); if (v) p.set(k, v); else p.delete(k); setUrl(p, { replace: true }); };
+  useEffect(() => { supabase.from("subscription_payments").select("id, student_id, course_id, amount, payment_method, subscription_code, created_at, notes").eq("payment_status", "verified").order("id", { ascending: false }).limit(1000).then(({ data }) => setPays((data || []) as P[])); }, [n]);
+  const rows = useMemo<Row[]>(() => {
+    if (!d || !all) return [];
+    const s = new Map(all.map((x) => [x.id, x])), c = new Map(d.courses.map((x) => [x.id, x])), p = new Map<string, P>();
+    (pays || []).forEach((x) => { const k = `${x.student_id}:${x.course_id}`; if (!p.has(k)) p.set(k, x); });
+    return d.subs.filter((x) => s.has(x.student_id)).map((x) => ({ ...x, s: s.get(x.student_id)!, c: c.get(x.course_id), p: p.get(`${x.student_id}:${x.course_id}`), left: daysLeft(x), cash: paid(x, c.get(x.course_id)) }));
+  }, [d, all, pays]);
+  const is: Record<F, (r: Row) => boolean> = { live: (r) => r.cash && live(r), ending: (r) => r.cash && r.active && r.left >= 0 && r.left <= 7, over: (r) => r.cash && r.active && r.left < 0, free: (r) => !r.cash && live(r), off: (r) => !r.active };
+  const base = rows.filter((r) => (!course || r.course_id === course) && (!grade || r.s.grade === grade)), show = base.filter((r) => is[f](r) && (!q.trim() || match(r.s, q) || (r.p?.subscription_code || "").toLowerCase().includes(q.trim().toLowerCase())));
+  const stat = (k: F, t: string, s: string, hot?: boolean) => { const v = base.filter(is[k]).length; return { k: t, v: num(v), s, on: f === k, go: () => put("f", k), hot: hot && v > 0 && f !== k }; };
+  const say = (r: Row) => window.open(wa(r.s.phone, r.left < 0 ? `السلام عليكم ${r.s.full_name.split(" ")[0]}، اشتراكك في «${r.c?.title}» خلص. تحب تجدد؟` : r.left <= 7 ? `السلام عليكم ${r.s.full_name.split(" ")[0]}، اشتراكك في «${r.c?.title}» قرب يخلص. تحب تجدد؟` : ""), "_blank");
+  if (bad) return <Page title="الاشتراكات"><Card><Fail again={() => location.reload()} /></Card></Page>;
   return (
-    <DashboardLayout type="instructor" sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen}>
-      {/* Hero */}
-      <motion.div
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: "easeOut" }}
-        className="ins-hero"
-      >
-
-        <div className="relative z-10 flex items-center gap-3">
-          <div className="ins-ic w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-white flex items-center justify-center flex-shrink-0">
-            <Receipt className="text-[#6323E6]" size={20} />
-          </div>
-          <div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-black">إدارة الاشتراكات</h1>
-            <p className="text-white/60 text-xs sm:text-sm mt-0.5">
-              إدارة اشتراكات الطلاب ومتابعة الوصول للكورسات والشهور
-            </p>
-          </div>
-        </div>
-      </motion.div>
-
-      <div className="space-y-6 max-w-7xl mx-auto">
-        {/* Stats */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-          <div className="bg-white dark:bg-[#111111] rounded-2xl border border-gray-100 dark:border-[#2A2A2A] border-t-4 border-t-[#6323E6] p-5 hover:shadow-md transition-all duration-300">
-            <div className="flex items-center justify-between mb-4">
-              <span className="text-sm font-bold text-gray-500 dark:text-gray-400">الطلاب المشتركين</span>
-              <div className="w-9 h-9 rounded-xl bg-purple-50 dark:bg-purple-950/30 flex items-center justify-center flex-shrink-0">
-                <Users className="text-[#6323E6]" size={16} />
-              </div>
-            </div>
-            <div className="text-3xl font-black text-[#6323E6] mb-1">{uniqueSubscribedStudents}</div>
-            <div className="text-xs text-gray-400 font-medium">طالب لديه اشتراك مؤكد</div>
-          </div>
-
-          <div className="bg-white dark:bg-[#111111] rounded-2xl border border-gray-100 dark:border-[#2A2A2A] border-t-4 border-t-emerald-500 p-5 hover:shadow-md transition-all duration-300">
-            <div className="flex items-center justify-between mb-4">
-              <span className="text-sm font-bold text-gray-500 dark:text-gray-400">اشتراكات نشطة</span>
-              <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 flex items-center justify-center flex-shrink-0">
-                <CheckCircle2 className="text-emerald-600" size={16} />
-              </div>
-            </div>
-            <div className="text-3xl font-black text-emerald-600 mb-1">{activeSubscriptionsCount}</div>
-            <div className="text-xs text-gray-400 font-medium">مؤكدة ولسه سارية</div>
-          </div>
-
-          <div className="bg-white dark:bg-[#111111] rounded-2xl border border-gray-100 dark:border-[#2A2A2A] border-t-4 border-t-amber-500 p-5 hover:shadow-md transition-all duration-300">
-            <div className="flex items-center justify-between mb-4">
-              <span className="text-sm font-bold text-gray-500 dark:text-gray-400">قيد المراجعة</span>
-              <div className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/30 flex items-center justify-center flex-shrink-0">
-                <Clock className="text-amber-600" size={16} />
-              </div>
-            </div>
-            <div className="text-3xl font-black text-amber-600 mb-1">{pendingSubscriptionsCount}</div>
-            <div className="text-xs text-gray-400 font-medium">محتاجة تأكيد دفع</div>
-          </div>
-
-          <div className="bg-white dark:bg-[#111111] rounded-2xl border border-gray-100 dark:border-[#2A2A2A] border-t-4 border-t-red-500 p-5 hover:shadow-md transition-all duration-300">
-            <div className="flex items-center justify-between mb-4">
-              <span className="text-sm font-bold text-gray-500 dark:text-gray-400">اشتراكات محظورة</span>
-              <div className="w-9 h-9 rounded-xl bg-red-50 dark:bg-red-950/30 flex items-center justify-center flex-shrink-0">
-                <Ban className="text-red-600" size={16} />
-              </div>
-            </div>
-            <div className="text-3xl font-black text-red-600 mb-1">{blockedSubscriptionsCount}</div>
-            <div className="text-xs text-gray-400 font-medium">لطلاب موقوفين حاليًا</div>
-          </div>
-
-          <div className="bg-white dark:bg-[#111111] rounded-2xl border border-gray-100 dark:border-[#2A2A2A] border-t-4 border-t-gray-300 dark:border-t-gray-600 p-5 hover:shadow-md transition-all duration-300">
-            <div className="flex items-center justify-between mb-4">
-              <span className="text-sm font-bold text-gray-500 dark:text-gray-400">إجمالي الاشتراكات</span>
-              <div className="w-9 h-9 rounded-xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center flex-shrink-0">
-                <Layers className="text-gray-500" size={16} />
-              </div>
-            </div>
-            <div className="text-3xl font-black text-gray-900 dark:text-white mb-1">{totalSubscriptionsCount}</div>
-            <div className="text-xs text-gray-400 font-medium">كل العمليات المسجلة</div>
-          </div>
-        </div>
-
-        {/* Filters */}
-        <Card className="bg-white dark:bg-[#111111] border border-gray-100 dark:border-[#2A2A2A] rounded-3xl shadow-sm">
-          <CardContent className="p-4 lg:p-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
-              <div>
-                <label className="text-xs font-bold text-gray-500 dark:text-gray-400 mb-1.5 block">
-                  حالة الاشتراك
-                </label>
-                <select
-                  value={statusFilter}
-                  onChange={(e) => {
-                    setStatusFilter(e.target.value as StatusFilter);
-                    setPage(1);
-                  }}
-                  className="w-full h-11 rounded-xl border border-gray-200 dark:border-[#2A2A2A] bg-white dark:bg-[#1A1A1A] px-3 text-sm text-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-[#6323E6]"
-                >
-                  <option value="all">كل الطلاب</option>
-                  <option value="active">نشط</option>
-                  <option value="expired">منتهي</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="text-xs font-bold text-gray-500 dark:text-gray-400 mb-1.5 block">
-                  المحافظة
-                </label>
-                <select
-                  value={governorateFilter}
-                  onChange={(e) => {
-                    setGovernorateFilter(e.target.value);
-                    setPage(1);
-                  }}
-                  className="w-full h-11 rounded-xl border border-gray-200 dark:border-[#2A2A2A] bg-white dark:bg-[#1A1A1A] px-3 text-sm text-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-[#6323E6]"
-                >
-                  <option value="all">كل المحافظات</option>
-                  {governorates.map((g) => (
-                    <option key={g} value={g}>
-                      {g}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="text-xs font-bold text-gray-500 dark:text-gray-400 mb-1.5 block">
-                  الصف الدراسي
-                </label>
-                <select
-                  value={gradeFilter}
-                  onChange={(e) => {
-                    setGradeFilter(e.target.value);
-                    setPage(1);
-                  }}
-                  className="w-full h-11 rounded-xl border border-gray-200 dark:border-[#2A2A2A] bg-white dark:bg-[#1A1A1A] px-3 text-sm text-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-[#6323E6]"
-                >
-                  <option value="all">كل الصفوف</option>
-                  {[...new Set(rows.map((r) => r.student?.grade).filter(Boolean))].map((grade) => (
-                    <option key={grade} value={grade}>
-                      {grade}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="text-xs font-bold text-gray-500 dark:text-gray-400 mb-1.5 block">
-                  بحث باسم الطالب / الهاتف / الكود
-                </label>
-                <div className="relative">
-                  <Search size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                  <input
-                    value={search}
-                    onChange={(e) => {
-                      setSearch(e.target.value);
-                      setPage(1);
-                    }}
-                    placeholder="ابحث..."
-                    className="w-full h-11 pr-9 pl-3 rounded-xl border border-gray-200 dark:border-[#2A2A2A] bg-white dark:bg-[#1A1A1A] text-sm text-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-[#6323E6]"
-                  />
-                </div>
-              </div>
-
-              <Button variant="outline" onClick={resetFilters} className="h-11 rounded-xl font-bold">
-                <RotateCcw size={16} className="ml-1.5" />
-                إعادة تعيين
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Table */}
-        <Card className="bg-white dark:bg-[#111111] border border-gray-100 dark:border-[#2A2A2A] rounded-3xl shadow-sm overflow-hidden">
-          <CardContent className="p-0">
-            <div className="flex items-center justify-between p-6 border-b border-gray-100 dark:border-[#2A2A2A]">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-950/30 flex items-center justify-center">
-                  <Receipt className="text-[#6323E6]" size={20} />
-                </div>
-                <div>
-                  <h3 className="font-black text-gray-900 dark:text-white">قائمة الاشتراكات</h3>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                    {filteredRows.length} من {rows.length}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {loading ? (
-              <div className="py-16 text-center">
-                <div className="w-10 h-10 border-4 border-[#6323E6] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-                <p className="text-gray-500 dark:text-gray-400 font-bold text-sm">جاري تحميل الاشتراكات...</p>
-              </div>
-            ) : filteredRows.length === 0 ? (
-              <div className="py-16 text-center">
-                <Receipt className="mx-auto text-gray-300 dark:text-gray-700 mb-4" size={48} />
-                <p className="text-gray-500 dark:text-gray-400 font-bold">لا توجد اشتراكات مطابقة</p>
-              </div>
-            ) : (
-              <>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead>
-                      <tr className="bg-gray-50 dark:bg-[#1A1A1A] text-gray-500 dark:text-gray-400">
-                        <th className="text-right font-bold px-4 py-3 whitespace-nowrap">#</th>
-                        <th className="text-right font-bold px-4 py-3 whitespace-nowrap">الطالب</th>
-                        <th className="text-right font-bold px-4 py-3 whitespace-nowrap">رقم الهاتف</th>
-                        <th className="text-right font-bold px-4 py-3 whitespace-nowrap">الصف الدراسي</th>
-                        <th className="text-right font-bold px-4 py-3 whitespace-nowrap">الكورس / الشهر</th>
-                        <th className="text-right font-bold px-4 py-3 whitespace-nowrap">تاريخ الاشتراك</th>
-                        <th className="text-right font-bold px-4 py-3 whitespace-nowrap">تاريخ الانتهاء</th>
-                        <th className="text-right font-bold px-4 py-3 whitespace-nowrap">الحالة</th>
-                        <th className="text-right font-bold px-4 py-3 whitespace-nowrap">الإجراءات</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {filteredRows.slice((page - 1) * perPage, page * perPage).map((r, idx) => (
-                        <tr
-                          key={r.id}
-                          className={`border-t border-gray-100 dark:border-[#2A2A2A] hover:bg-[#F2EEFC] dark:hover:bg-[#171717] transition-colors ${
-                            idx % 2 === 1 ? "bg-gray-50/60 dark:bg-white/[0.02]" : ""
-                          }`}
-                        >
-                          <td className="px-4 py-3 font-bold text-gray-900 dark:text-white">
-                            {(page - 1) * perPage + idx + 1}
-                          </td>
-                          <td className="px-4 py-3">
-                            <div className="flex items-center gap-2">
-                              <Avatar
-                                name={r.student?.full_name}
-                                src={r.student?.avatar_url}
-                                size="sm"
-                                className="h-8 w-8 text-xs flex-shrink-0"
-                              />
-                              <span className="font-bold text-gray-900 dark:text-white whitespace-nowrap">
-                                {r.student?.full_name || "-"}
-                              </span>
-                            </div>
-                          </td>
-                          <td className="px-4 py-3 text-gray-600 dark:text-gray-300 whitespace-nowrap" dir="ltr">
-                            {r.student?.phone || "-"}
-                          </td>
-                          <td className="px-4 py-3 text-gray-600 dark:text-gray-300 whitespace-nowrap">
-                            {r.student?.grade || "-"}
-                          </td>
-                          <td className="px-4 py-3 font-bold text-gray-900 dark:text-white whitespace-nowrap">
-                            {r.course?.title || "-"}
-                          </td>
-                          <td className="px-4 py-3 text-gray-600 dark:text-gray-300 whitespace-nowrap">
-                            {new Date(r.subscription_start_date).toLocaleDateString("ar-EG-u-nu-latn")}
-                          </td>
-                          <td className="px-4 py-3 text-gray-600 dark:text-gray-300 whitespace-nowrap">
-                            {new Date(r.subscription_end_date).toLocaleDateString("ar-EG-u-nu-latn")}
-                          </td>
-                          <td className="px-4 py-3">{statusBadge(r)}</td>
-                          <td className="px-4 py-3">
-                            <button
-                              onClick={() => navigate(`/instructor/students/${r.student_id}`)}
-                              className="w-8 h-8 rounded-lg border border-purple-200 dark:border-purple-900 text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-950/30 flex items-center justify-center transition-colors"
-                              title="عرض الطالب"
-                            >
-                              <Eye size={14} />
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-
-                <div className="flex items-center justify-between px-4 py-4 border-t border-gray-100 dark:border-[#2A2A2A]">
-                  <span className="text-xs font-bold text-[#6323E6]">
-                    {(page - 1) * perPage + 1} -{" "}
-                    {Math.min(page * perPage, filteredRows.length)} من {filteredRows.length}
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => setPage((p) => Math.max(1, p - 1))}
-                      disabled={page === 1}
-                      className="w-8 h-8 rounded-lg border border-gray-200 dark:border-[#2A2A2A] flex items-center justify-center disabled:opacity-40 hover:bg-gray-50 dark:hover:bg-[#1A1A1A]"
-                    >
-                      ‹
-                    </button>
-                    <span className="w-8 h-8 rounded-lg bg-[#6323E6] text-white flex items-center justify-center text-xs font-black">
-                      {page}
-                    </span>
-                    <button
-                      onClick={() => setPage((p) => (p * perPage < filteredRows.length ? p + 1 : p))}
-                      disabled={page * perPage >= filteredRows.length}
-                      className="w-8 h-8 rounded-lg border border-gray-200 dark:border-[#2A2A2A] flex items-center justify-center disabled:opacity-40 hover:bg-gray-50 dark:hover:bg-[#1A1A1A]"
-                    >
-                      ›
-                    </button>
-                  </div>
-                </div>
-              </>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-    </DashboardLayout>
+    <Page title="الاشتراكات" side={<><Btn tone="pri" I={PiPlusBold} onClick={() => setAdd(true)}>اشتراك لطالب</Btn><Btn I={PiDownloadSimpleBold} disabled={!show.length} onClick={() => saveCsv("الاشتراكات", ["الطالب", "الموبايل", "الصف", "الكورس", "بدأ", "بيخلص", "دفع", "الطريقة", "الكود"], show.map((r) => [r.s.full_name, r.s.phone, r.s.grade, r.c?.title || "", dmy(r.created_at, true), r.expires_at ? dmy(r.expires_at, true) : "مفتوح", r.p?.amount || 0, wayName(r.p?.payment_method, r.p?.subscription_code), r.p?.subscription_code || ""]))}>إكسل</Btn></>}>
+      <Stats busy={!d || !all} items={[stat("live", "شغالة", "بفلوس"), stat("ending", "بتخلص", "الأسبوع ده", true), stat("over", "خلصت", "ولسه ماجددوش", true), stat("free", "المجاني", "كل اللي فيه"), stat("off", "موقوفة", "وقفتها بإيدك")]} />
+      <Card>
+        <div className="mb-4 flex flex-wrap gap-2.5"><Search value={q} onChange={setQ} ph="الطالب أو الموبايل أو الكود" className="min-w-[220px] flex-1 max-md:basis-full" /><Pick label="الكورس" value={course} onChange={(v) => put("c", v)} items={[["", "كل الكورسات"], ...(d?.courses || []).map((c) => [c.id, c.title] as [string, string])]} className="max-w-[220px] max-md:max-w-none max-md:flex-1" /><Pick label="الصف" value={grade} onChange={(v) => put("g", v)} items={[["", "كل الصفوف"], ...GRADES.map((g) => [g, shortG(g)] as [string, string])]} className="max-md:flex-1" /></div>
+        <Table busy={!d || !all} rows={show} id={(r) => r.id} go={(r) => go(`/instructor/students/${r.student_id}`)} first={f === "ending" ? { i: 3, up: true } : undefined}
+          empty={<Empty t={q || course || grade ? "مفيش اشتراك كده" : f === "ending" ? "مفيش اشتراك هيخلص الأسبوع ده" : f === "over" ? "مفيش اشتراك خلصان" : "مفيش اشتراكات هنا"} />}
+          cols={[
+            { h: "الطالب", w: "minmax(170px,1.5fr)", by: (r) => r.s.full_name, cell: (r) => <Who name={r.s.full_name} pic={r.s.avatar_url} sub={<bdi dir="ltr">{r.s.phone}</bdi>} /> },
+            { h: "الكورس", w: "minmax(120px,1.3fr)", sm: "bit", by: (r) => r.c?.title || "", cell: (r) => <span className="block truncate">{r.c?.title || "كورس اتمسح"}</span> },
+            { h: "بدأ", w: "minmax(90px,.8fr)", min: "xl", sm: "hide", by: (r) => +new Date(r.created_at), cell: (r) => <span className="is-m">{dmy(r.created_at)}</span> },
+            { h: "بيخلص", w: "minmax(100px,.9fr)", sm: "bit", by: (r) => (r.left === Infinity ? 1e9 : r.left), cell: (r) => (!r.active ? <Tag>موقوف</Tag> : <Tag tone={r.left < 0 ? "bad" : r.left <= 7 ? "warn" : "good"}>{r.left < 0 ? `خلص ${dmy(r.expires_at)}` : leftText(r.left)}</Tag>) },
+            { h: "دفع", w: "minmax(100px,.9fr)", min: "lg", sm: "bit", by: (r) => Number(r.p?.amount || 0), cell: (r) => (r.cash && r.p ? <span><b className="font-black tabular-nums">{num(Number(r.p.amount))}</b> جنيه<span className="is-m block text-[14px] max-md:inline max-md:mr-2">{wayName(r.p.payment_method, r.p.subscription_code)}</span></span> : <span className="is-m">{r.cash ? "من غير فاتورة" : "مجاني"}</span>) },
+          ]}
+          acts={[{ t: "جدّد", I: PiArrowsClockwiseBold, if: (r) => r.cash, go: (r) => setAdd(r) }, { t: "كلّمه على واتساب", I: PiWhatsappLogoBold, go: say }, { t: "افتح ملفه", I: PiUserBold, go: (r) => go(`/instructor/students/${r.student_id}`) }, { t: "وقّف الاشتراك", I: PiPauseBold, bad: true, if: (r) => r.active, go: async (r) => { if (await ask({ t: "توقف الاشتراك؟", s: `${r.s.full_name} مش هيقدر يفتح «${r.c?.title}» لحد ما ترجّعه.`, yes: "وقّفه", bad: true })) stopSub(r.id, false); } }, { t: "رجّعه يشتغل", I: PiPlayBold, if: (r) => !r.active, go: (r) => stopSub(r.id, true) }]} />
+      </Card>
+      <AnimatePresence>{add && <SubSheet student={add === true ? undefined : add.s} course={add === true ? undefined : add.course_id} onClose={() => setAdd(null)} onDone={() => setN((x) => x + 1)} />}</AnimatePresence>
+    </Page>
   );
 }

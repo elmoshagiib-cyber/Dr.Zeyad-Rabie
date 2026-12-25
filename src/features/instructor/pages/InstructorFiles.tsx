@@ -6,6 +6,7 @@ import toast from "react-hot-toast";
 import { PiArrowClockwiseBold, PiArrowRightBold, PiCheckBold, PiEyeFill, PiLockSimpleFill, PiPencilSimpleFill, PiPlusBold, PiTrashFill, PiUploadSimpleBold, PiXBold } from "react-icons/pi";
 import { supabase } from "@/lib/supabase";
 import { uploadToR2 } from "@/lib/r2";
+import { ask } from "@/features/instructor/ui/kit";
 import { DashboardLayout } from "@/features/instructor/layout/DashboardLayout";
 import { Folder, FolderStyle } from "@/features/files/Folder";
 import { DocStyle, Sheet } from "@/features/files/DocLine";
@@ -57,7 +58,7 @@ function Line({ d, onGone, onName }: { d: Doc; onGone: () => void; onName: (n: s
     if (error || !data?.length) return void toast.error("الاسم ماتحفظش");
     onName(n); setEdit(null);
   };
-  const drop = async () => { if (!window.confirm(`تمسح «${d.name}»؟ مش هيرجع تاني.`)) return; setBusy(true); try { await removeDoc(d.id); onGone(); toast.success("الملف اتمسح"); } catch (e) { err(e); setBusy(false); } };
+  const drop = async () => { if (!(await ask({ t: `تمسح «${d.name}»؟`, s: "هيختفي من عند الطلاب ومش هيرجع تاني.", yes: "امسحه", bad: true }))) return; setBusy(true); try { await removeDoc(d.id); onGone(); toast.success("الملف اتمسح"); } catch (e) { err(e); setBusy(false); } };
   const b = "if-in flex h-11 w-11 shrink-0 items-center justify-center rounded-full";
   return (
     <li className={`dl flex flex-wrap items-center gap-x-4 gap-y-2 py-3.5 ${busy ? "opacity-40" : ""}`}><Sheet mime={d.mime} />
@@ -100,16 +101,16 @@ export default function InstructorFiles() {
     setUps((x) => [...x, ...ok]);
     for (const u of ok) await send(u); // واحد ورا واحد عشان النت الضعيف
   };
-  const dropBox = async (b: Box) => { if (!window.confirm(b.files.length ? `تمسح فولدر «${b.name}» و${count(b.files.length)} جواه؟ مش هيرجعوا تاني.` : `تمسح فولدر «${b.name}»؟`)) return; try { await removeBox(b.id); setQ({}); await load(); toast.success("الفولدر اتمسح"); } catch (e) { err(e); } };
+  const dropBox = async (b: Box) => { if (!(await ask({ t: `تمسح فولدر «${b.name}»؟`, s: b.files.length ? `ومعاه ${count(b.files.length)} جواه، ومش هيرجعوا تاني.` : undefined, yes: "امسحه", bad: true }))) return; try { await removeBox(b.id); setQ({}); await load(); toast.success("الفولدر اتمسح"); } catch (e) { err(e); } };
   const fresh: Draft = { name: "", color: TONES[(boxes?.length || 0) % 4], grade: null, only_subs: false };
   const mine = ups.filter((u) => u.box === box?.id), here = (id: string, f: (b: Box) => Box) => setBoxes((x) => (x || []).map((b) => (b.id === id ? f(b) : b)));
 
   return (
     <DashboardLayout type="instructor" sidebarOpen={false} setSidebarOpen={() => {}}>
       <div className="if">
-        {off ? <><h1 className="mb-5 text-[clamp(28px,2.900vw,40px)] font-black leading-[1.5]">الملفات</h1><div className="if-card rounded-[30px] px-6 py-16 text-center text-[20px] font-black leading-[1.8]">الملفات لسه مش متفعّلة في قاعدة البيانات<button type="button" onClick={load} className="if-on mx-auto mt-4 block h-12 rounded-full px-7 text-[16px]">جرّب تاني</button></div></> : <>
+        {off ? <><h1 className="mb-5 ip-h text-[clamp(27px,2.700vw,38px)] font-black leading-[1.5]">الملفات</h1><div className="if-card rounded-[30px] px-6 py-16 text-center text-[20px] font-black leading-[1.8]">الملفات لسه مش متفعّلة في قاعدة البيانات<button type="button" onClick={load} className="if-on mx-auto mt-4 block h-12 rounded-full px-7 text-[16px]">جرّب تاني</button></div></> : <>
           <header className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-            <div className="flex min-w-0 items-center gap-4">{box && <button type="button" onClick={() => { setQ({}); setEdit(null); }} aria-label="كل الفولدرات" className="if-card flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full"><PiArrowRightBold size={21} /></button>}<div className="min-w-0"><h1 className="text-[clamp(28px,2.900vw,40px)] font-black leading-[1.5]">{box ? box.name : "الملفات"}</h1>{box && <p className="is-m text-[16.500px] font-bold leading-[1.6]">{shortG(box.grade)}، {box.only_subs ? "للمشتركين بس" : "كل الطلاب"}</p>}</div></div>
+            <div className="flex min-w-0 items-center gap-4">{box && <button type="button" onClick={() => { setQ({}); setEdit(null); }} aria-label="كل الفولدرات" className="if-card flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full"><PiArrowRightBold size={21} /></button>}<div className="min-w-0"><h1 className="ip-h text-[clamp(27px,2.700vw,38px)] font-black leading-[1.5]">{box ? box.name : "الملفات"}</h1>{box && <p className="is-m text-[16.500px] font-bold leading-[1.6]">{shortG(box.grade)}، {box.only_subs ? "للمشتركين بس" : "كل الطلاب"}</p>}</div></div>
             {box ? <div className="flex gap-2"><button type="button" onClick={() => setEdit(edit ? null : box)} className="if-card flex h-[52px] items-center gap-2 rounded-full px-5 text-[16.500px] font-black"><PiPencilSimpleFill size={19} /> عدّل</button><button type="button" onClick={() => dropBox(box)} className="if-del if-card flex h-[52px] items-center gap-2 rounded-full px-5 text-[16.500px] font-black"><PiTrashFill size={19} /> امسح</button></div>
               : boxes && !edit && <button type="button" onClick={() => setEdit(fresh)} className="flex h-[56px] items-center gap-2.5 rounded-full bg-[#6323E6] px-7 text-[17.500px] font-black text-white"><PiPlusBold size={19} /> فولدر جديد</button>}
           </header>

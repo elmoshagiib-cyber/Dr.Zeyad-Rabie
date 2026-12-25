@@ -113,7 +113,7 @@ export default function InstructorWallets() {
   return (
     <DashboardLayout type="instructor" sidebarOpen={false} setSidebarOpen={() => {}}>
       <div className="iw">
-        <header className="mb-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-3"><h1 className="text-[clamp(28px,2.9vw,40px)] font-black leading-[1.5]">شحن المحافظ</h1>{ws && <dl className="flex gap-7 md:gap-10">{([["اتشحن النهارده", today], ["في كل المحافظ", total]] as const).map(([k, v]) => <div key={k}><dt className="is-m text-[15px] font-bold">{k}</dt><dd className="text-[27px] font-black leading-[1.35] tabular-nums">{money(v)}<small className="mr-1.5 text-[15px]">جنيه</small></dd></div>)}</dl>}</header>
+        <header className="mb-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-3"><h1 className="ip-h text-[clamp(27px,2.700vw,38px)] font-black leading-[1.5]">المحافظ</h1>{ws && <dl className="flex gap-7 md:gap-10">{([["اتشحن النهارده", today], ["في كل المحافظ", total]] as const).map(([k, v]) => <div key={k}><dt className="is-m text-[15px] font-bold">{k}</dt><dd className="text-[27px] font-black leading-[1.35] tabular-nums">{money(v)}<small className="mr-1.5 text-[15px]">جنيه</small></dd></div>)}</dl>}</header>
         {off ? <div className="iw-card rounded-[28px] px-6 py-16 text-center text-[20px] font-black leading-[1.8]">المحافظ لسه مش متفعّلة في قاعدة البيانات<button type="button" onClick={load} className="iw-on mx-auto mt-4 block h-12 rounded-full px-7 text-[16px]">جرّب تاني</button></div> : <>
           <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 min-[1100px]:grid-cols-[minmax(0,1fr)_minmax(0,470px)] min-[1100px]:gap-5">
             <section className="iw-card rounded-[28px] p-4 md:p-6">

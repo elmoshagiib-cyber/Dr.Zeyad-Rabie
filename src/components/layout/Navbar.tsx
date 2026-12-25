@@ -106,6 +106,8 @@ const loadBanner = useCallback(async () => {
     .from("notifications")
     .select("id, title, is_pinned, is_banner, banner_end_at")
     .eq("is_active", true)
+    // الرسايل اللي لطالب أو لمجموعة معينة متظهرش شريط لكل الناس
+    .or("is_banner.eq.true,target_type.eq.all")
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();

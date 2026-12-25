@@ -1,9 +1,9 @@
 /** أسئلة الطلاب من جوه الدروس: المستر يقرا أو يسمع، ويرد كتابة أو صوت */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PiCheckBold, PiPaperPlaneTiltFill, PiPencilSimpleBold, PiTrashBold } from "react-icons/pi";
-import { Loader2, MessageCircleQuestion, Search } from "lucide-react";
+import { Loader2, MessageCircleQuestion } from "lucide-react";
 import toast from "react-hot-toast";
-import { DashboardLayout } from "@/features/instructor/layout/DashboardLayout";
+import { ask, Bar, Chips, Empty, Fail, few, Page, Search } from "@/features/instructor/ui/kit";
 import { supabase } from "@/lib/supabase";
 import { shortGrade } from "@/lib/grade";
 import { Recorder, VoicePlay } from "@/features/notebook/Voice";
@@ -90,7 +90,7 @@ export function InstructorQuestions() {
   const count = useCallback(() => refreshOpenQuestions().then(setOpen), []);
   useEffect(() => { count(); sweep().catch(() => {}).then(() => supabase.rpc("question_voice_bytes")).then((r) => setBytes(Number(r?.data) || 0)); }, [count]);
   const remove = async (q: Row) => {
-    if (!window.confirm("تمسح السؤال ده نهائي؟")) return;
+    if (!(await ask({ t: "تمسح السؤال؟", s: "هيتمسح من عند الطالب كمان، ومعاه الرد.", yes: "امسحه", bad: true }))) return;
     const files = [q.audio_path, q.answer_audio_path].filter(Boolean) as string[];
     const { error } = await supabase.from("lesson_questions").delete().eq("id", q.id);
     if (error) return void toast.error("ماتمسحش، جرّب تاني");
@@ -100,26 +100,17 @@ export function InstructorQuestions() {
   const pct = Math.min(100, (bytes / CAP) * 100);
 
   return (
-    <DashboardLayout type="instructor" sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen}>
-      <div dir="rtl" className="iq min-h-screen bg-white pb-16 dark:bg-[#09090B]">
-        <div className="ins-hero">
-          <div className="relative z-10 flex flex-wrap items-center gap-x-8 gap-y-4">
-            <div className="flex min-w-0 flex-1 items-center gap-3.5"><span className="ins-ic flex h-12 w-12 shrink-0 items-center justify-center rounded-[17px] bg-[#EACD2C] text-[#17112B]"><MessageCircleQuestion size={25} /></span><div><h1 className="text-[clamp(22px,5.4vw,30px)] font-black leading-[1.45]">أسئلة الطلاب</h1><p className="text-[14px] font-bold leading-[1.7]">{open === null ? "بنعد الأسئلة" : open ? (open === 1 ? "سؤال واحد مستني ردك" : open === 2 ? "سؤالين مستنيين ردك" : `${open} ${open <= 10 ? "أسئلة مستنية" : "سؤال مستني"} ردك`) : "رديت على كل الأسئلة"}</p></div></div>
-            <div className="w-full sm:w-[250px]"><span className="flex justify-between text-[13px] font-extrabold"><span>مساحة التسجيلات</span><bdi className="tabular-nums">{(bytes / 1048576).toFixed(1)} / 300 MB</bdi></span><span className="mt-1.5 block h-[8px] overflow-hidden rounded-full bg-[#4814B0] dark:bg-[#2E0A75]"><i className="block h-full rounded-full bg-[#EACD2C]" style={{ width: `${Math.max(bytes ? 2 : 0, pct)}%` }} /></span></div>
-          </div>
-        </div>
-        <div className="mx-4 mt-5 sm:mx-6">
-          <div className="flex flex-wrap items-center gap-2.5">
-            {([["open", "مستنية رد"], ["done", "اترد عليها"]] as [View, string][]).map(([k, t]) => <button key={k} type="button" aria-pressed={view === k} onClick={() => setView(k)} className={`h-11 rounded-full px-5 text-[14.5px] font-black ${view === k ? "bg-[#6323E6] text-white" : "iq-in"}`}>{t}{k === "open" && open ? <bdi className="mr-2 tabular-nums">{open}</bdi> : null}</button>)}
-            <label className="iq-in flex h-11 min-w-[200px] flex-1 items-center gap-2.5 rounded-full px-4 sm:max-w-[320px] sm:mr-auto"><Search size={17} className="iq-m shrink-0" /><input data-raw value={find} onChange={(e) => setFind(e.target.value)} placeholder="دوّر باسم الطالب" className="h-full min-w-0 flex-1 bg-transparent text-[15px] font-bold outline-none" /></label>
-          </div>
+    <Page title="أسئلة الطلاب" sub={open === null ? undefined : open ? few(open, "سؤال واحد مستني ردك", "سؤالين مستنيين ردك", "أسئلة مستنية ردك", "سؤال مستني ردك") : "رديت على كل الأسئلة"} side={bytes > CAP * 0.5 ? <span className="block w-[230px]"><span className="flex justify-between text-[14.500px] font-extrabold"><span>مساحة التسجيلات</span><bdi className="tabular-nums">{(bytes / 1048576).toFixed(0)} / 300 MB</bdi></span><span className="mt-1.5 block"><Bar v={pct} tone={pct > 85 ? "bad" : undefined} /></span></span> : undefined}>
+      <div dir="rtl" className="iq">
+        <div>
+          <div className="flex flex-wrap items-center gap-2.5"><Chips value={view} onChange={(v) => setView(v as View)} items={[["open", "مستنية رد", open || undefined], ["done", "رديت عليها"]]} /><Search value={find} onChange={setFind} ph="اسم الطالب" className="min-w-[200px] flex-1 sm:max-w-[320px] sm:mr-auto" /></div>
           {!rows ? <div className="flex justify-center py-20"><Loader2 className="animate-spin text-[#6323E6]" /></div>
-            : bad ? <div className="py-16 text-center"><p className="text-[17px] font-black">الأسئلة ماحمّلتش</p><button type="button" onClick={() => load()} className="mt-4 h-11 rounded-full bg-[#6323E6] px-7 text-[15px] font-black text-white">جرّب تاني</button></div>
-            : !rows.length ? <div className="py-16 text-center"><p className="text-[19px] font-black">{term ? "مفيش طالب بالاسم ده هنا" : view === "open" ? "مفيش أسئلة مستنية" : "لسه مارديتش على أسئلة"}</p><p className="iq-m mt-1 text-[14.5px] font-bold">{!term && view === "open" ? "أي سؤال يتبعت من جوه الدرس هيظهر هنا" : ""}</p></div>
+            : bad ? <Fail again={() => load()} />
+            : !rows.length ? <Empty t={term ? "مفيش طالب بالاسم ده هنا" : view === "open" ? "مفيش أسئلة مستنية" : "لسه مارديتش على أسئلة"} s={!term && view === "open" ? "أي سؤال يتبعت من جوه الدرس هيظهر هنا" : undefined} />
             : <><ul className="mt-5 grid items-start gap-4 xl:grid-cols-2">{rows.map((q) => <Card key={q.id} q={q} onDelete={() => remove(q)} onDone={(p) => { setRows((r) => (r || []).map((x) => (x.id === q.id ? { ...x, ...p } : x))); count(); }} />)}</ul>{more && <button type="button" onClick={() => load(rows.length)} className="iq-in mx-auto mt-6 block h-12 rounded-full px-8 text-[15px] font-black">هات كمان</button>}</>}
         </div>
       </div>
-      <style>{`.iq { color: #17112B; } html.dark .iq { color: #F4F4F7; } .iq .iq-m { color: #65656E; } html.dark .iq .iq-m { color: #A3A3AD; } .iq .iq-card { background: #F6F6F7; } html.dark .iq .iq-card { background: #17171B; } .iq .iq-in { background: #FFFFFF; } .iq > div:not(.relative) > div .iq-in { background: #F2F2F3; } .iq .iq-card .iq-in { background: #FFFFFF !important; } html.dark .iq .iq-in { background: #1F1F24 !important; } html.dark .iq .iq-card .iq-in { background: #232329 !important; }`}</style>
-    </DashboardLayout>
+      <style>{`.iq { color: #17112B; } html.dark .iq { color: #F4F4F7; } .iq .iq-m { color: #65656E; } html.dark .iq .iq-m { color: #A3A3AD; } .iq .iq-card { background: #F4F4F5; } html.dark .iq .iq-card { background: #151518; } .iq .iq-in { background: #FFFFFF; }  .iq .iq-card .iq-in { background: #FFFFFF !important; } html.dark .iq .iq-in { background: #1F1F24 !important; } html.dark .iq .iq-card .iq-in { background: #232329 !important; }`}</style>
+    </Page>
   );
 }

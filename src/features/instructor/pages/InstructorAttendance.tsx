@@ -1,642 +1,110 @@
 /**
- * الحضور والغياب (طلاب السنتر): المدرس بيعمل حصة بكود QR (ثابت أو بيتغير كل كام ثانية)،
- * يعرضه على الشاشة، ويتابع الحاضر والمتأخر والغايب ويعدّل يدوي ويصدّر Excel.
+ * الحضور (طلاب السنتر): المستر بيعمل حصة بكود بيتغير، يعرضه على شاشة السنتر، ويتابع مين حضر ومين غاب.
+ * ومن الكشف يعدّل بإيده، ويكلم ولي أمر الغايب، وينزّل الكشف إكسل.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import QRCode from "react-qr-code";
-import * as XLSX from "xlsx";
 import toast from "react-hot-toast";
-import {
-  CalendarCheck, Plus, QrCode, Users, Pencil, Trash2, X, Maximize2, Minimize2, Loader2, Search,
-  CheckCircle2, Clock3, XCircle, Download, Radio, CalendarClock, Ban, RefreshCw,
-} from "lucide-react";
-import { DashboardLayout } from "@/features/instructor/layout/DashboardLayout";
+import { PiArrowsInSimpleBold, PiArrowsOutSimpleBold, PiCalendarXBold, PiCheckBold, PiClockBold, PiCopyBold, PiCopySimpleBold, PiDownloadSimpleBold, PiListChecksBold, PiPencilSimpleBold, PiPlusBold, PiQrCodeBold, PiTrashBold, PiWhatsappLogoFill, PiXBold } from "react-icons/pi";
 import { supabase } from "@/lib/supabase";
+import { match, pages, useStudents } from "@/features/instructor/layout/students";
+import { ask, Bar, Bones, Btn, Card, Chips, Empty, Fail, few, Field, GRADES, Menu, num, Page, pc, Pick, saveCsv, Search, Sheet, shortG, Stats, students as stu, Tag, wa, Who } from "@/features/instructor/ui/kit";
 
-const GRADES = [
-  "الصف الثالث الثانوي",
-  "الصف الثاني الثانوي",
-  "الصف الأول الثانوي",
-  "الصف الثالث الإعدادي",
-  "الصف الثاني الإعدادي",
-  "الصف الأول الإعدادي",
-];
-const ROTATE_OPTIONS = [
-  { v: 0, label: "ثابت" },
-  { v: 10, label: "كل 10 ثواني" },
-  { v: 15, label: "كل 15 ثانية" },
-  { v: 30, label: "كل 30 ثانية" },
-  { v: 60, label: "كل دقيقة" },
-];
-const LATE_OPTIONS = [0, 5, 10, 15, 20, 30, 45];
+type Session = { id: string; title: string; grade: string; opens_at: string; closes_at: string; late_after_minutes: number; rotate_seconds: number; is_cancelled: boolean; created_at: string };
+type St = "present" | "late" | "absent";
+type Row = { student_id: number; full_name: string; phone: string | null; parent_phone: string | null; status: St; method: string | null; scanned_at: string | null };
+type Draft = Partial<Session>;
+const pad = (n: number) => String(n).padStart(2, "0"), toDate = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, toTime = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const day = (s: string) => new Date(s).toLocaleDateString("ar-EG-u-nu-latn", { weekday: "long", day: "numeric", month: "long" }), time = (s: string) => new Date(s).toLocaleTimeString("ar-EG-u-nu-latn", { hour: "numeric", minute: "2-digit" });
+const phase = (s: Session, now = Date.now()) => (s.is_cancelled ? "off" : now < +new Date(s.opens_at) ? "soon" : now <= +new Date(s.closes_at) ? "open" : "over");
+const NAME = { present: "حضر", late: "متأخر", absent: "غايب" } as const, TONE = { present: "good", late: "warn", absent: "bad" } as const;
 
-type Session = {
-  id: string;
-  title: string;
-  grade: string;
-  opens_at: string;
-  closes_at: string;
-  late_after_minutes: number;
-  rotate_seconds: number;
-  is_cancelled: boolean;
-  created_at: string;
-};
-type ReportRow = {
-  student_id: number;
-  full_name: string;
-  phone: string | null;
-  parent_phone: string | null;
-  status: "present" | "late" | "absent";
-  method: string | null;
-  scanned_at: string | null;
-};
-
-const pad = (n: number) => String(n).padStart(2, "0");
-const toDate = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const toTime = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-const fmtDay = (iso: string) => new Date(iso).toLocaleDateString("ar-EG-u-nu-latn", { weekday: "long", day: "numeric", month: "long" });
-const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString("ar-EG-u-nu-latn", { hour: "numeric", minute: "2-digit" });
-const shortGrade = (g: string) => g.replace("الصف ", "");
-
-function phaseOf(s: Session, now = Date.now()) {
-  if (s.is_cancelled) return "cancelled" as const;
-  if (now < new Date(s.opens_at).getTime()) return "upcoming" as const;
-  if (now <= new Date(s.closes_at).getTime()) return "open" as const;
-  return "ended" as const;
-}
-const PHASE = {
-  open: { label: "مفتوحة دلوقتي", c: "#16A34A", icon: Radio },
-  upcoming: { label: "قادمة", c: "#7C3AED", icon: CalendarClock },
-  ended: { label: "انتهت", c: "#64748B", icon: CheckCircle2 },
-  cancelled: { label: "ملغية", c: "#DC2626", icon: Ban },
-};
-const STATUS = {
-  present: { label: "حاضر", c: "#16A34A", icon: CheckCircle2 },
-  late: { label: "متأخر", c: "#D97706", icon: Clock3 },
-  absent: { label: "غايب", c: "#DC2626", icon: XCircle },
-};
-
-/* ───────────── نموذج إنشاء / تعديل حصة ───────────── */
-function SessionForm({ initial, onClose, onSaved }: { initial: Session | null; onClose: () => void; onSaved: () => void }) {
-  const now = new Date();
-  const o = initial ? new Date(initial.opens_at) : now;
-  const c = initial ? new Date(initial.closes_at) : new Date(now.getTime() + 2 * 3600_000);
-  const [title, setTitle] = useState(initial?.title || "");
-  const [grade, setGrade] = useState(initial?.grade || GRADES[0]);
-  const [date, setDate] = useState(toDate(o));
-  const [from, setFrom] = useState(toTime(o));
-  const [to, setTo] = useState(toTime(c));
-  const [late, setLate] = useState(initial?.late_after_minutes ?? 15);
-  const [rotate, setRotate] = useState(initial?.rotate_seconds ?? 15);
-  const [saving, setSaving] = useState(false);
-
-  const save = async () => {
-    const opens = new Date(`${date}T${from}`);
-    let closes = new Date(`${date}T${to}`);
-    if (closes <= opens) closes = new Date(closes.getTime() + 24 * 3600_000); // حصة بتعدّي نص الليل
-    if (!title.trim()) return toast.error("اكتب اسم الحصة");
-    if (isNaN(opens.getTime())) return toast.error("المعاد مش مظبوط");
-    setSaving(true);
-    const row = {
-      title: title.trim(),
-      grade,
-      opens_at: opens.toISOString(),
-      closes_at: closes.toISOString(),
-      late_after_minutes: late,
-      rotate_seconds: rotate,
-    };
-    const { error } = initial
-      ? await supabase.from("attendance_sessions").update(row).eq("id", initial.id)
-      : await supabase.from("attendance_sessions").insert(row);
-    setSaving(false);
-    if (error) return toast.error("حصل خطأ في الحفظ");
-    toast.success(initial ? "اتعدّلت الحصة" : "اتعملت الحصة");
-    onSaved();
-  };
-
-  const field = "h-12 w-full rounded-2xl border border-[#E6E2EE] bg-white px-4 text-[14px] font-bold text-[#1A1033] outline-none focus:border-[#7A45F0] dark:border-[#2A2A30] dark:bg-[#0F0F12] dark:text-white";
-  const label = "mb-1.5 block text-[12.5px] font-black text-[#6B6480] dark:text-[#A1A1AA]";
-
-  return (
-    <motion.div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
-      <motion.div
-        dir="rtl"
-        onClick={(e) => e.stopPropagation()}
-        initial={{ y: 40, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        exit={{ y: 40, opacity: 0 }}
-        className="max-h-[92vh] w-full overflow-y-auto rounded-t-[28px] bg-white p-5 sm:max-w-lg sm:rounded-[28px] sm:p-6 dark:bg-[#141417]"
-      >
-        <div className="mb-5 flex items-center justify-between">
-          <h3 className="text-[18px] font-black text-[#1A1033] dark:text-white">{initial ? "تعديل الحصة" : "حصة جديدة"}</h3>
-          <button onClick={onClose} className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F2EEFB] text-[#6323e6] dark:bg-white/8 dark:text-white"><X size={18} /></button>
-        </div>
-
-        <div className="space-y-4">
-          <div>
-            <span className={label}>اسم الحصة</span>
-            <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="مثلاً: حصة الباب الأول — مجموعة السبت" className={field} />
-          </div>
-          <div>
-            <span className={label}>الصف</span>
-            <select value={grade} onChange={(e) => setGrade(e.target.value)} className={field}>
-              {GRADES.map((g) => <option key={g} value={g}>{g}</option>)}
-            </select>
-          </div>
-          <div>
-            <span className={label}>اليوم</span>
-            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={field} />
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <span className={label}>الحضور يفتح</span>
-              <input type="time" value={from} onChange={(e) => setFrom(e.target.value)} className={field} />
-            </div>
-            <div>
-              <span className={label}>ويقفل</span>
-              <input type="time" value={to} onChange={(e) => setTo(e.target.value)} className={field} />
-            </div>
-          </div>
-          <div>
-            <span className={label}>يتحسب متأخر بعد</span>
-            <div className="flex flex-wrap gap-1.5">
-              {LATE_OPTIONS.map((m) => (
-                <button key={m} onClick={() => setLate(m)} className={`h-10 rounded-full px-3.5 text-[12.5px] font-black ${late === m ? "bg-[#6323e6] text-white" : "bg-[#F2EEFB] text-[#6323e6] dark:bg-white/8 dark:text-[#D4D4DC]"}`}>
-                  {m === 0 ? "مفيش تأخير" : `${m} دقيقة`}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div>
-            <span className={label}>الكود بيتغير</span>
-            <div className="flex flex-wrap gap-1.5">
-              {ROTATE_OPTIONS.map((r) => (
-                <button key={r.v} onClick={() => setRotate(r.v)} className={`h-10 rounded-full px-3.5 text-[12.5px] font-black ${rotate === r.v ? "bg-[#6323e6] text-white" : "bg-[#F2EEFB] text-[#6323e6] dark:bg-white/8 dark:text-[#D4D4DC]"}`}>
-                  {r.label}
-                </button>
-              ))}
-            </div>
-            <p className="mt-2 text-[11.5px] font-bold text-[#8A8A99]">
-              {rotate ? "الكود بيتغير لوحده عشان محدش يصوّره ويبعته لحد مش موجود في السنتر." : "الكود ثابت طول الحصة — ينفع تطبعه، بس ممكن يتبعت لحد برّه."}
-            </p>
-          </div>
-        </div>
-
-        <button onClick={save} disabled={saving} className="mt-6 flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[#6323e6] text-[15px] font-black text-white disabled:opacity-60">
-          {saving && <Loader2 size={18} className="animate-spin" />} {initial ? "حفظ التعديل" : "اعمل الحصة"}
-        </button>
-      </motion.div>
-    </motion.div>
-  );
-}
-
-/* ───────────── شاشة عرض الكود (للبروجكتور) ───────────── */
-function QrScreen({ session, onClose }: { session: Session; onClose: () => void }) {
-  const [token, setToken] = useState("");
-  const [left, setLeft] = useState<number | null>(null);
-  const [count, setCount] = useState(0);
-  const [full, setFull] = useState(false);
-  const [now, setNow] = useState(Date.now());
-  const boxRef = useRef<HTMLDivElement>(null);
-  const phase = phaseOf(session, now);
-
-  const fetchCode = useCallback(async () => {
-    const { data, error } = await supabase.rpc("attendance_code", { p_session: session.id });
-    if (error || !data) return;
-    setToken(data.token);
-    setLeft(data.expires_in ?? null);
-  }, [session.id]);
-
-  // الكود: بيتجاب أول مرة، وبعدين كل ما الوقت يخلص
-  useEffect(() => {
-    if (phase !== "open") return;
-    fetchCode();
-  }, [phase, fetchCode]);
-  useEffect(() => {
-    const t = setInterval(() => {
-      setNow(Date.now());
-      setLeft((l) => (l === null ? null : l - 1));
-    }, 1000);
-    return () => clearInterval(t);
-  }, []);
-  useEffect(() => {
-    if (phase === "open" && left !== null && left <= 0) fetchCode();
-  }, [left, phase, fetchCode]);
-
-  // عدد الحاضرين لايف
-  useEffect(() => {
-    const load = async () => {
-      const { count: n } = await supabase.from("attendance_records").select("id", { count: "exact", head: true }).eq("session_id", session.id);
-      setCount(n || 0);
-    };
-    load();
-    const t = setInterval(load, 4000);
-    return () => clearInterval(t);
-  }, [session.id]);
-
-  const toggleFull = async () => {
-    try {
-      if (!document.fullscreenElement) {
-        await boxRef.current?.requestFullscreen();
-        setFull(true);
-      } else {
-        await document.exitFullscreen();
-        setFull(false);
-      }
-    } catch {
-      /* مش مدعوم */
-    }
-  };
-  useEffect(() => {
-    const h = () => setFull(!!document.fullscreenElement);
-    document.addEventListener("fullscreenchange", h);
-    return () => document.removeEventListener("fullscreenchange", h);
-  }, []);
-
-  const rot = session.rotate_seconds;
-  const ringPct = rot && left !== null ? Math.max(0, Math.min(1, left / rot)) : 1;
-
-  return (
-    <motion.div ref={boxRef} dir="rtl" className="fixed inset-0 z-[95] flex flex-col bg-[#0A0612] text-white" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-      <div className="flex items-center justify-between gap-3 px-5 py-4 sm:px-8">
-        <div className="min-w-0">
-          <p className="truncate text-[18px] font-black sm:text-[24px]">{session.title}</p>
-          <p className="text-[12.5px] font-bold text-white/55 sm:text-[14px]">
-            {session.grade} · {fmtTime(session.opens_at)} – {fmtTime(session.closes_at)}
-          </p>
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <button onClick={toggleFull} className="hidden h-11 w-11 items-center justify-center rounded-full bg-white/10 sm:flex" aria-label="ملء الشاشة">
-            {full ? <Minimize2 size={19} /> : <Maximize2 size={19} />}
-          </button>
-          <button onClick={onClose} className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10" aria-label="قفل"><X size={20} /></button>
-        </div>
-      </div>
-
-      <div className="flex flex-1 flex-col items-center justify-center gap-6 px-5 pb-8 lg:flex-row lg:gap-16">
-        {phase === "open" ? (
-          <>
-            <div className="relative rounded-[32px] bg-white p-5 shadow-[0_30px_80px_-30px_rgba(123,75,242,.6)] sm:p-7">
-              {token ? (
-                <QRCode value={token} size={512} level="M" className="h-[min(78vw,56vh)] w-[min(78vw,56vh)]" fgColor="#0A011E" />
-              ) : (
-                <div className="flex h-[min(78vw,56vh)] w-[min(78vw,56vh)] items-center justify-center"><Loader2 size={40} className="animate-spin text-[#6323e6]" /></div>
-              )}
-            </div>
-            <div className="flex flex-row items-center gap-8 lg:flex-col lg:items-stretch lg:gap-5">
-              <div className="text-center">
-                <p className="text-[56px] font-black leading-none tabular-nums text-[#EACD2C] sm:text-[80px]">{count}</p>
-                <p className="mt-1 text-[14px] font-black text-white/70">طالب سجّل حضوره</p>
-              </div>
-              {rot > 0 ? (
-                <div className="flex items-center gap-3">
-                  <span className="relative flex h-14 w-14 items-center justify-center">
-                    <svg viewBox="0 0 56 56" className="absolute inset-0 -rotate-90">
-                      <circle cx="28" cy="28" r="24" fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="5" />
-                      <circle cx="28" cy="28" r="24" fill="none" stroke="#7B4BF2" strokeWidth="5" strokeLinecap="round" strokeDasharray={150.8} strokeDashoffset={150.8 * (1 - ringPct)} style={{ transition: "stroke-dashoffset 1s linear" }} />
-                    </svg>
-                    <span className="text-[17px] font-black tabular-nums">{Math.max(0, left ?? 0)}</span>
-                  </span>
-                  <p className="text-[13px] font-bold leading-snug text-white/60">الكود بيتغير<br />كل {rot} ثانية</p>
-                </div>
-              ) : (
-                <p className="flex items-center gap-2 text-[13px] font-bold text-white/60"><QrCode size={16} /> كود ثابت</p>
-              )}
-              <p className="hidden max-w-[240px] text-[13px] font-bold leading-relaxed text-white/45 lg:block">
-                الطالب يفتح المنصة من موبايله ويدوس زرار المسح في النص تحت، ويوجّه الكاميرا على الكود.
-              </p>
-            </div>
-          </>
-        ) : (
-          <div className="max-w-md text-center">
-            <span className="mx-auto flex h-20 w-20 items-center justify-center rounded-[26px] bg-white/8">
-              {phase === "upcoming" ? <CalendarClock size={36} /> : <CheckCircle2 size={36} />}
-            </span>
-            <p className="mt-5 text-[24px] font-black">{phase === "upcoming" ? "الحضور لسه مفتحش" : phase === "cancelled" ? "الحصة ملغية" : "الحضور اتقفل"}</p>
-            <p className="mt-2 text-[15px] font-bold text-white/60">
-              {phase === "upcoming" ? `هيفتح ${fmtDay(session.opens_at)} الساعة ${fmtTime(session.opens_at)} — الكود هيظهر لوحده` : `سجّل ${count} طالب في الحصة دي`}
-            </p>
-          </div>
-        )}
-      </div>
-    </motion.div>
-  );
-}
-
-/* ───────────── كشف الحصة ───────────── */
-function ReportPanel({ session, onClose }: { session: Session; onClose: () => void }) {
-  const [rows, setRows] = useState<ReportRow[] | null>(null);
-  const [tab, setTab] = useState<"all" | "present" | "late" | "absent">("all");
-  const [q, setQ] = useState("");
-  const [busy, setBusy] = useState<number | null>(null);
-
-  const load = useCallback(async () => {
-    const { data, error } = await supabase.rpc("attendance_session_report", { p_session: session.id });
-    if (error) {
-      toast.error("مقدرناش نجيب الكشف");
-      setRows([]);
-      return;
-    }
-    setRows((data as ReportRow[]) || []);
-  }, [session.id]);
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  const counts = useMemo(() => {
-    const r = rows || [];
-    return { all: r.length, present: r.filter((x) => x.status === "present").length, late: r.filter((x) => x.status === "late").length, absent: r.filter((x) => x.status === "absent").length };
-  }, [rows]);
-  const shown = (rows || []).filter((r) => (tab === "all" || r.status === tab) && (!q.trim() || r.full_name?.includes(q.trim()) || r.phone?.includes(q.trim())));
-
-  const setStatus = async (r: ReportRow, status: ReportRow["status"]) => {
-    if (r.status === status) return;
-    setBusy(r.student_id);
-    const { error } =
-      status === "absent"
-        ? await supabase.from("attendance_records").delete().eq("session_id", session.id).eq("student_id", r.student_id)
-        : await supabase
-            .from("attendance_records")
-            .upsert({ session_id: session.id, student_id: r.student_id, status, method: "manual", scanned_at: r.scanned_at || new Date().toISOString() }, { onConflict: "session_id,student_id" });
-    setBusy(null);
-    if (error) return toast.error("مقدرناش نعدّل");
-    setRows((prev) => (prev || []).map((x) => (x.student_id === r.student_id ? { ...x, status, method: status === "absent" ? null : "manual", scanned_at: status === "absent" ? null : x.scanned_at || new Date().toISOString() } : x)));
-  };
-
-  const exportXlsx = () => {
-    const data = (rows || []).map((r, i) => ({
-      "#": i + 1,
-      "الاسم": r.full_name,
-      "التليفون": r.phone || "",
-      "تليفون ولي الأمر": r.parent_phone || "",
-      "الحالة": STATUS[r.status].label,
-      "وقت التسجيل": r.scanned_at ? fmtTime(r.scanned_at) : "",
-      "الطريقة": r.method === "manual" ? "يدوي" : r.method === "qr" ? "QR" : "",
-    }));
-    const ws = XLSX.utils.json_to_sheet(data);
-    ws["!cols"] = [{ wch: 5 }, { wch: 28 }, { wch: 15 }, { wch: 16 }, { wch: 10 }, { wch: 12 }, { wch: 8 }];
-    const wb = XLSX.utils.book_new();
-    wb.Workbook = { Views: [{ RTL: true }] };
-    XLSX.utils.book_append_sheet(wb, ws, "الحضور");
-    XLSX.writeFile(wb, `حضور ${session.title} ${toDate(new Date(session.opens_at))}.xlsx`);
-  };
-
-  return (
-    <motion.div className="fixed inset-0 z-[90] flex justify-end bg-black/50" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
-      <motion.aside
-        dir="rtl"
-        onClick={(e) => e.stopPropagation()}
-        initial={{ x: "100%" }}
-        animate={{ x: 0 }}
-        exit={{ x: "100%" }}
-        transition={{ type: "spring", stiffness: 340, damping: 36 }}
-        className="flex h-full w-full max-w-xl flex-col bg-white dark:bg-[#0F0F12]"
-      >
-        <div className="border-b border-[#F0EDF4] p-5 dark:border-[#1F1F24]">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="truncate text-[18px] font-black text-[#1A1033] dark:text-white">{session.title}</p>
-              <p className="mt-0.5 text-[12.5px] font-bold text-[#8A8A99]">{session.grade} · {fmtDay(session.opens_at)} · {fmtTime(session.opens_at)}</p>
-            </div>
-            <div className="flex shrink-0 gap-2">
-              <button onClick={load} className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F2EEFB] text-[#6323e6] dark:bg-white/8 dark:text-white" aria-label="تحديث"><RefreshCw size={17} /></button>
-              <button onClick={exportXlsx} disabled={!rows?.length} className="flex h-10 items-center gap-1.5 rounded-full bg-[#6323e6] px-4 text-[13px] font-black text-white disabled:opacity-50"><Download size={16} /> Excel</button>
-              <button onClick={onClose} className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F2EEFB] text-[#6323e6] dark:bg-white/8 dark:text-white" aria-label="قفل"><X size={18} /></button>
-            </div>
-          </div>
-          <div className="mt-4 grid grid-cols-4 gap-1.5">
-            {(["all", "present", "late", "absent"] as const).map((k) => {
-              const c = k === "all" ? "#6323e6" : STATUS[k].c;
-              const on = tab === k;
-              return (
-                <button key={k} onClick={() => setTab(k)} className="rounded-2xl px-2 py-2.5 text-center transition-colors" style={{ background: on ? c : `color-mix(in srgb, ${c} 9%, transparent)`, color: on ? "#fff" : c }}>
-                  <p className="text-[19px] font-black leading-none tabular-nums">{counts[k]}</p>
-                  <p className="mt-1 text-[11px] font-black">{k === "all" ? "الكل" : k === "present" ? "حاضر" : k === "late" ? "متأخر" : "غايب"}</p>
-                </button>
-              );
-            })}
-          </div>
-          <label className="mt-3 flex h-11 items-center gap-2 rounded-2xl bg-[#F7F5FA] px-4 dark:bg-[#18181C]">
-            <Search size={17} className="text-[#8A8A99]" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="دوّر بالاسم أو التليفون" className="h-full w-full bg-transparent text-[13.5px] font-bold text-[#1A1033] outline-none dark:text-white" />
-          </label>
-        </div>
-
-        <div className="flex-1 overflow-y-auto p-3">
-          {!rows ? (
-            <div className="flex justify-center py-16"><Loader2 className="animate-spin text-[#6323e6]" /></div>
-          ) : shown.length === 0 ? (
-            <p className="py-16 text-center text-[13.5px] font-bold text-[#8A8A99]">{rows.length ? "مفيش طلاب هنا" : "مفيش طلاب سنتر في الصف ده"}</p>
-          ) : (
-            <ul className="space-y-1.5">
-              {shown.map((r) => {
-                const st = STATUS[r.status];
-                return (
-                  <li key={r.student_id} className="flex items-center gap-3 rounded-2xl bg-[#FAF8FC] p-3 dark:bg-[#16161A]">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" style={{ color: st.c, background: `color-mix(in srgb, ${st.c} 12%, transparent)` }}>
-                      <st.icon size={19} />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[14px] font-black text-[#1A1033] dark:text-white">{r.full_name}</span>
-                      <span className="block truncate text-[11.5px] font-bold text-[#8A8A99]">
-                        {r.phone || "—"}
-                        {r.scanned_at ? ` · ${fmtTime(r.scanned_at)}${r.method === "manual" ? " (يدوي)" : ""}` : ""}
-                      </span>
-                    </span>
-                    <span className="flex shrink-0 gap-1">
-                      {(["present", "late", "absent"] as const).map((k) => (
-                        <button
-                          key={k}
-                          disabled={busy === r.student_id}
-                          onClick={() => setStatus(r, k)}
-                          title={STATUS[k].label}
-                          className="flex h-8 w-8 items-center justify-center rounded-lg text-[11px] font-black transition-colors disabled:opacity-50"
-                          style={r.status === k ? { background: STATUS[k].c, color: "#fff" } : { background: "transparent", color: "#A1A1AA", boxShadow: "inset 0 0 0 1px rgba(161,161,170,.35)" }}
-                        >
-                          {k === "present" ? "ح" : k === "late" ? "م" : "غ"}
-                        </button>
-                      ))}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
-      </motion.aside>
-    </motion.div>
-  );
-}
-
-/* ───────────── الصفحة ───────────── */
 export function InstructorAttendance() {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [sessions, setSessions] = useState<Session[] | null>(null);
-  const [counts, setCounts] = useState<Record<string, number>>({});
-  const [centerByGrade, setCenterByGrade] = useState<Record<string, number>>({});
-  const [grade, setGrade] = useState("all");
-  const [form, setForm] = useState<{ open: boolean; edit: Session | null }>({ open: false, edit: null });
-  const [qr, setQr] = useState<Session | null>(null);
-  const [report, setReport] = useState<Session | null>(null);
-  const [, tick] = useState(0);
-
+  const all = useStudents();
+  const [rows, setRows] = useState<Session[] | null>(null), [recs, setRecs] = useState<Record<string, number>>({}), [bad, setBad] = useState(false), [grade, setGrade] = useState(""), [form, setForm] = useState<Draft | null>(null), [qr, setQr] = useState<Session | null>(null), [rep, setRep] = useState<Session | null>(null), [, tick] = useState(0);
   const load = useCallback(async () => {
-    const { data } = await supabase.from("attendance_sessions").select("id,title,grade,opens_at,closes_at,late_after_minutes,rotate_seconds,is_cancelled,created_at").order("opens_at", { ascending: false }).limit(200);
-    const list = (data as Session[]) || [];
-    setSessions(list);
-    if (list.length) {
-      const { data: recs } = await supabase.from("attendance_records").select("session_id").in("session_id", list.map((s) => s.id));
-      const m: Record<string, number> = {};
-      (recs || []).forEach((r: any) => (m[r.session_id] = (m[r.session_id] || 0) + 1));
-      setCounts(m);
-    }
+    const { data, error } = await supabase.from("attendance_sessions").select("id, title, grade, opens_at, closes_at, late_after_minutes, rotate_seconds, is_cancelled, created_at").order("opens_at", { ascending: false }).limit(200);
+    if (error) return setBad(true);
+    const l = (data || []) as Session[]; setRows(l); setBad(false);
+    if (l.length) { const m: Record<string, number> = {}; (await pages<{ session_id: string }>((a, b) => supabase.from("attendance_records").select("id, session_id").in("session_id", l.map((s) => s.id)).order("id").range(a, b)).catch(() => [])).forEach((r) => { m[r.session_id] = (m[r.session_id] || 0) + 1; }); setRecs(m); }
   }, []);
-
-  useEffect(() => {
-    load();
-    supabase
-      .from("students")
-      .select("grade")
-      .eq("type", "center")
-      .then(({ data }) => {
-        const m: Record<string, number> = {};
-        (data || []).forEach((s: any) => (m[s.grade] = (m[s.grade] || 0) + 1));
-        setCenterByGrade(m);
-      });
-    const t = setInterval(() => tick((x) => x + 1), 30_000); // تحديث حالة الحصص (مفتوحة/انتهت)
-    return () => clearInterval(t);
-  }, [load]);
-
-  const remove = async (s: Session) => {
-    if (!window.confirm(`تمسح "${s.title}"؟ هيتمسح معاها كشف الحضور بتاعها.`)) return;
-    const { error } = await supabase.from("attendance_sessions").delete().eq("id", s.id);
-    if (error) return toast.error("مقدرناش نمسح");
-    toast.success("اتمسحت الحصة");
-    load();
-  };
-  const toggleCancel = async (s: Session) => {
-    const { error } = await supabase.from("attendance_sessions").update({ is_cancelled: !s.is_cancelled }).eq("id", s.id);
-    if (error) return toast.error("حصل خطأ");
-    load();
-  };
-
-  const filtered = (sessions || []).filter((s) => grade === "all" || s.grade === grade);
-  const openNow = filtered.filter((s) => phaseOf(s) === "open");
-  const totalCenter = Object.values(centerByGrade).reduce((a, b) => a + b, 0);
-
+  useEffect(() => { load(); const t = setInterval(() => tick((x) => x + 1), 30000); return () => clearInterval(t); }, [load]);
+  const center = useMemo(() => { const m: Record<string, number> = {}; (all || []).forEach((s) => { if (s.type === "center") m[s.grade] = (m[s.grade] || 0) + 1; }); return m; }, [all]);
+  const show = (rows || []).filter((s) => !grade || s.grade === grade), open = show.filter((s) => phase(s) === "open"), rest = show.filter((s) => phase(s) !== "open"), over = show.filter((s) => phase(s) === "over"), avg = over.length ? Math.round(over.reduce((n, s) => n + (center[s.grade] ? Math.min(1, (recs[s.id] || 0) / center[s.grade]) : 0), 0) / over.length * 100) : null;
+  const next = (s: Session): Draft => { const a = new Date(s.opens_at), b = new Date(s.closes_at); a.setDate(a.getDate() + 7); b.setDate(b.getDate() + 7); return { ...s, id: undefined, opens_at: a.toISOString(), closes_at: b.toISOString() }; };
+  const del = async (s: Session) => { if (!(await ask({ t: `تمسح «${s.title}»؟`, s: "هيتمسح معاها كشف الحضور بتاعها.", yes: "امسح", bad: true }))) return; const { error } = await supabase.from("attendance_sessions").delete().eq("id", s.id); if (error) return void toast.error("المسح مانفعش"); toast.success("الحصة اتمسحت"); load(); };
+  const off = async (s: Session) => { const { error } = await supabase.from("attendance_sessions").update({ is_cancelled: !s.is_cancelled }).eq("id", s.id); if (error) return void toast.error("ماتحفظش"); toast.success(s.is_cancelled ? "الحصة رجعت" : "الحصة اتلغت"); load(); };
+  if (bad) return <Page title="الحضور"><Card><Fail again={load} /></Card></Page>;
   return (
-    <DashboardLayout type="instructor" sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen}>
-      <div dir="rtl" className="min-h-screen bg-white pb-16 dark:bg-[#09090B]">
-        <div className="ins-hero">
-          <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="ins-ic flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/10 sm:h-12 sm:w-12 sm:rounded-2xl">
-                <CalendarCheck size={20} />
-              </div>
-              <div className="min-w-0">
-                <h1 className="truncate text-xl font-black sm:text-2xl lg:text-3xl">الحضور والغياب</h1>
-                <p className="mt-0.5 text-xs text-white/70 sm:text-sm">حصص السنتر بكود QR — {totalCenter} طالب سنتر</p>
-              </div>
-            </div>
-            <button onClick={() => setForm({ open: true, edit: null })} className="flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[14px] font-black text-[#6323e6] shadow-sm active:scale-[.98]">
-              <Plus size={18} /> حصة جديدة
-            </button>
-          </div>
-        </div>
-
-        <div className="mx-4 mt-5 sm:mx-6">
-          <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-1">
-            {[{ k: "all", l: "كل الصفوف" }, ...GRADES.map((g) => ({ k: g, l: shortGrade(g) }))].map((g) => (
-              <button
-                key={g.k}
-                onClick={() => setGrade(g.k)}
-                className={`h-10 shrink-0 rounded-full px-4 text-[13px] font-black transition-colors ${grade === g.k ? "bg-[#6323e6] text-white" : "bg-[#F2EEFB] text-[#6323e6] dark:bg-[#18181C] dark:text-[#D4D4DC]"}`}
-              >
-                {g.l}
-                {g.k !== "all" && centerByGrade[g.k] ? <span className="mr-1.5 opacity-60">{centerByGrade[g.k]}</span> : null}
-              </button>
-            ))}
-          </div>
-
-          {openNow.length > 0 && (
-            <div className="mt-4 space-y-2">
-              {openNow.map((s) => (
-                <div key={s.id} className="flex flex-wrap items-center gap-3 rounded-[22px] bg-[#16A34A] p-4 text-white">
-                  <span className="relative flex h-3 w-3"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-70" /><span className="relative inline-flex h-3 w-3 rounded-full bg-white" /></span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-[15px] font-black">مفتوحة دلوقتي: {s.title}</p>
-                    <p className="text-[12.5px] font-bold text-white/80">{shortGrade(s.grade)} · سجّل {counts[s.id] || 0} من {centerByGrade[s.grade] || 0} · بتقفل {fmtTime(s.closes_at)}</p>
-                  </div>
-                  <button onClick={() => setQr(s)} className="flex h-10 items-center gap-1.5 rounded-full bg-white px-4 text-[13px] font-black text-[#15803D]"><QrCode size={16} /> اعرض الكود</button>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {!sessions ? (
-            <div className="flex justify-center py-20"><Loader2 className="animate-spin text-[#6323e6]" /></div>
-          ) : filtered.length === 0 ? (
-            <div className="mt-6 rounded-[24px] border border-dashed border-[#DFDAEC] px-6 py-14 text-center dark:border-[#2A2A30]">
-              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F2EEFB] text-[#6323e6] dark:bg-white/8 dark:text-white"><QrCode size={26} /></span>
-              <p className="mt-4 text-[17px] font-black text-[#1A1033] dark:text-white">لسه مفيش حصص</p>
-              <p className="mt-1 text-[13px] font-bold text-[#8A8A99]">اعمل حصة، اختار الصف والمعاد، واعرض الكود على شاشة السنتر.</p>
-              <button onClick={() => setForm({ open: true, edit: null })} className="mx-auto mt-5 flex h-11 items-center gap-2 rounded-full bg-[#6323e6] px-5 text-[14px] font-black text-white"><Plus size={18} /> حصة جديدة</button>
-            </div>
-          ) : (
-            <div className="mt-4 grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
-              {filtered.map((s) => {
-                const ph = phaseOf(s);
-                const P = PHASE[ph];
-                const n = counts[s.id] || 0;
-                const of = centerByGrade[s.grade] || 0;
-                const pct = of ? Math.round((n / of) * 100) : 0;
-                return (
-                  <div key={s.id} className="rounded-[22px] border border-[#EDEAF3] bg-white p-4 dark:border-[#232327] dark:bg-[#141417]">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="truncate text-[15.5px] font-black text-[#1A1033] dark:text-white">{s.title}</p>
-                        <p className="mt-0.5 text-[12px] font-bold text-[#8A8A99]">{shortGrade(s.grade)} · {fmtDay(s.opens_at)}</p>
-                      </div>
-                      <span className="flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-black" style={{ color: P.c, background: `color-mix(in srgb, ${P.c} 11%, transparent)` }}>
-                        <P.icon size={12} /> {P.label}
-                      </span>
-                    </div>
-                    <div className="mt-3 flex items-center gap-3 text-[12px] font-bold text-[#6B6480] dark:text-[#A1A1AA]">
-                      <span className="flex items-center gap-1"><Clock3 size={13} /> {fmtTime(s.opens_at)} – {fmtTime(s.closes_at)}</span>
-                      <span className="flex items-center gap-1"><RefreshCw size={12} /> {s.rotate_seconds ? `${s.rotate_seconds}ث` : "ثابت"}</span>
-                    </div>
-                    <div className="mt-3">
-                      <div className="mb-1 flex items-center justify-between text-[12px] font-black">
-                        <span className="flex items-center gap-1 text-[#1A1033] dark:text-white"><Users size={13} /> حضر {n} من {of}</span>
-                        <span className="text-[#6323e6] dark:text-[#BB9FFB]">{pct}%</span>
-                      </div>
-                      <div className="h-[6px] overflow-hidden rounded-full bg-[#F1ECF7] dark:bg-[#24222B]">
-                        <div className="h-full rounded-full bg-[#6323e6] dark:bg-[#6323E6]" style={{ width: `${Math.min(100, pct)}%` }} />
-                      </div>
-                    </div>
-                    <div className="mt-4 flex items-center gap-1.5">
-                      <button onClick={() => setQr(s)} className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#6323e6] text-[13px] font-black text-white"><QrCode size={16} /> الكود</button>
-                      <button onClick={() => setReport(s)} className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#F2EEFB] text-[13px] font-black text-[#6323e6] dark:bg-white/8 dark:text-white"><Users size={16} /> الكشف</button>
-                      <button onClick={() => setForm({ open: true, edit: s })} className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F2EEFB] text-[#6323e6] dark:bg-white/8 dark:text-white" title="تعديل"><Pencil size={15} /></button>
-                      <button onClick={() => toggleCancel(s)} className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F2EEFB] text-[#6323e6] dark:bg-white/8 dark:text-white" title={s.is_cancelled ? "رجّع الحصة" : "إلغاء الحصة"}><Ban size={15} /></button>
-                      <button onClick={() => remove(s)} className="flex h-10 w-10 items-center justify-center rounded-full bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400" title="مسح"><Trash2 size={15} /></button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </div>
-
-      <AnimatePresence>
-        {form.open && <SessionForm key="form" initial={form.edit} onClose={() => setForm({ open: false, edit: null })} onSaved={() => { setForm({ open: false, edit: null }); load(); }} />}
-        {qr && <QrScreen key="qr" session={qr} onClose={() => { setQr(null); load(); }} />}
-        {report && <ReportPanel key="rep" session={report} onClose={() => { setReport(null); load(); }} />}
-      </AnimatePresence>
-    </DashboardLayout>
+    <Page title="الحضور" side={<Btn tone="pri" I={PiPlusBold} onClick={() => setForm({})}>حصة جديدة</Btn>}>
+      {(rows?.length || 0) > 0 && <><Stats items={[{ k: "طلاب السنتر", v: num(grade ? center[grade] || 0 : Object.values(center).reduce((a, b) => a + b, 0)) }, { k: "حصص عدّت", v: num(over.length) }, { k: "متوسط الحضور", v: avg === null ? "لسه" : `${avg}%` }]} />{new Set(rows!.map((s) => s.grade)).size > 1 && <Chips value={grade} onChange={setGrade} items={[["", "كل الصفوف"], ...GRADES.filter((g) => rows!.some((s) => s.grade === g)).map((g) => [g, shortG(g)] as [string, string])]} />}</>}
+      {open.map((s) => <section key={s.id} className="ip-pur flex flex-wrap items-center gap-x-6 gap-y-4 rounded-[28px] p-5 text-white md:p-7"><div className="min-w-[200px] flex-1"><p className="flex items-center gap-2.5 text-[16px] font-extrabold"><span className="relative flex h-3 w-3"><i className="absolute h-full w-full rounded-full bg-[#EACD2C] motion-safe:animate-ping" /><i className="relative h-3 w-3 rounded-full bg-[#EACD2C]" /></span>شغالة دلوقتي، بتقفل {time(s.closes_at)}</p><h2 className="mt-1 text-[clamp(23px,2.400vw,32px)] font-black leading-[1.5]">{s.title}</h2><p className="text-[16px] font-bold">{shortG(s.grade)}، سجّل {recs[s.id] || 0} من {center[s.grade] || 0}</p></div><div className="flex flex-wrap gap-2.5"><Btn tone="yel" I={PiQrCodeBold} onClick={() => setQr(s)}>اعرض الكود</Btn><Btn I={PiListChecksBold} onClick={() => setRep(s)} className="!bg-white/20 !text-white">الكشف</Btn></div></section>)}
+      {!rows ? <Card><Bones /></Card> : !rows.length ? <Card><Empty t="لسه مفيش حصص" s="اعمل حصة واعرض الكود على شاشة السنتر، وكل طالب يصوّره من موبايله ويتسجل حضوره"><Btn tone="pri" I={PiPlusBold} onClick={() => setForm({})}>اعمل أول حصة</Btn></Empty></Card>
+        : rest.length > 0 && <Card title={open.length ? "باقي الحصص" : "الحصص"}><ul className="space-y-1.5">{rest.map((s) => { const p = phase(s), n = recs[s.id] || 0, of = center[s.grade] || 0, v = of ? Math.round((n / of) * 100) : 0, d = new Date(s.opens_at); return (
+          <li key={s.id} className={`ip-in flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[22px] p-3 pl-2 ${p === "off" ? "opacity-60" : ""}`}><span className="flex h-[58px] w-[58px] shrink-0 flex-col items-center justify-center rounded-[17px] bg-[#EACD2C] text-[#17112B]"><b className="text-[22px] font-black leading-none tabular-nums">{d.getDate()}</b><span className="mt-1 text-[13px] font-extrabold leading-none">{d.toLocaleDateString("ar-EG-u-nu-latn", { month: "short" })}</span></span>
+            <button type="button" onClick={() => setRep(s)} className="min-w-[150px] flex-1 text-right"><b className="block truncate text-[17px] font-black leading-[1.55]">{s.title}</b><span className="is-m block text-[14.500px] font-bold leading-[1.6]">{shortG(s.grade)}، {d.toLocaleDateString("ar-EG-u-nu-latn", { weekday: "long" })} {time(s.opens_at)}</span></button>
+            {p === "over" ? <span className="flex items-center gap-3 max-md:order-last max-md:w-full max-md:px-1 md:w-[250px]"><span className="min-w-0 flex-1"><Bar v={v} tone={v >= 75 ? "good" : undefined} /></span><span className="shrink-0 text-[15px] font-black">حضر {n} من {of}</span></span> : <span className="max-md:order-last max-md:w-full max-md:px-1"><Tag tone={p === "off" ? "bad" : "warn"}>{p === "off" ? "ملغية" : "لسه ماجتش"}</Tag></span>}
+            <Menu items={[{ t: "كشف الحضور", I: PiListChecksBold, go: () => setRep(s) }, ...(p === "soon" ? [{ t: "اعرض الكود", I: PiQrCodeBold, go: () => setQr(s) }] : []), { t: "عدّلها", I: PiPencilSimpleBold, go: () => setForm(s) }, { t: "نفسها الأسبوع الجاي", I: PiCopySimpleBold, go: () => setForm(next(s)) }, { t: s.is_cancelled ? "رجّعها" : "الغيها", I: s.is_cancelled ? PiCheckBold : PiCalendarXBold, go: () => off(s) }, { t: "امسحها", I: PiTrashBold, bad: true, go: () => del(s) }]} /></li>); })}</ul></Card>}
+      <AnimatePresence>{form && <Form key="f" d={form} onClose={() => setForm(null)} onSaved={() => { setForm(null); load(); }} />}{qr && <Screen key="q" s={qr} of={center[qr.grade] || 0} onClose={() => { setQr(null); load(); }} />}{rep && <Report key="r" s={rep} onClose={() => { setRep(null); load(); }} />}</AnimatePresence>
+    </Page>
   );
 }
 
+function Form({ d, onClose, onSaved }: { d: Draft; onClose: () => void; onSaved: () => void }) {
+  const o = d.opens_at ? new Date(d.opens_at) : new Date(), c = d.closes_at ? new Date(d.closes_at) : new Date(+o + 2 * 36e5);
+  const [title, setTitle] = useState(d.title || ""), [grade, setGrade] = useState(d.grade || GRADES[0]), [date, setDate] = useState(toDate(o)), [from, setFrom] = useState(toTime(o)), [to, setTo] = useState(toTime(c)), [late, setLate] = useState(String(d.late_after_minutes ?? 15)), [rot, setRot] = useState(String(d.rotate_seconds ?? 15)), [busy, setBusy] = useState(false);
+  const save = async () => {
+    const a = new Date(`${date}T${from}`); let b = new Date(`${date}T${to}`); if (b <= a) b = new Date(+b + 864e5); // حصة بتعدّي نص الليل
+    if (Number.isNaN(+a) || Number.isNaN(+b)) return void toast.error("الميعاد مش مظبوط"); setBusy(true);
+    const row = { title: title.trim(), grade, opens_at: a.toISOString(), closes_at: b.toISOString(), late_after_minutes: Number(late), rotate_seconds: Number(rot) }, { error } = d.id ? await supabase.from("attendance_sessions").update(row).eq("id", d.id) : await supabase.from("attendance_sessions").insert(row);
+    setBusy(false); if (error) return void toast.error("ماتحفظتش، جرّب تاني"); toast.success(d.id ? "الحصة اتعدّلت" : "الحصة جاهزة"); onSaved();
+  };
+  return <Sheet title={d.id ? "تعديل الحصة" : "حصة جديدة"} onClose={onClose} form={() => title.trim() && !busy && save()} foot={<Btn tone="pri" type="submit" disabled={!title.trim() || busy} className="flex-1">{busy ? "ثانية واحدة" : d.id ? "احفظ" : "اعمل الحصة"}</Btn>}><div className="space-y-5">
+    <Field label="اسم الحصة"><input value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)} placeholder="مثلًا: الباب الأول، مجموعة السبت" className="ip-inp" /></Field>
+    <Field label="الصف"><Pick label="الصف" value={grade} onChange={setGrade} items={GRADES.map((g) => [g, shortG(g)])} className="ia-pk w-full !rounded-[17px]" /></Field>
+    <Field label="اليوم"><input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="ip-inp" /></Field>
+    <div className="grid grid-cols-2 gap-3"><Field label="الحضور يفتح"><input type="time" value={from} onChange={(e) => setFrom(e.target.value)} className="ip-inp" /></Field><Field label="ويقفل"><input type="time" value={to} onChange={(e) => setTo(e.target.value)} className="ip-inp" /></Field></div>
+    <div><span className="mb-1.5 block text-[15.500px] font-extrabold">يتحسب متأخر بعد</span><Chips value={late} onChange={setLate} className="flex-wrap" items={[["0", "مفيش تأخير"], ...[5, 10, 15, 20, 30].map((n) => [String(n), few(n, "", "", "دقايق", "دقيقة")] as [string, string])]} /></div>
+    <div><span className="mb-1.5 block text-[15.500px] font-extrabold">الكود بيتغير كل</span><Chips value={rot} onChange={setRot} className="flex-wrap" items={[["10", "10 ثواني"], ["15", "15 ثانية"], ["30", "30 ثانية"], ["0", "ثابت"]]} /><p className="is-m mt-1.5 text-[14.500px] font-bold leading-[1.7]">{rot === "0" ? "ينفع تطبعه، بس ممكن يتبعت لحد مش في السنتر" : "عشان محدش يصوّره ويبعته لحد مش في السنتر"}</p></div>
+  </div><style>{`.ia-pk.ip-pick--on { background: var(--card) !important; color: var(--t) !important; } html.dark .ia-pk.ip-pick--on { background: #26262C !important; }`}</style></Sheet>;
+}
+
+/** شاشة الكود للبروجكتور */
+function Screen({ s, of, onClose }: { s: Session; of: number; onClose: () => void }) {
+  const [token, setToken] = useState(""), [left, setLeft] = useState<number | null>(null), [n, setN] = useState(0), [full, setFull] = useState(false), [now, setNow] = useState(Date.now()), box = useRef<HTMLDivElement>(null), p = phase(s, now), rot = s.rotate_seconds;
+  const get = useCallback(async () => { const { data, error } = await supabase.rpc("attendance_code", { p_session: s.id }); if (error || !data) return; setToken(data.token); setLeft(data.expires_in ?? null); }, [s.id]);
+  useEffect(() => { if (p === "open") get(); }, [p, get]);
+  useEffect(() => { const t = setInterval(() => { setNow(Date.now()); setLeft((l) => (l === null ? null : l - 1)); }, 1000); return () => clearInterval(t); }, []);
+  useEffect(() => { if (p === "open" && left !== null && left <= 0) get(); }, [left, p, get]);
+  useEffect(() => { const f = async () => { const { count } = await supabase.from("attendance_records").select("id", { count: "exact", head: true }).eq("session_id", s.id); setN(count || 0); }; f(); const t = setInterval(f, 4000); return () => clearInterval(t); }, [s.id]);
+  useEffect(() => { const h = () => setFull(!!document.fullscreenElement), k = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.fullscreenElement) onClose(); }; document.addEventListener("fullscreenchange", h); window.addEventListener("keydown", k); return () => { document.removeEventListener("fullscreenchange", h); window.removeEventListener("keydown", k); }; }, [onClose]);
+  const flip = () => { (document.fullscreenElement ? document.exitFullscreen() : box.current?.requestFullscreen?.())?.catch?.(() => {}); }, r = rot && left !== null ? Math.max(0, Math.min(1, left / rot)) : 1;
+  return (
+    <motion.div ref={box} dir="rtl" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[110] flex flex-col overflow-y-auto bg-[#6323E6] text-white">
+      <div className="flex items-center justify-between gap-4 px-5 py-4 md:px-9 md:py-6"><div className="min-w-0"><h2 className="truncate text-[clamp(21px,2.600vw,36px)] font-black leading-[1.4]">{s.title}</h2><p className="text-[clamp(15px,1.400vw,20px)] font-bold">{shortG(s.grade)}، من {time(s.opens_at)} لـ {time(s.closes_at)}</p></div><div className="flex shrink-0 gap-2"><button type="button" onClick={flip} aria-label="ملء الشاشة" className="hidden h-12 w-12 items-center justify-center rounded-full bg-white/20 md:flex">{full ? <PiArrowsInSimpleBold size={21} /> : <PiArrowsOutSimpleBold size={21} />}</button><button type="button" onClick={onClose} aria-label="اقفل" className="flex h-12 w-12 items-center justify-center rounded-full bg-white/20"><PiXBold size={20} /></button></div></div>
+      {p === "open" ? <div className="flex flex-1 flex-col items-center justify-center gap-7 px-5 pb-8 lg:flex-row lg:gap-20"><div className="rounded-[36px] bg-[#FFFFFF] p-5 md:p-7">{token ? <QRCode value={token} size={512} level="M" className="h-[min(74vw,60vh)] w-[min(74vw,60vh)]" fgColor="#17112B" /> : <div className="h-[min(74vw,60vh)] w-[min(74vw,60vh)] animate-pulse rounded-[20px] bg-[#EDEDEF]" />}</div>
+        <div className="flex items-center gap-9 lg:flex-col lg:items-start lg:gap-8"><div><b className="block text-[clamp(60px,9vw,130px)] font-black leading-none tabular-nums text-[#EACD2C]">{n}</b><p className="mt-2 text-[clamp(16px,1.600vw,24px)] font-black">سجّلوا من {of}</p></div>{rot > 0 && <div className="flex items-center gap-4"><span className="relative flex h-[66px] w-[66px] items-center justify-center"><svg viewBox="0 0 56 56" className="absolute inset-0 -rotate-90"><circle cx="28" cy="28" r="24" fill="none" stroke="rgba(255,255,255,.25)" strokeWidth="6" /><circle cx="28" cy="28" r="24" fill="none" stroke="#EACD2C" strokeWidth="6" strokeLinecap="round" strokeDasharray={150.8} strokeDashoffset={150.8 * (1 - r)} style={{ transition: "stroke-dashoffset 1s linear" }} /></svg><b className="text-[21px] font-black tabular-nums">{Math.max(0, left ?? 0)}</b></span><span className="text-[16px] font-extrabold leading-[1.6]">الكود<br />بيتغير</span></div>}<p className="max-w-[270px] text-[17px] font-bold leading-[1.8] max-lg:hidden">افتح المنصة من موبايلك، دوس على «الحضور»، ووجّه الكاميرا على الكود</p></div></div>
+        : <div className="flex flex-1 flex-col items-center justify-center px-6 pb-16 text-center"><PiClockBold size={72} className="text-[#EACD2C]" /><b className="mt-5 text-[30px] font-black">{p === "soon" ? "الحضور لسه مافتحش" : p === "off" ? "الحصة ملغية" : "الحضور قفل"}</b><p className="mt-1 text-[19px] font-bold leading-[1.8]">{p === "soon" ? `هيفتح ${day(s.opens_at)} الساعة ${time(s.opens_at)}، والكود هيظهر لوحده` : `سجّل ${stu(n)}`}</p></div>}
+    </motion.div>
+  );
+}
+
+function Report({ s, onClose }: { s: Session; onClose: () => void }) {
+  const [rows, setRows] = useState<Row[] | null>(null), [bad, setBad] = useState(false), [tab, setTab] = useState<"all" | St>("all"), [q, setQ] = useState(""), [busy, setBusy] = useState(0);
+  const load = useCallback(async () => { const { data, error } = await supabase.rpc("attendance_session_report", { p_session: s.id }); if (error) return setBad(true); setRows((data as Row[]) || []); setBad(false); }, [s.id]);
+  useEffect(() => { load(); }, [load]);
+  const n = (k: St) => (rows || []).filter((r) => r.status === k).length, show = (rows || []).filter((r) => (tab === "all" || r.status === tab) && match({ full_name: r.full_name || "", phone: r.phone || "" }, q)), gone = (rows || []).filter((r) => r.status === "absent");
+  const set = async (r: Row, st: St) => {
+    if (r.status === st) return; setBusy(r.student_id); const at = r.scanned_at || new Date().toISOString();
+    const { error } = st === "absent" ? await supabase.from("attendance_records").delete().eq("session_id", s.id).eq("student_id", r.student_id) : await supabase.from("attendance_records").upsert({ session_id: s.id, student_id: r.student_id, status: st, method: "manual", scanned_at: at }, { onConflict: "session_id,student_id" });
+    setBusy(0); if (error) return void toast.error("ماتحفظش، جرّب تاني"); setRows((l) => (l || []).map((x) => (x.student_id === r.student_id ? { ...x, status: st, method: st === "absent" ? null : "manual", scanned_at: st === "absent" ? null : at } : x)));
+  };
+  const csv = () => saveCsv(`حضور ${s.title.replace(/[\\/:*?"<>|]/g, " ")}`, ["الطالب", "الموبايل", "موبايل ولي الأمر", "الحالة", "سجّل الساعة"], (rows || []).map((r) => [r.full_name, r.phone || "", r.parent_phone || "", NAME[r.status], r.scanned_at ? time(r.scanned_at) : ""]));
+  return <Sheet wide title={s.title} onClose={onClose} foot={rows?.length ? <><Btn I={PiDownloadSimpleBold} onClick={csv}>إكسل</Btn>{gone.length > 0 && <Btn I={PiCopyBold} onClick={() => navigator.clipboard.writeText(gone.map((r) => r.parent_phone || r.phone).filter(Boolean).join("\n")).then(() => toast.success("أرقام أولياء أمور الغايبين اتنسخت"))}>أرقام أهالي الغايبين</Btn>}</> : undefined}>
+    <p className="is-m -mt-2 mb-4 text-[16px] font-bold">{shortG(s.grade)}، {day(s.opens_at)}، {time(s.opens_at)}{rows?.length ? `، حضر ${pc(Math.round(((n("present") + n("late")) / rows.length) * 100))}` : ""}</p>
+    {bad ? <Fail again={load} /> : !rows ? <Bones /> : !rows.length ? <Empty t="مفيش طلاب سنتر في الصف ده" /> : <><Chips value={tab} onChange={setTab} items={[["all", "الكل", rows.length], ["present", "حضروا", n("present")], ["late", "متأخرين", n("late")], ["absent", "غايبين", gone.length]]} /><Search value={q} onChange={setQ} ph="الاسم أو الموبايل" className="mt-3" />
+      <ul className="mt-3 space-y-1.5">{show.map((r) => <li key={r.student_id} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[20px] p-2.5" style={{ background: "var(--card)" }}><span className="min-w-[150px] flex-1"><Who name={r.full_name} sub={r.scanned_at ? `سجّل ${time(r.scanned_at)}${r.method === "manual" ? "، بإيدك" : ""}` : <bdi dir="ltr">{r.phone}</bdi>} /></span>{r.status === "absent" && (r.parent_phone || r.phone) && <Btn small I={PiWhatsappLogoFill} label="كلّم ولي الأمر" href={wa(r.parent_phone || r.phone!, `السلام عليكم، ${r.full_name} ماحضرش «${s.title}» يوم ${day(s.opens_at)}. نتمنى يكون بخير.`)} />}<span role="radiogroup" aria-label="الحالة" className="flex gap-1">{(["present", "late", "absent"] as const).map((k) => <button key={k} type="button" role="radio" aria-checked={r.status === k} disabled={busy === r.student_id} onClick={() => set(r, k)} className={`h-10 rounded-full px-3 text-[14.500px] font-black ${r.status === k ? `ip-tag--${TONE[k]}` : "is-m"}`}>{NAME[k]}</button>)}</span></li>)}</ul>{!show.length && <Empty t="محدش هنا" />}</>}
+  </Sheet>;
+}
 export default InstructorAttendance;

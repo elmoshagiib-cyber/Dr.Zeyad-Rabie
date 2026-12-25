@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import toast from "react-hot-toast";
 import { PiCheckBold, PiEyeFill, PiEyeSlashFill, PiListPlusBold, PiMagicWandFill, PiPencilSimpleFill, PiPlusBold, PiTrashFill, PiXBold } from "react-icons/pi";
 import { supabase } from "@/lib/supabase";
+import { ask } from "@/features/instructor/ui/kit";
 import { DashboardLayout } from "@/features/instructor/layout/DashboardLayout";
 import { PACK } from "@/features/champions/pack";
 import { call, isOff, type DuelAdmin, type Question } from "@/features/champions/store";
@@ -43,7 +44,7 @@ function Bulk({ onClose, onSave }: { onClose: () => void; onSave: (r: { title: s
   );
 }
 
-export const Off = ({ title, again }: { title: string; again: () => void }) => <><h1 className="mb-5 text-[clamp(28px,2.900vw,40px)] font-black leading-[1.5]">{title}</h1><div className="tc-card rounded-[30px] px-6 py-16 text-center text-[20px] font-black leading-[1.8]">{title} لسه مش متفعّلة في قاعدة البيانات<button type="button" onClick={again} className="mx-auto mt-4 block h-12 rounded-full bg-[#6323E6] px-7 text-[16px] text-white">جرّب تاني</button></div></>;
+export const Off = ({ title, again }: { title: string; again: () => void }) => <><h1 className="mb-5 ip-h text-[clamp(27px,2.700vw,38px)] font-black leading-[1.5]">{title}</h1><div className="tc-card rounded-[30px] px-6 py-16 text-center text-[20px] font-black leading-[1.8]">{title} لسه مش متفعّلة في قاعدة البيانات<button type="button" onClick={again} className="mx-auto mt-4 block h-12 rounded-full bg-[#6323E6] px-7 text-[16px] text-white">جرّب تاني</button></div></>;
 export const Stat = ({ v, t }: { v: ReactNode; t: string }) => <div className="tc-card rounded-[26px] px-5 py-4 md:rounded-[30px] md:px-7 md:py-5"><b className="block text-[clamp(30px,3vw,44px)] font-black leading-[1.2] tabular-nums">{v}</b><span className="is-m text-[15.500px] font-bold leading-[1.5] md:text-[16.500px]">{t}</span></div>;
 
 export function InstructorForum() {
@@ -67,18 +68,18 @@ export function InstructorForum() {
     toast.success("اتحفظ"); setEdit(null); await load(); return true;
   };
   const flip = async (q: Question) => { setQs((x) => x!.map((y) => (y.id === q.id ? { ...y, is_active: !q.is_active } : y))); const { error } = await supabase.from("duel_questions").update({ is_active: !q.is_active }).eq("id", q.id); if (error) { toast.error("ماتحفظش"); load(); } };
-  const drop = async (q: Question) => { if (!window.confirm(`تمسح السؤال ده؟\n${q.title}`)) return; const { error } = await supabase.from("duel_questions").delete().eq("id", q.id); if (error) return void toast.error("ماتمسحش"); setQs((x) => x!.filter((y) => y.id !== q.id)); };
+  const drop = async (q: Question) => { if (!(await ask({ t: "تمسح السؤال ده؟", s: q.title, yes: "امسحه", bad: true }))) return; const { error } = await supabase.from("duel_questions").delete().eq("id", q.id); if (error) return void toast.error("ماتمسحش"); setQs((x) => x!.filter((y) => y.id !== q.id)); };
   const door = async () => { const v = !a!.open; setA({ ...a!, open: v }); const { error } = await supabase.from("duel_settings").update({ is_open: v }).eq("one", true); if (error) { setA({ ...a!, open: !v }); toast.error("ماتحفظش"); } else toast.success(v ? "البطولة اتفتحت للطلاب" : "البطولة اتقفلت"); };
   const ib = "tc-in flex h-11 w-11 shrink-0 items-center justify-center rounded-full";
   return (
     <DashboardLayout type="instructor" sidebarOpen={false} setSidebarOpen={() => {}}><div dir="rtl" className="tc">
       {off ? <Off title="البطولة" again={load} /> : <>
-        <header className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3"><h1 className="text-[clamp(28px,2.900vw,40px)] font-black leading-[1.5]">البطولة</h1>
+        <header className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3"><h1 className="ip-h text-[clamp(27px,2.700vw,38px)] font-black leading-[1.5]">البطولة</h1>
           {a && <button type="button" role="switch" aria-checked={a.open} onClick={door} className="tc-card flex h-[56px] items-center gap-3.5 rounded-full pl-2.5 pr-6 text-[17.500px] font-black">{a.open ? "مفتوحة للطلاب" : "مقفولة"}<span className={`relative block h-9 w-[62px] rounded-full transition-colors ${a.open ? "bg-[#1E9A64]" : "tc-tr"}`}><i className={`absolute top-1 block h-7 w-7 rounded-full bg-white transition-[left] duration-300 ${a.open ? "left-1" : "left-[31px]"}`} /></span></button>}</header>
         <div className="mb-6 grid grid-cols-3 gap-2.5 md:gap-4"><Stat v={a?.today ?? "…"} t="نزال النهارده" /><Stat v={a?.month ?? "…"} t="نزال الشهر ده" /><Stat v={a?.players ?? "…"} t="طالب لعب الشهر ده" /></div>
         <div className="no-scrollbar -mx-4 mb-5 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">{GRADES.map((x) => <button key={x} type="button" aria-pressed={x === g} onClick={() => { setG(x); setShow(20); setEdit(null); }} className={`h-12 shrink-0 rounded-full px-5 text-[16.500px] font-extrabold ${x === g ? "tc-on" : "tc-card"}`}>{shortG(x)} <bdi className="mr-1 tabular-nums opacity-70">{(qs || []).filter((q) => q.grade === x).length}</bdi></button>)}</div>
         <div className="mb-5 flex flex-wrap gap-2.5"><button type="button" onClick={() => setEdit(fresh())} className="flex h-[56px] items-center justify-center gap-2.5 rounded-full bg-[#6323E6] px-7 max-md:flex-1 max-md:px-4 text-[17.500px] font-black text-white"><PiPlusBold size={19} /> سؤال جديد</button><button type="button" onClick={() => setEdit("bulk")} className="tc-card flex h-[56px] items-center justify-center gap-2.5 rounded-full px-6 text-[17px] font-black max-md:flex-1 max-md:px-4"><PiListPlusBold size={22} /> <span>أسئلة كتير<span className="max-md:hidden"> مرة واحدة</span></span></button>
-          {pack.length > 0 && <button type="button" onClick={() => window.confirm(`هيتضاف ${pack.length} سؤال جاهز لـ${shortG(g)}. راجعهم بعد ما يتضافوا، وتقدر تعدّل أو تمسح أي واحد.`) && add(pack.map((p) => ({ title: p[0], choices: p.slice(1) })))} className="flex h-[56px] items-center justify-center gap-2.5 rounded-full bg-[#EACD2C] max-md:w-full px-6 text-[17px] font-black text-[#17112B]"><PiMagicWandFill size={21} /> ضيف {pack.length} سؤال جاهز</button>}</div>
+          {pack.length > 0 && <button type="button" onClick={async () => (await ask({ t: `تضيف ${pack.length} سؤال جاهز؟`, s: `هيتضافوا لـ${shortG(g)} ويظهروا للطلاب على طول. راجعهم، وتقدر تعدّل أو تمسح أي واحد.`, yes: "ضيفهم" })) && add(pack.map((p) => ({ title: p[0], choices: p.slice(1) })))} className="flex h-[56px] items-center justify-center gap-2.5 rounded-full bg-[#EACD2C] max-md:w-full px-6 text-[17px] font-black text-[#17112B]"><PiMagicWandFill size={21} /> ضيف {pack.length} سؤال جاهز</button>}</div>
         <AnimatePresence initial={false} mode="wait">{edit === "bulk" ? <Bulk key="b" onClose={() => setEdit(null)} onSave={add} /> : edit && <Editor key={edit.id || "n"} first={edit} onClose={() => setEdit(null)} onSave={save} />}</AnimatePresence>
         <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
           <section className="tc-card rounded-[32px] px-4 py-4 md:px-7 md:py-6">
