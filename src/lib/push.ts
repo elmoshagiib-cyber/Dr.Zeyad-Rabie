@@ -49,6 +49,21 @@ export async function dropPush() {
   try { localStorage.removeItem(SENT); if (!("serviceWorker" in navigator)) return; const reg = await navigator.serviceWorker.getRegistration(); await (await reg?.pushManager?.getSubscription())?.unsubscribe(); } catch { /* مش مهم */ }
 }
 
+/** إشعار تجربة بيوصل بعد 12 ثانية، عشان يلحق يقفل المنصة. false = ماتبعتش */
+export async function testPush(): Promise<boolean> {
+  try {
+    await register();
+    const { data: { session } } = await supabase.auth.getSession(); if (!session) return false;
+    // keepalive: الطلب بيكمّل حتى لو قفل المنصة
+    fetch("/api/live", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify({ do: "test" }) }).catch(() => {});
+    return true;
+  } catch { return false; }
+}
+/** آخر إشعار وصل متأخر أكتر من 3 دقايق؟ غالبًا توفير البطارية قافل المتصفح */
+export async function pushLate(): Promise<boolean> {
+  try { const r = await (await caches.open("push-log")).match("/push-log"); if (!r) return false; const { sent, got } = await r.json(); return got - sent > 180_000 && Date.now() - got < 3 * 864e5; } catch { return false; }
+}
+
 /* ───────── الكاميرا: لطلاب السنتر، عشان كود الحضور ───────── */
 const CAM = "cam-ok";
 export async function camState(): Promise<"on" | "ask" | "blocked" | "none"> {

@@ -1,4 +1,5 @@
 /** قطع البث المباشر المشتركة بين الطالب والمستر: الغلاف، العد التنازلي، التعليقات، التصويت، والتفاعلات الطايرة */
+import { TEACHER_FACE } from "@/components/ui/TeacherFace";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { PiArrowDownBold, PiCheckBold, PiPushPinFill, PiXBold } from "react-icons/pi";
@@ -33,7 +34,7 @@ export function Countdown({ to, small, slim }: { to: string; small?: boolean; sl
   return <span role="timer" aria-label={`فاضل ${all.map(([n, t]) => `${n} ${t}`).join(" و")}`} className="flex gap-2">{all.map(([n, t], i) => <span key={i} aria-hidden className={`lv-cell flex flex-col items-center justify-center rounded-[18px] ${slim ? "lv-slim" : small ? "h-[62px] w-[62px]" : "h-[74px] w-[74px] md:h-[84px] md:w-[84px] md:rounded-[22px]"}`}><b className={`font-black leading-none tabular-nums ${slim ? "" : small ? "text-[25px]" : "text-[30px] md:text-[36px]"}`}>{String(n).padStart(2, "0")}</b><span className="mt-1.5 text-[13px] font-extrabold leading-none">{t}</span></span>)}</span>;
 }
 
-export const Face = ({ n, p, size = 38, boss }: { n: string; p?: string | null; size?: number; boss?: boolean }) => { const [bad, setBad] = useState(false); return <span className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full font-black ${boss ? "bg-[#EACD2C] text-[#17112B]" : "bg-[#6323E6] text-white"}`} style={{ width: size, height: size, fontSize: size * 0.42 }}>{p && !bad ? <img src={p} alt="" loading="lazy" onError={() => setBad(true)} className="h-full w-full object-cover" /> : (n || "ط").trim()[0]}</span>; };
+export const Face = ({ n, p, size = 38, boss }: { n: string; p?: string | null; size?: number; boss?: boolean }) => { if (boss) p ||= TEACHER_FACE; const [bad, setBad] = useState(false); return <span className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full font-black ${boss ? "bg-[#EACD2C] text-[#17112B]" : "bg-[#6323E6] text-white"}`} style={{ width: size, height: size, fontSize: size * 0.42 }}>{p && !bad ? <img src={p} alt="" loading="lazy" onError={() => setBad(true)} className="h-full w-full object-cover" /> : (n || "ط").trim()[0]}</span>; };
 
 /* ───────── التعليقات ───────── */
 export function Notes({ list, me, empty, menu, teacher }: { list: Note[]; me?: number; empty: ReactNode; menu?: (n: Note) => ReactNode; teacher?: boolean }) {

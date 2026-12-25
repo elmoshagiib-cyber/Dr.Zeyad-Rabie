@@ -1,6 +1,7 @@
 /** شرح الفكرة: النوتة ليك والسؤال للمستر، كل واحدة بمشهد صغير من المشغّل نفسه */
 import { useNavigate } from "react-router-dom";
-import { PiArrowLeftBold, PiCheckBold, PiChalkboardTeacherFill, PiMicrophoneFill, PiPaperPlaneTiltFill, PiPencilSimpleFill } from "react-icons/pi";
+import { PiArrowLeftBold, PiCheckBold, PiMicrophoneFill, PiPaperPlaneTiltFill, PiPencilSimpleFill } from "react-icons/pi";
+import { TeacherFace } from "@/components/ui/TeacherFace";
 import { useApp } from "@/context/AppContext";
 import { kashida } from "@/components/ui/KTitle";
 import { readCache } from "@/lib/cached";
@@ -16,7 +17,7 @@ export const NoteScene = () => (
 export const AskScene = () => (
   <div aria-hidden className="gd-v relative h-[112px] overflow-hidden rounded-[20px] p-3.5">
     <span className="flex h-[40px] w-fit items-center gap-2 rounded-[15px] rounded-br-[5px] bg-[#6323E6] pl-2 pr-3 text-[13px] font-black text-white"><PiMicrophoneFill size={16} />{[9, 16, 22, 12, 19, 8, 15, 21, 11].map((h, i) => <i key={i} className="gd-b block w-[3px] rounded-full bg-white" style={{ height: h, animationDelay: `${i * 0.09}s` }} />)}<bdi className="tabular-nums">0:07</bdi></span>
-    <span className="gd-re absolute bottom-3.5 left-3.5 flex h-[40px] items-center gap-2 rounded-[15px] rounded-bl-[5px] bg-[#EACD2C] px-3 text-[13.5px] font-black text-[#17112B]"><PiChalkboardTeacherFill size={19} /> رد المستر وصل</span>
+    <span className="gd-re absolute bottom-3.5 left-3.5 flex h-[40px] items-center gap-2 rounded-[15px] rounded-bl-[5px] bg-[#EACD2C] pl-3 pr-1.5 text-[13.5px] font-black text-[#17112B]"><TeacherFace size={29} /> رد المستر وصل</span>
   </div>
 );
 export const SceneStyle = () => <style>{`.gd-v { background: #17112B; } html.dark .gd-v { background: #000000; }

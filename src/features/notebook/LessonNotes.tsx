@@ -1,8 +1,9 @@
 /** نوت الحصص: كل درس بشريط الفيديو بتاعه والنوت في أماكنها عليه. الدوسة على الوقت بترجّعه للّحظة نفسها */
+import { TeacherFace } from "@/components/ui/TeacherFace";
 import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
-import { PiArrowLeftBold, PiChalkboardTeacherFill, PiMagnifyingGlassBold, PiPaperPlaneTiltFill, PiPencilSimpleBold, PiPlayFill, PiTrashBold } from "react-icons/pi";
+import { PiArrowLeftBold, PiMagnifyingGlassBold, PiPaperPlaneTiltFill, PiPencilSimpleBold, PiPlayFill, PiTrashBold } from "react-icons/pi";
 import toast from "react-hot-toast";
 import { kashida } from "@/components/ui/KTitle";
 import { useApp } from "@/context/AppContext";
@@ -83,7 +84,7 @@ export default function LessonNotes({ onGo, onAsks, slot, page = false }: { onGo
                       <form onSubmit={(e) => { e.preventDefault(); editNote(n.id, { text: ed.text.trim() }); setEd(null); }} className="mt-3"><textarea autoFocus rows={3} maxLength={600} value={ed.text} onChange={(e) => setEd({ ...ed, text: e.target.value })} className="nb-ed block w-full resize-none rounded-[17px] p-3.5 text-[16px] font-bold leading-[1.75] outline-none" /><button className="mt-2 h-11 rounded-full bg-[#EACD2C] px-7 text-[15px] font-black text-[#17112B]">احفظ</button></form>
                     ) : n.text ? <p dir="auto" className="mt-3 whitespace-pre-wrap text-[16.5px] font-bold leading-[1.8]">{n.text}</p>
                       : !n.q && <button type="button" onClick={() => setEd({ id: n.id, text: "" })} className="nb-m mt-2 text-[15px] font-bold">{n.tag === "ask" ? "اكتب إيه اللي مش واضح" : "زوّد كلمة تفكّرك"}</button>}
-                    {n.q ? <button type="button" onClick={onAsks} className="nb-h mt-3 flex items-center gap-2 text-[15px] font-black"><PiChalkboardTeacherFill size={20} /> {a?.answered_at ? "المستر رد، شوف الرد" : "وصل للمستر"}</button>
+                    {n.q ? <button type="button" onClick={onAsks} className="nb-h mt-3 flex items-center gap-2 text-[15px] font-black"><TeacherFace size={28} /> {a?.answered_at ? "المستر رد، شوف الرد" : "وصل للمستر"}</button>
                       : n.tag === "ask" && n.text && ed?.id !== n.id && <button type="button" disabled={!!busy} onClick={() => send(n)} className="nb-h mt-3 flex items-center gap-2 text-[15px] font-black disabled:opacity-50"><PiPaperPlaneTiltFill size={19} /> {busy === n.id ? "بيتبعت" : "ابعته للمستر"}</button>}
                   </li>
                 );

@@ -9,7 +9,7 @@ import toast from "react-hot-toast";
 import { PiBellRingingFill, PiCheckBold, PiExportBold, PiPlusSquareBold, PiQrCodeBold } from "react-icons/pi";
 import { useApp } from "@/context/AppContext";
 import { BarPattern } from "@/components/layout/BarArt";
-import { askCam, askPush, camState, pushState, syncPush, type PushState } from "@/lib/push";
+import { askCam, askPush, camState, isIos, pushLate, pushState, syncPush, testPush, type PushState } from "@/lib/push";
 
 const SNOOZE = "allow_snooze", CALM = ["/", "/dashboard/today", "/dashboard/home", "/dashboard/courses", "/dashboard/live", "/dashboard/announcements"], EV = "allow-changed";
 const snoozed = () => { try { return Number(localStorage.getItem(SNOOZE) || 0) > Date.now(); } catch { return false; } };
@@ -62,13 +62,26 @@ export default function AllowPrompt() {
 export function PushRow({ className = "" }: { className?: string }) {
   const [st, set] = useState<PushState>(pushState), [open, setOpen] = useState(false), [busy, setBusy] = useState(false);
   useEffect(() => { const f = () => set(pushState()); window.addEventListener(EV, f); document.addEventListener("visibilitychange", f); return () => { window.removeEventListener(EV, f); document.removeEventListener("visibilitychange", f); }; }, []);
-  if (st === "on" || st === "none") return null;
+  if (st === "on") return <PushOn className={className} />;
+  if (st === "none") return null;
   const go = async () => { if (st !== "ask") return setOpen(!open); setBusy(true); const r = await askPush(); setBusy(false); set(pushState()); if (r === "on") toast.success("تمام، الإشعارات هتوصلك على الشاشة"); else if (r === "none") toast.error("ماشتغلتش، جرّب تاني"); };
   return <section dir="rtl" className={`al-row rounded-[26px] p-3.5 ${className}`}><div className="flex items-center gap-3.5"><span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px] bg-[#17112B] text-[#EACD2C]"><PiBellRingingFill size={24} /></span><span className="min-w-0 flex-1"><b className="block text-[16.500px] font-black leading-[1.5]">{st === "blocked" ? "الإشعارات مقفولة على جهازك" : "الإشعارات مش شغالة على جهازك"}</b><span className="block text-[14.500px] font-bold leading-[1.6]">شغّلها عشان توصلك والمنصة مقفولة</span></span><button type="button" onClick={go} disabled={busy} aria-expanded={st === "ask" ? undefined : open} className="h-11 shrink-0 rounded-full bg-[#17112B] px-5 text-[15.500px] font-black text-white">{st === "ask" ? "شغّلها" : "إزاي؟"}</button></div>
     {open && <div className="mt-3 rounded-[20px] bg-[#FFFFFF] p-4 text-[#17112B]">{st === "ios" ? <Ios /> : <p className="text-[16px] font-bold leading-[1.85]">إنت رفضتها قبل كده، فالمتصفح مش هيسأل تاني. دوس على القفل اللي جنب عنوان الموقع، وبعدها الأذونات، واسمح بالإشعارات. ولو المنصة متثبّتة: إعدادات الموبايل، التطبيقات، زياد ربيع، الإشعارات.</p>}</div>}<AlStyle /></section>;
 }
+/** شغالة: يجرّبها والمنصة مقفولة، ولو ماوصلتش نقوله يفتح إيه في الموبايل */
+function PushOn({ className }: { className: string }) {
+  const [help, setHelp] = useState(false), [late, setLate] = useState(false), [left, setLeft] = useState(0), ios = isIos();
+  useEffect(() => { const f = () => { if (!document.hidden) pushLate().then(setLate); }; f(); document.addEventListener("visibilitychange", f); return () => document.removeEventListener("visibilitychange", f); }, []);
+  useEffect(() => { if (!left) return; const t = setTimeout(() => setLeft(left - 1), 1000); return () => clearTimeout(t); }, [left]);
+  const go = async () => { if (left) return; setLeft(20); if (!(await testPush())) { setLeft(0); toast.error("الجهاز ماتسجّلش، اتأكد من النت وجرّب تاني"); } };
+  return <section dir="rtl" className={`${late ? "al-row" : "al-on"} rounded-[26px] p-3.5 ${className}`}>
+    <div className="flex items-center gap-3.5"><span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px] bg-[#17112B] text-[#EACD2C]"><PiBellRingingFill size={24} /></span>
+      <span className="min-w-0 flex-1"><b className="block text-[16.500px] font-black leading-[1.5]">{left > 8 ? "اقفل المنصة دلوقتي" : late ? "موبايلك بيأخّر الإشعارات" : "الإشعارات شغالة"}</b><button type="button" aria-expanded={help} onClick={() => setHelp(!help)} className="al-l text-right text-[14.500px] font-bold leading-[1.6] underline underline-offset-4">{left > 8 ? "الإشعار هيوصل بعد ثواني" : late ? "صلّحها في دقيقة" : "بتتأخر أو مابتوصلش؟"}</button></span>
+      <button type="button" onClick={go} disabled={left > 0} className="h-11 shrink-0 rounded-full bg-[#6323E6] px-5 text-[15.500px] font-black tabular-nums text-white disabled:opacity-60">{left ? left : "جرّبها"}</button></div>
+    {help && <div className="al-in mt-3 rounded-[20px] p-4 text-[16px] font-bold leading-[1.85]">{ios ? <p>من إعدادات الآيفون افتح الإشعارات، واختار المنصة، وشغّل «السماح بالإشعارات» و«شاشة القفل». واتأكد إن وضع التركيز مقفول.</p> : <><p className="font-black">توفير البطارية بيقفل المتصفح، فالإشعار بيستنى لحد ما تفتحه. مرة واحدة بس:</p><ol className="mt-2 space-y-1.5"><li>1. الإعدادات، التطبيقات، Chrome، البطارية</li><li>2. اختار «غير مقيّد» أو «السماح بالنشاط في الخلفية»</li><li>3. لو موبايلك أوبو أو ريلمي أو شاومي أو فيفو، شغّل كمان «التشغيل التلقائي» لـ Chrome</li><li>4. اعمل نفس الخطوات للمنصة لو متثبّتة، وبعدها دوس جرّبها</li></ol></>}</div>}<AlStyle /></section>;
+}
 const AlStyle = () => <style>{`
   .al { background: rgba(10,8,18,.6); } .al-box { background: #FFFFFF; color: #17112B; } html.dark .al-box { background: #17171B; color: #F5F5F7; } .al-top { background: #6323E6; } html.dark .al-top { background: #4E18BF; } .al-in { background: #F4F4F5; } html.dark .al-in { background: #232328; } .al-m { color: #5F5F67; } html.dark .al-m { color: #A0A0AA; }
-  .al-go { background: #6323E6; color: #FFFFFF; } html.dark .al-go { background: #EACD2C; color: #17112B; } .al-key { background: #EACD2C; color: #17112B; } .al-row { background: #EACD2C; color: #17112B; } .al button, .al-row button { cursor: pointer; } .al :is(button):focus-visible, .al-row button:focus-visible { outline: 3px solid #EACD2C; outline-offset: 2px; }
+  .al-go { background: #6323E6; color: #FFFFFF; } html.dark .al-go { background: #EACD2C; color: #17112B; } .al-key { background: #EACD2C; color: #17112B; } .al-row { background: #EACD2C; color: #17112B; } .al-row .al-in { background: #FFFFFF; color: #17112B; } .al-on { background: #FFFFFF; color: #17112B; box-shadow: inset 0 0 0 1px #EAEAEC; } .al-on .al-l { color: #5F5F67; } html.dark .al-on { background: #141417; color: #F5F5F7; box-shadow: inset 0 0 0 1px #232327; } html.dark .al-on span.bg-\\[\\#17112B\\] { background: #232328; } html.dark .al-on .al-l { color: #A0A0AA; } .al button, .al-row button, .al-on button { cursor: pointer; } .al :is(button):focus-visible, .al-row button:focus-visible { outline: 3px solid #EACD2C; outline-offset: 2px; }
   @media (prefers-reduced-motion: no-preference) { .al-note { animation: al-drop .6s .35s cubic-bezier(.22,.8,.24,1) backwards; } } @keyframes al-drop { from { transform: translateY(-90px); opacity: 0; } }
 `}</style>;

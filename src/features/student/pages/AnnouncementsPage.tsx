@@ -1,3 +1,4 @@
+import { TeacherFace } from "@/components/ui/TeacherFace";
 import { PushRow } from "@/features/student/components/AllowPrompt";
 import { DeskNews } from "@/features/student/desk/Pages";
 import { useEffect, useState } from "react";
@@ -8,7 +9,7 @@ import { useApp } from "@/context/AppContext";
 import { supabase } from "@/lib/supabase";
 import { MEmpty, MTabs, MSecTitle } from "@/components/mobile/MKit";
 import { useNavigate } from "react-router-dom";
-import { PiBroadcastDuotone, PiBellRingingDuotone, PiExamDuotone, PiNotePencilDuotone, PiPlayCircleDuotone, PiMegaphoneDuotone, PiPushPinFill, PiChecksBold, PiBellSlashDuotone } from "react-icons/pi";
+import { PiBroadcastDuotone, PiBellRingingDuotone, PiExamDuotone, PiNotePencilDuotone, PiPlayCircleDuotone, PiPushPinFill, PiChecksBold, PiBellSlashDuotone } from "react-icons/pi";
 
 export function AnnouncementsPage() {
   const { user } = useApp();
@@ -97,8 +98,7 @@ export function AnnouncementsPage() {
             if (/exam|quiz|امتحان/i.test(t)) return { I: PiExamDuotone, c: "#0891B2" };
             if (/homework|واجب/i.test(t)) return { I: PiNotePencilDuotone, c: "#D97706" };
             if (/lesson|video|درس|فيديو|محاضر/i.test(t)) return { I: PiPlayCircleDuotone, c: "#7C3AED" };
-            if (/announce|إعلان|اعلان/i.test(t)) return { I: PiMegaphoneDuotone, c: "#E11D48" };
-            return { I: PiBellRingingDuotone, c: "#6323e6" };
+            return { I: null, c: "#6323e6" }; // كلام المستر نفسه: صورته
           };
           const bucket = (iso: string) => {
             const d = new Date(iso), now = new Date();
@@ -159,7 +159,7 @@ export function AnnouncementsPage() {
                               className={`an-row relative flex w-full items-start gap-3 px-3.5 py-3.5 text-right ${i ? "an-sep" : ""} ${isUnread ? "an-row--new" : ""}`}
                               style={{ ["--c" as any]: k.c }}
                             >
-                              <span className="an-ico flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px]"><k.I size={23} /></span>
+                              {k.I ? <span className="an-ico flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px]"><k.I size={23} /></span> : <TeacherFace size={46} />}
                               <span className="min-w-0 flex-1">
                                 <span className="flex items-start justify-between gap-2">
                                   <span className={`pb-title text-[14.5px] leading-[1.55] ${isUnread ? "font-black" : "font-bold"} ${expanded ? "" : "line-clamp-2"}`}>{n.title}</span>

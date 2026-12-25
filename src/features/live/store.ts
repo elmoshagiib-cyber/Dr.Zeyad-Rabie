@@ -33,6 +33,8 @@ export async function api<T = any>(path: "live" | "youtube", body: object): Prom
 }
 /** إشعار المستر على موبايلات الطلاب اللي سمحوا. بيرجّع وصل لكام طالب */
 export const pushNote = (id: number) => api<{ students: number }>("live", { do: "notify", id }).then((r) => r.students).catch(() => 0);
+/** المستر رد على سؤال أو صحح واجب: إشعار على موبايل صاحبه */
+export const pushDone = (what: "answer" | "grade", id: string | number) => { api("live", { do: what, id }).catch(() => {}); };
 const SAY: Record<string, string> = {
   offline: "النت مقطوع. جرّب تاني", login: "سجّل دخول تاني وجرّب", not_configured: "الربط التلقائي لسه محتاج مفاتيح جوجل. الخطوات في «تجهيز البث»", not_connected: "اربط قناة يوتيوب الأول من «تجهيز البث»", reconnect: "ربط يوتيوب انتهى. اربط القناة تاني من «تجهيز البث»",
   live_off: "البث المباشر لسه مش متفعّل على القناة. فعّله من يوتيوب واستنى 24 ساعة", quota: "يوتيوب وقّف الطلبات لحد بكرة. حط رابط البث بإيدك دلوقتي", bad_time: "يوتيوب رفض الميعاد. اختار ميعاد بعد دلوقتي", no_signal: "OBS لسه مبيبعتش. دوس Start Streaming الأول", gone: "الفيديو ده مش موجود على يوتيوب", scope: "الصلاحيات ناقصة. اربط القناة تاني ووافق على كل حاجة", no_channel: "الحساب ده مفيش عليه قناة يوتيوب", youtube: "يوتيوب ماردش. جرّب تاني بعد شوية", forbidden: "مش متاح لحسابك", missing: "مش موجود، ممكن يكون اتمسح", live_now: "الحصة شغالة دلوقتي. انهيها الأول",

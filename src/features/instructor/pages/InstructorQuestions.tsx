@@ -1,4 +1,5 @@
 /** أسئلة الطلاب من جوه الدروس: المستر يقرا أو يسمع، ويرد كتابة أو صوت */
+import { pushDone } from "@/features/live/store";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PiCheckBold, PiPaperPlaneTiltFill, PiPencilSimpleBold, PiTrashBold } from "react-icons/pi";
 import { Loader2, MessageCircleQuestion } from "lucide-react";
@@ -39,7 +40,7 @@ function Card({ q, onDone, onDelete }: { q: Row; onDone: (r: Partial<Row>) => vo
       const { error } = await supabase.from("lesson_questions").update(patch).eq("id", q.id);
       if (error) throw error;
       if (path && q.answer_audio_path) supabase.storage.from(VOICE).remove([q.answer_audio_path]);
-      toast.success("الرد وصل للطالب"); setVoice(null); setEdit(false); onDone(patch);
+      pushDone("answer", q.id); toast.success("الرد وصل للطالب"); setVoice(null); setEdit(false); onDone(patch);
     } catch (e) { toast.error((e as Error).message === "voice" ? "التسجيل ماترفعش، اكتب الرد أو جرّب تاني" : "الرد ماتبعتش، جرّب تاني"); }
     setBusy(false);
   };

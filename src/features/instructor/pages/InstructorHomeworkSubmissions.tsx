@@ -1,4 +1,5 @@
 /** تصحيح الواجبات: التسليمات على الجنب والإجابة قدامك. تحفظ الدرجة وينقلك للي بعده */
+import { pushDone } from "@/features/live/store";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
@@ -60,7 +61,7 @@ function Paper({ s, name, back, saved, more, profile }: { s: S; name: string; ba
   const save = async () => {
     if (!ok || busy) return; setBusy(true);
     const { data, error } = await supabase.from("homework_submissions").update({ grade: v, feedback: f.trim() || null, status: "graded", graded_at: new Date().toISOString() }).eq("id", s.id).select("id");
-    setBusy(false); if (error || !data?.length) return void toast.error("الدرجة ماتحفظتش، جرّب تاني"); toast.success(`${name.split(" ")[0]} خد ${v} من ${max}`); saved(s.id, v, f.trim());
+    setBusy(false); if (error || !data?.length) return void toast.error("الدرجة ماتحفظتش، جرّب تاني"); pushDone("grade", s.id); toast.success(`${name.split(" ")[0]} خد ${v} من ${max}`); saved(s.id, v, f.trim());
   };
   const quick = [...new Set([max, Math.round(max * 0.9), Math.round(max * 0.75), Math.round(max * 0.5), 0])];
   return (

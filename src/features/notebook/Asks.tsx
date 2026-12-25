@@ -2,9 +2,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { PiCaretDownBold, PiChalkboardTeacherFill, PiHourglassMediumBold, PiPaperPlaneTiltFill, PiPlayFill, PiPlusBold, PiQuestionBold } from "react-icons/pi";
+import { PiCaretDownBold, PiPaperPlaneTiltFill, PiPlayFill, PiPlusBold, PiQuestionBold } from "react-icons/pi";
 import toast from "react-hot-toast";
 import { useApp } from "@/context/AppContext";
+import { TeacherFace } from "@/components/ui/TeacherFace";
 import { Guide } from "./Guide";
 import { Recorder, VoicePlay } from "./Voice";
 import { ask, loadQuestions, markSeen, PER_DAY, useQuestions, type Question, type Voice } from "./askStore";
@@ -45,22 +46,24 @@ function Item({ q, onGo }: { q: Question; onGo: (q: Question) => void }) {
         {q.lesson_id ? <><button type="button" onClick={() => onGo(q)} aria-label={`افتح الدرس عند ${clock(q.at_second)}`} className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[#6323E6] px-3.5 text-[14.5px] font-black tabular-nums text-white"><PiPlayFill size={13} /><bdi>{clock(q.at_second)}</bdi></button><span className="min-w-0 flex-1 truncate text-[15px] font-extrabold">{q.lesson_title}</span></> : <span className="flex-1 text-[15px] font-extrabold">سؤال عام</span>}
         <span className="nb-m shrink-0 text-[13.5px] font-bold">{when(q.created_at)}</span>
       </div>
-      {/* السؤال */}
-      <div className="mt-3.5 flex flex-col items-start gap-2.5">
+      {/* السؤال على اليمين */}
+      <div className="mt-4 flex flex-col items-start gap-2 pl-9 sm:pl-14">
         {q.body && <p dir="auto" className="ak-q max-w-full whitespace-pre-wrap break-words rounded-[22px] rounded-tr-[7px] px-4 py-3 text-[17px] font-extrabold leading-[1.8]">{q.body}</p>}
-        {q.audio_path ? <div className="flex w-[min(320px,100%)]"><VoicePlay path={q.audio_path} sec={q.audio_seconds} /></div> : !q.body && <p className="ak-q rounded-[22px] rounded-tr-[7px] px-4 py-3 text-[15.5px] font-bold">سؤال صوتي، التسجيل اتمسح بعد الرد</p>}
+        {q.audio_path ? <div className="flex w-[min(300px,100%)]"><VoicePlay path={q.audio_path} sec={q.audio_seconds} /></div> : !q.body && <p className="ak-q rounded-[22px] rounded-tr-[7px] px-4 py-3 text-[15.5px] font-bold">سؤال صوتي، التسجيل اتمسح بعد الرد</p>}
       </div>
-      {/* رد المستر */}
+      {/* رد المستر على الشمال ومعاه صورته */}
       {q.answered_at ? (
-        <div className="mt-4 flex items-start gap-2.5">
-          <div className="min-w-0 flex-1 rounded-[22px] rounded-tl-[7px] bg-[#EACD2C] px-4 py-3.5 text-[#17112B]">
-            <b className="flex items-center gap-2 text-[14.5px] font-black">رد مستر زياد{!q.seen_at && <span className="rounded-full bg-[#6323E6] px-2.5 text-[12.5px] leading-[1.9] text-white">جديد</span>}</b>
-            {q.answer && <p dir="auto" className="mt-1 whitespace-pre-wrap break-words text-[17px] font-extrabold leading-[1.85]">{q.answer}</p>}
-            {q.answer_audio_path && <div className="mt-2.5 flex"><VoicePlay path={q.answer_audio_path} sec={q.answer_audio_seconds} /></div>}
+        <div className="mt-4 flex items-start justify-end gap-2.5">
+          <div className="flex min-w-0 flex-1 flex-col items-end">
+            <span className="mb-1.5 flex flex-wrap items-center justify-end gap-x-2 px-1 leading-[1.6]">{!q.seen_at && <span className="rounded-full bg-[#6323E6] px-2.5 text-[12.5px] font-black leading-[1.9] text-white">جديد</span>}<span className="nb-m text-[13px] font-bold">{when(q.answered_at)}</span><b className="text-[15px] font-black">مستر زياد</b></span>
+            <div className={`max-w-full rounded-[22px] rounded-tl-[7px] bg-[#EACD2C] text-[#17112B] ${q.answer_audio_path ? "w-[min(320px,100%)] p-2" : "px-4 py-3"}`}>
+              {q.answer && <p dir="auto" className={`whitespace-pre-wrap break-words text-[17px] font-extrabold leading-[1.85] ${q.answer_audio_path ? "px-2.5 pb-2 pt-1" : ""}`}>{q.answer}</p>}
+              {q.answer_audio_path && <div className="ak-v flex"><VoicePlay path={q.answer_audio_path} sec={q.answer_audio_seconds} /></div>}
+            </div>
           </div>
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[15px] bg-[#6323E6] text-[#EACD2C]"><PiChalkboardTeacherFill size={25} /></span>
+          <TeacherFace size={46} />
         </div>
-      ) : <p className="nb-m mt-3.5 flex items-center gap-2 text-[15px] font-extrabold"><PiHourglassMediumBold size={18} /> وصل للمستر ومستني الرد</p>}
+      ) : <div className="mt-4 flex items-center justify-end gap-2.5"><span className="nb-m text-[15px] font-extrabold">وصل للمستر ومستني الرد</span><TeacherFace size={34} className="ak-wait" /></div>}
     </li>
   );
 }
@@ -103,10 +106,10 @@ export default function Asks({ onGo, page = false }: { onGo: () => void; page?: 
             <button type="button" aria-expanded={how} onClick={() => setHow((x) => !x)} className="nb-h mr-auto flex h-10 items-center gap-1.5 text-[14.5px] font-black"><PiQuestionBold size={17} /> أسأل من الدرس إزاي؟ <PiCaretDownBold size={14} className={`transition-transform duration-300 ${how ? "rotate-180" : ""}`} /></button>
           </div>
           <AnimatePresence initial={false}>{how && <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.35, ease: EASE }} className="overflow-hidden"><div className="pt-4"><Guide first={false} onGo={onGo} only="ask" /></div></motion.div>}</AnimatePresence>
-          {shown.length ? <ul className="mt-4 grid items-start gap-3.5 xl:grid-cols-2">{shown.map((q) => <Item key={q.id} q={q} onGo={go} />)}</ul> : <p className="nb-m py-14 text-center text-[16.5px] font-bold">{view === "wait" ? "المستر رد على كل أسئلتك" : "لسه مفيش ردود"}</p>}
+          {shown.length ? <ul className="mt-4 grid grid-cols-1 items-start gap-3.5 xl:grid-cols-2">{shown.map((q) => <Item key={q.id} q={q} onGo={go} />)}</ul> : <p className="nb-m py-14 text-center text-[16.5px] font-bold">{view === "wait" ? "المستر رد على كل أسئلتك" : "لسه مفيش ردود"}</p>}
         </>
       )}
-      <style>{`.ak-top { background: #6323E6; } html.dark .ak-top { background: #4E18BF; } .ak-q { background: #FFFFFF; } html.dark .ak-q { background: #2A2A30; }`}</style>
+      <style>{`.ak-top { background: #6323E6; } html.dark .ak-top { background: #4E18BF; } .ak-q { background: #FFFFFF; } html.dark .ak-q { background: #2A2A30; } .ak-wait { filter: grayscale(1); opacity: .75; } .ak-v .vo-box { background: #17112B !important; color: #FFFFFF !important; max-width: none; } .ak-v .vo-line { background: #4A4167 !important; } .ak-v .vo-fill, .ak-v .vo-go { background: #EACD2C !important; } .ak-v .vo-go { color: #17112B !important; }`}</style>
     </div>
   );
 }

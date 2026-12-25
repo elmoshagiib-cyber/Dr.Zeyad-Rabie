@@ -4,6 +4,7 @@
  *          مفتوح من غير دخول لأنه مبياخدش أي بيانات ومبيرجعش أي بيانات، والشغل نفسه محجوز في القاعدة فمبيتكررش.
  * push   ← الطالب بيسجّل جهازه للإشعارات
  * notify ← المستر بعت إشعار: يوصل على موبايلات الطلاب
+ * answer / grade ← المستر رد على سؤال أو صحح واجب: يوصل لصاحبه | test ← الطالب بيجرّب الإشعارات على أجهزته
  * file   ← رابط مؤقت لملف الحصة | unfile / remove ← المستر بيمسح ملف أو حصة كاملة بملفاتها
  */
 import { DeleteObjectCommand, GetObjectCommand, S3Client } from "@aws-sdk/client-s3";
@@ -22,7 +23,7 @@ const PUSH = [/(^|\.)fcm\.googleapis\.com$/, /(^|\.)push\.services\.mozilla\.com
 type Msg = { title: string; body: string; url: string; tag: string };
 /** بيبعت لأجهزة، ويشيل اللي مابقتش موجودة. ttl = يفضل مستني الموبايل المقفول قد إيه بالثواني */
 async function blast(m: Msg, subs: any[], ttl: number) {
-  const text = JSON.stringify(m), good = new Set<number>(), dead: string[] = [];
+  const text = JSON.stringify({ ...m, at: Date.now() }), good = new Set<number>(), dead: string[] = [];
   for (let i = 0; i < subs.length; i += 100) (await Promise.allSettled(subs.slice(i, i + 100).map((s) => webpush.sendNotification(s, text, { TTL: ttl, urgency: "high", timeout: 8000 })))).forEach((r, k) => {
     if (r.status === "fulfilled") good.add(i + k); else if ([404, 410].includes((r.reason as any)?.statusCode)) dead.push(subs[i + k].endpoint);
   });
@@ -54,6 +55,14 @@ async function sendNote(id: number) {
   const same = !n.title || n.title === n.content, good = await blast({ title: same ? "مستر زياد ربيع" : n.title, body: String(n.content || n.title || "").slice(0, 300), url: "/dashboard/announcements", tag: `note-${id}` }, list.map((x) => x.sub), 86400);
   return new Set(list.filter((_, i) => good.has(i)).map((x) => x.student_id)).size;
 }
+/** إشعار لطالب واحد على كل أجهزته */
+async function toStudent(student: number, m: Msg, ttl = 86400) {
+  if (!keys()) return 0;
+  const { data, error } = await db.from("push_subs").select("sub").eq("student_id", student).limit(20); if (error) throw error;
+  return data?.length ? (await blast(m, data.map((x) => x.sub), ttl)).size : 0;
+}
+const recent = (s?: string | null) => !!s && Date.now() - +new Date(s) < 10 * 60_000;
+const tried = new Map<string, number>();
 async function lookAtVideos() {
   const { data, error } = await db.rpc("live_due"); if (error) throw error;
   const by: Record<string, any[]> = {}; (data || []).forEach((l: any) => (by[l.provider] ??= []).push(l));
@@ -89,6 +98,24 @@ export default run(async (req) => {
     return { ok: true };
   }
   if (b.do === "notify") { await teacherOnly(req); if (!Number.isSafeInteger(b.id)) throw new Say("bad"); return { students: await sendNote(b.id) }; }
+  if (b.do === "answer") {
+    await teacherOnly(req); if (!isId(b.id)) throw new Say("bad");
+    const { data: q, error } = await db.from("lesson_questions").select("student_id, answer, answered_at").eq("id", b.id).maybeSingle(); if (error) throw error; if (!q || !recent(q.answered_at)) throw new Say("bad");
+    return { devices: await toStudent(q.student_id, { title: "المستر رد على سؤالك", body: q.answer ? String(q.answer).slice(0, 300) : "رد عليك بتسجيل صوتي، ادخل اسمعه", url: "/dashboard/questions", tag: `ask-${b.id}` }) };
+  }
+  if (b.do === "grade") {
+    await teacherOnly(req); if (!isId(b.id)) throw new Say("bad");
+    const { data: h, error } = await db.from("homework_submissions").select("student_id, homework_id, grade, graded_at").eq("id", b.id).maybeSingle(); if (error) throw error; if (!h || !recent(h.graded_at)) throw new Say("bad");
+    const { data: w } = await db.from("homeworks").select("title").eq("id", h.homework_id).maybeSingle();
+    return { devices: await toStudent(h.student_id, { title: "الواجب بتاعك اتصحح", body: `${w?.title ? `«${w.title}» ` : ""}درجتك ${h.grade}`, url: "/dashboard/homework", tag: `hw-${b.id}` }) };
+  }
+  if (b.do === "test") {
+    const me = await whoIs(req); if (Date.now() - (tried.get(me.uid) || 0) < 20_000) throw new Say("slow", 429); tried.set(me.uid, Date.now());
+    const { data: st } = await db.from("students").select("id").eq("auth_id", me.uid).maybeSingle(); if (!st) throw new Say("forbidden", 403);
+    // وقت كفاية عشان يقفل المنصة والشاشة
+    await new Promise((r) => setTimeout(r, 12_000));
+    return { devices: await toStudent(st.id, { title: "الإشعارات شغالة", body: "كده أي رسالة من المستر هتوصلك والمنصة مقفولة", url: "/dashboard/announcements", tag: "test" }, 3600) };
+  }
   if (b.do === "file") {
     if (!isId(b.id)) throw new Say("bad");
     const me = await whoIs(req), { data: f } = await db.from("live_files").select("name, path, mime, session_id").eq("id", b.id).maybeSingle(); if (!f) throw new Say("missing", 404);

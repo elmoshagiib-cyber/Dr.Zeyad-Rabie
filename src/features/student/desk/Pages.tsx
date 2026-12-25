@@ -1,8 +1,9 @@
 /** محتوى صفحات لوحة الطالب على التابلت والكمبيوتر. البيانات بتيجي من الصفحة نفسها */
+import { TeacherFace } from "@/components/ui/TeacherFace";
 import { useEffect, useMemo, useState, type ComponentType, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { PiArrowLeftBold, PiBroadcastFill, PiCaretDownBold, PiCheckBold, PiCheckFatFill, PiClockCountdownFill, PiExamFill, PiHourglassMediumFill, PiMegaphoneFill, PiNotePencilFill, PiPlayFill, PiPushPinFill, PiQrCodeBold, PiSwordFill } from "react-icons/pi";
+import { PiArrowLeftBold, PiBroadcastFill, PiCaretDownBold, PiCheckBold, PiCheckFatFill, PiClockCountdownFill, PiExamFill, PiHourglassMediumFill, PiNotePencilFill, PiPlayFill, PiPushPinFill, PiQrCodeBold, PiSwordFill } from "react-icons/pi";
 import { useApp } from "@/context/AppContext";
 import { kashida } from "@/components/ui/KTitle";
 import { Flask } from "@/components/ui/ChemDoodles";
@@ -208,7 +209,7 @@ export function DeskForum() {
 function NewsView({ loading, list, onRead, onAll }: { loading: boolean; list: any[]; onRead: (id: number) => void; onAll: () => void }) {
   const go = useNavigate(), [f, setF] = useState<"all" | "new" | "pin">("all"), [open, setOpen] = useState<number | null>(null);
   const rows = list.filter((a) => a.notifications), fresh = rows.filter((a) => !a.read_at).length, pins = rows.filter((a) => a.notifications.is_pinned).length;
-  const icon = (n: any) => { const t = `${n.type || ""} ${n.title || ""}`; return n.type === "live" ? PiBroadcastFill : /exam|quiz|امتحان/i.test(t) ? PiExamFill : /homework|واجب/i.test(t) ? PiNotePencilFill : /lesson|video|درس|فيديو|محاضر/i.test(t) ? PiPlayFill : PiMegaphoneFill; };
+  const icon = (n: any) => { const t = `${n.type || ""} ${n.title || ""}`; return n.type === "live" ? PiBroadcastFill : /exam|quiz|امتحان/i.test(t) ? PiExamFill : /homework|واجب/i.test(t) ? PiNotePencilFill : /lesson|video|درس|فيديو|محاضر/i.test(t) ? PiPlayFill : null; };
   const when = (s: string) => { const d = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(s).setHours(0, 0, 0, 0)) / 864e5); return d <= 0 ? "النهارده" : d === 1 ? "امبارح" : d < 7 ? "الأسبوع ده" : "أقدم"; };
   const groups = useMemo(() => { const m = new Map<string, any[]>(); rows.filter((a) => f === "all" || (f === "new" ? !a.read_at : a.notifications.is_pinned)).sort((a, b) => Number(!!b.notifications.is_pinned) - Number(!!a.notifications.is_pinned) || +new Date(b.notifications.created_at) - +new Date(a.notifications.created_at)).forEach((a) => { const k = a.notifications.is_pinned ? "مثبّت" : when(a.notifications.created_at); m.set(k, [...(m.get(k) || []), a]); }); return [...m]; }, [list, f]); // eslint-disable-line react-hooks/exhaustive-deps
   if (loading) return <Desk><Bones n={4} h={96} /></Desk>;
@@ -221,7 +222,7 @@ function NewsView({ loading, list, onRead, onAll }: { loading: boolean; list: an
         <section key={k} className="mt-7"><h2 className="dk-m mb-3 text-[18px] font-black">{k}</h2>
           <ul className="space-y-3">{items.map((a) => { const n = a.notifications, I = icon(n), nw = !a.read_at, on = open === a.id, long = n.content && n.content !== n.title; return (
             <li key={a.id}><button type="button" aria-expanded={on} onClick={() => { if (nw) onRead(a.id); if (n.type === "live") return go("/dashboard/live"); setOpen(on ? null : a.id); }} className="dk-card flex w-full items-start gap-3.5 rounded-[26px] p-4 text-right md:gap-5 md:rounded-[28px] md:p-5">
-              <span className={`flex h-[50px] w-[50px] shrink-0 md:h-[60px] md:w-[60px] items-center justify-center rounded-[21px] ${nw ? "bg-[#EACD2C] text-[#17112B]" : "dk-in2 dk-p"}`}><I size={29} /></span>
+              {I ? <span className={`flex h-[50px] w-[50px] shrink-0 md:h-[60px] md:w-[60px] items-center justify-center rounded-[21px] ${nw ? "bg-[#EACD2C] text-[#17112B]" : "dk-in2 dk-p"}`}><I size={29} /></span> : <span className="shrink-0"><TeacherFace size={54} /></span>}
               <span className="min-w-0 flex-1 pt-1"><span className="flex items-baseline gap-4 max-md:flex-col max-md:gap-0"><b className={`dk-t min-w-0 flex-1 text-[18px] font-black leading-[1.6] md:text-[20px] ${on ? "" : "md:truncate"}`}>{n.title}</b><span className="dk-m flex shrink-0 items-center gap-2 text-[15px] font-bold">{n.is_pinned && <PiPushPinFill size={17} className="dk-p" />}{day(n.created_at)}</span></span>
                 {long && !on && <span className="dk-m block truncate text-[16.5px] font-bold leading-[1.75]">{n.content}</span>}
                 <AnimatePresence initial={false}>{long && on && <motion.span initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.32, ease: EASE }} className="dk-t block overflow-hidden whitespace-pre-line text-[17.5px] font-bold leading-[1.95]">{n.content}</motion.span>}</AnimatePresence></span>

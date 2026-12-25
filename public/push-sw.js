@@ -11,7 +11,7 @@ self.addEventListener("push", (event) => {
   const title = data.title || "منصة مستر زياد ربيع";
   const options = {
     body: data.body || "المنصة فتحت! ادخل دلوقتي.",
-    icon: "/favicon-192.png",
+    icon: data.tag ? "/teacher-192.png" : "/favicon-192.png",
     badge: "/badge-96.png", // رسمة بيضا، الأندرويد بيعرضها جنب الساعة
     dir: "rtl",
     lang: "ar",
@@ -21,7 +21,9 @@ self.addEventListener("push", (event) => {
     data: { url: data.url || "/" },
   };
 
-  event.waitUntil(self.registration.showNotification(title, options));
+  // بنسجّل الإشعار اتأخر قد إيه، عشان المنصة تعرف لو الموبايل هو اللي بيأخره
+  const log = data.at ? caches.open("push-log").then((c) => c.put("/push-log", new Response(JSON.stringify({ sent: data.at, got: Date.now() })))).catch(() => {}) : null;
+  event.waitUntil(Promise.all([self.registration.showNotification(title, options), log]));
 });
 
 self.addEventListener("notificationclick", (event) => {
@@ -32,7 +34,7 @@ self.addEventListener("notificationclick", (event) => {
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async (clients) => {
       // نفس الصفحة مفتوحة؟ نرجّعه ليها. وغير كده أي صفحة مفتوحة، إلا الامتحان عشان مايطلعش منه
       const same = clients.find((c) => c.url === url);
-      const free = same || clients.find((c) => !/\/dashboard\/(exams\/|mistakes-review)/.test(c.url));
+      const free = same || clients.find((c) => !/\/dashboard\/(exams\/|homework\/|mistakes-review)/.test(c.url));
       if (free) {
         try {
           if (!same) await free.navigate(url);
