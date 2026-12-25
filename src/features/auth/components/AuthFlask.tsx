@@ -1,6 +1,6 @@
 /** دورق المعمل: بيتملي والطالب بيكتب بياناته، وبيتفاعل لما يدخل */
-import { useEffect, useId } from "react";
-import { AnimatePresence, motion, useAnimationControls, useReducedMotion } from "framer-motion";
+import { useEffect, useId, useRef } from "react";
+import { AnimatePresence, motion, useAnimationControls, useInView, useReducedMotion } from "framer-motion";
 
 const BODY = "M64 18V66L25 142A14 14 0 0 0 38 162H122A14 14 0 0 0 135 142L96 66V18Z";
 const WAVE = "M0 6Q20 -4 40 6T80 6T120 6T160 6T200 6T240 6T280 6T320 6V170H0Z";
@@ -21,7 +21,9 @@ export function LiveFlask({ fill, corked, done, shake, drop }: {
   drop: number;
 }) {
   const id = useId();
-  const still = useReducedMotion();
+  const ref = useRef<SVGSVGElement>(null);
+  // بره الشاشة بيقف خالص بدل ما يفضل يترسم
+  const calm = useReducedMotion(), seen = useInView(ref), still = calm || !seen;
   const box = useAnimationControls();
   useEffect(() => {
     if (shake) box.start({ rotate: [0, -7, 6, -4, 3, 0], transition: { duration: 0.5 } });
@@ -30,7 +32,7 @@ export function LiveFlask({ fill, corked, done, shake, drop }: {
   const top = 150 - (done ? 1 : Math.min(fill, 1)) * 76;
 
   return (
-    <motion.svg viewBox="0 0 160 172" animate={box} style={{ originX: 0.5, originY: 0.9 }} className="af-flask block h-full w-full overflow-visible" fill="none" aria-hidden>
+    <motion.svg ref={ref} viewBox="0 0 160 172" animate={box} style={{ originX: 0.5, originY: 0.9 }} className="af-flask block h-full w-full overflow-visible" fill="none" aria-hidden>
       <defs><clipPath id={id}><path d={BODY} /></clipPath></defs>
       <path d={BODY} className="fl-glass" />
       <g clipPath={`url(#${id})`}>

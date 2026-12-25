@@ -1402,6 +1402,7 @@ html.dark .pb-more { background: #1A1A1F; color: #F5F5F7; }
 }
 
 /* الموبايل — اسم الصفحة في النافبار */
+@media (prefers-reduced-motion: no-preference) { .lq-bob { animation: lq-bob 5s ease-in-out infinite; } } .lq-bob { transform: rotate(-9deg); } @keyframes lq-bob { 50% { transform: translateY(-10px) rotate(-3deg); } }
 @keyframes lq-run { to { transform: translateX(var(--lq)); } }
 .lq-run { animation: lq-run linear infinite; } @media (prefers-reduced-motion: reduce) { .lq-run { animation: none; } }
 @media (max-width: 767px) {

@@ -66,7 +66,7 @@ export function WebNav({ unread, onParent }: { unread: number; onParent: () => v
       </nav>
       <AnimatePresence>{find && <SiteSearch key="s" onClose={() => setFind(false)} />}</AnimatePresence>
       <style>{`
-        .wn-w { background: rgba(255,255,255,.94); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 1px 0 #E6E6E9; transition: background-color .3s; } html.dark .wn-w { background: rgba(10,10,12,.92); box-shadow: 0 1px 0 #26262B; }
+        .wn-w { background: #FFFFFF; box-shadow: 0 1px 0 #E6E6E9; transition: background-color .3s; } html.dark .wn-w { background: #0B0B0D; box-shadow: 0 1px 0 #26262B; }
         .wn { grid-template-columns: 1fr auto 1fr; height: 64px; max-width: 1280px; transition: height .4s cubic-bezier(.45,0,.15,1); } @media (min-width: 768px) { .wn { height: 76px; } .wn--s { height: 64px; } }
         .wn-b { background: #F2F2F3; color: #6323E6; } html.dark .wn-b { background: #26262B; color: #EACD2C; }
         .wn-r { height: 40px; width: 40px; } .wn-logo { height: 44px; width: 113px; } @media (min-width: 768px) { .wn-r { height: 44px; width: 44px; } .wn-logo { height: 48px; width: 173px; } }

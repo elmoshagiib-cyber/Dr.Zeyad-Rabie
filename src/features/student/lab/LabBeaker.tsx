@@ -17,6 +17,7 @@ export const LabBeaker = () => (
     <path d="M62 52Q72 53 72 66V214A20 20 0 0 0 92 234H208A20 20 0 0 0 228 214V66Q228 53 238 52" stroke="#FFFFFF" strokeWidth="7" />
     <path d="M212 118H200M212 142H192M212 166H200M212 190H192" stroke="#FFFFFF" strokeWidth="4" />
     <style>{`
+      .lb { will-change: transform; }
       @media (prefers-reduced-motion: no-preference) {
         .lb-w { animation: lb-w 3.4s linear infinite; } .lb-w2 { animation-duration: 5s; animation-direction: reverse; } .lb-b { animation: lb-b 2.6s ease-in infinite; } .lb-na { animation: lb-na 3.6s cubic-bezier(.45,0,.55,1) infinite; transform-origin: 150px 40px; }
       }

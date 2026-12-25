@@ -35,8 +35,8 @@ export function NotesPeek() {
             <h2 className="text-[30px] font-black leading-[1.45] md:text-[clamp(38px,4vw,54px)]">نوتتك {kashida("معاك", 1)}</h2>
             <button type="button" onClick={() => openNotebook()} className="np-b mt-1.5 inline-flex h-[46px] items-center gap-2.5 rounded-full bg-[#EACD2C] px-5 text-[16px] font-black text-[#17112B] md:mt-0 md:h-[56px] md:shrink-0 md:px-7 md:text-[18px]">افتح النوتة <PiArrowLeftBold size={16} /></button>
           </div>
-          <div className="min-w-0 max-md:col-span-2 max-md:mt-5 md:mt-3 md:self-start">
-            <p className="text-[16.5px] font-bold leading-[1.85] md:text-[20px]">اكتب معادلاتك بإيدك، وسجّل نوتة على أي دقيقة في الدرس وارجع لها بدوسة.</p>
+          <div className="min-w-0 max-md:col-span-2 md:mt-3 md:self-start">
+            <p className="hidden text-[16.5px] font-bold leading-[1.85] md:block md:text-[20px]">اكتب معادلاتك بإيدك، وسجّل نوتة على أي دقيقة في الدرس وارجع لها بدوسة.</p>
             {fresh > 0 && <button type="button" onClick={() => navigate("/dashboard/questions")} className="mt-3 flex min-h-[44px] items-center gap-2.5 text-[16px] font-black text-[#EACD2C] md:text-[17.5px]"><PiChatCircleTextFill size={23} />{fresh === 1 ? "المستر رد على سؤالك" : `المستر رد على ${fresh} من أسئلتك`} <PiArrowLeftBold size={14} /></button>}
           </div>
         </div>

@@ -32,9 +32,9 @@ export function Footer() {
         <Wave back color="#4814B0" w={520} h={64} dur={16} className="bottom-[calc(100%-2px)]" />
         <Wave color="#6323E6" w={420} h={44} dur={11} className="bottom-[calc(100%-2px)]" />
         {cta && (
-          <motion.div aria-hidden className="ft-flask absolute -top-[150px] left-[11%] h-[186px] w-[172px]" animate={{ y: [0, -10, 0], rotate: [-9, -3, -9] }} transition={{ duration: 5, ease: "easeInOut", repeat: Infinity }}>
+          <div aria-hidden className="ft-flask lq-bob absolute -top-[150px] left-[11%] h-[186px] w-[172px]">
             <LiveFlask fill={0.66} corked={false} done={false} shake={0} drop={0} />
-          </motion.div>
+          </div>
         )}
         <div className="relative overflow-hidden">
           <span aria-hidden className="pointer-events-none absolute inset-0">{BUBBLES.map(([x, r, d, t]) => <i key={x} className="ft-bub absolute -bottom-8 block rounded-full border-2 border-white/25" style={{ left: `${x}%`, width: r * 2, height: r * 2, animationDelay: `-${d}s`, animationDuration: `${t}s` }} />)}</span>

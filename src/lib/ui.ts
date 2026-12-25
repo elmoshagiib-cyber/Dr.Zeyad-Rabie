@@ -3,6 +3,7 @@
  * بيتكتب على <html data-ui>، وTailwind بيقراه بـ web: و app:
  */
 import { useSyncExternalStore } from "react";
+import "./rest";
 export type Ui = "web" | "app";
 
 const media = (q: string) => window.matchMedia?.(q);

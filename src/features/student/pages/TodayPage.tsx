@@ -1,6 +1,6 @@
 /**
  * «يومي»: أول صفحة في لوحة الطالب، وبتفتحله أول ما يسجّل دخول من المتصفح (التطبيق المتثبّت ليه رئيسيته).
- *  1) المسرح: السلام وآخر درس بزرار واحد، وتحته الدروس اللي قبله
+ *  1) أول الصفحة: المستر على الجبل واسم الطالب كبير، وآخر درس بزرار واحد، وتحته الدروس اللي قبله
  *  2) يومك: كروت بتملى الصف مهما كان عددها
  *  3) الكورسات، والجديد، والنوتة، والأدوات
  * المقاسات بتتحسب على عرض المحتوى نفسه (@container) لأن السيدبار ممكن يبقى واسع أو ضيق.
@@ -10,8 +10,12 @@ import { motion, MotionConfig } from "framer-motion";
 import { PiArrowLeftBold, PiCheckBold, PiPlayFill, PiWhatsappLogoFill } from "react-icons/pi";
 import { useApp } from "@/context/AppContext";
 import { kashida } from "@/components/ui/KTitle";
-import { Chem } from "@/components/ui/Chem";
-import { LabArt } from "@/components/ui/LabArt";
+import heroDark from "@/assets/hero-dark.webp";
+import heroLight from "@/assets/hero-light.webp";
+import day from "@/assets/today-day.webp";
+import night from "@/assets/today-night.webp";
+import { useTheme } from "@/context/ThemeContext";
+import { useIsPhone } from "@/features/auth/components/AuthKit";
 import { Flask } from "@/components/ui/ChemDoodles";
 import { coursePeek } from "@/features/home/components/CourseSkeleton";
 import { img, shortGrade, useHomeFeed, type Course, type LastLesson } from "@/features/home/components/HomeFeed";
@@ -32,37 +36,40 @@ const Pic = ({ src, className = "", lazy }: { src: string; className?: string; l
 );
 const Bar = ({ p, className = "" }: { p: number; className?: string }) => <span className={`wd-bar relative block overflow-hidden rounded-full ${className}`}><motion.i initial={{ width: 0 }} animate={{ width: `${Math.min(100, Math.max(4, p))}%` }} transition={{ duration: 1, delay: 0.35, ease: EASE }} className="absolute inset-y-0 right-0 block rounded-full bg-[#EACD2C]" /></span>;
 
-/** المسرح */
+const SNOW: [number, number, number, number][] = [[8, 0, 11, 6], [19, 4, 14, 4], [31, 8, 12, 7], [44, 2, 15, 4], [55, 6, 11, 5], [68, 10, 13, 6], [82, 3, 16, 4]];
+const Quote = ({ className }: { className: string }) => <svg aria-hidden viewBox="0 0 34 26" className={`h-[20px] w-[26px] shrink-0 ${className}`} fill="#EACD2C"><path d="M34 0H20V14H27C27 19 24.500 21.500 20 22V26C29 25.500 34 21 34 12ZM14 0H0V14H7C7 19 4.500 21.500 0 22V26C9 25.500 14 21 14 12Z" /></svg>;
+
+/** أول الصفحة: المستر على الجبل والصورة دايبة في لون الصفحة، واسم الطالب كبير عليها، وتحته آخر درس والزراير */
 function Stage({ name, say, last, fresh, go }: { name: string; say: string; last: LastLesson[] | null | undefined; fresh: boolean; go: (to: string) => void }) {
-  const { user } = useApp();
-  const v = last?.[0], more = (last || []).slice(1, 4);
+  const { user } = useApp(), { isDark } = useTheme(), phone = useIsPhone();
+  const v = last?.[0], more = (last || []).slice(1, 4), len = Math.max(4, name.length);
   const all = user?.grade ? `/grade/${encodeURIComponent(user.grade)}` : "/#courses";
+  const soft = "wb-btn wd-2 flex h-[54px] flex-1 items-center justify-center rounded-full px-5 text-[17px] font-black @min-[580px]:h-[58px] @min-[580px]:text-[18px]";
   return (
-    <section className="wd-top overflow-hidden rounded-[34px] text-white @min-[580px]:rounded-[46px]">
-      <div className="relative">
-        <Chem o={0.15} k={1.5} />
-        <div className="relative grid grid-cols-[minmax(0,1fr)] gap-5 p-5 @min-[580px]:grid-cols-2 @min-[580px]:items-center @min-[580px]:gap-8 @min-[580px]:p-8 @min-[920px]:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] @min-[920px]:gap-12 @min-[920px]:p-10">
-          <div className="contents @min-[580px]:flex @min-[580px]:flex-col">
-            <header className="@max-[580px]:order-1"><h1 className="text-[clamp(30px,5.200cqw,56px)] font-black leading-[1.4] [text-wrap:balance]">{hello()} يا {name}</h1><p className="min-h-[1.8em] text-[17px] font-bold leading-[1.8] text-white/90 @min-[580px]:text-[19px] @min-[920px]:text-[21px]">{say}</p></header>
-            {last === undefined ? <span aria-hidden className="wd-sk block h-[150px] animate-pulse rounded-[26px] @max-[580px]:order-3 @min-[580px]:mt-7" />
-              : v ? <div className="@max-[580px]:order-3 @min-[580px]:mt-6 @min-[920px]:mt-9">
-                <b className="line-clamp-2 text-[22px] font-black leading-[1.5] @min-[580px]:text-[25px] @min-[920px]:text-[30px]">{v.title}</b>
-                <div className="mt-2.5 flex items-center gap-4"><Bar p={v.percent} className="h-3 flex-1" /><span className="shrink-0 text-[16px] font-extrabold @min-[580px]:text-[17.500px]">{v.leftMin > 0 ? `فاضل ${mins(v.leftMin)}` : "قرّبت تخلّصه"}</span></div>
-                <div className="mt-5 flex flex-wrap gap-2.5 @min-[920px]:mt-7"><button type="button" onClick={() => go(url(v))} className="wb-btn flex h-[60px] flex-1 items-center justify-center gap-3 whitespace-nowrap rounded-full bg-[#EACD2C] px-7 text-[19px] font-black text-[#17112B] @min-[920px]:h-[66px] @min-[920px]:flex-none @min-[920px]:px-10 @min-[920px]:text-[21px]"><PiPlayFill size={20} /> كمّل الدرس</button><button type="button" onClick={() => go("/dashboard/courses")} className="wb-btn wd-2 flex h-[60px] max-[374px]:hidden items-center justify-center rounded-full px-6 text-[18px] font-black @min-[580px]:@max-[920px]:hidden @min-[920px]:h-[66px] @min-[920px]:px-8 @min-[920px]:text-[19px]">كورساتي</button></div>
-              </div>
-              : <div className="@max-[580px]:order-3 @min-[580px]:mt-7"><button type="button" onClick={() => go(fresh ? all : "/dashboard/courses")} className="wb-btn flex h-[62px] w-full items-center justify-center gap-3 rounded-full bg-[#EACD2C] px-9 text-[19px] font-black text-[#17112B] @min-[580px]:w-auto @min-[580px]:text-[20px]">{fresh ? "شوف كورسات صفّك" : "ابدأ أول درس"} <PiArrowLeftBold size={19} /></button></div>}
+    <section>
+      <div className="wd-top relative @min-[580px]:min-h-[430px] @min-[920px]:min-h-[510px]">
+        <div aria-hidden className="wd-pic relative mx-auto w-[84%] max-w-[360px] @min-[580px]:absolute @min-[580px]:inset-y-0 @min-[580px]:left-0 @min-[580px]:mx-0 @min-[580px]:w-auto @min-[580px]:max-w-none">
+          {phone ? <img src={isDark ? heroDark : heroLight} alt="" width={900} height={1051} fetchPriority="high" className="block h-auto w-full" draggable={false} />
+            : <span className="wd-cut absolute inset-y-0 block overflow-hidden"><img src={isDark ? night : day} alt="" width={1432} height={900} fetchPriority="high" className="wd-wide absolute top-0 block h-full w-auto max-w-none" draggable={false} /></span>}
+          <span className="wd-snow pointer-events-none absolute inset-0 overflow-hidden">{SNOW.map(([x, d, t, z]) => <i key={x} style={{ left: `${x}%`, width: z, height: z, animationDelay: `-${d}s`, animationDuration: `${t}s` }} />)}</span>
+        </div>
+        <div className="relative -mt-[15%] text-center @min-[580px]:mr-0 @min-[580px]:mt-0 @min-[580px]:flex @min-[580px]:min-h-[430px] @min-[580px]:w-[52%] @min-[580px]:flex-col @min-[580px]:justify-center @min-[580px]:text-right @min-[920px]:min-h-[510px] @min-[920px]:w-[50%]">
+          <h1 className="wb-t text-[21px] font-black leading-[1.6] @min-[580px]:text-[25px] @min-[920px]:text-[30px]">{hello()} يا<b className="wd-name block font-black leading-[1.25]" style={{ ["--n" as string]: len }}>{name.length < 9 ? kashida(name, 1) : name}</b></h1>
+          <p className="mx-auto mt-1.5 flex w-fit max-w-full items-start gap-3 @min-[580px]:mx-0 @min-[580px]:mt-2.5"><Quote className="mt-1" /><span className="wb-t min-h-[1.8em] text-[17px] font-extrabold leading-[1.75] @min-[580px]:text-[18px] @min-[920px]:text-[20px]">{say}</span><Quote className="mb-1 rotate-180 self-end" /></p>
+          <div className="mt-4 w-full @min-[580px]:mt-6 @min-[580px]:max-w-[500px]">
+            {last === undefined ? <span aria-hidden className="wd-sk block h-[88px] animate-pulse rounded-[28px]" />
+              : v ? <button type="button" onClick={() => go(url(v))} className="wb-btn wd-go2 flex w-full items-center gap-4 rounded-[28px] p-3.5 text-right @min-[580px]:p-4"><span className="flex h-[58px] w-[58px] shrink-0 items-center justify-center rounded-[20px] bg-[#EACD2C] text-[#17112B] @min-[580px]:h-[64px] @min-[580px]:w-[64px] @min-[580px]:rounded-[22px]"><PiPlayFill size={27} className="-mr-0.5" /></span><span className="min-w-0 flex-1"><b className="line-clamp-1 text-[19px] font-black leading-[1.6] @min-[580px]:text-[21px]">كمّل {v.title}</b><span className="mt-1.5 flex items-center gap-3"><Bar p={v.percent} className="h-2.5 flex-1" /><span className="shrink-0 text-[15px] font-extrabold leading-[1.5]">{v.leftMin > 0 ? `فاضل ${mins(v.leftMin)}` : "قرّبت تخلّصه"}</span></span></span></button>
+              : <button type="button" onClick={() => go(fresh ? all : "/dashboard/courses")} className="wb-btn wd-go2 flex h-[66px] w-full items-center justify-center gap-3 rounded-[26px] text-[20px] font-black">{fresh ? "شوف كورسات صفّك" : "ابدأ أول درس"} <PiArrowLeftBold size={19} /></button>}
+            <div className="mt-2.5 flex gap-2.5"><button type="button" onClick={() => go("/dashboard/courses")} className={soft}>كورساتي</button><button type="button" onClick={() => go("/dashboard/files")} className={soft}>الملفات</button></div>
           </div>
-          {last === undefined ? <span aria-hidden className="wd-sk block aspect-[16/9] animate-pulse rounded-[26px] @max-[580px]:order-2 @min-[580px]:rounded-[34px]" />
-            : v ? <button type="button" onClick={() => go(url(v))} aria-label={`كمّل ${v.title}`} className="group relative block cursor-pointer @max-[580px]:order-2"><Pic src={v.thumb} className="aspect-[16/9] w-full rounded-[26px] @min-[580px]:rounded-[34px]" /><span className="absolute inset-0 m-auto flex h-[72px] w-[72px] items-center justify-center rounded-full bg-[#EACD2C] text-[#17112B] transition-transform duration-300 group-hover:scale-110 @min-[920px]:h-[92px] @min-[920px]:w-[92px]"><PiPlayFill className="-mr-1 h-[42%] w-[42%]" /></span></button>
-            : <LabArt className="mx-auto h-auto w-full max-w-[470px] @max-[580px]:order-2 @max-[580px]:max-w-[300px]" />}
         </div>
       </div>
       {more.length > 0 && (
-        <div className="wd-more no-scrollbar flex snap-x snap-mandatory overflow-x-auto">
+        <div className="wd-more no-scrollbar mt-3 @min-[580px]:mt-2">
           {more.map((x) => (
-            <button key={x.lessonId} type="button" onClick={() => go(url(x))} className="wd-l group flex w-[84%] shrink-0 cursor-pointer snap-start items-center gap-3.5 p-4 text-right @min-[580px]:w-[45%] @min-[920px]:w-auto @min-[920px]:flex-1 @min-[920px]:basis-0 @min-[920px]:gap-4 @min-[920px]:px-6 @min-[920px]:py-5">
-              <span className="relative block w-[112px] shrink-0 @min-[920px]:w-[116px]"><Pic src={x.thumb} className="aspect-[16/10] w-full rounded-[16px] @min-[920px]:rounded-[20px]" /><PiPlayFill aria-hidden className="wd-p absolute inset-0 m-auto h-8 w-8 rounded-full bg-[#EACD2C] p-2 text-[#17112B] @min-[920px]:h-10 @min-[920px]:w-10 @min-[920px]:p-[11px]" /></span>
-              <span className="min-w-0 flex-1"><b className="line-clamp-1 text-[16.500px] font-black leading-[1.6] @min-[920px]:text-[18.500px]">{x.title}</b><span className="block text-[15px] font-bold leading-[1.6] text-white/85">{x.leftMin > 0 ? `فاضل ${mins(x.leftMin)}` : "قرّبت تخلّصه"}</span><Bar p={x.percent} className="mt-1.5 h-[7px]" /></span>
+            <button key={x.lessonId} type="button" onClick={() => go(url(x))} className="wd-l group flex w-[84%] shrink-0 cursor-pointer snap-start items-center gap-3.5 rounded-[26px] p-2.5 text-right @min-[580px]:w-[46%] @min-[920px]:w-auto @min-[920px]:min-w-0 @min-[920px]:flex-1 @min-[920px]:rounded-[30px]">
+              <span className="relative block w-[112px] shrink-0 @min-[920px]:w-[122px]"><Pic src={x.thumb} className="aspect-[16/10] w-full rounded-[18px] @min-[920px]:rounded-[21px]" /><PiPlayFill aria-hidden className="wd-p absolute inset-0 m-auto h-9 w-9 rounded-full bg-[#EACD2C] p-2.5 text-[#17112B]" /></span>
+              <span className="min-w-0 flex-1 pl-2"><b className="wb-t line-clamp-1 text-[16.500px] font-black leading-[1.6] @min-[920px]:text-[17.500px]">{x.title}</b><span className="wb-m block text-[15px] font-bold leading-[1.6]">{x.leftMin > 0 ? `فاضل ${mins(x.leftMin)}` : "قرّبت تخلّصه"}</span><Bar p={x.percent} className="mt-1.5 h-[7px]" /></span>
             </button>
           ))}
         </div>
@@ -127,8 +134,12 @@ function Today() {
       <style>{`
         .wd { background: none !important; } @media (min-width: 768px) { .wd-box { margin-top: -12px; } } .wd-help { margin-top: 44px; } .wd-wa { background: #F4F4F5; color: #0F7A4A; transition: background-color .2s; } html.dark .wd-wa { background: #17171B; color: #4ADE80; } @media (hover: hover) { .wd-wa:hover { background: #E8E8EB; } html.dark .wd-wa:hover { background: #26262B; } }
         @media (min-width: 768px) { @container (max-width: 919.9px) { .wd-note .np { width: 150px; height: 194px; } .wd-note h2 { font-size: 32px; } .wd-note .np-b { height: 50px; padding-inline: 20px; font-size: 16.5px; } } }
-        .wd-top { background: #6323E6; } html.dark .wd-top { background: #35108A; } .wd-more { background: #4814B0; } html.dark .wd-more { background: #25096A; } .wd-l + .wd-l { border-right: 1.5px solid #6A3BD0; } html.dark .wd-l + .wd-l { border-color: #451D9C; } .wd-bar, .wd-sk { background: #35108A; } html.dark :is(.wd-bar, .wd-sk) { background: #1B0650; } .wd-more .wd-bar { background: #2C0A75; } html.dark .wd-more .wd-bar { background: #150340; }
-        .wd-2 { background: #4814B0; color: #FFFFFF; } html.dark .wd-2 { background: #4E18BF; } .wd-img { background: #E4E4E8; color: #A9A9B2; } html.dark .wd-img { background: #232328; color: #55555E; } .wd-top .wd-img { background: #35108A; color: #8B63E0; } .wd-p { transition: transform .3s; } @media (hover: hover) { .wd-l { transition: background-color .25s; } .wd-l:hover { background: #3B0F94; } .wd-l:hover .wd-p { transform: scale(1.14); } }
+        .wd-name { color: #6323E6; font-size: clamp(50px, min(19cqw, calc(124cqw / var(--n))), 92px); } html.dark .wd-name { color: #FFFFFF; } .wd-cut { left: -28px; right: -300px; } .wd-wide { left: -64px; } @media (min-width: 1024px) { .wd-cut { left: -40px; } .wd-wide { left: -52px; } } .wd-pic { width: 84%; }
+        @container (min-width: 580px) { .wd-name { font-size: clamp(52px, min(11cqw, calc(62cqw / var(--n))), 124px); } .wd-pic { width: 62%; } } @container (min-width: 920px) { .wd-cut { left: -40px; } .wd-wide { left: 0; } }
+        .wd-snow i { position: absolute; top: -8px; border-radius: 50%; background: #FFFFFF; opacity: 0; } @media (prefers-reduced-motion: no-preference) { .wd-snow i { animation: wd-snow linear infinite; } } @keyframes wd-snow { 0% { transform: none; opacity: 0; } 10% { opacity: .9; } 80% { opacity: .75; } 100% { transform: translate(16px, 400px); opacity: 0; } }
+        .wd-go2 { background: #6323E6; color: #FFFFFF; } html.dark .wd-go2 { background: #4E18BF; } .wd-2 { background: #F2F2F3; color: #6323E6; } html.dark .wd-2 { background: #1D1D21; color: #F5F5F7; } .wd-bar { background: #E0E0E5; } html.dark .wd-bar { background: #33333A; } .wd-go2 .wd-bar { background: #35108A; } .wd-sk { background: #EDEDF0; } html.dark .wd-sk { background: #1D1D21; }
+        .wd-img { background: #E4E4E8; color: #A9A9B2; } html.dark .wd-img { background: #232328; color: #55555E; }
+        .wd-more { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -16px; padding-inline: 16px; scroll-padding: 0 16px; } @container (min-width: 580px) { .wd-more { gap: 20px; margin-inline: 0; padding-inline: 0; scroll-padding: 0; } } .wd-l { background: #F4F4F5; } html.dark .wd-l { background: #17171B; } .wd-l .wd-bar { background: #DCDCE1; } html.dark .wd-l .wd-bar { background: #33333A; } .wd-p { transition: transform .3s; } @media (hover: hover) { .wd-l { transition: background-color .25s; } .wd-l:hover { background: #ECECEE; } html.dark .wd-l:hover { background: #1F1F24; } .wd-l:hover .wd-p { transform: scale(1.14); } }
         .ws-link { color: #6323E6; } html.dark .ws-link { color: #EACD2C; } .ws-link svg { transition: transform .3s; } .ws-link:hover svg { transform: translateX(-5px); } .ws button { cursor: pointer; }
         .wd section { padding-inline: 0; margin-top: 0; } .wd .wd-gap, .wd-new:not(:empty), .wd-note, .wd-tools { margin-top: 44px; } @container (min-width: 580px) { .wd .wd-gap, .wd-new:not(:empty), .wd-note, .wd-tools { margin-top: 68px; } .wd-note { margin-top: 84px; } }
         .wd .hf-title { color: #6323E6; font-size: 25px; line-height: 1.5; } html.dark .wd .hf-title { color: #FFFFFF; } .wd .hf-link { color: #6323E6; font-size: 16px; min-height: 40px; } html.dark .wd .hf-link { color: #EACD2C; } @container (min-width: 580px) { .wd :is(.wd-new, .wd-tools) .hf-title { font-size: 34px; margin-bottom: 6px; } }
