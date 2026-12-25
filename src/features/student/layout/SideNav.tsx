@@ -5,7 +5,7 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { PiAtomFill, PiBellFill, PiBookOpenTextFill, PiCalendarCheckFill, PiCaretDoubleLeftBold, PiCaretDoubleRightBold, PiChalkboardTeacherFill, PiDownloadSimpleBold, PiExamFill, PiFilmSlateFill, PiFlaskFill, PiNotebookFill, PiNotePencilFill, PiSignOutBold, PiSunFill, PiSwordFill, PiTrophyFill, PiUserFill, PiGaugeFill, PiWalletFill } from "react-icons/pi";
+import { PiAtomFill, PiBellFill, PiBookOpenTextFill, PiCalendarCheckFill, PiCaretDoubleLeftBold, PiCaretDoubleRightBold, PiChalkboardTeacherFill, PiDownloadSimpleBold, PiExamFill, PiFilmSlateFill, PiFlaskFill, PiFolderOpenFill, PiNotebookFill, PiNotePencilFill, PiSignOutBold, PiSunFill, PiSwordFill, PiTrophyFill, PiUserFill, PiGaugeFill, PiWalletFill } from "react-icons/pi";
 import { BarPattern } from "@/components/layout/BarArt";
 import { useApp } from "@/context/AppContext";
 import { getUi } from "@/lib/ui";
@@ -30,6 +30,7 @@ export const ITEMS: Item[] = [
   { t: "نوتتي", to: "#notes", I: PiNotebookFill },
   { t: "نوت الحصص", s: "الحصص", to: "/dashboard/notes", I: PiFilmSlateFill },
   { t: "أسئلتي للمستر", s: "أسئلتي", to: "/dashboard/questions", I: PiChalkboardTeacherFill },
+  { t: "الملفات", to: "/dashboard/files", I: PiFolderOpenFill },
   { t: "المعمل", to: "/dashboard/chemistry-lab", I: PiAtomFill },
   { t: "البطولة", to: "/dashboard/forum", I: PiSwordFill },
   { t: "الأبطال", to: "/dashboard/leaderboard", I: PiTrophyFill },

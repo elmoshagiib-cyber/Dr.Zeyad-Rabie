@@ -3,7 +3,7 @@ import { PiBellFill, PiBookOpenTextFill, PiChartBarFill, PiUsersThreeFill, PiWal
 export type Page = { t: string; to: string };
 export const SECTIONS: { t: string; I: typeof PiBellFill; pages: Page[] }[] = [
   { t: "الرئيسية", I: PiChartBarFill, pages: [{ t: "نظرة عامة", to: "/instructor" }, { t: "التقارير", to: "/instructor/reports" }] },
-  { t: "الكورسات", I: PiBookOpenTextFill, pages: [{ t: "كورساتي", to: "/instructor/courses" }, { t: "كورس جديد", to: "/instructor/courses/create" }, { t: "تصحيح الواجبات", to: "/instructor/submissions" }, { t: "متابعة المشاهدة", to: "/instructor/watch-progress" }] },
+  { t: "الكورسات", I: PiBookOpenTextFill, pages: [{ t: "كورساتي", to: "/instructor/courses" }, { t: "كورس جديد", to: "/instructor/courses/create" }, { t: "الملفات", to: "/instructor/files" }, { t: "تصحيح الواجبات", to: "/instructor/submissions" }, { t: "متابعة المشاهدة", to: "/instructor/watch-progress" }] },
   { t: "الطلاب", I: PiUsersThreeFill, pages: [{ t: "كل الطلاب", to: "/instructor/students" }, { t: "أسئلة الطلاب", to: "/instructor/questions" }, { t: "الحضور", to: "/instructor/attendance" }, { t: "الأبطال", to: "/instructor/leaderboard" }, { t: "البطولة", to: "/instructor/forum" }] },
   { t: "الفلوس", I: PiWalletFill, pages: [{ t: "المحافظ", to: "/instructor/wallets" }, { t: "أكواد الاشتراك", to: "/instructor/subscription-codes" }, { t: "الاشتراكات", to: "/instructor/subscriptions" }] },
   { t: "الإشعارات", I: PiBellFill, pages: [{ t: "الإشعارات", to: "/instructor/notifications" }] },

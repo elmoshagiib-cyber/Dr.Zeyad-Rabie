@@ -51,6 +51,8 @@ const ALLOWED_TYPES: Record<string, string[]> = {
   "homework-instructions": [...IMAGE_TYPES, ...PDF_TYPES],
   // الفيديوهات وملفات الـ PDF بتاعت الدروس بيترفعوا على نفس الفولدر
   "course-videos": [...VIDEO_TYPES, ...PDF_TYPES],
+  // فولدرات الكتب والمذكرات: library/{folderId}
+  library: [...PDF_TYPES, "image/jpeg", "image/png", "image/webp"],
 };
 
 const BLOCKED_EXTENSIONS = /\.(html?|svg|js|mjs|xml|xhtml|php|exe|sh|bat)$/i;
@@ -168,6 +170,15 @@ export default async function handler(req: any, res: any) {
     // ==========================================
     if (normalizedFolder === "course-thumbnails") {
       // Instructor authenticated بالفعل
+    } else if (normalizedFolder.startsWith("library/")) {
+      const boxId = normalizedFolder.slice("library/".length);
+      if (!UUID_REGEX.test(boxId)) {
+        return res.status(400).json({ error: "Invalid folder" });
+      }
+      const { data: box } = await supabase.from("file_folders").select("id").eq("id", boxId).maybeSingle();
+      if (!box) {
+        return res.status(404).json({ error: "Folder not found" });
+      }
     } else {
       // ==========================================
       // باقي الـ folders:

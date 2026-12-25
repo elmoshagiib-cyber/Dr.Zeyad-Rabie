@@ -79,6 +79,8 @@ const MyAttendancePage = lazy(() => import("@/features/attendance/MyAttendancePa
 const InstructorAttendance = lazy(() => import("@/features/instructor/pages/InstructorAttendance"));
 const DashboardHomePage = lazy(() => import("@/features/student/pages/DashboardHomePage"));
 const TodayPage = lazy(() => import("@/features/student/pages/TodayPage"));
+const FilesPage = lazy(() => import("@/features/files/FilesPage"));
+const InstructorFiles = lazy(() => import("@/features/instructor/pages/InstructorFiles"));
 const ChemistryLabPage = lazy(() => import("@/features/student/pages/ChemistryLabPage"));
 const NotesPage = lazy(() => import("@/features/student/pages/NotesPage").then((m) => ({ default: m.NotesPage })));
 const QuestionsPage = lazy(() => import("@/features/student/pages/QuestionsPage").then((m) => ({ default: m.QuestionsPage })));
@@ -340,6 +342,8 @@ function AppRoutes() {
         {/* Public */}
         <Route path="/" element={<HomeGate />} />
         <Route path="/dashboard/today" element={<ProtectedRoute roles={["student"]}><TodayPage /></ProtectedRoute>} />
+        <Route path="/dashboard/files" element={<ProtectedRoute roles={["student"]}><FilesPage /></ProtectedRoute>} />
+        <Route path="/instructor/files" element={<ProtectedRoute roles={["instructor"]}><InstructorFiles /></ProtectedRoute>} />
         <Route path="/courses/:slug" element={<CourseDetailPage />} />
         <Route path="/dashboard/wallet" element={<ProtectedRoute roles={["student"]}><WalletPage /></ProtectedRoute>} />
         <Route path="/instructor/wallets" element={<ProtectedRoute roles={["instructor"]}><InstructorWallets /></ProtectedRoute>} />

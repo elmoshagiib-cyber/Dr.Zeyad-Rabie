@@ -36,7 +36,7 @@ import {
 import { FaFacebookF, FaInstagram, FaYoutube, FaTiktok, FaWhatsapp } from "react-icons/fa";
 import { useApp } from "@/context/AppContext";
 import { useWallet } from "@/features/wallet/store";
-import { PiGraduationCapFill, PiBuildingsFill, PiGlobeHemisphereEastFill, PiHashBold, PiSealCheckFill, PiCaretLeftBold, PiHouseDuotone, PiBooksDuotone, PiTrophyDuotone, PiBellDuotone, PiWarningCircleDuotone, PiChatsCircleDuotone, PiFlaskDuotone, PiCalendarCheckDuotone, PiNotebookDuotone, PiFilmSlateDuotone, PiChalkboardTeacherDuotone } from "react-icons/pi";
+import { PiGraduationCapFill, PiBuildingsFill, PiGlobeHemisphereEastFill, PiHashBold, PiSealCheckFill, PiCaretLeftBold, PiHouseDuotone, PiBooksDuotone, PiTrophyDuotone, PiBellDuotone, PiWarningCircleDuotone, PiChatsCircleDuotone, PiFlaskDuotone, PiFolderOpenDuotone, PiCalendarCheckDuotone, PiNotebookDuotone, PiFilmSlateDuotone, PiChalkboardTeacherDuotone } from "react-icons/pi";
 import { useTheme } from "@/context/ThemeContext";
 
 const SUPPORT_WA = "https://wa.me/201109414585";
@@ -76,6 +76,7 @@ const PAGES = [
   { label: "أخطائي", icon: PiWarningCircleDuotone, to: "/dashboard/mistakes", tint: "#EA580C" },
   { label: "المسابقة", icon: PiChatsCircleDuotone, to: "/dashboard/forum", tint: "#0891B2" },
   { label: "الأبطال", icon: PiTrophyDuotone, to: "/dashboard/leaderboard", tint: "#CA8A04" },
+  { label: "الملفات", icon: PiFolderOpenDuotone, to: "/dashboard/files", tint: "#6323E6" },
   { label: "المعمل", icon: PiFlaskDuotone, to: "/dashboard/chemistry-lab", tint: "#059669" },
 ];
 
