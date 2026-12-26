@@ -44,9 +44,9 @@ export function useHomeStats(): HomeStats {
 const EASE = [0.22, 0.8, 0.24, 1] as const;
 
 export const Section = ({ title, action, children }: { title?: string; action?: { label: string; onClick: () => void }; children: ReactNode }) => (
-  <section className="mt-9 px-4">
+  <section className={`px-4 md:mt-9 ${title ? "mt-7" : "mt-3.5"}`}>
     {title && (
-      <div className="mb-3 flex items-end justify-between">
+      <div className="mb-2.5 md:mb-3 flex items-end justify-between">
         <h2 className="hf-title text-[18px] font-black leading-[1.6]">{kashida(title, 2)}</h2>
         {action && <button onClick={action.onClick} className="hf-link flex items-center gap-0.5 py-1 text-[14px] font-black">{action.label} <PiCaretLeftBold size={13} /></button>}
       </div>
@@ -73,26 +73,26 @@ function dueTile(due: string | null | undefined): { top: string; big: string; un
 
 /** كارت "عليك دلوقتي": مربع الوقت، والعنوان، وزرار واحد. وتحته الباقي في نفس الكارت */
 const NowCard = ({ tile, tag, title, sub, actions, rest }: { tile: ReactNode; tag?: string; title: string; sub?: string; actions: { t: string; go: () => void }[]; rest?: ReactNode }) => (
-  <div className="nc nc--p relative overflow-hidden rounded-[30px]">
-    <span aria-hidden className="nc-art pointer-events-none absolute -left-8 -top-6 block w-[150px] rotate-[18deg]"><Flask /></span>
-    <div className="relative p-4">
-      <div className="flex items-center gap-4">
-        <span className="nc-tile flex h-[92px] w-[80px] shrink-0 flex-col items-center justify-center rounded-[22px]">{tile}</span>
+  <div className="nc nc--p relative overflow-hidden rounded-[24px] md:rounded-[30px]">
+    <span aria-hidden className="nc-art pointer-events-none absolute -left-7 -top-6 block w-[112px] md:w-[150px] rotate-[18deg]"><Flask /></span>
+    <div className="relative p-3 md:p-4">
+      <div className="flex items-center gap-3 md:gap-4">
+        <span className="nc-tile flex h-[66px] w-[62px] shrink-0 flex-col items-center justify-center rounded-[18px] max-md:[&>svg]:h-[27px] max-md:[&>svg]:w-[27px] md:h-[92px] md:w-[80px] md:rounded-[22px]">{tile}</span>
         <div className="min-w-0 flex-1">
           {tag && <span className="block text-[13.5px] font-extrabold leading-[1.6]">{tag}</span>}
-          <h3 className="line-clamp-2 text-[20px] font-black leading-[1.5]">{title}</h3>
+          <h3 className="line-clamp-2 text-[17.5px] font-black leading-[1.5] md:text-[20px]">{title}</h3>
           {sub && <p className="line-clamp-1 text-[13.5px] font-bold leading-[1.7]">{sub}</p>}
         </div>
       </div>
-      <div className="mt-4 flex gap-2">
-        {actions.map((a, i) => <button key={a.t} type="button" onClick={a.go} className={`${i ? "nc-b2" : "nc-b1"} h-[52px] flex-1 rounded-[18px] text-[16px] font-black active:scale-[.97]`}>{a.t}</button>)}
+      <div className="mt-3 flex gap-2 md:mt-4">
+        {actions.map((a, i) => <button key={a.t} type="button" onClick={a.go} className={`${i ? "nc-b2" : "nc-b1"} h-[44px] flex-1 rounded-[15px] text-[15.5px] md:h-[52px] md:rounded-[18px] md:text-[16px] font-black active:scale-[.97]`}>{a.t}</button>)}
       </div>
     </div>
     {rest}
   </div>
 );
 const Due = ({ d }: { d: NonNullable<ReturnType<typeof dueTile>> }) => (
-  <><span className="text-[13px] font-extrabold leading-[1.4]">{d.top}</span><b className={d.unit ? "text-[37px] font-black leading-[1.05] tabular-nums" : "text-[24px] font-black leading-[1.5]"}>{d.big}</b>{d.unit && <span className="text-[13px] font-extrabold leading-[1.4]">{d.unit}</span>}</>
+  <><span className="text-[13px] font-extrabold leading-[1.35]">{d.top}</span><b className={d.unit ? "text-[24px] font-black leading-none tabular-nums md:text-[37px] md:leading-[1.05]" : "text-[18.5px] font-black leading-[1.45] md:text-[24px]"}>{d.big}</b>{d.unit && <span className="text-[13px] font-extrabold leading-[1.35]">{d.unit}</span>}</>
 );
 
 export function HomeMore({ stats }: { stats: HomeStats }) {
@@ -137,9 +137,9 @@ export function HomeWork({ stats, calm }: { stats: HomeStats; calm?: boolean }) 
             tag={top.kind === "exam" ? (top.minutes ? `امتحان، ${top.minutes} دقيقة` : "امتحان") : top.title.trim().startsWith("واجب") ? undefined : "واجب"} title={top.title} sub={top.course}
             actions={[{ t: top.kind === "exam" ? "ابدأ الامتحان" : "حلّ الواجب", go: () => navigate(top.to) }]}
             rest={work.length > 1 && (
-              <div className="relative bg-[#4814B0] px-4 py-1">
+              <div className="relative bg-[#4814B0] px-3.5 md:px-4 md:py-1">
                 {work.slice(1, 3).map((w) => (
-                  <button key={w.key} type="button" onClick={() => navigate(w.to)} className="nc-row flex w-full items-center gap-3 py-3.5 text-right active:opacity-70">
+                  <button key={w.key} type="button" onClick={() => navigate(w.to)} className="nc-row flex w-full items-center gap-3 py-2.5 text-right active:opacity-70 md:py-3.5">
                     {w.kind === "exam" ? <PiExamFill size={23} className="shrink-0 text-[#EACD2C]" /> : <PiNotePencilFill size={23} className="shrink-0 text-[#EACD2C]" />}
                     <b className="line-clamp-1 min-w-0 flex-1 text-[15px] font-extrabold leading-[1.6]">{w.title}</b>
                     <span className="shrink-0 text-[13px] font-bold">{dueLabel(w.due)?.text || (w.kind === "exam" ? "امتحان" : "واجب")}</span>
@@ -158,8 +158,8 @@ export function HomeWork({ stats, calm }: { stats: HomeStats; calm?: boolean }) 
       {/* اشتراك قرّب يخلص */}
       {stats?.expiring.slice(0, 1).map((e) => (
         <section key={e.id} className="mt-2.5 px-4">
-          <button onClick={() => navigate(`/courses/${e.id}`, coursePeek(e))} className="hx-soft flex w-full items-center gap-3.5 rounded-[24px] p-4 text-right active:scale-[.985]">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#EACD2C] text-[#17112B]"><PiHourglassMediumFill size={22} /></span>
+          <button onClick={() => navigate(`/courses/${e.id}`, coursePeek(e))} className="hx-soft flex w-full items-center gap-3 rounded-[22px] p-3 text-right active:scale-[.985] md:gap-3.5 md:p-4">
+            <span className="flex h-10 w-10 shrink-0 md:h-12 md:w-12 items-center justify-center rounded-full bg-[#EACD2C] text-[#17112B]"><PiHourglassMediumFill size={22} /></span>
             <span className="min-w-0 flex-1">
               <span className="hx-t block text-[15px] font-black">
                 {e.days === 1 ? "اشتراكك بيخلص بكرة" : e.days === 2 ? "فاضل يومين على اشتراكك" : `فاضل ${e.days} أيام على اشتراكك`}
@@ -180,40 +180,40 @@ export function HomeTools() {
   const { user } = useApp();
   const rank = useRank(user?.studentId);
   const MistakesScene = FEATURE_SCENES[3];
-  const card = "ht-card group relative h-[172px] shrink-0 snap-center cursor-pointer overflow-hidden rounded-[30px] text-right active:scale-[.985]";
-  const words = "absolute right-5 top-1/2 w-[46%] -translate-y-1/2 md:inset-x-6 md:top-5 md:w-auto md:translate-y-0";
+  const card = "ht-card group relative h-[132px] shrink-0 snap-start cursor-pointer overflow-hidden rounded-[24px] md:rounded-[30px] text-right active:scale-[.985]";
+  const words = "absolute right-4 top-1/2 w-[48%] -translate-y-1/2 md:inset-x-6 md:top-5 md:w-auto md:translate-y-0";
   return (
     <>
       {/* تلات كروت: على الفون بتتسحب، وعلى الكمبيوتر جنب بعض */}
       <Section title="ذاكر بطريقتك">
         <div className="ht no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1">
-          <button type="button" onClick={() => navigate("/dashboard/chemistry-lab?lab=1")} className={`${card} w-[86%] bg-[#6323E6] text-white`}>
+          <button type="button" onClick={() => navigate("/dashboard/chemistry-lab?lab=1")} className={`${card} w-[76%] bg-[#6323E6] text-white`}>
             <span aria-hidden className="absolute bottom-0 left-0 block h-[90%] w-[50%] md:h-[60%] md:w-full"><LabBeaker /></span>
             <span className={words}>
-              <b className="block text-[27px] font-black leading-[1.4]">{kashida("المختبر", 2)}</b>
-              <span className="block text-[14.5px] font-bold leading-[1.7] [text-wrap:balance]">ارمي صوديوم في الميه وشوف هيحصل إيه</span>
+              <b className="block text-[21px] font-black leading-[1.5] md:text-[27px] md:leading-[1.4]">{kashida("المختبر", 2)}</b>
+              <span className="block text-[13.5px] font-bold leading-[1.6] [text-wrap:balance] md:text-[14.5px] md:leading-[1.7]">ارمي صوديوم في الميه وشوف هيحصل إيه</span>
             </span>
           </button>
 
-          <button type="button" onClick={() => navigate("/dashboard/leaderboard")} className={`${card} w-[78%] bg-[#EACD2C] text-[#17112B]`}>
+          <button type="button" onClick={() => navigate("/dashboard/leaderboard")} className={`${card} w-[68%] bg-[#EACD2C] text-[#17112B]`}>
             <span aria-hidden className="absolute bottom-0 left-4 flex h-[80%] w-[40%] items-end gap-1.5 md:inset-x-6 md:h-[54%] md:w-auto">
               {[[2, 54], [1, 74], [3, 38]].map(([n, h], i) => (
-                <motion.i key={n} initial={{ height: 0 }} whileInView={{ height: `${h}%` }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.8, delay: 0.15 + i * 0.12, ease: EASE }} className={`relative flex flex-1 justify-center rounded-t-[16px] pt-2.5 text-[22px] font-black not-italic leading-none ${n === rank ? "bg-[#6323E6] text-white" : "bg-[#17112B] text-[#EACD2C]"}`}>
-                  {n === 1 && <PiCrownSimpleFill size={29} className="absolute -top-[33px] text-[#17112B]" />}{n}
+                <motion.i key={n} initial={{ height: 0 }} whileInView={{ height: `${h}%` }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.8, delay: 0.15 + i * 0.12, ease: EASE }} className={`relative flex flex-1 justify-center rounded-t-[12px] pt-2 text-[18px] md:rounded-t-[16px] md:pt-2.5 md:text-[22px] font-black not-italic leading-none ${n === rank ? "bg-[#6323E6] text-white" : "bg-[#17112B] text-[#EACD2C]"}`}>
+                  {n === 1 && <PiCrownSimpleFill className="absolute -top-[25px] h-[22px] w-[22px] text-[#17112B] md:-top-[33px] md:h-[29px] md:w-[29px]" />}{n}
                 </motion.i>
               ))}
             </span>
             <span className={words}>
-              <b className="block text-[27px] font-black leading-[1.4]">{kashida("الأبطال", 2)}</b>
-              <span className="block text-[14.5px] font-bold leading-[1.7] [text-wrap:balance]">{rank ? `ترتيبك ${rank} على صفّك` : "مين أوائل صفّك؟"}</span>
+              <b className="block text-[21px] font-black leading-[1.5] md:text-[27px] md:leading-[1.4]">{kashida("الأبطال", 2)}</b>
+              <span className="block text-[13.5px] font-bold leading-[1.6] [text-wrap:balance] md:text-[14.5px] md:leading-[1.7]">{rank ? `ترتيبك ${rank} على صفّك` : "مين أوائل صفّك؟"}</span>
             </span>
           </button>
 
-          <button type="button" onClick={() => navigate("/dashboard/mistakes")} className={`${card} ht-ink w-[86%] text-white`}>
+          <button type="button" onClick={() => navigate("/dashboard/mistakes")} className={`${card} ht-ink w-[76%] text-white`}>
             <span aria-hidden className="fa-live absolute inset-y-3 left-2 block w-[50%] md:inset-x-4 md:bottom-3 md:top-auto md:h-[56%] md:w-auto"><MistakesScene /></span>
-            <span className={words.replace("w-[46%]", "w-[42%]")}>
-              <b className="block text-[27px] font-black leading-[1.4]">{kashida("أخطائي", 2)}</b>
-              <span className="block text-[14.5px] font-bold leading-[1.7] [text-wrap:balance]">حلّ اللي غلطت فيه مرة كمان</span>
+            <span className={words.replace("w-[48%]", "w-[44%]")}>
+              <b className="block text-[21px] font-black leading-[1.5] md:text-[27px] md:leading-[1.4]">{kashida("أخطائي", 2)}</b>
+              <span className="block text-[13.5px] font-bold leading-[1.6] [text-wrap:balance] md:text-[14.5px] md:leading-[1.7]">حلّ اللي غلطت فيه مرة كمان</span>
             </span>
           </button>
         </div>
@@ -268,8 +268,8 @@ function OpenSessionBanner() {
   }, [user?.studyType]);
   if (!open) return null;
   return (
-    <section className="mt-8 px-4">
-      <motion.button whileTap={{ scale: 0.98 }} onClick={() => navigate("/attendance/scan")} className="flex w-full items-center gap-3 rounded-[24px] bg-[#15803D] p-4 text-right text-white">
+    <section className="mt-6 px-4 md:mt-8">
+      <motion.button whileTap={{ scale: 0.98 }} onClick={() => navigate("/attendance/scan")} className="flex w-full items-center gap-3 rounded-[22px] bg-[#15803D] p-3.5 md:p-4 text-right text-white">
         <PiQrCodeBold size={30} className="shrink-0" />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[15px] font-black">سجّل حضورك دلوقتي</span>
@@ -311,31 +311,31 @@ export function WeekTubes() {
     return { days, week: wk.length, done: wk.filter((r) => r.is_completed).length, streak };
   }, [rows]);
   // المكان محجوز من الأول عشان اللي تحته ما يتحركش
-  if (!d) return <Section title="أسبوعك"><div className="hx-soft h-[190px] rounded-[30px]" /></Section>;
+  if (!d) return <Section title="أسبوعك"><div className="hx-soft h-[146px] rounded-[24px] md:h-[190px] md:rounded-[30px]" /></Section>;
   const s = d.streak;
   // الأيام اللي ورا بعض بتتوصل في كبسولة واحدة
   return (
     <Section title="أسبوعك" action={{ label: "إحصائياتي", onClick: () => navigate("/profile") }}>
-      <div className="hx-soft rounded-[30px] px-4 pb-4 pt-4">
-        <div className="flex items-center gap-3.5 px-1">
-          <motion.span aria-hidden initial={{ scale: 0.5, rotate: -20 }} whileInView={{ scale: 1, rotate: 0 }} viewport={{ once: true }} transition={{ type: "spring", stiffness: 260, damping: 14 }} className={`flex h-[62px] min-w-[62px] items-center justify-center gap-1 rounded-[21px] px-3 ${s ? "bg-[#EACD2C] text-[#17112B]" : "wk-off"}`}>
-            {s > 0 && <b className="text-[32px] font-black leading-none tabular-nums">{s}</b>}<PiFireFill size={s ? 25 : 33} />
+      <div className="hx-soft rounded-[24px] p-3.5 md:rounded-[30px] md:p-4">
+        <div className="flex items-center gap-3 md:gap-3.5 md:px-1">
+          <motion.span aria-hidden initial={{ scale: 0.5, rotate: -20 }} whileInView={{ scale: 1, rotate: 0 }} viewport={{ once: true }} transition={{ type: "spring", stiffness: 260, damping: 14 }} className={`flex h-[46px] min-w-[46px] items-center justify-center gap-0.5 rounded-[15px] px-2.5 max-md:[&>svg]:h-5 max-md:[&>svg]:w-5 md:h-[62px] md:min-w-[62px] md:gap-1 md:rounded-[21px] md:px-3 ${s ? "bg-[#EACD2C] text-[#17112B]" : "wk-off"}`}>
+            {s > 0 && <b className="text-[24px] font-black leading-none tabular-nums md:text-[32px]">{s}</b>}<PiFireFill size={s ? 25 : 33} />
           </motion.span>
           <div className="min-w-0 flex-1">
-            <p className="hx-t text-[20px] font-black leading-[1.55]">{s === 0 ? "ابدأ سلسلتك النهارده" : s === 1 ? "أول يوم في السلسلة" : s === 2 ? "يومين ورا بعض" : `${s} ${s <= 10 ? "أيام" : "يوم"} ورا بعض`}</p>
-            <p className="hx-m text-[14px] font-bold leading-[1.65]">{d.week ? `${lessons(d.week)} الأسبوع ده${d.done ? `، خلّصت منهم ${d.done}` : ""}` : "درس واحد يكفي عشان تبدأ"}</p>
+            <p className="hx-t text-[17px] font-black leading-[1.5] md:text-[20px]">{s === 0 ? "ابدأ سلسلتك النهارده" : s === 1 ? "أول يوم في السلسلة" : s === 2 ? "يومين ورا بعض" : `${s} ${s <= 10 ? "أيام" : "يوم"} ورا بعض`}</p>
+            <p className="hx-m text-[13.5px] font-bold leading-[1.6] md:text-[14px]">{d.week ? `${lessons(d.week)} الأسبوع ده${d.done ? `، خلّصت منهم ${d.done}` : ""}` : "درس واحد يكفي عشان تبدأ"}</p>
           </div>
         </div>
-        <div className="mt-5 grid grid-cols-7">
+        <div className="mt-3 grid grid-cols-7 md:mt-5">
           {d.days.map((x, i) => {
             const on = x.n > 0, right = on && !!d.days[i - 1]?.n, left = on && !!d.days[i + 1]?.n;
             return (
               <div key={x.key} className="flex flex-col items-center" aria-label={`${x.label}: ${x.n ? lessons(x.n) : "مفيش"}`}>
-                <span className={`mb-1.5 text-[13px] font-black leading-[1.5] ${x.today ? "hx-i" : "hx-m"}`}>{x.today ? "النهارده" : x.label}</span>
-                <span className="relative flex h-[44px] w-full items-center justify-center">
+                <span className={`mb-1 text-[13px] font-black md:mb-1.5 leading-[1.5] ${x.today ? "hx-i" : "hx-m"}`}>{x.today ? "النهارده" : x.label}</span>
+                <span className="relative flex h-[34px] w-full md:h-[44px] items-center justify-center">
                   {right && <i aria-hidden className="wk-link absolute inset-y-0 right-0 w-1/2" />}{left && <i aria-hidden className="wk-link absolute inset-y-0 left-0 w-1/2" />}
                   <motion.span initial={{ scale: 0.4, opacity: 0 }} whileInView={{ scale: 1, opacity: 1 }} viewport={{ once: true }} transition={{ type: "spring", stiffness: 340, damping: 20, delay: 0.1 + i * 0.05 }}
-                    className={`relative flex h-[44px] w-[44px] items-center justify-center rounded-full text-[17px] font-black tabular-nums ${on ? (x.today ? "bg-[#EACD2C] text-[#17112B]" : "bg-[#6323E6] text-white") : x.today ? "wk-now" : "wk-off"}`}>{on ? x.n : x.today ? <PiPlayFill size={15} /> : ""}</motion.span>
+                    className={`relative flex h-[34px] w-[34px] items-center justify-center rounded-full text-[15px] md:h-[44px] md:w-[44px] md:text-[17px] font-black tabular-nums ${on ? (x.today ? "bg-[#EACD2C] text-[#17112B]" : "bg-[#6323E6] text-white") : x.today ? "wk-now" : "wk-off"}`}>{on ? x.n : x.today ? <PiPlayFill size={15} /> : ""}</motion.span>
                 </span>
               </div>
             );

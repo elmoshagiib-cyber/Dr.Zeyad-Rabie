@@ -1,12 +1,14 @@
-/** أسئلة الطالب للمستر من جوه الدرس، والرد عليها */
+/** أسئلة الطالب للمستر والرد عليها: من جوه الدرس (ليها lesson_id) أو عامة من صفحة أسئلتي. الاتنين بيتحسبوا من نفس تذاكر اليوم */
 import { useSyncExternalStore } from "react";
 import { supabase } from "@/lib/supabase";
 import { once, readCache, writeCache } from "@/lib/cached";
+import { uploadMedia, type Clip } from "@/features/asks/media";
 
 export type Question = {
   id: string; student_id: number; course_id: string | null; course_title: string; lesson_id: string | null; lesson_title: string; at_second: number;
   body: string; audio_path: string | null; audio_seconds: number | null;
   answer: string | null; answer_audio_path: string | null; answer_audio_seconds: number | null; answered_at: string | null; seen_at: string | null; created_at: string;
+  photos?: string[] | null; video_path?: string | null; video_seconds?: number | null; answer_photos?: string[] | null;
 };
 export type Voice = { blob: Blob; sec: number };
 export const VOICE = "question-voice", PER_DAY = 5, MAX_SEC = 60;
@@ -30,10 +32,12 @@ export async function loadQuestions(student: number | string, fresh = false) {
     if (sid === student) set(l);
   } catch { at = 0; /* النسخة المحفوظة تكفي */ }
 }
-export const unseen = (l: Question[] | null) => (l || []).filter((q) => q.answered_at && !q.seen_at).length;
+export type Kind = "lesson" | "general";
+export const isKind = (q: Question, k?: Kind) => !k || (k === "lesson") === !!q.lesson_id;
+export const unseen = (l: Question[] | null, k?: Kind) => (l || []).filter((q) => q.answered_at && !q.seen_at && isKind(q, k)).length;
 export const leftToday = (l: Question[] | null) => Math.max(0, PER_DAY - (l || []).filter((q) => Date.now() - +new Date(q.created_at) < 864e5).length);
-export async function markSeen() {
-  const ids = (list || []).filter((q) => q.answered_at && !q.seen_at).map((q) => q.id);
+export async function markSeen(k?: Kind) {
+  const ids = (list || []).filter((q) => q.answered_at && !q.seen_at && isKind(q, k)).map((q) => q.id);
   if (!ids.length) return;
   const now = new Date().toISOString();
   const { error } = await supabase.from("lesson_questions").update({ seen_at: now }).in("id", ids);
@@ -49,17 +53,19 @@ export async function uploadVoice(v: Voice, owner: string, prefix = "q") {
   return path;
 }
 /** بترجع السؤال، أو رسالة للطالب لو ماتبعتش */
-export async function ask(p: { studentId: number | string; authId: string; courseId: string | null; course: string; lessonId: string | null; lesson: string; t: number; text: string; voice: Voice | null }): Promise<{ q?: Question; error?: string }> {
+export async function ask(p: { studentId: number | string; authId: string; courseId: string | null; course: string; lessonId: string | null; lesson: string; t: number; text: string; voice: Voice | null; photos?: Blob[]; clip?: Clip | null }): Promise<{ q?: Question; error?: string }> {
   try {
-    const audio_path = p.voice ? await uploadVoice(p.voice, p.authId) : null;
+    const [audio_path, photos, video_path] = await Promise.all([p.voice ? uploadVoice(p.voice, p.authId) : null, Promise.all((p.photos || []).map((b) => uploadMedia(b, p.authId))), p.clip ? uploadMedia(p.clip.blob, p.authId, "v") : null]);
     const { data, error } = await supabase.from("lesson_questions").insert({
       student_id: p.studentId, course_id: p.courseId, course_title: p.course.slice(0, 200), lesson_id: p.lessonId, lesson_title: p.lesson.slice(0, 300), at_second: Math.floor(p.t),
       body: p.text.trim().slice(0, 1000), audio_path, audio_seconds: p.voice ? Math.min(60, Math.max(1, Math.round(p.voice.sec))) : null,
+      ...(photos.length ? { photos } : {}), ...(video_path ? { video_path, video_seconds: Math.min(30, Math.max(1, Math.round(p.clip!.sec))) } : {}),
     }).select().single();
     if (error) return { error: error.message.includes("question_limit") ? `وصلت لـ ${PER_DAY} أسئلة النهارده، ابعته بكرة` : "السؤال ماتبعتش، جرّب تاني" };
     if (sid === p.studentId) set([data as Question, ...(list || [])]);
     return { q: data as Question };
   } catch (e) {
+    if ((e as Error).message === "media") return { error: "الصورة أو الفيديو ماترفعش، جرّب تاني" };
     return { error: (e as Error).message === "voice" ? "التسجيل ماترفعش، اكتب سؤالك بدل الصوت" : "مفيش نت، السؤال ماتبعتش" };
   }
 }

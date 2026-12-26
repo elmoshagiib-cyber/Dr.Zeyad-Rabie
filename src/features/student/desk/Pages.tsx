@@ -36,12 +36,12 @@ const SHORT: Record<string, string> = { "الأحد": "حد", "الإثنين": 
 function Tube({ v, n }: { v: number; n: number }) {
   const w = v <= 0 ? 7 : Math.min(100, Math.max(9, v)), marks = n > 1 && n <= 24 ? n - 1 : 0;
   return (
-    <div aria-hidden className="relative mt-5 h-[56px] md:mt-7 md:h-[72px]">
-      <span className="absolute inset-y-[5px] left-[7px] right-0 overflow-hidden rounded-r-full bg-white/10">
-        <motion.i initial={{ width: 0 }} animate={{ width: `${w}%` }} transition={{ duration: 1.3, ease: EASE }} className="absolute inset-y-0 right-0 block overflow-hidden rounded-l-[14px] bg-[#EACD2C]">{[[18, 22, 9, 0], [46, 58, 6, 1.2], [70, 34, 7, 2.1]].map(([x, y, z, d]) => <b key={x} className="dk-bb2 absolute rounded-full bg-white" style={{ right: `${x}%`, top: `${y}%`, width: z, height: z, animationDelay: `-${d}s` }} />)}</motion.i>
-        {Array.from({ length: marks }, (_, i) => <i key={i} className="absolute top-0 block h-[34%] w-[3px] rounded-b-full bg-white/70" style={{ right: `${((i + 1) / n) * 100}%` }} />)}
+    <div aria-hidden className="relative mt-3 h-[30px] md:mt-4 md:h-[38px]">
+      <span className="absolute inset-y-[3px] left-[5px] right-0 overflow-hidden rounded-r-full bg-white/10">
+        <motion.i initial={{ width: 0 }} animate={{ width: `${w}%` }} transition={{ duration: 1.3, ease: EASE }} className="absolute inset-y-0 right-0 block overflow-hidden rounded-l-[14px] bg-[#EACD2C]">{[[18, 24, 6, 0], [46, 56, 4, 1.2], [70, 34, 5, 2.1]].map(([x, y, z, d]) => <b key={x} className="dk-bb2 absolute rounded-full bg-white" style={{ right: `${x}%`, top: `${y}%`, width: z, height: z, animationDelay: `-${d}s` }} />)}</motion.i>
+        {Array.from({ length: marks }, (_, i) => <i key={i} className="absolute top-0 block h-[32%] w-[2px] rounded-b-full bg-white/70" style={{ right: `${((i + 1) / n) * 100}%` }} />)}
       </span>
-      <span className="absolute inset-y-[5px] left-[7px] right-0 rounded-r-full border-[5px] border-l-0 border-white" /><i className="absolute inset-y-0 left-0 block w-[9px] rounded-full bg-white" />
+      <span className="absolute inset-y-[3px] left-[5px] right-0 rounded-r-full border-[3px] border-l-0 border-white" /><i className="absolute inset-y-0 left-0 block w-[6px] rounded-full bg-white" />
       <style>{`.dk-bb2 { opacity: .8; } @media (prefers-reduced-motion: no-preference) { .dk-bb2 { animation: dk-bb2 3.4s ease-in-out infinite; } } @keyframes dk-bb2 { 50% { transform: translate(-7px, -5px); } }`}</style>
     </div>
   );
@@ -68,29 +68,29 @@ function HomeView({ loading, done, total, courses, views, seconds, exams, week, 
   const pct = total ? Math.round((done / total) * 100) : 0, max = Math.max(3, ...week.flatMap((d) => [d.current, d.previous]));
   const w = week.length ? [week[6], ...week.slice(0, 6)] : [], s = scores.length ? [scores[6], ...scores.slice(0, 6)] : [], any = s.some((d) => d.score > 0), now = w.reduce((a, d) => a + d.current, 0), was = w.reduce((a, d) => a + d.previous, 0);
   const h = Math.floor(seconds / 3600), m = Math.round((seconds % 3600) / 60);
-  if (loading) return <Desk><div className="dk-card h-[290px] animate-pulse rounded-[36px]" /><div className="mt-5 grid gap-5 md:grid-cols-2"><Bones n={1} h={280} /><Bones n={1} h={280} /></div></Desk>;
+  const Resume = ({ className }: { className: string }) => <button type="button" onClick={() => navigate(last ? `/courses/${last.courseId}?lesson=${last.lessonId}` : "/dashboard/courses")} className={`dk-press flex h-[48px] min-w-0 shrink-0 items-center justify-center gap-2.5 rounded-full bg-[#EACD2C] px-6 text-[16px] font-black text-[#17112B] ${className}`}><PiPlayFill size={16} className="shrink-0" /><span className="max-w-[260px] truncate">{last ? `كمّل ${last.title}` : "افتح كورساتك"}</span></button>;
+  if (loading) return <Desk><div className="dk-card h-[230px] animate-pulse rounded-[36px]" /><div className="mt-5 grid gap-5 md:grid-cols-2"><Bones n={1} h={280} /><Bones n={1} h={280} /></div></Desk>;
   return (
     <Desk className="dk-in space-y-5 lg:space-y-6">
-      <Panel className="dh web:md:-mt-6">
-        <div className="flex items-end justify-between gap-4">
-          <div className="min-w-0">
-            <h1 className="text-[19px] font-extrabold leading-[1.6] app:sr-only md:text-[22px]">{kashida("لوحتي", 1)}</h1>
+      <Panel className="dh">
+        <div className="flex items-center gap-4 md:gap-6">
+          <div className="min-w-0 flex-1">
+            <h1 className="sr-only">لوحتي</h1>
             <b className="dh-t block font-black">{pct >= 100 ? <>خلّصت {kashida("المنهج", 1)}</> : pct >= 50 ? <>عدّيت {kashida("النص", 1)}</> : pct > 0 ? <>ماشي {kashida("كويس", 1)}</> : <>يلا {kashida("نبدأ", 1)}</>}</b>
+            <span className="block text-[15px] font-bold leading-[1.65] md:text-[17px]">{total ? `خلّصت ${done} من ${total} درس` : "لسه مفيش دروس معاك"}</span>
           </div>
+          <Resume className="max-md:hidden" />
           <bdi className="dh-n shrink-0 font-black tabular-nums text-[#EACD2C]">{pct}%</bdi>
         </div>
         <Tube v={pct} n={total} />
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
-          <span className="text-[17px] font-extrabold leading-[1.7] md:text-[19px]">{total ? `خلّصت ${done} من ${total} درس` : "لسه مفيش دروس معاك"}</span>
-          <button type="button" onClick={() => navigate(last ? `/courses/${last.courseId}?lesson=${last.lessonId}` : "/dashboard/courses")} className="dk-press flex h-[58px] min-w-0 items-center justify-center gap-3 rounded-full bg-[#EACD2C] px-7 text-[17.5px] font-black text-[#17112B] max-md:w-full"><PiPlayFill size={18} className="shrink-0" /><span className="max-w-[340px] truncate">{last ? `كمّل ${last.title}` : "افتح كورساتك"}</span></button>
-        </div>
-        <dl className="mt-6 grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-3">
-          {([[PiClockCountdownFill, h ? `${h} س` : `${m} د`, h && m ? `و${m} دقيقة مذاكرة` : "مذاكرة"], [PiPlayFill, views, "فيديو فتحته"], [PiExamFill, exams, "امتحان خلّصته"], [PiBookOpenTextFill, courses, "كورس معاك"]] as const).map(([I, n, t]) => <div key={t} className="dh-s flex items-center gap-3 rounded-[22px] px-4 py-3.5 md:max-lg:flex-col md:max-lg:gap-1 md:max-lg:px-2 md:max-lg:text-center"><I size={27} className="shrink-0 text-[#EACD2C]" /><span className="flex min-w-0 flex-col-reverse"><dt className="text-[14.5px] font-bold leading-[1.6] md:text-[15px]">{t}</dt><dd className="text-[24px] font-black leading-[1.35] tabular-nums md:text-[27px]">{n}</dd></span></div>)}
+        <Resume className="mt-3.5 w-full md:hidden" />
+        <dl className="mt-3 grid grid-cols-2 gap-2 md:mt-4 md:grid-cols-4 md:gap-3">
+          {([[PiClockCountdownFill, h ? `${h} س${m ? ` ${m} د` : ""}` : `${m} د`, "مذاكرة"], [PiPlayFill, views, "فيديو فتحته"], [PiExamFill, exams, "امتحان خلّصته"], [PiBookOpenTextFill, courses, "كورس معاك"]] as const).map(([I, n, t]) => <div key={t} className="dh-s flex min-w-0 items-center gap-2.5 rounded-[16px] px-3 py-1.5 md:rounded-[18px] md:px-4 md:py-2"><I size={21} className="shrink-0 text-[#EACD2C]" /><span className="flex min-w-0 flex-1 flex-row-reverse items-baseline justify-end gap-2 max-lg:flex-col-reverse max-lg:items-stretch max-lg:gap-0"><dt className="truncate text-[13.5px] font-bold leading-[1.5] md:text-[14.5px]">{t}</dt><dd className="shrink-0 whitespace-nowrap text-[19px] font-black leading-[1.35] tabular-nums md:text-[22px]">{n}</dd></span></div>)}
         </dl>
       </Panel>
       <div className="grid gap-5 lg:grid-cols-2 lg:gap-6">
         <section className="dk-card rounded-[30px] p-5 md:rounded-[34px] md:p-7">
-          <H2 side={<span className="dk-m text-[15.5px] font-extrabold">{!now && !was ? "" : now > was ? `أكتر من اللي فات بـ ${now - was}` : now === was ? "زي اللي فات" : `أقل من اللي فات بـ ${was - now}`}</span>}>دروس الأسبوع</H2>
+          <H2 side={<span className="dk-m text-[15.5px] font-extrabold">{!now && !was ? "" : now > was ? `أكتر بـ ${now - was}` : now === was ? "زي اللي فات" : `أقل بـ ${was - now}`}</span>}>دروس الأسبوع</H2>
           {now || was ? <><Week rows={w.map((d) => ({ day: d.day, v: d.current, top: d.current / max, was: d.previous / max, label: d.current ? `${d.current}` : "" }))} bar="dk-bar" />
           {was > 0 && <p className="dk-m mt-4 flex gap-5 text-[14.5px] font-bold"><span className="flex items-center gap-2"><i className="dk-bar block h-3 w-3 rounded-full" /> الأسبوع ده</span><span className="flex items-center gap-2"><i className="dh-was block h-[4px] w-4 rounded-full" /> اللي فات</span></p>}</>
             : <div className="flex min-h-[220px] flex-col items-center justify-center text-center"><b className="dk-t text-[21px] font-black leading-[1.7]">أسبوعك لسه فاضي</b><p className="dk-m mb-4 text-[16px] font-bold">أول درس تفتحه هيظهر هنا</p><Go tone="p" onClick={() => navigate("/dashboard/courses")}>افتح كورساتك</Go></div>}
@@ -102,8 +102,8 @@ function HomeView({ loading, done, total, courses, views, seconds, exams, week, 
         </section>
       </div>
       <style>{`
-        .dh { padding: 22px 18px 18px; } .dh-t { font-size: clamp(29px, 9vw, 48px); line-height: 1.4; white-space: nowrap; } .dh-n { font-size: clamp(38px, 12vw, 60px); line-height: 1.3; } .dh-s { background: #35108A; } html.dark .dh-s { background: #15063D; }
-        @media (min-width: 768px) { .dh { padding: 28px 30px 26px; } .dh-t { font-size: clamp(50px, 5.4vw, 82px); } .dh-n { font-size: clamp(70px, 8vw, 124px); line-height: 1.15; } } @media (min-width: 1024px) { .dh { padding: 34px 44px 34px; } }
+        .dh { padding: 16px; } .dh-t { font-size: 25px; line-height: 1.45; white-space: nowrap; } .dh-n { font-size: 40px; line-height: 1.2; } .dh-s { background: #35108A; } html.dark .dh-s { background: #15063D; }
+        @media (min-width: 768px) { .dh { padding: 20px 26px 22px; } .dh-t { font-size: 34px; } .dh-n { font-size: 56px; } } @media (min-width: 1024px) { .dh { padding: 22px 30px 26px; } }
         .dh-day { background: #E9E9EC; } html.dark .dh-day { background: #222227; } .dh-was { background: #8C8C96; } .dh-now { color: #6323E6; } html.dark .dh-now { color: #EACD2C; }
       `}</style>
     </Desk>
@@ -116,7 +116,7 @@ function CoursesView({ loading, enrolled, browse, done }: { loading: boolean; en
   const mine = new Set(enrolled.map((c) => String(c.id))), rest = browse.filter((c) => !mine.has(String(c.id)));
   const cats = COURSE_CATEGORIES.filter((k) => rest.some((c) => c.category === k.value) || enrolled.some((c) => c.category === k.value));
   const tabs: [string, string, number?][] = [["mine", "كورساتي", enrolled.length], ["rest", "كورسات تانية", rest.length], ...(cats.length > 1 ? cats.map((k) => [k.value, k.label] as [string, string]) : [])];
-  const own = tab === "mine" ? enrolled : tab === "rest" ? [] : enrolled.filter((c) => c.category === tab), other = tab === "mine" ? [] : tab === "rest" ? rest : rest.filter((c) => c.category === tab);
+  const own = tab === "mine" ? enrolled : tab === "rest" ? [] : enrolled.filter((c) => c.category === tab), other = tab === "mine" ? (enrolled.length && enrolled.length < 3 ? rest.slice(0, 3) : []) : tab === "rest" ? rest : rest.filter((c) => c.category === tab);
   if (loading) return <Desk><div className="grid gap-6 md:grid-cols-2"><Bones n={1} h={380} /><Bones n={1} h={380} /></div></Desk>;
   return (
     <Desk className="dk-in">
@@ -129,7 +129,8 @@ function CoursesView({ loading, enrolled, browse, done }: { loading: boolean; en
             return <CourseTile key={c.id} c={c} i={i} wide={own.length === 1} prog={{ pct: vids.length ? Math.round((d / vids.length) * 100) : 0, text: vids.length ? `خلّصت ${d} من ${vids.length} محاضرة` : "المحاضرات هتنزل قريب" }} />;
           })}
         </div>}
-        {other.length > 0 && <div className={`grid gap-5 md:grid-cols-2 ${own.length ? "mt-6" : ""} ${other.length > 2 ? "xl:grid-cols-3" : ""}`}>{other.map((c, i) => <CourseTile key={c.id} c={c} i={i} />)}</div>}
+        {tab === "mine" && own.length > 0 && other.length > 0 && <div className="mb-4 mt-10 flex items-end justify-between gap-4 md:mb-5 md:mt-14"><h2 className="wb-h text-[24px] font-black leading-[1.5] md:text-[31px]">كورسات تانية ليك</h2>{rest.length > other.length && <button type="button" onClick={() => setTab("rest")} className="dk-m h-11 shrink-0 cursor-pointer text-[16.5px] font-black">عرض الكل</button>}</div>}
+        {other.length > 0 && <div className={`grid gap-5 md:grid-cols-2 ${own.length && tab !== "mine" ? "mt-6" : ""} ${other.length > 2 ? "xl:grid-cols-3" : ""}`}>{other.map((c, i) => <CourseTile key={c.id} c={c} i={i} />)}</div>}
       </div>
       <WebStyle />
     </Desk>

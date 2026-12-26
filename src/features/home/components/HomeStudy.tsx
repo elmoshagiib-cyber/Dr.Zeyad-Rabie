@@ -29,13 +29,13 @@ export function WhatsNew() {
   if (!list.length) return null;
   return (
     <Section title="الجديد في كورساتك">
-      <div className="hx-soft rounded-[28px] px-4 py-1.5">
+      <div className="hx-soft rounded-[24px] px-3.5 py-0.5 md:rounded-[28px] md:px-4 md:py-1.5">
         {list.map((x) => {
           const k = KIND[x.type];
           return (
-            <button key={x.id} type="button" onClick={() => navigate(x.type === "video" ? `/courses/${x.courseId}?lesson=${x.id}` : `/courses/${x.courseId}`)} className="st-row flex w-full items-center gap-3.5 py-3.5 text-right active:opacity-70">
-              <k.I size={34} className="hx-i shrink-0" />
-              <span className="min-w-0 flex-1"><b className="hx-t line-clamp-1 block text-[16px] font-black leading-[1.6]">{x.title}</b><span className="hx-m line-clamp-1 block text-[13.5px] font-bold leading-[1.6]">{k.t} {when(x.at)}{x.course ? `، ${x.course}` : ""}</span></span>
+            <button key={x.id} type="button" onClick={() => navigate(x.type === "video" ? `/courses/${x.courseId}?lesson=${x.id}` : `/courses/${x.courseId}`)} className="st-row flex w-full items-center gap-3 py-2.5 text-right md:gap-3.5 md:py-3.5 active:opacity-70">
+              <k.I className="hx-i h-[27px] w-[27px] shrink-0 md:h-[34px] md:w-[34px]" />
+              <span className="min-w-0 flex-1"><b className="hx-t line-clamp-1 block text-[15px] font-black leading-[1.55] md:text-[16px]">{x.title}</b><span className="hx-m line-clamp-1 block text-[13px] font-bold leading-[1.6] md:text-[13.5px]">{k.t} {when(x.at)}{x.course ? `، ${x.course}` : ""}</span></span>
               <PiCaretLeftBold size={16} className="hx-m shrink-0" />
             </button>
           );
@@ -59,14 +59,14 @@ export function ExamTrend() {
   const last = rows[rows.length - 1], diff = last - rows[rows.length - 2];
   return (
     <Section title="نتايجك" action={{ label: "الامتحانات", onClick: () => navigate("/dashboard/exams") }}>
-      <div className="hx-soft flex items-end gap-5 rounded-[28px] p-5">
+      <div className="hx-soft flex items-end gap-5 rounded-[24px] px-4 py-3.5 md:rounded-[28px] md:p-5">
         <div className="min-w-0 flex-1 self-center">
-          <b dir="ltr" className="hx-t block text-right text-[42px] font-black leading-[1.15] tabular-nums">{last}%</b>
-          <span className="hx-m block text-[14px] font-bold leading-[1.7]">آخر امتحان</span>
-          {diff !== 0 && <span className={`mt-1 flex items-center gap-1.5 text-[14px] font-extrabold ${diff > 0 ? "text-[#15803D] dark:text-[#4ADE80]" : "hx-t"}`}>{diff > 0 ? <PiTrendUpBold size={18} /> : <PiTrendDownBold size={18} />}{diff > 0 ? `أعلى من اللي قبله بـ ${diff}%` : `أقل من اللي قبله بـ ${-diff}%`}</span>}
+          <b dir="ltr" className="hx-t block text-right text-[32px] font-black leading-[1.15] md:text-[42px] tabular-nums">{last}%</b>
+          <span className="hx-m block text-[13.5px] font-bold leading-[1.6] md:text-[14px]">آخر امتحان</span>
+          {diff !== 0 && <span className={`flex items-center gap-1.5 text-[13.5px] md:mt-1 md:text-[14px] font-extrabold ${diff > 0 ? "text-[#15803D] dark:text-[#4ADE80]" : "hx-t"}`}>{diff > 0 ? <PiTrendUpBold size={18} /> : <PiTrendDownBold size={18} />}{diff > 0 ? `أعلى من اللي قبله بـ ${diff}%` : `أقل من اللي قبله بـ ${-diff}%`}</span>}
         </div>
-        <div aria-hidden className="flex h-[112px] items-end gap-1.5">
-          {rows.map((v, i) => <span key={i} className="flex h-full w-[26px] flex-col items-center justify-end"><span className="hx-m mb-1 text-[12px] font-black tabular-nums">{v}</span><motion.i initial={{ height: 0 }} whileInView={{ height: `${Math.max(8, v * 0.8)}%` }} viewport={{ once: true }} transition={{ duration: 0.7, delay: i * 0.07, ease: EASE }} className={`block w-full rounded-[9px] ${i === rows.length - 1 ? "bg-[#EACD2C]" : "bg-[#6323E6]"}`} /></span>)}
+        <div aria-hidden className="flex h-[84px] items-end md:h-[112px] gap-1.5">
+          {rows.map((v, i) => <span key={i} className="flex h-full w-[26px] flex-col items-center justify-end"><span className="hx-m mb-0.5 text-[12px] font-black md:mb-1 tabular-nums">{v}</span><motion.i initial={{ height: 0 }} whileInView={{ height: `${Math.max(8, v * 0.8)}%` }} viewport={{ once: true }} transition={{ duration: 0.7, delay: i * 0.07, ease: EASE }} className={`block w-full rounded-[8px] ${i === rows.length - 1 ? "bg-[#EACD2C]" : "bg-[#6323E6]"}`} /></span>)}
         </div>
       </div>
     </Section>

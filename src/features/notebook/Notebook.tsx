@@ -17,7 +17,7 @@ const Asks = lazy(() => import("./Asks"));
 const Tasks = lazy(() => import("./Tasks"));
 
 export type Tab = "pages" | "lessons" | "asks" | "tasks";
-const TABS: [Tab, string][] = [["pages", "صفحاتي"], ["lessons", "نوت الحصص"], ["asks", "أسئلتي"], ["tasks", "مهامي"]];
+const TABS: [Tab, string][] = [["pages", "صفحاتي"], ["lessons", "نوت الحصص"], ["asks", "أسئلة الدروس"], ["tasks", "مهامي"]];
 
 const useWide = () => {
   const [w, set] = useState(() => window.matchMedia("(min-width: 1024px)").matches);

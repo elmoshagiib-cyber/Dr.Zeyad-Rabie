@@ -61,7 +61,7 @@ function HintCard({ onTry }: { onTry?: () => void }) {
           <motion.div key={ask ? "a" : "n"} initial={{ opacity: 0, x: 14 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -14 }} transition={{ duration: 0.24 }}>
             {ask ? <AskScene /> : <NoteScene />}
             <h3 className="mt-4 text-[22px] font-black leading-[1.5]">{ask ? "اسأل المستر وإنت بتتفرج" : "علّم على الدقيقة المهمة"}</h3>
-            <p className="mt-0.5 text-[16px] font-bold leading-[1.8] text-white/90 md:min-h-[87px]">{ask ? `اكتب سؤالك أو سجّله لحد ${MAX_SEC} ثانية، والرد بيوصلك في «أسئلتي». ليك ${PER_DAY} أسئلة كل يوم.` : "دوس القلم الأصفر، الفيديو يقف وتكتب. وترجع لنفس الدقيقة من «نوت الحصص»."}</p>
+            <p className="mt-0.5 text-[16px] font-bold leading-[1.8] text-white/90 md:min-h-[87px]">{ask ? `اكتب سؤالك أو سجّله لحد ${MAX_SEC} ثانية، والرد بيوصلك في نوتتك. ليك ${PER_DAY} أسئلة كل يوم.` : "دوس القلم الأصفر، الفيديو يقف وتكتب. وترجع لنفس الدقيقة من «نوت الحصص»."}</p>
           </motion.div>
         </AnimatePresence>
       </div>

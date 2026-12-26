@@ -1,4 +1,5 @@
 /** بيفتح النوتة من أي صفحة. كود النوتة نفسه بيتحمّل أول ما تتطلب بس */
+import { openNotebook } from "./open";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence } from "framer-motion";
@@ -26,7 +27,7 @@ export function NotebookHost() {
   useEffect(() => {
     const q = (asks || []).find((x) => x.answered_at && !x.seen_at); if (!q || open || document.querySelector(".vn") || location.pathname === "/dashboard/questions") return;
     const k = `ask-told:${q.id}:${q.answered_at}`; try { if (localStorage.getItem(k)) return; localStorage.setItem(k, "1"); } catch { return; }
-    toast((t) => <button type="button" onClick={() => { toast.dismiss(t.id); navigate("/dashboard/questions"); }} className="flex items-center gap-3 text-right text-[15px] font-black"><TeacherFace size={38} /><span>المستر رد على سؤالك</span><span className="rounded-full bg-[#EACD2C] px-3 leading-[2] text-[#17112B]">شوفه</span></button>, { duration: 8000, id: "ask" });
+    toast((t) => <button type="button" onClick={() => { toast.dismiss(t.id); if (q.lesson_id) openNotebook("asks"); else navigate("/dashboard/questions"); }} className="flex items-center gap-3 text-right text-[15px] font-black"><TeacherFace size={38} /><span>المستر رد على سؤالك</span><span className="rounded-full bg-[#EACD2C] px-3 leading-[2] text-[#17112B]">شوفه</span></button>, { duration: 8000, id: "ask" });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [asks, open]);
   return createPortal(<AnimatePresence>{open && <Suspense key="nb" fallback={null}><Notebook start={open.tab} onClose={() => setOpen(null)} /></Suspense>}</AnimatePresence>, document.body);

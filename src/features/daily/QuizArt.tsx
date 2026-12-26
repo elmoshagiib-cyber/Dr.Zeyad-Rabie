@@ -7,7 +7,7 @@ const Bit = ({ x, y, r = 0, s = 1, d, children, shade }: { x: number; y: number;
 );
 const Q = "M-21 -20C-21 -46 25 -48 25 -20C25 -1 1 0 1 20", STAR = "M0 -25L7.500 -9L25 -7.500L11.500 4.500L15.500 22L0 12.500L-15.500 22L-11.500 4.500L-25 -7.500L-7.500 -9Z", BOLT = "M7 -31L-19 6H-2L-8 31L19 -8H2Z";
 export const QuizArt = () => (
-  <svg aria-hidden viewBox="0 0 430 150" className="qa-w block h-auto w-full max-w-[290px] @min-[620px]:max-w-[430px]" fill="none" strokeLinecap="round" strokeLinejoin="round">
+  <svg aria-hidden viewBox="0 0 430 150" className="qa-w block h-auto w-full max-w-[230px] @min-[620px]:max-w-[430px]" fill="none" strokeLinecap="round" strokeLinejoin="round">
     <Bit x={352} y={80} r={9} d={0} shade={<><circle r="50" strokeWidth="6" /><rect x="-9" y="-68" width="18" height="18" /><rect x="-17" y="-74" width="34" height="13" rx="5" /></>}>
       <rect x="-8" y="-66" width="16" height="18" fill="#FFFFFF" stroke={INK} strokeWidth="5" /><rect x="-17" y="-74" width="34" height="13" rx="5" fill={Y} stroke={INK} strokeWidth="5" /><circle r="49" fill={Y} stroke={INK} strokeWidth="6" /><circle r="35" fill="#FFFFFF" stroke={INK} strokeWidth="5" />
       <path d="M0 0V-35A35 35 0 0 1 30.300 17.500Z" fill="#6323E6" opacity=".22" />{[0, 90, 180, 270].map((a) => <path key={a} d="M0 -29V-25" stroke={INK} strokeWidth="5" transform={`rotate(${a})`} />)}<g className="qa-hand"><path d="M0 0V-22" stroke={INK} strokeWidth="6" /></g><circle r="5.500" fill={INK} />

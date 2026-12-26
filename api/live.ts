@@ -100,8 +100,8 @@ export default run(async (req) => {
   if (b.do === "notify") { await teacherOnly(req); if (!Number.isSafeInteger(b.id)) throw new Say("bad"); return { students: await sendNote(b.id) }; }
   if (b.do === "answer") {
     await teacherOnly(req); if (!isId(b.id)) throw new Say("bad");
-    const { data: q, error } = await db.from("lesson_questions").select("student_id, answer, answered_at").eq("id", b.id).maybeSingle(); if (error) throw error; if (!q || !recent(q.answered_at)) throw new Say("bad");
-    return { devices: await toStudent(q.student_id, { title: "المستر رد على سؤالك", body: q.answer ? String(q.answer).slice(0, 300) : "رد عليك بتسجيل صوتي، ادخل اسمعه", url: "/dashboard/questions", tag: `ask-${b.id}` }) };
+    const { data: q, error } = await db.from("lesson_questions").select("student_id, answer, answer_audio_path, answered_at, lesson_id").eq("id", b.id).maybeSingle(); if (error) throw error; if (!q || !recent(q.answered_at)) throw new Say("bad");
+    return { devices: await toStudent(q.student_id, { title: "المستر رد على سؤالك", body: q.answer ? String(q.answer).slice(0, 300) : q.answer_audio_path ? "رد عليك بتسجيل صوتي، ادخل اسمعه" : "رد عليك بصورة، ادخل شوفها", url: q.lesson_id ? "/dashboard/questions?from=lesson" : "/dashboard/questions", tag: `ask-${b.id}` }) };
   }
   if (b.do === "grade") {
     await teacherOnly(req); if (!isId(b.id)) throw new Say("bad");
