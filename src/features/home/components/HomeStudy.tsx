@@ -1,13 +1,10 @@
-/** أجزاء بتساعد الطالب يذاكر: الجديد في كورساته، نتايجه الأخيرة، وجلسة التركيز. واللي ملوش بيانات مش بيظهر */
-import { useEffect, useId, useState } from "react";
+/** أجزاء بتساعد الطالب يذاكر: الجديد في كورساته، ونتايجه الأخيرة. واللي ملوش بيانات مش بيظهر */
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { PiCaretLeftBold, PiExamFill, PiFilePdfFill, PiNotePencilFill, PiPlayCircleFill, PiPlayFill, PiStopFill, PiTrendDownBold, PiTrendUpBold } from "react-icons/pi";
-import toast from "react-hot-toast";
+import { PiCaretLeftBold, PiExamFill, PiFilePdfFill, PiNotePencilFill, PiPlayCircleFill, PiTrendDownBold, PiTrendUpBold } from "react-icons/pi";
 import { useApp } from "@/context/AppContext";
 import { supabase } from "@/lib/supabase";
 import { useCached } from "@/lib/cached";
-import { kashida } from "@/components/ui/KTitle";
 import { activeCourseIds } from "@/lib/studentWork";
 import { Section } from "@/features/home/components/HomeExtras";
 
@@ -72,65 +69,6 @@ export function ExamTrend() {
           {rows.map((v, i) => <span key={i} className="flex h-full w-[26px] flex-col items-center justify-end"><span className="hx-m mb-1 text-[12px] font-black tabular-nums">{v}</span><motion.i initial={{ height: 0 }} whileInView={{ height: `${Math.max(8, v * 0.8)}%` }} viewport={{ once: true }} transition={{ duration: 0.7, delay: i * 0.07, ease: EASE }} className={`block w-full rounded-[9px] ${i === rows.length - 1 ? "bg-[#EACD2C]" : "bg-[#6323E6]"}`} /></span>)}
         </div>
       </div>
-    </Section>
-  );
-}
-
-/* ───────── جلسة تركيز: الدورق بيتملي مع الوقت ───────── */
-const KEY = "focus-run", DAY = "focus-day";
-const read = () => { try { const x = JSON.parse(localStorage.getItem(KEY) || "null"); return x?.end > Date.now() - 36e5 ? (x as { end: number; min: number }) : null; } catch { return null; } };
-const today = () => new Date().toDateString();
-const count = () => { try { const x = JSON.parse(localStorage.getItem(DAY) || "null"); return x?.d === today() ? Number(x.min) || 0 : 0; } catch { return 0; } };
-const BODY = "M26 6V25L9 56A6 6 0 0 0 14.500 64H49.500A6 6 0 0 0 55 56L38 25V6Z";
-export function FocusTimer() {
-  const id = useId();
-  const [min, setMin] = useState(25);
-  const [run, setRun] = useState(read);
-  const [now, setNow] = useState(Date.now());
-  const [done, setDone] = useState(count);
-  const left = run ? Math.max(0, run.end - now) : 0;
-  const save = (x: { end: number; min: number } | null) => { setRun(x); try { if (x) localStorage.setItem(KEY, JSON.stringify(x)); else localStorage.removeItem(KEY); } catch { /* مش مهم */ } };
-  useEffect(() => {
-    if (!run) return;
-    const t = setInterval(() => setNow(Date.now()), 500);
-    return () => clearInterval(t);
-  }, [run]);
-  useEffect(() => {
-    if (!run || now < run.end) return;
-    const total = count() + run.min;
-    setDone(total);
-    try { localStorage.setItem(DAY, JSON.stringify({ d: today(), min: total })); } catch { /* مش مهم */ }
-    save(null);
-    navigator.vibrate?.([200, 100, 200]);
-    toast.success(`خلّصت ${run.min} دقيقة تركيز. خد راحة 5 دقايق`);
-  }, [now, run]);
-  const p = run ? 1 - left / (run.min * 6e4) : 0;
-  const mm = String(Math.floor(Math.ceil(left / 1000) / 60)).padStart(2, "0"), ss = String(Math.ceil(left / 1000) % 60).padStart(2, "0");
-  return (
-    <Section>
-      <div className="fo flex items-center gap-4 rounded-[28px] p-4 text-white">
-        <svg aria-hidden viewBox="0 0 64 70" className="h-[84px] w-[77px] shrink-0" fill="none" strokeLinecap="round" strokeLinejoin="round">
-          <defs><clipPath id={id}><path d={BODY} /></clipPath></defs>
-          <path d={BODY} fill="#FFFFFF" fillOpacity=".12" />
-          <g clipPath={`url(#${id})`}><motion.g initial={false} animate={{ y: 60 - p * 46 }} transition={{ duration: 0.6 }}><path d="M-40 3Q-30 -2 -20 3T0 3T20 3T40 3T60 3T80 3T100 3V80H-40Z" fill="#EACD2C" className={run ? "fo-w" : ""} /></motion.g></g>
-          <path d={BODY} stroke="#FFFFFF" strokeWidth="3.500" /><path d="M21 6H43" stroke="#FFFFFF" strokeWidth="4.500" />
-        </svg>
-        <div className="min-w-0 flex-1">
-          {run ? (
-            <><b dir="ltr" className="block text-right text-[38px] font-black leading-[1.2] tabular-nums" role="timer">{mm}:{ss}</b><span className="block text-[14px] font-bold leading-[1.7]">ركّز، وسيب الفون على جنب</span></>
-          ) : (
-            <>
-              <b className="block text-[20px] font-black leading-[1.5]">{kashida("جلسة تركيز", 2)}</b>
-              <span className="block text-[13.5px] font-bold leading-[1.6]">{done ? `ركّزت ${done} دقيقة النهارده` : "ذاكر من غير ما حاجة تشتتك"}</span>
-              <span role="group" aria-label="مدة الجلسة" className="mt-2 flex gap-1.5">
-                {[25, 45, 60].map((m) => <button key={m} type="button" aria-pressed={min === m} onClick={() => setMin(m)} className={`h-9 min-w-[50px] rounded-[12px] px-2 text-[14.5px] font-black tabular-nums ${min === m ? "bg-white text-[#17112B]" : "fo-b"}`}>{m} د</button>)}
-              </span>
-            </>
-          )}
-        </div>
-        <button type="button" onClick={() => { if (run) save(null); else { setNow(Date.now()); save({ end: Date.now() + min * 6e4, min }); } }} aria-label={run ? "وقّف الجلسة" : "ابدأ الجلسة"} className={`flex h-[58px] w-[58px] shrink-0 items-center justify-center rounded-full active:scale-95 ${run ? "fo-b" : "bg-[#EACD2C] text-[#17112B]"}`}>{run ? <PiStopFill size={24} /> : <PiPlayFill size={25} />}</button>
-      </div>
-      <style>{`.fo { background: #17112B; } html.dark .fo { background: #1F1F24; } .fo-b { background: #332B4D; } html.dark .fo-b { background: #33333A; } @media (prefers-reduced-motion: no-preference) { .fo-w { animation: fo-w 2.6s linear infinite; } } @keyframes fo-w { to { translate: 40px 0; } }`}</style>
     </Section>
   );
 }

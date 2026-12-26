@@ -36,9 +36,13 @@ type Sub = { course_id: string; active: boolean; expires_at: string | null; cour
 /** اشتراكات الطالب: كذا جزء في الرئيسية محتاجها، فبتتجاب مرة واحدة */
 export const studentSubs = (studentId: number | string): Promise<Sub[]> =>
   once(`subs:${studentId}`, async () => {
-    const { data, error } = await supabase.from("student_courses").select("course_id, active, expires_at, courses(title)").eq("student_id", studentId);
+    // مفيش علاقة متسجّلة بين الجدولين في القاعدة، فاسم الكورس بيتجاب لوحده (طلبهم مع بعض كان بيترفض دايمًا)
+    const { data, error } = await supabase.from("student_courses").select("course_id, active, expires_at").eq("student_id", studentId);
     if (error) throw error;
-    return (data || []) as unknown as Sub[];
+    const rows = (data || []) as Sub[], ids = [...new Set(rows.map((r) => r.course_id).filter(Boolean))];
+    if (!ids.length) return rows;
+    const { data: names } = await supabase.from("courses").select("id, title").in("id", ids), by = new Map((names || []).map((c) => [String(c.id), c.title as string]));
+    return rows.map((r) => ({ ...r, courses: { title: by.get(String(r.course_id)) } }));
   });
 export async function activeCourseIds(studentId: number | string): Promise<string[]> {
   const now = Date.now();

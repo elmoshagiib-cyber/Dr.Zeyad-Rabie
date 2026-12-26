@@ -1,6 +1,6 @@
 /**
- * السيدبار على الموبايل (الموقع): نفس اللوح بالعرض تحت النافبار وثابت في كل صفحات اللوحة.
- * الصفحة المفتوحة طالعة منه وواصلة بالمحتوى، والعلامة بتتزحلق للي بعدها. بيطلع لفوق لما النافبار يستخبى.
+ * السيدبار على الموبايل (الموقع): نفس اللوح بالعرض تحت خالص وثابت في كل صفحات اللوحة.
+ * الصفحة المفتوحة واصلة بالمحتوى اللي فوقه، والعلامة بتتزحلق للي بعدها. بيستخبى والكيبورد مفتوح.
  */
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -39,11 +39,11 @@ export function PhoneSide() {
   }, [on, items.length]);
   const cell = "ps-i relative flex h-full w-[76px] shrink-0 flex-col items-center justify-center gap-[3px] text-[13px] font-black";
   return (
-    <div className="ps fixed inset-x-0 top-0 z-40 px-2.5 pb-2 pt-[calc(76px+var(--nb-banner,0px))] app:hidden md:hidden">
+    <div className="ps fixed inset-x-0 bottom-0 z-40 px-2.5 pb-[max(10px,env(safe-area-inset-bottom))] app:hidden md:hidden">
       <div className="ps-b relative h-[70px] overflow-hidden rounded-[26px] text-white">
         <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full"><defs><BarPattern id={art} /></defs><rect width="100%" height="100%" fill={`url(#${art})`} opacity=".45" /></svg>
         <nav ref={box} aria-label="صفحات حسابك" onScroll={(e) => { scrolled = e.currentTarget.scrollLeft; }} className="no-scrollbar relative flex h-full overflow-x-auto overflow-y-hidden overscroll-x-contain px-[18px]">
-          {at && <motion.i aria-hidden className="ps-on absolute bottom-0 left-0 top-[7px] block" initial={{ x: from.current?.x ?? at.x, width: from.current?.w ?? at.w }} animate={{ x: at.x, width: at.w }} transition={{ type: "spring", stiffness: 330, damping: 32 }} />}
+          {at && <motion.i aria-hidden className="ps-on absolute bottom-[7px] left-0 top-0 block" initial={{ x: from.current?.x ?? at.x, width: from.current?.w ?? at.w }} animate={{ x: at.x, width: at.w }} transition={{ type: "spring", stiffness: 330, damping: 32 }} />}
           {items.map(({ t, s, to, I }) => { const a = to === on, n = count[to]; return (
             <button key={to} ref={(el) => { refs.current[to] = el; }} type="button" aria-label={t} aria-current={a ? "page" : undefined} onClick={() => (to === "#notes" ? openNotebook() : a || navigate(to))} className={`${cell} ${a ? "ps-a" : ""}`}>
               {air && to === "/dashboard/live" && <i aria-label="شغال دلوقتي" className="absolute right-[18px] top-[9px] h-3 w-3 rounded-full bg-[#E0312A] shadow-[0_0_0_2.5px_#FFFFFF]" />}<I size={25} /><span className="whitespace-nowrap leading-[1.45]">{s || t}</span>
@@ -54,10 +54,10 @@ export function PhoneSide() {
         </nav>
       </div>
       <style>{`
-        .ps { background: #FFFFFF; transition: transform .3s ease-out; } html.dark .ps { background: #000000; } html[data-nav-up] .ps { transform: translateY(-66px); }
+        .ps { background: #FFFFFF; } .ps::before { content: ""; position: absolute; inset: -10px 0 auto; height: 10px; background: inherit; border-radius: 26px 26px 0 0; } html.dark .ps { background: #000000; } .st-root:has(main :is(textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"])):focus) .ps { display: none; }
         .ps-b { background: #6323E6; --pg: #FFFFFF; } html.dark .ps-b { background: #17171B; --pg: #000000; }
-        .ps-on { background: var(--pg); border-radius: 22px 22px 0 0; } .ps-on::before, .ps-on::after { content: ""; position: absolute; bottom: 0; width: 18px; height: 18px; }
-        .ps-on::before { right: calc(100% - 1px); border-bottom-right-radius: 18px; box-shadow: 9px 9px 0 7px var(--pg); clip-path: inset(0); } .ps-on::after { left: calc(100% - 1px); border-bottom-left-radius: 18px; box-shadow: -9px 9px 0 7px var(--pg); clip-path: inset(0); }
+        .ps-on { background: var(--pg); border-radius: 0 0 22px 22px; } .ps-on::before, .ps-on::after { content: ""; position: absolute; top: 0; width: 18px; height: 18px; }
+        .ps-on::before { right: calc(100% - 1px); border-top-right-radius: 18px; box-shadow: 9px -9px 0 7px var(--pg); clip-path: inset(0); } .ps-on::after { left: calc(100% - 1px); border-top-left-radius: 18px; box-shadow: -9px -9px 0 7px var(--pg); clip-path: inset(0); }
         .ps-a { color: #6323E6; } html.dark .ps-a { color: #EACD2C; } .ps-i { -webkit-tap-highlight-color: transparent; } .ps-i:active svg { transform: scale(.88); } .ps-i:focus-visible { outline: 3px solid #EACD2C; outline-offset: -4px; border-radius: 20px; }
         @media (prefers-reduced-motion: no-preference) { .ps-a { animation: ps-c .34s ease-in; } } @keyframes ps-c { 0%, 45% { color: #FFFFFF; } }
       `}</style>

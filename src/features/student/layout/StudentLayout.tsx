@@ -59,7 +59,7 @@ export default function StudentLayout({ children, brand = false, title, side, so
       <Navbar brand={brand} />
       <SideNav />
       <PhoneSide />
-      <main ref={mainRef} className="page-doodles min-w-0 flex-1 overflow-y-auto pt-[70px] web:pt-[calc(166px+var(--nb-banner,0px))] web:pb-10 app:pb-[120px] web:md:pt-[calc(112px+var(--nb-banner,0px))] app:md:pt-[calc(100px+var(--nb-banner,0px))]">
+      <main ref={mainRef} className="page-doodles min-w-0 flex-1 overflow-y-auto pt-[70px] web:pt-[calc(82px+var(--nb-banner,0px))] web:pb-[calc(112px+env(safe-area-inset-bottom))] web:md:pb-10 app:pb-[120px] web:md:pt-[calc(112px+var(--nb-banner,0px))] app:md:pt-[calc(100px+var(--nb-banner,0px))]">
         <div className={`dk-page ${soft ? "dk-soft" : ""} p-4 md:mx-auto md:max-w-[1240px] md:px-7 md:py-0 lg:px-10`}>
           {title && <DeskHead title={title}>{side}</DeskHead>}
           {children}
@@ -68,7 +68,7 @@ export default function StudentLayout({ children, brand = false, title, side, so
       <DeskStyle />
       <style>{`
         @media (max-width: 767px) {
-          html[data-ui="web"] .st-root > main.page-doodles { padding-top: calc(162px + var(--nb-banner, 0px)) !important; } html[data-ui="web"] .st-root .dk-page { padding-top: 0 !important; padding-inline: 16px !important; } html[data-ui="web"] .dk-page > main > div { padding-inline: 0 !important; }
+          html[data-ui="web"] .st-root > main.page-doodles { padding-top: calc(80px + var(--nb-banner, 0px)) !important; } html[data-ui="web"] .st-root .dk-page { padding-top: 0 !important; padding-inline: 16px !important; } html[data-ui="web"] .dk-page > main > div { padding-inline: 0 !important; }
         }
         @media (min-width: 768px) {
           .st-root .page-band { display: none !important; }

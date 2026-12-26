@@ -5,6 +5,7 @@ import { motion, MotionConfig } from "framer-motion";
 import { FaFacebookF, FaInstagram, FaTiktok, FaYoutube } from "react-icons/fa";
 import { PiWhatsappLogoFill } from "react-icons/pi";
 import { useApp } from "@/context/AppContext";
+import { useMyGrade } from "@/lib/myGrade";
 import { kashida } from "@/components/ui/KTitle";
 import { Wave } from "@/components/ui/Liquid";
 import { LiveFlask } from "@/features/auth/components/AuthFlask";
@@ -23,7 +24,7 @@ const Link = ({ onClick, children }: { onClick: () => void; children: ReactNode 
 
 export function Footer() {
   const navigate = useNavigate();
-  const { user, loading } = useApp();
+  const { user, loading } = useApp(), mine = useMyGrade();
   const { pathname } = useLocation();
   const cta = !user && !loading && !/^\/(login|register|reset-password)/.test(pathname);
   return (
@@ -57,12 +58,12 @@ export function Footer() {
               <div className="flex gap-1.5">{SOCIAL.map((s) => <a key={s.l} href={s.to} target="_blank" rel="noopener noreferrer" aria-label={s.l} className="ft-so relative flex h-[62px] w-[58px] items-center justify-center"><svg aria-hidden viewBox="0 0 58 62" className="absolute inset-0 h-full w-full"><path d="M29 7L49 18.500V43.500L29 55L9 43.500V18.500Z" fill="currentColor" stroke="currentColor" strokeWidth="9" strokeLinejoin="round" /></svg><s.I size={22} className="relative text-white" /></a>)}</div>
             </div>
             {/* اللينكات */}
-            <div className="mt-9 grid grid-cols-3 gap-x-4 gap-y-7 border-t-2 border-[#7C46EC] pt-8 md:grid-cols-[1fr_1fr_1fr_auto] md:gap-x-8 md:pt-9">
-              {([["ثانوي", GRADES.slice(0, 3)], ["إعدادي", GRADES.slice(3)]] as const).map(([t, l]) => <Col key={t} t={t}>{l.map((g) => <Link key={g} onClick={() => navigate(`/grade/${encodeURIComponent(g)}`)}>{g.replace(/ (الثانوي|الإعدادي)$/, "")}</Link>)}</Col>)}
+            <div className={`mt-9 grid gap-x-4 gap-y-7 border-t-2 border-[#7C46EC] pt-8 ${mine ? "grid-cols-2 md:grid-cols-[1fr_1fr_auto]" : "grid-cols-3 md:grid-cols-[1fr_1fr_1fr_auto]"} md:gap-x-8 md:pt-9`}>
+              {((mine ? [["كورسات صفّك", [mine]]] : [["ثانوي", GRADES.slice(0, 3)], ["إعدادي", GRADES.slice(3)]]) as [string, string[]][]).map(([t, l]) => <Col key={t} t={t}>{l.map((g) => <Link key={g} onClick={() => navigate(`/grade/${encodeURIComponent(g)}`)}>{mine ? g : g.replace(/ (الثانوي|الإعدادي)$/, "")}</Link>)}</Col>)}
               <Col t="المنصة">
                 {(user ? [["كورساتي", "/dashboard/courses"], ["المعمل", "/dashboard/chemistry-lab"], ["الأبطال", "/dashboard/leaderboard"]] : [["ليه مستر زياد", "/#why"], ["التطبيق", "/#app"], ["أسئلة بتتكرر", "/#faq"]]).map(([t, to]) => <Link key={to} onClick={() => { const id = to.split("#")[1]; if (id && pathname === "/") document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); else navigate(to); }}>{t}</Link>)}
               </Col>
-              <div className="max-md:col-span-3 md:text-left">
+              <div className={`${mine ? "max-md:col-span-2" : "max-md:col-span-3"} md:text-left`}>
                 <h3 className="mb-3 text-[22px] font-black leading-[1.5] max-md:text-center md:text-right">محتاج مساعدة؟</h3>
                 <a href="https://wa.me/201109414585" target="_blank" rel="noopener noreferrer" className={`ft-btn flex h-[60px] items-center justify-center gap-3 rounded-full px-7 text-[17.500px] font-black ${cta ? "bg-[#4814B0]" : "bg-[#EACD2C] text-[#17112B]"}`}><PiWhatsappLogoFill size={27} /> كلّمنا على واتساب</a>
               </div>

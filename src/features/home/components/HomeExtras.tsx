@@ -6,15 +6,16 @@
 import { coursePeek } from "@/features/home/components/CourseSkeleton";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
-import { PiCaretLeftBold, PiQrCodeBold, PiHourglassMediumFill, PiCheckBold, PiCaretDownBold, PiLightbulbFill, PiXBold, PiExamFill, PiNotePencilFill, PiPlayFill, PiFireFill, PiCrownSimpleFill } from "react-icons/pi";
-import { ExamTrend, FocusTimer, WhatsNew } from "@/features/home/components/HomeStudy";
+import { motion } from "framer-motion";
+import { PiCaretLeftBold, PiQrCodeBold, PiHourglassMediumFill, PiCheckBold, PiExamFill, PiNotePencilFill, PiPlayFill, PiFireFill, PiCrownSimpleFill } from "react-icons/pi";
+import { ExamTrend, WhatsNew } from "@/features/home/components/HomeStudy";
 import { useApp } from "@/context/AppContext";
 import { supabase } from "@/lib/supabase";
 import { useCached } from "@/lib/cached";
 import { NotesPeek } from "@/features/notebook/NotesPeek";
 import { kashida } from "@/components/ui/KTitle";
-import { TaalaAfhemak } from "@/components/ui/TaalaAfhemak";
+import DailyQuestion from "@/features/daily/DailyQuestion";
+import { FocusCard } from "@/features/focus/FocusCard";
 import { Flask } from "@/components/ui/ChemDoodles";
 import { FEATURE_SCENES, FeatureSceneStyles } from "@/features/home/components/FeatureScenes";
 import { LabBeaker } from "@/features/student/lab/LabBeaker";
@@ -102,8 +103,8 @@ export function HomeMore({ stats }: { stats: HomeStats }) {
       <NotesPeek />
       {(!stats || stats.courses > 0) && <WeekTubes />}
       <ExamTrend />
-      <FocusTimer />
-      <DailyQuestion />
+      <Section><FocusCard /></Section>
+      <Section><DailyQuestion /></Section>
       <HomeTools />
       <HomeStyle />
     </>
@@ -111,7 +112,8 @@ export function HomeMore({ stats }: { stats: HomeStats }) {
 }
 
 /** عليك دلوقتي + الحصة المفتوحة + الاشتراك اللي قرّب يخلص */
-export function HomeWork({ stats }: { stats: HomeStats }) {
+/** calm: لو مفيش حاجة عليه، بدل الفراغ كارت بيقوله كده وبيقترح يعمل إيه */
+export function HomeWork({ stats, calm }: { stats: HomeStats; calm?: boolean }) {
   const navigate = useNavigate();
   const { user } = useApp();
   const work = stats ? [...stats.homeworks, ...stats.exams].sort(byDue) : [];
@@ -146,6 +148,10 @@ export function HomeWork({ stats }: { stats: HomeStats }) {
                 ))}
               </div>
             )} />
+        </Section>
+      ) : calm ? (
+        <Section title="عليك دلوقتي">
+          <NowCard tile={<PiCheckBold size={36} />} title="مفيش حاجة عليك" sub="الجديد هيظهر هنا" actions={[{ t: "راجع أخطائك", go: () => navigate("/dashboard/mistakes") }]} />
         </Section>
       ) : null}
 
@@ -230,12 +236,6 @@ export const HomeStyle = () => (
         .wk-link { background: #D9CBFA; } html.dark .wk-link { background: #35187A; }
         .ht-ink { background: #17112B; } html.dark .ht-ink { background: #1F1F24; } .ht-card { transition: transform .4s cubic-bezier(.22,.8,.24,1); } .ht { scroll-padding: 0 16px; }
         @media (min-width: 768px) { .ht { display: grid; grid-template-columns: 1.3fr 1fr 1.1fr; margin-inline: 0; padding-inline: 0; overflow: visible; } .ht-card { width: auto; height: 278px; } .ht-card:hover { transform: translateY(-8px); } }
-        .dqc { background: #6323E6; color: #FFFFFF; transition: background-color .5s, color .5s; } .dqc--ok { background: #EACD2C; color: #17112B; }
-        .dqc-tile { background: #EACD2C; color: #17112B; transition: background-color .5s, color .5s; } .dqc--ok .dqc-tile { background: #17112B; color: #EACD2C; }
-        .dqc-arrow { background: #4814B0; color: #EACD2C; transition: background-color .5s, color .5s; } .dqc--ok .dqc-arrow { background: #17112B; color: #EACD2C; }
-        .dq { background: #4814B0; color: #FFFFFF; transition: background-color .3s, color .3s, opacity .3s, transform .15s; } .dqc--ok .dq { background: #DDBF1F; color: #17112B; }
-        @media (hover: hover) { .dq:enabled:hover { background: #FFFFFF; color: #4814B0; } }
-        .dqc .dq.dq-ok { background: #15803D; color: #FFFFFF; } .dqc .dq.dq-no { background: #C0362C; color: #FFFFFF; } .dq-off { opacity: .5; }
         .hf button, .ws button { -webkit-tap-highlight-color: transparent; } .hf button:focus-visible, .ws button:focus-visible { outline: 2.5px solid #EACD2C; outline-offset: 2px; }
   `}</style>
 );
@@ -346,124 +346,3 @@ export function WeekTubes() {
   );
 }
 const lessons = (n: number) => (n === 1 ? "درس واحد" : n === 2 ? "درسين" : n <= 10 ? `${n} دروس` : `${n} درس`);
-
-/** سؤال كيميا كل يوم: [السؤال، الاختيارات، رقم الصح، ليه] */
-const QUESTIONS: [string, string[], number, string][] = [
-  ["الماء بيوصل لأعلى كثافة عند كام درجة؟", ["0°م", "4°م", "100°م"], 1, "عند 4°م، وعشان كده التلج أخف وبيطفو فوق الميه."],
-  ["مين أعلى عنصر في السالبية الكهربية؟", ["الفلور", "الأكسجين", "الكلور"], 0, "الفلور حوالي 4 على مقياس باولنج، وده أعلى رقم في الجدول."],
-  ["أنهي فلز سائل في درجة حرارة الغرفة؟", ["الصوديوم", "الرصاص", "الزئبق"], 2, "الزئبق فلز سائل، والبروم سائل بس لافلز."],
-  ["العامل الحفّاز بيعمل إيه؟", ["بيزود كمية الناتج", "بيقلل طاقة التنشيط", "بيغيّر ثابت الاتزان"], 1, "بيسرّع التفاعل لما بيقلل طاقة التنشيط، ومش بيُستهلك في الآخر."],
-  ["إيه اللي بيغيّر قيمة ثابت الاتزان؟", ["درجة الحرارة", "الضغط", "التركيز"], 0, "درجة الحرارة بس. الضغط والتركيز ممكن يحركوا الاتزان من غير ما الثابت يتغير."],
-  ["الصوديوم لما يتفاعل مع الماء بيطلّع غاز إيه؟", ["الأكسجين", "ثاني أكسيد الكربون", "الهيدروجين"], 2, "بيتكوّن هيدروكسيد صوديوم ويتصاعد هيدروجين."],
-  ["مين أخف فلز في الجدول الدوري؟", ["الألومنيوم", "الليثيوم", "المغنيسيوم"], 1, "الليثيوم أقل الفلزات كثافة، حوالي نص كثافة الماء."],
-  ["C₆H₆ دي صيغة إيه؟", ["الهكسان", "الهكسان الحلقي", "البنزين العطري"], 2, "6 كربون في حلقة، وإلكتروناتهم غير المتمركزة هي سر ثباته."],
-  ["العدد الذري للحديد كام؟", ["26", "24", "29"], 0, "الحديد 26، والكروم 24، والنحاس 29."],
-  ["الماس معمول من أنهي عنصر؟", ["السيليكون", "الكربون", "البورون"], 1, "كربون نقي زي الجرافيت، والفرق في ترتيب الذرات."],
-  ["مين فيهم غاز نبيل؟", ["النيتروجين", "الهيدروجين", "الأرجون"], 2, "الأرجون مستقر لأن غلافه الخارجي مكتمل."],
-  ["المول الواحد فيه كام جسيم؟", ["6.02 × 10²³", "3.01 × 10²³", "22.4 × 10²³"], 0, "ده عدد أفوجادرو. أما 22.4 فده حجم مول الغاز باللتر في الظروف القياسية."],
-  ["الـ pH بتاع الماء النقي عند 25°م كام؟", ["صفر", "7", "14"], 1, "7 يعني متعادل: أقل من كده حمضي وأعلى قلوي."],
-  ["صيغة غاز الأوزون إيه؟", ["O₂", "CO₂", "O₃"], 2, "3 ذرات أكسجين، وبيمتص معظم الأشعة فوق البنفسجية."],
-];
-/** المعادلات: الأرقام الصغيرة بتتكتب صح تحت وفوق (C₆H₆ و 10²³) */
-const SMALL = "₀₁₂₃₄₅₆₇₈₉", UPPER = "⁰¹²³⁴⁵⁶⁷⁸⁹";
-const Chem = ({ t }: { t: string }) => (
-  <>{t.split(/([A-Z][A-Za-z₀-₉]*[₀-₉][A-Za-z₀-₉]*|[\d.]+ × 10[⁰¹²³⁴-⁹]+)/).map((x, i) => i % 2 === 0 ? x : (
-    <bdi key={i} dir="ltr" className="inline-block" style={{ fontFamily: "'Geist Variable', Arial, sans-serif" }}>
-      {x.split(/([₀-₉]+|[⁰¹²³⁴-⁹]+)/).map((c, j) => j % 2 === 0 ? c : SMALL.includes(c[0]) ? <sub key={j} className="text-[.68em]">{[...c].map((n) => SMALL.indexOf(n))}</sub> : <sup key={j} className="text-[.68em]">{[...c].map((n) => UPPER.indexOf(n))}</sup>)}
-    </bdi>
-  ))}</>
-);
-
-/** بعد الشرح بيقفل لوحده بعد كده (بالملي ثانية) */
-const DQ_CLOSE = 14000;
-export function DailyQuestion() {
-  const now = new Date();
-  const day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5);
-  const [q, opts, right, why] = QUESTIONS[day % QUESTIONS.length];
-  const [pick, setPick] = useState<number | null>(() => {
-    try { const [d, p] = (localStorage.getItem("daily-q") || "").split(":"); return Number(d) === day && p ? Number(p) : null; } catch { return null; }
-  });
-  const done = pick !== null, ok = pick === right;
-  /** مفتوح بالسهم. step: الاختيارات، ولما يجاوب بتتبدل بالشرح في نفس المكان */
-  const [open, setOpen] = useState(false);
-  const [step, setStep] = useState<"ask" | "why">(done ? "why" : "ask");
-  const [fresh, setFresh] = useState(false);
-  const [hold, setHold] = useState(false);
-  const choose = (i: number) => {
-    if (done) return;
-    setPick(i);
-    setFresh(true);
-    try { localStorage.setItem("daily-q", `${day}:${i}`); } catch { /* مش مهم */ }
-  };
-  // يشوف الصح والغلط لحظة، وبعدها الشرح
-  useEffect(() => {
-    if (!done || step === "why") return;
-    const t = setTimeout(() => setStep("why"), 1000);
-    return () => clearTimeout(t);
-  }, [done, step]);
-  // نسي يقفله؟ بيقفل لوحده بعد ما يلحق يقرا، ولو إيده عليه بيستنى
-  const counting = open && step === "why" && !hold;
-  useEffect(() => {
-    if (!counting) return;
-    const t = setTimeout(() => { setOpen(false); setFresh(false); }, DQ_CLOSE);
-    return () => clearTimeout(t);
-  }, [counting]);
-
-  return (
-    <Section>
-      <div onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} className={`dqc overflow-hidden rounded-[28px] ${done && ok ? "dqc--ok" : ""}`}>
-        <button type="button" aria-expanded={open} aria-controls="daily-q" onClick={() => { setOpen(!open); setFresh(false); }} className="flex w-full items-center gap-3.5 p-3.5 text-right">
-          <span aria-hidden className="dqc-tile flex h-[54px] w-[50px] shrink-0 items-center justify-center rounded-[17px] text-[30px] font-black leading-none">{!done ? "؟" : ok ? <PiCheckBold size={25} /> : <PiLightbulbFill size={27} />}</span>
-          <span className="min-w-0 flex-1">
-            <b className="block text-[18.5px] font-black leading-[1.55]">{kashida("سؤال النهارده", 2)}</b>
-            <span className="block text-[13.5px] font-bold leading-[1.6]">{!done ? "دقيقة واحدة وتعرف معلومة جديدة" : ok ? "جاوبت صح، سؤال جديد بكرة" : "شوف الشرح، وسؤال جديد بكرة"}</span>
-          </span>
-          <span aria-hidden className="dqc-arrow relative flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full">
-            {/* الحلقة بتخلص، والكارت بيقفل معاها */}
-            {counting && <svg viewBox="0 0 42 42" className="absolute inset-0 -rotate-90" fill="none"><motion.circle cx="21" cy="21" r="19.500" stroke="currentColor" strokeWidth="3" strokeLinecap="round" initial={{ pathLength: 1 }} animate={{ pathLength: 0 }} transition={{ duration: DQ_CLOSE / 1000, ease: "linear" }} /></svg>}
-            <motion.span animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.4, ease: EASE }}><PiCaretDownBold size={19} /></motion.span>
-          </span>
-        </button>
-
-        <AnimatePresence initial={false}>
-          {open && (
-            <motion.div id="daily-q" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.45, ease: EASE }} className="overflow-hidden">
-              <div className="px-4 pb-5 pt-1.5">
-                <p className="text-[20px] font-black leading-[1.65] [text-wrap:balance]"><Chem t={q} /></p>
-                <AnimatePresence initial={false} mode="popLayout">
-                  {step === "ask" ? (
-                    <motion.div key="ask" exit={{ opacity: 0, transition: { duration: 0.2 } }} className="mt-3.5 space-y-2">
-                      {opts.map((o, i) => {
-                        const c = !done ? "" : i === right ? "dq-ok" : i === pick ? "dq-no" : "dq-off";
-                        return (
-                          <motion.button key={o} type="button" disabled={done} onClick={() => choose(i)} animate={c === "dq-no" ? { x: [0, -8, 7, -4, 2, 0] } : undefined} transition={{ duration: 0.4 }} className={`dq flex h-[54px] w-full items-center gap-3 rounded-[18px] px-4 text-right text-[16.5px] font-extrabold enabled:active:scale-[.98] ${c}`}>
-                            <span className="min-w-0 flex-1"><Chem t={o} /></span>{c === "dq-ok" ? <PiCheckBold size={20} /> : c === "dq-no" ? <PiXBold size={19} /> : null}
-                          </motion.button>
-                        );
-                      })}
-                    </motion.div>
-                  ) : (
-                    <motion.div key="why" role="status" initial={fresh ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
-                      {ok ? (
-                        <p className="mt-1 text-[16px] font-bold leading-[1.85]"><b className="font-black">برافو عليك. </b><Chem t={why} /></p>
-                      ) : (
-                        <div className="mt-3 flex items-center gap-4">
-                          <TaalaAfhemak play={fresh} className="block w-[clamp(112px,35vw,142px)] shrink-0 overflow-visible" />
-                          <motion.div initial={fresh ? { opacity: 0, x: -14 } : false} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5, delay: 0.95, ease: EASE }} className="min-w-0 flex-1">
-                            <s className="block text-[14px] font-bold leading-[1.6] decoration-[#EACD2C] decoration-2"><Chem t={opts[pick!]} /></s>
-                            <b className="block text-[20px] font-black leading-[1.5] text-[#EACD2C]"><Chem t={opts[right]} /></b>
-                            <p className="mt-0.5 text-[14.5px] font-bold leading-[1.75]"><Chem t={why} /></p>
-                          </motion.div>
-                        </div>
-                      )}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    </Section>
-  );
-}

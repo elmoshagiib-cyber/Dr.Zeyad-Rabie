@@ -1,75 +1,56 @@
 /**
- * "ليه تختار مستر زياد" على كل الشاشات: كروت كبيرة بتتكوّم فوق بعض مع الاسكرول.
- * كل كارت بيثبت فوق، واللي بعده بيطلع يغطيه، واللي وراه بيصغر سنة ويفضل طرفه باين.
+ * "ليه تختار مستر زياد" على كل الشاشات: كروت بحروف مايلة راكبة في بعض، كل كارت صورة بتدوب في لونه.
+ * الموبايل والتابلت عمود واحد، والكمبيوتر عمودين والخط المايل مكمّل بينهم.
  */
-import { useEffect, useRef, useState } from "react";
-import { motion, useMotionValue, useReducedMotion, useTransform, type MotionValue } from "framer-motion";
-import { FEATURE_SCENES, FeatureSceneStyles } from "@/features/home/components/FeatureScenes";
-import { kashida } from "@/components/ui/KTitle";
+import { useEffect, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { useSlab } from "@/components/ui/Slab";
 
 type Feature = { title: string; description: string };
-/** web: كارت بعرض الصفحة، الكلام يمين والمشهد شمال */
-const SIZE = { phone: { TOP: 82, PEEK: 9, GAP: 18 }, web: { TOP: 92, PEEK: 13, GAP: 34 } };
+const TONE = ["d", "l", "y"];
+const EASE = [0.22, 0.8, 0.24, 1] as const;
 
-function Card({ f, i, n, passed, live, web }: { f: Feature; i: number; n: number; passed: MotionValue<number>; live: boolean; web: boolean }) {
-  const { TOP, PEEK, GAP } = SIZE[web ? "web" : "phone"];
-  const still = useReducedMotion();
-  const Art = FEATURE_SCENES[i];
-  // كل كارت بييجي فوقه بيصغّره سنة
-  const scale = useTransform(passed, (v) => (still ? 1 : 1 - (web ? 0.022 : 0.035) * Math.max(0, Math.min(v - i, 3))));
+function useCols() {
+  const q = "(min-width: 1024px)", [two, setTwo] = useState(() => window.matchMedia(q).matches);
+  useEffect(() => { const m = window.matchMedia(q), f = () => setTwo(m.matches); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
+  return two ? 2 : 1;
+}
+
+function Card({ f, i, n, cols }: { f: Feature; i: number; n: number; cols: number }) {
+  const still = useReducedMotion(), row = Math.floor(i / cols), rows = Math.ceil(n / cols), left = i % 2 === 0;
+  /** ميل الخط اللي فوق الصف وتحته: مرة يمين ومرة شمال، وأول وآخر حرف مستقيمين */
+  const up = (row + (i % cols)) % 2 === 0, first = row === 0, last = row === rows - 1;
+  const ref = useSlab<HTMLDivElement>(first ? 0 : up ? 0 : 1, first ? 0 : up ? 1 : 0, last ? 0 : up ? 0 : 1, last ? 0 : up ? 1 : 0);
   return (
-    <motion.li style={{ top: `calc(${TOP + i * PEEK}px + var(--nb-banner, 0px))`, scale, marginBottom: i === n - 1 ? 0 : GAP }}
-      className={`fs-card sticky flex origin-top overflow-hidden ${web ? "fs-web items-center rounded-[48px] lg:rounded-[60px]" : "flex-col rounded-[30px]"} ${i % 2 ? "fs-y" : "fs-p"} ${live ? "fa-live" : ""}`}>
-      <div className={web ? "relative z-10 w-[43%] shrink-0 pr-[clamp(32px,5.2vw,76px)]" : "relative z-10 px-6 pt-6"}>
-        <h3 className={web ? "text-[clamp(32px,4.1vw,60px)] font-black leading-[1.4] [text-wrap:balance]" : "text-[clamp(24px,7.2vw,29px)] font-black leading-[1.4]"}>{web ? kashida(f.title, 2) : f.title}</h3>
-        <p className={web ? "fs-d mt-3 max-w-[400px] text-[clamp(17.5px,1.55vw,22px)] font-bold leading-[1.85] [text-wrap:balance]" : "fs-d mt-1.5 max-w-[290px] text-[15px] font-bold leading-[26px] [text-wrap:balance]"}>{f.description}</p>
+    <motion.li initial={still ? false : { opacity: 0, y: 44 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.25 }} transition={{ duration: 0.75, delay: cols === 2 ? (i % 2) * 0.1 : 0, ease: EASE }} className={first ? "" : "wy-lap"}>
+      <div ref={ref} className={`wy-card wy-t${TONE[i % 3]} ${left ? "wy-l" : "wy-r"} ${first ? "wy-first" : ""} ${last ? "wy-last" : ""} relative flex h-full items-center overflow-hidden`}>
+        <img src={`/images/why/${i + 1}.webp?v=3`} alt="" width={960} height={860} loading="lazy" decoding="async" draggable={false} className="wy-img" />
+        <div className="wy-say relative z-10">
+          <h3 className="wy-t font-black">{f.title.split("*").map((x, k) => (k % 2 ? <b key={k} className="wy-hot block font-black">{x}</b> : x))}</h3>
+          <p className="wy-d font-bold [text-wrap:pretty]">{f.description}</p>
+        </div>
       </div>
-      <div className={web ? "relative mx-[4%] h-[82%] min-w-0 flex-1" : "relative mx-4 mb-4 mt-3 min-h-0 flex-1"}>{Art && <Art />}</div>
     </motion.li>
   );
 }
 
 export default function FeatureStack({ features, web = false }: { features: Feature[]; web?: boolean }) {
-  const { TOP, PEEK, GAP } = SIZE[web ? "web" : "phone"];
-  const box = useRef<HTMLUListElement>(null);
-  /** كام كارت وصل مكانه لحد دلوقتي */
-  const passed = useMotionValue(-1);
-  const [active, setActive] = useState(-1);
-  const n = features.length;
-
-  useEffect(() => {
-    let raf = 0;
-    const read = () => {
-      raf = 0;
-      const el = box.current;
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      const step = (r.height + GAP) / n - PEEK;
-      const v = Math.max(-1, Math.min(n - 1, (TOP - r.top) / step));
-      passed.set(v);
-      const seen = r.top < window.innerHeight * 0.7 && r.bottom > 120;
-      setActive(seen ? Math.max(0, Math.round(v)) : -1);
-    };
-    const on = () => { raf ||= requestAnimationFrame(read); };
-    read();
-    window.addEventListener("scroll", on, { passive: true });
-    window.addEventListener("resize", on);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("scroll", on); window.removeEventListener("resize", on); };
-  }, [n, passed, TOP, PEEK, GAP]);
-
+  const cols = useCols(), list = features.slice(0, 6);
   return (
     <>
-      <ul ref={box} className={web ? undefined : "px-5"}>
-        {features.map((f, i) => <Card key={f.title} f={f} i={i} n={n} passed={passed} live={i === active} web={web} />)}
-      </ul>
-      <FeatureSceneStyles />
+      <ul className={`wy grid grid-cols-1 lg:grid-cols-2 ${web ? "" : "px-4"}`}>{list.map((f, i) => <Card key={f.title} f={f} i={i} n={list.length} cols={cols} />)}</ul>
       <style>{`
-        .fs-card { height: clamp(360px, calc(100dvh - 250px), 404px); will-change: transform; }
-        .fs-web { height: clamp(430px, min(calc(100vh - 190px), 53vw), 600px); }
-        .fs-p { background: #6323E6; color: #FFFFFF; } .fs-p .fs-d { color: rgba(255,255,255,.9); }
-        .fs-y { background: #EACD2C; color: #17112B; } .fs-y .fs-d { color: #3B3109; }
-        .gh .fs-card { box-shadow: 0 -1px 0 1px #FFFFFF; } html.dark .gh .fs-card { box-shadow: 0 -1px 0 1px #000000; }
-        .fs-web { box-shadow: 0 0 0 3px #FFFFFF; } html.dark .fs-web { box-shadow: 0 0 0 3px #000000; }
+        .wy { --c: 18px; --r: 30px; --g: 9px; column-gap: var(--g); row-gap: var(--g); } .wy-lap { margin-top: calc(var(--c) * -1); }
+        .wy-card { min-height: 204px; padding: calc(var(--c) + 12px) 20px; border-radius: var(--r); } .wy-first { padding-top: 22px; min-height: 194px; } .wy-last { padding-bottom: 22px; min-height: 194px; }
+        .wy-say { width: 55%; } .wy-r .wy-say { margin-right: auto; } .wy-t { font-size: clamp(27px, 8vw, 34px); line-height: 1.32; } .wy-d { margin-top: 7px; font-size: clamp(14.5px, 4vw, 16px); line-height: 1.7; }
+        .wy-img { position: absolute; top: 0; height: 100%; width: 55%; max-width: none; object-fit: cover; transition: transform 1s cubic-bezier(.22,.8,.24,1); }
+        .wy-l .wy-img { left: 0; object-position: 0 50%; transform-origin: 0 50%; -webkit-mask-image: linear-gradient(to right, #000 58%, transparent 98%); mask-image: linear-gradient(to right, #000 58%, transparent 98%); }
+        .wy-r .wy-img { right: 0; object-position: 100% 50%; transform-origin: 100% 50%; -webkit-mask-image: linear-gradient(to left, #000 58%, transparent 98%); mask-image: linear-gradient(to left, #000 58%, transparent 98%); }
+        @media (hover: hover) { .wy-card:hover .wy-img { transform: scale(1.05); } }
+        .wy-td { background: #2F00A2; color: #FFFFFF; } .wy-td .wy-hot { color: #EACD2C; } .wy-tl { background: #F2F0F8; color: #17112B; } .wy-tl .wy-hot { color: #6323E6; } .wy-ty { background: #EACD2C; color: #17112B; } .wy-ty .wy-hot { color: #5A17DE; }
+        @media (max-width: 379px) { .wy-img { width: 50%; } }
+        @media (min-width: 640px) { .wy { --c: 34px; --r: 48px; --g: 12px; } .wy-card { min-height: 290px; padding: calc(var(--c) + 14px) 48px; } .wy-first, .wy-last { min-height: 268px; } .wy-say { width: 45%; } .wy-t { font-size: 52px; line-height: 1.3; } .wy-d { font-size: 19px; line-height: 1.8; margin-top: 8px; } .wy-img { width: 56%; } }
+        @media (min-width: 1024px) { .wy { --c: 32px; --r: 46px; } .wy-card { min-height: 300px; padding-inline: 34px; } .wy-first, .wy-last { min-height: 282px; } .wy-say { width: 47%; } .wy-t { font-size: clamp(38px, 3.400vw, 50px); } .wy-d { font-size: clamp(16.500px, 1.300vw, 19px); } .wy-img { width: 62%; } }
       `}</style>
     </>
   );

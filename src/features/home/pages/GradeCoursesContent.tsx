@@ -2,6 +2,7 @@
 
 import CourseTile from "@/features/web/CourseTile";
 import { WebStyle } from "@/features/web/WebStyle";
+import { useUi } from "@/lib/ui";
 import { coursePeek } from "@/features/home/components/CourseSkeleton";
 import { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
@@ -115,6 +116,9 @@ const formatDate = (date: string) => {
   const webCard = (c: any, i: number) => (
     <CourseTile key={c.id} c={c} i={i} owned={myCourses.map(String).includes(String(c.id))} onSubscribe={() => handleCourseAction(c)} />
   );
+  /** كورس لوحده بعرض الصفحة، وغير كده اتنين جنب بعض (وتلاتة لو كتير) */
+  const grid = (list: any[]) => list.length === 1 ? <CourseTile c={list[0]} wide owned={myCourses.map(String).includes(String(list[0].id))} onSubscribe={() => handleCourseAction(list[0])} /> : <div className={`grid gap-5 md:grid-cols-2 lg:gap-6 ${list.length > 4 || list.length === 3 ? "xl:grid-cols-3" : ""}`}>{list.map(webCard)}</div>;
+  const web = useUi() === "web";
   /* ───── كارت مختصر للموبايل (شكل التطبيق): صورة، عنوان، حالة الكورس، وزرار واحد ───── */
   const MobileCourseCard = ({ course }: { course: any }) => {
     const hasAccess = course.is_free || myCourses.map(String).includes(String(course.id));
@@ -238,7 +242,7 @@ const formatDate = (date: string) => {
 
         <div className="hidden md:block">
           <h2 className="wb-t mb-6 flex items-baseline gap-3 text-[32px] font-black leading-[1.5]">{title} <span className="wb-m text-[18px] font-bold">{list.length}</span></h2>
-          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{list.map(webCard)}</div>
+          {grid(list)}
         </div>
       </section>
     );
@@ -246,7 +250,8 @@ const formatDate = (date: string) => {
 
   const knownValues = COURSE_CATEGORIES.map((c) => c.value);
   const other = courses.filter((c) => !knownValues.includes(c.category));
-  const hasSections = courses.some((c) => knownValues.includes(c.category));
+  // أقل من 5 كورسات: كلهم مع بعض من غير عناوين، عشان الصفحة ماتبقاش فاضية
+  const hasSections = courses.length > 4 && courses.some((c) => knownValues.includes(c.category));
 
  
 return (
@@ -349,10 +354,10 @@ return (
       ) : (
         !loading && courses.length > 0 && (
 <>
-<div className="mcc-list grid grid-cols-1 gap-4 md:hidden">
-  {courses.map(c => <MobileCourseCard key={c.id} course={c} />)}
+<div className="mcc-list grid grid-cols-1 gap-4 px-1.5 md:hidden">
+  {courses.map((c, i) => web ? webCard(c, i) : <MobileCourseCard key={c.id} course={c} />)}
 </div>
-<div className="hidden gap-5 md:grid md:grid-cols-2 xl:grid-cols-3">{courses.map(webCard)}</div>
+<div className="hidden md:block">{grid(courses)}</div>
 </>
         )
       )}

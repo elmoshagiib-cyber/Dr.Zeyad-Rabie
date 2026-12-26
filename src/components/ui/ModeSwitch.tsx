@@ -1,45 +1,41 @@
 /**
- * سويتش الوضع على الموبايل: منظر صغير جوه الكبسولة بألوان المنصة.
- * نهار: سما صفرا وشمس وجبال. ليل: الشمس بتغطس ورا الجبال والقمر والنجوم بيطلعوا، والقرص بيتزحلق قدامهم.
+ * زرار الوضع: قرص بيتزحلق وبيتحوّل من شمس لقمر. الشعاع بيتلم، وضل القمر بيدخل على القرص، وعلى الناحية التانية علامة الوضع اللي هيروحله.
  */
-import { motion, MotionConfig, type TargetAndTransition } from "framer-motion";
+import { useId } from "react";
+import { motion, MotionConfig } from "framer-motion";
 import { useTheme } from "@/context/ThemeContext";
 
-/** المقاس العادي للموبايل، والكبير بنفس ارتفاع زراير نافبار الموقع (40) */
-const SIZE = { m: { W: 56, H: 30, KNOB: 24, PAD: 3 }, l: { W: 66, H: 40, KNOB: 32, PAD: 4 } };
-const MOVE = { duration: 0.65, ease: [0.45, 0, 0.15, 1] } as const;
+/** المقاس العادي للموبايل، والكبير بنفس ارتفاع زراير نافبار الموقع */
+const SIZE = { m: { W: 60, H: 34 }, l: { W: 76, H: 44 } }, PAD = 4;
+const MOVE = { type: "spring", stiffness: 330, damping: 27 } as const, SOFT = { duration: 0.4, ease: [0.22, 0.8, 0.24, 1] } as const;
+const RAYS = Array.from({ length: 8 }, (_, i) => i * 45), MOON = "M20.500 13.800A8.300 8.300 0 0 1 10.200 3.500A8.700 8.700 0 1 0 20.500 13.800Z";
 
 /** ctl: وضع لوحة المستر المنفصل عن وضع الموقع */
 export function ModeSwitch({ className = "", size = "m", ctl }: { className?: string; size?: "m" | "l"; ctl?: { isDark: boolean; toggle: () => void } }) {
-  const { W, H, KNOB, PAD } = SIZE[size], FAR = W - KNOB - PAD;
-  const site = useTheme(), isDark = ctl ? ctl.isDark : site.isDark;
-  const go = (light: TargetAndTransition, dark: TargetAndTransition) => ({ initial: false as const, animate: isDark ? dark : light, transition: MOVE });
+  const { W, H } = SIZE[size], K = H - PAD * 2, id = useId(), site = useTheme(), isDark = ctl ? ctl.isDark : site.isDark;
   return (
     <MotionConfig reducedMotion="user">
-      <motion.button type="button" role="switch" aria-checked={isDark} aria-label="الوضع الداكن" onClick={(e) => (ctl ? ctl.toggle() : site.toggleTheme(e.currentTarget))} whileTap={{ scale: 0.95 }} dir="ltr"
+      <motion.button type="button" role="switch" aria-checked={isDark} aria-label="الوضع الداكن" title={isDark ? "الوضع الفاتح" : "الوضع الداكن"} onClick={(e) => (ctl ? ctl.toggle() : site.toggleTheme(e.currentTarget))} whileTap="tap" initial={false} dir="ltr"
         style={{ width: W, height: Math.max(H, 40) }} className={`mode-sw relative block shrink-0 rounded-full outline-none [-webkit-tap-highlight-color:transparent] ${className}`}>
-        <span aria-hidden className="mode-track absolute inset-x-0 block overflow-hidden rounded-full" style={{ height: H, top: (Math.max(H, 40) - H) / 2 }}>
-          <svg viewBox="0 0 66 34" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 block h-full w-full" fill="none">
-            <motion.rect width="66" height="34" {...go({ fill: "#EACD2C" }, { fill: "#2A1170" })} />
-            {/* الشمس */}
-            <motion.g {...go({ y: 0 }, { y: 26 })}><circle cx="47" cy="12.500" r="8.500" fill="#FFFFFF" opacity=".38" /><circle cx="47" cy="12.500" r="5.200" fill="#FFFFFF" /></motion.g>
-            {/* القمر والنجوم */}
-            <motion.path d="M22.600 14.800A6 6 0 1 1 16.200 6.200A5 5 0 0 0 22.600 14.800Z" fill="#EACD2C" {...go({ y: 26 }, { y: 0 })} />
-            <motion.g fill="#FFFFFF" {...go({ opacity: 0 }, { opacity: 1 })}><circle cx="8.500" cy="10" r=".9" /><circle cx="28" cy="7" r="1.100" /><circle cx="31.500" cy="14.500" r=".8" /><path d="M27 12.500L33 9" stroke="#FFFFFF" strokeWidth=".9" strokeLinecap="round" opacity=".7" /></motion.g>
-            {/* سحابة */}
-            <motion.path d="M31 12.500h8.500a2.300 2.300 0 0 0 0-4.600 3.600 3.600 0 0 0-6.700-.7A2.700 2.700 0 0 0 31 12.500Z" fill="#FFFFFF" {...go({ x: 0, opacity: 1 }, { x: 12, opacity: 0 })} />
-            {/* الجبال: القريب بيتحرك أكتر من البعيد */}
-            <motion.path d="M-12 36V27L2 20L10 24L22 15L31 22L42 15.500L52 23L62 17L80 26V36Z" {...go({ x: 0, fill: "#6323E6" }, { x: -4, fill: "#4E18BF" })} />
-            <motion.path d="M-16 36V28Q-4 23 8 27T32 27.500T56 25.500T84 28V36Z" {...go({ x: 0, fill: "#4814B0" }, { x: -9, fill: "#170A3D" })} />
-          </svg>
-          <motion.span className="mode-disc absolute left-0 block rounded-full" style={{ top: PAD, height: KNOB }} initial={false}
-            animate={{ x: isDark ? FAR : PAD, width: [KNOB, KNOB * 1.3, KNOB], marginLeft: isDark ? [0, -KNOB * 0.3, 0] : 0 }}
-            transition={{ x: MOVE, width: { duration: MOVE.duration, ease: "easeInOut" }, marginLeft: { duration: MOVE.duration, ease: "easeInOut" } }} />
-          <span className="mode-rim absolute inset-0 rounded-full" />
+        <span aria-hidden className="mode-track absolute inset-x-0 block rounded-full" style={{ height: H, top: (Math.max(H, 40) - H) / 2 }}>
+          {/* الوضع التاني، هادي على الناحية الفاضية */}
+          <motion.svg viewBox="0 0 24 24" className="mode-ic absolute" style={{ width: K * 0.6, height: K * 0.6, top: (H - K * 0.6) / 2, right: PAD + K * 0.18 }} fill="currentColor" animate={{ opacity: isDark ? 0 : 1, scale: isDark ? 0.4 : 1, rotate: isDark ? -60 : 0 }} transition={SOFT}><path d={MOON} /></motion.svg>
+          <motion.svg viewBox="0 0 24 24" className="mode-ic absolute" style={{ width: K * 0.64, height: K * 0.64, top: (H - K * 0.64) / 2, left: PAD + K * 0.18 }} fill="currentColor" animate={{ opacity: isDark ? 1 : 0, scale: isDark ? 1 : 0.4, rotate: isDark ? 0 : 60 }} transition={SOFT}><circle cx="12" cy="12" r="4.800" />{RAYS.map((a) => <path key={a} d="M12 2.200V4.600" stroke="currentColor" strokeWidth="2.200" strokeLinecap="round" transform={`rotate(${a} 12 12)`} />)}</motion.svg>
+          <motion.span className="absolute left-0 block" style={{ width: K, height: K, top: PAD }} animate={{ x: isDark ? W - K - PAD : PAD }} transition={MOVE}>
+            <motion.svg viewBox="0 0 36 36" className="block h-full w-full" variants={{ tap: { scale: 0.88 } }} transition={MOVE}>
+              <defs><clipPath id={id}><circle cx="18" cy="18" r="18" /></clipPath></defs>
+              <motion.circle cx="18" cy="18" r="18" initial={false} animate={{ fill: isDark ? "#6323E6" : "#EACD2C" }} transition={SOFT} />
+              <g clipPath={`url(#${id})`}>
+                <motion.g initial={false} animate={{ rotate: isDark ? 90 : 0, scale: isDark ? 0.3 : 1, opacity: isDark ? 0 : 1 }} transition={SOFT} style={{ transformOrigin: "18px 18px" }}>{RAYS.map((a) => <path key={a} d="M18 5.400V8.200" stroke="#17112B" strokeWidth="2.800" strokeLinecap="round" transform={`rotate(${a} 18 18)`} />)}</motion.g>
+                <motion.circle cx="18" cy="18" initial={false} animate={{ r: isDark ? 9.5 : 6, fill: isDark ? "#FFFFFF" : "#17112B" }} transition={SOFT} />
+                <motion.circle r="8.400" fill="#6323E6" initial={false} animate={{ cx: isDark ? 22.5 : 40, cy: isDark ? 14 : 2 }} transition={SOFT} />
+              </g>
+            </motion.svg>
+          </motion.span>
         </span>
         <style>{`
-          .mode-disc { background: #FFFFFF; box-shadow: 0 1px 2px rgba(20,10,50,.3), 0 3px 8px rgba(20,10,50,.28); }
-          .mode-rim { box-shadow: inset 0 0 0 1.5px rgba(20,10,50,.12), inset 0 2px 4px rgba(20,10,50,.18); } html.dark .mode-rim { box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.14), inset 0 2px 4px rgba(0,0,0,.3); }
+          .mode-track { background: #F2F2F3; color: #8E8E98; transition: background-color .35s; } html.dark .mode-track { background: #26262B; color: #A0A0AA; }
+          :is(.nav-app, .nb-cap) .mode-track { background: rgba(255,255,255,.2) !important; color: #FFFFFF !important; }
           .mode-sw:focus-visible .mode-track { outline: 2.5px solid #EACD2C; outline-offset: 2px; }
         `}</style>
       </motion.button>

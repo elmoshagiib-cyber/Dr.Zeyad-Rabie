@@ -8,8 +8,10 @@ import { PiArrowLeftBold, PiPlayFill } from "react-icons/pi";
 import { useApp } from "@/context/AppContext";
 import { kashida } from "@/components/ui/KTitle";
 import { shortGrade, useHomeFeed, type LastLesson } from "@/features/home/components/HomeFeed";
-import { DailyQuestion, HomeStyle, HomeTools, HomeWork, useHomeStats, WeekTubes } from "@/features/home/components/HomeExtras";
-import { ExamTrend, FocusTimer, WhatsNew } from "@/features/home/components/HomeStudy";
+import { HomeStyle, HomeTools, HomeWork, useHomeStats, WeekTubes } from "@/features/home/components/HomeExtras";
+import DailyQuestion from "@/features/daily/DailyQuestion";
+import { FocusCard } from "@/features/focus/FocusCard";
+import { ExamTrend, WhatsNew } from "@/features/home/components/HomeStudy";
 import { NotesPeek } from "@/features/notebook/NotesPeek";
 import { Flask } from "@/components/ui/ChemDoodles";
 import CourseTile, { EASE } from "@/features/web/CourseTile";
@@ -88,8 +90,8 @@ export default function WebStudent() {
             <HomeWork stats={stats} />
             {(!stats || stats.courses > 0) && <WeekTubes />}
             <ExamTrend />
-            <FocusTimer />
-            <DailyQuestion />
+            <section className="mt-9"><FocusCard /></section>
+            <section className="mt-9"><DailyQuestion /></section>
           </aside>
         </div>
       </main>

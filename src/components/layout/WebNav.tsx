@@ -1,11 +1,11 @@
 /**
  * نافبار الموقع (كل المقاسات، والتطبيق المثبّت ليه نافبار لوحده): بعرض الشاشة، واللوجو في نص الشاشة بالظبط.
- * الزائر: المود والبحث يمين، والقايمة شمال. الطالب: المحفظة والإشعارات يمين، والمود وبعده صورته على آخر الشمال (البحث بزرار / من الكيبورد).
+ * الزائر: المود يمين (البحث بيفتح بزرار / من الكيبورد)، والقايمة شمال. الطالب: المحفظة والإشعارات يمين، والمود وبعده صورته على آخر الشمال (البحث بزرار / من الكيبورد).
  */
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
-import { PiBellBold, PiMagnifyingGlassBold } from "react-icons/pi";
+import { PiBellBold } from "react-icons/pi";
 import { useApp } from "@/context/AppContext";
 import { ModeSwitch } from "@/components/ui/ModeSwitch";
 import { ProfileButton } from "@/components/layout/navbar/ProfileButton";
@@ -39,7 +39,6 @@ export function WebNav({ unread, onParent }: { unread: number; onParent: () => v
   const start = student ? "/dashboard/today" : "/";
   const home = () => (pathname === start ? (document.querySelector(".st-root > main") || window).scrollTo({ top: 0, behavior: "smooth" }) : navigate(start));
 
-  const search = <button type="button" onClick={() => setFind(true)} aria-label="دوّر في المنصة" title="بحث" className="wn-b wn-r flex shrink-0 cursor-pointer items-center justify-center rounded-full transition-transform duration-300 hover:scale-[1.06] active:scale-95"><PiMagnifyingGlassBold size={20} /></button>;
   const mode = <><ModeSwitch size="l" className="cursor-pointer max-md:hidden" /><ModeSwitch className="cursor-pointer md:hidden" /></>;
   return (
     <div dir="rtl" className="wn-w app:hidden">
@@ -53,7 +52,7 @@ export function WebNav({ unread, onParent }: { unread: number; onParent: () => v
                 {unread > 0 && <span className="absolute right-[7px] top-[6px] h-2.5 w-2.5 rounded-full bg-[#EF4444]" />}
               </button>
             </>
-          ) : <>{mode}{search}</>}
+          ) : mode}
         </div>
         <button type="button" onClick={home} aria-label="منصة الكيميائي، الرئيسية" className="wn-logo min-w-0 cursor-pointer transition-transform duration-300 hover:scale-[1.04]">
           {/* الموبايل: «الكيميائي» لوحدها، لأن الاسم الطويل بيصغر وسط المحتوى */}

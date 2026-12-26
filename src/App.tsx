@@ -7,6 +7,7 @@ import { MaintenanceMode } from "@/features/maintenance/MaintenanceMode";
 import { MobileTabBar } from "@/components/layout/MobileTabBar";
 import CityPrompt from "@/features/student/components/CityPrompt";
 import AllowPrompt from "@/features/student/components/AllowPrompt";
+import CalmNudge from "@/features/calm/CalmNudge";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { PageTransitionProvider } from "@/context/PageTransitionContext";
 import { Toaster } from "react-hot-toast";
@@ -82,6 +83,7 @@ const DashboardHomePage = lazy(() => import("@/features/student/pages/DashboardH
 const TodayPage = lazy(() => import("@/features/student/pages/TodayPage"));
 const FilesPage = lazy(() => import("@/features/files/FilesPage"));
 const InstructorFiles = lazy(() => import("@/features/instructor/pages/InstructorFiles"));
+const InstructorDaily = lazy(() => import("@/features/instructor/pages/InstructorDaily"));
 /* البث المباشر */
 const LivePage = lazy(() => import("@/features/live/LivePage"));
 const LiveRoomPage = lazy(() => import("@/features/live/RoomPage"));
@@ -349,6 +351,7 @@ function AppRoutes() {
         <Route path="/" element={<HomeGate />} />
         <Route path="/dashboard/today" element={<ProtectedRoute roles={["student"]}><TodayPage /></ProtectedRoute>} />
         <Route path="/dashboard/files" element={<ProtectedRoute roles={["student"]}><FilesPage /></ProtectedRoute>} />
+        <Route path="/instructor/daily" element={<ProtectedRoute roles={["instructor"]}><InstructorDaily /></ProtectedRoute>} />
         <Route path="/instructor/files" element={<ProtectedRoute roles={["instructor"]}><InstructorFiles /></ProtectedRoute>} />
         <Route path="/dashboard/live" element={<ProtectedRoute roles={["student"]}><LivePage /></ProtectedRoute>} />
         <Route path="/dashboard/live/:id" element={<ProtectedRoute roles={["student"]}><LiveRoomPage /></ProtectedRoute>} />
@@ -743,6 +746,7 @@ export default function App() {
             <MobileTabBar />
             <CityPrompt />
             <AllowPrompt />
+            <CalmNudge />
           </PageTransitionProvider>
         </BrowserRouter>
       </ThemeProvider>

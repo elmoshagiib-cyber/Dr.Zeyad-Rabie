@@ -1,10 +1,7 @@
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { gradeUrl, useMyGrade } from "@/lib/myGrade";
 import {
-  BookOpen,
-  ChevronDown,
-  ChevronUp,
   ChevronRight,
-  ChevronLeft,
   Play,
   Pause,
   RotateCcw,
@@ -12,25 +9,11 @@ import {
   Volume2,
   VolumeX,
   Gauge,
-  FileText,
-  Lock,
-  ClipboardList,
-  ClipboardCheck,
-  LayoutGrid,
   X,
   Maximize,
   Minimize,
-  Info,
-  Clock,
-  Timer,
-  Hash,
-  HelpCircle,
   ListVideo,
 } from "lucide-react";
-import {
-  HiArrowPath,
-  HiDocumentPlus,
-} from "react-icons/hi2";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import CourseSkeleton, { Bone, BoneStyle, UnitBones } from "@/features/home/components/CourseSkeleton";
@@ -38,15 +21,13 @@ import { useApp } from "@/context/AppContext";
 import { supabase } from "@/lib/supabase";
 import { useEffect, useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { kashida, KTitle } from "@/components/ui/KTitle";
-import { BarPattern } from "@/components/layout/BarArt";
 import { WebStyle } from "@/features/web/WebStyle";
 import { openSafe } from "@/lib/safeUrl";
-import { CourseHint } from "@/features/notebook/CourseHint";
+import { CourseContent } from "@/features/course/CourseContent";
 import { NoteMarks, VideoNotes } from "@/features/notebook/VideoNotes";
 import {
   PiShareNetworkBold, PiArrowRightBold, PiPlayFill, PiClockBold, PiQuestionBold, PiVideoBold, PiClipboardTextBold, PiNotePencilBold,
-  PiFilePdfBold, PiCalendarBlankBold, PiArrowsClockwiseBold,
+  PiFilePdfBold, PiArrowsClockwiseBold,
 } from "react-icons/pi";
 
 interface LessonProgress {
@@ -64,47 +45,6 @@ interface LessonProgress {
   updated_at: string;
 }
 
-const VideoLessonIcon = () => (
-  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect x="2" y="5.5" width="13" height="13" rx="2" fill="#FDF6E3" stroke="#F0A500" strokeWidth="1.6" />
-    <path d="M15 10L21.5 7v10L15 14v-4Z" fill="#FDF6E3" stroke="#F0A500" strokeWidth="1.6" strokeLinejoin="round" />
-    <rect x="4.3" y="7.6" width="3" height="1.6" rx="0.4" fill="#F0A500" />
-  </svg>
-);
-
-const FileLessonIcon = () => (
-  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect x="6" y="2.5" width="14" height="15" rx="2" fill="#DCE9FF" stroke="#4C9AFF" strokeWidth="1.6" />
-    <rect x="3" y="5" width="14" height="15" rx="2" fill="#EAF2FF" stroke="#4C9AFF" strokeWidth="1.6" />
-    <path d="M3 17.5h14" stroke="#4C9AFF" strokeWidth="1.6" strokeLinecap="round" />
-  </svg>
-);
-
-const QuizLessonIcon = () => (
-  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path
-      d="M3 3h18v11.5l-1.8-1.6-1.8 1.6-1.8-1.6-1.8 1.6-1.8-1.6-1.8 1.6-1.8-1.6-1.8 1.6-1.8-1.6-1.8 1.6V3Z"
-      fill="#FDE1E5"
-      stroke="#EF4444"
-      strokeWidth="1.5"
-      strokeLinejoin="round"
-    />
-    <text x="12" y="11.5" textAnchor="middle" fontSize="7" fontWeight="700" fill="#EF4444" fontFamily="Arial, sans-serif">
-      A+
-    </text>
-  </svg>
-);
-
-const HomeworkLessonIcon = () => (
-  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M2.5 8.5h10.5v11H4.5a2 2 0 0 1-2-2v-9Z" stroke="#14B8A6" strokeWidth="1.5" />
-    <rect x="8" y="2.5" width="13.5" height="13.5" rx="2" fill="#D2F5F0" stroke="#14B8A6" strokeWidth="1.6" />
-    <text x="14.7" y="12.3" textAnchor="middle" fontSize="7.5" fontWeight="700" fill="#14B8A6" fontFamily="Arial, sans-serif">
-      ?
-    </text>
-  </svg>
-);
-
 export function CourseDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   
@@ -114,10 +54,9 @@ export function CourseDetailPage() {
 
   const [isEnrolled, setIsEnrolled] = useState(false);
   // للتحميل على الموبايل: منعرضش "اشترك" ولا أصفار قبل ما نعرف الحقيقة
-  const [enrollReady, setEnrollReady] = useState(false);
+  const [enrollReady, setEnrollReady] = useState(false), myGrade = useMyGrade();
   const [unitsReady, setUnitsReady] = useState(false);
   const [loadFail, setLoadFail] = useState<null | "missing" | "net">(null);
-  const [openUnit, setOpenUnit] = useState<string | null>(null);
   const [toast, setToast] = useState<{ id: number; message: string } | null>(null);
   const toastTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -225,11 +164,7 @@ useEffect(() => {
 
   const [videoExtras, setVideoExtras] = useState<Record<string, VideoExtra>>({});
   const [examExtras, setExamExtras] = useState<Record<string, ExamExtra>>({});
-  const [expandedLessonId, setExpandedLessonId] = useState<string | null>(null);
 
-  const toggleLessonExpand = (lessonId: string) => {
-    setExpandedLessonId((prev) => (prev === lessonId ? null : lessonId));
-  };
 
   const loadCourse = async () => {
     const { data, error } = await supabase
@@ -1417,6 +1352,8 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
     };
   }, [currentLessonId]);
 
+  // كورس صف تاني والطالب مش مشترك فيه: يرجع لكورسات صفّه
+  if (course?.grade && myGrade && course.grade !== myGrade && enrollReady && !isEnrolled) return <Navigate to={gradeUrl(myGrade)} replace />;
   if (!course) {
     return (
       <>
@@ -1442,10 +1379,7 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
           </div>
         ) : (
           <div role="status" aria-label="الكورس بيتحمّل" className="mx-auto max-w-[1320px]">
-            <div className="grid animate-pulse grid-cols-[1.1fr_1fr] items-center gap-14 rounded-[48px] bg-[#6323E6] p-14">
-              <div><span className="block h-14 w-3/4 rounded-full bg-white/25" /><span className="mt-6 block h-5 w-1/2 rounded-full bg-white/20" /><span className="mt-9 block h-4 w-full rounded-full bg-white/15" /><span className="mt-4 block h-4 w-4/5 rounded-full bg-white/15" /><span className="mt-10 block h-[66px] w-[260px] rounded-full bg-white/25" /></div>
-              <span className="block aspect-[16/9] rounded-[34px] bg-white/15" />
-            </div>
+            <span className="block aspect-[16/9] w-full animate-pulse rounded-[40px] bg-[#E9E9EC] dark:bg-[#1C1C20] lg:rounded-[48px]" />
           </div>
         )}
       </div>
@@ -1462,6 +1396,19 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
       month: "long",
       year: "numeric",
     });
+  };
+
+  /** فتح أي درس حسب نوعه. مش مشترك = نفس زرار الاشتراك */
+  const openLesson = async (l: any) => {
+    if (!isEnrolled) return void mobilePrimary();
+    if (isLessonLocked(l)) return showToast("كمّل الدرس اللي قبله الأول");
+    if (l.type === "video") return void openVideoPlayer(l.id, l.title, l.description, l.chapters, l.thumbnail);
+    if (l.type === "pdf") return void openPdf(l.id);
+    if (l.type === "homework") return navigate(`/dashboard/homework/${l.id}`, { state: { fromCourse: true, courseId: slug } });
+    if (l.type === "link") return l.url ? openSafe(l.url) : showToast("الرابط غير متوفر");
+    const { data, error } = await supabase.from("exams").select("id").eq("course_item_id", l.id).single();
+    if (error || !data) { console.error(error); showToast("الامتحان لسه مش جاهز"); return; }
+    navigate(`/dashboard/exams/${data.id}`);
   };
 
   // زرار الموبايل الأساسي: مشترك → أول درس، مش مشترك → اشتراك
@@ -1637,50 +1584,34 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
           .cdm-title { color: #6323e6; } html.dark .cdm-title { color: #F5F5F7; }
           .cdm-num { background: #FFFFFF; color: #6323e6; } html.dark .cdm-num { background: rgba(234,205,44,.12); color: #EACD2C; }
           .cdm-ok { color: #16A34A; }
-          @media (max-width: 767px) {
-            .cdm-unit { background: #F6F6F7 !important; border: 0 !important; box-shadow: none !important; border-radius: 16px !important; }
-            html.dark .cdm-unit { background: #121215 !important; }
-            .cdm-unit > button { background: transparent !important; padding: 12px !important; }
-            .cdm-unit > div svg { max-width: 20px; }
-            .cdm-unit.is-open { box-shadow: inset 0 0 0 1.5px rgba(99,35,230,.25) !important; }
-            html.dark .cdm-unit.is-open { box-shadow: inset 0 0 0 1.5px rgba(234,205,44,.3) !important; }
-            .cdm-unit > div { background: transparent !important; border-top-color: rgba(127,127,140,.15) !important; }
-          }
         `}</style>
       </div>
 
       {/* ═══ الموقع (تابلت وكمبيوتر): لوح بنفسجي فيه الكلام وصورة الكورس كاملة ═══ */}
       <div className="cdw px-5 pt-[calc(100px+var(--nb-banner,0px))] max-md:hidden">
-        <motion.section initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: [0.22, 0.8, 0.24, 1] }} className="relative mx-auto max-w-[1320px] overflow-hidden rounded-[48px] bg-[#6323E6] text-white">
-          <svg aria-hidden className="absolute inset-0 h-full w-full"><defs><BarPattern id="cd-art" /></defs><rect width="100%" height="100%" fill="url(#cd-art)" opacity=".55" /></svg>
-          <div className="relative grid items-center gap-10 p-10 md:grid-cols-[1.1fr_1fr] lg:gap-14 lg:p-14">
-            <div>
-              <button type="button" onClick={() => navigate(-1)} className="cdw-back flex app:hidden cursor-pointer items-center gap-2 text-[16px] font-extrabold text-white/85 hover:text-white"><PiArrowRightBold size={18} /> رجوع</button>
-              <h1 className="mt-5 text-[clamp(34px,4vw,58px)] font-black leading-[1.4]">{course.title}</h1>
-              <p className="mt-2 text-[17px] font-bold text-white/85">
-                {[course.grade && String(course.grade).replace("الصف ", ""), `آخر تحديث ${new Date(course.updated_at || course.created_at || Date.now()).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "long", year: "numeric" })}`].filter(Boolean).join(" · ")}
-              </p>
-              {course.description && (
-                <div className="mt-5 max-w-[560px]">
-                  <p className={`whitespace-pre-line text-[18px] font-bold leading-[1.95] ${isDescriptionExpanded ? "" : "line-clamp-3"}`}>{course.description}</p>
-                  {String(course.description).length > 170 && <button type="button" onClick={() => setIsDescriptionExpanded((v) => !v)} className="mt-1 cursor-pointer text-[16px] font-black text-[#EACD2C]">{isDescriptionExpanded ? "أقل" : "اقرأ المزيد"}</button>}
-                </div>
-              )}
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                {enrollReady ? (
-                  <button type="button" onClick={mobilePrimary} className="cdw-btn flex h-[66px] items-center gap-3 rounded-full bg-[#EACD2C] px-10 text-[20px] font-black text-[#17112B]">
-                    {isEnrolled ? <><PiPlayFill size={22} /> ابدأ المذاكرة</> : course.is_free ? <><PiPlayFill size={22} /> ابدأ مجانًا</> : <>اشترك في الكورس · {Number(course.price).toFixed(0)} جنيه</>}
-                  </button>
-                ) : <span aria-hidden className="block h-[66px] w-[280px] animate-pulse rounded-full bg-white/20" />}
-                {course.intro_video && <button type="button" onClick={() => openSafe(course.intro_video)} className="cdw-btn flex h-[66px] items-center gap-2.5 rounded-full bg-[#4814B0] px-8 text-[18px] font-black"><PiPlayFill size={19} /> شوف المقدمة</button>}
+        {/* الصورة كاملة على عرض الصفحة لحد كروت الأرقام، والعنوان والوصف والزرار في لوح راكب على آخرها */}
+        <motion.section initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: [0.22, 0.8, 0.24, 1] }} className="cdw-hero relative mx-auto max-w-[1320px]">
+          <div className="cdw-img relative aspect-[16/9] w-full overflow-hidden rounded-[40px] lg:rounded-[48px]">
+            {(courseThumbnailUrl || course.cover_image) && <img src={courseThumbnailUrl || course.cover_image} alt={course.title} fetchPriority="high" className="block h-full w-full object-cover" onError={(e) => (e.currentTarget.style.visibility = "hidden")} />}
+          </div>
+          {course.intro_video && <button type="button" onClick={() => openSafe(course.intro_video)} className="cdw-back absolute left-5 top-5 flex h-[54px] cursor-pointer items-center gap-2.5 rounded-full px-6 text-[17px] font-black"><PiPlayFill size={18} /> شوف المقدمة</button>}
+          <div className="cdw-bar relative text-white">
+            <div className="cdw-name flex min-w-0 items-center gap-4">
+              <button type="button" onClick={() => navigate(-1)} aria-label="رجوع" title="رجوع" className="cdw-up flex h-[54px] w-[54px] shrink-0 cursor-pointer items-center justify-center rounded-full app:hidden"><PiArrowRightBold size={22} /></button>
+              <div className="min-w-0"><h1 className="font-black leading-[1.4]">{String(course.title).trim()}</h1>
+              <p className="mt-0.5 text-[16.500px] font-bold leading-[1.7] text-white/90">{[course.grade && String(course.grade).replace("الصف ", ""), `اتحدّث ${new Date(course.updated_at || course.created_at || Date.now()).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "long" })}`].filter(Boolean).join("، ")}</p></div>
+            </div>
+            {course.description && (
+              <div className="cdw-desc min-w-0">
+                <p className={`text-[17.500px] font-bold leading-[1.8] ${isDescriptionExpanded ? "whitespace-pre-line" : "line-clamp-2"}`}>{isDescriptionExpanded ? String(course.description).trim() : String(course.description).trim().split(/\n+/).map((s: string) => s.trim().replace(/[.،]$/, "")).filter((s: string) => s && !s.includes("|")).join("، ") || course.description}</p>
+                {String(course.description).trim().length > 95 && <button type="button" aria-expanded={isDescriptionExpanded} onClick={() => setIsDescriptionExpanded((v) => !v)} className="min-h-[32px] cursor-pointer text-[16px] font-black text-[#EACD2C]">{isDescriptionExpanded ? "أقل" : "اقرأ الباقي"}</button>}
               </div>
-            </div>
-            <div className="cdw-pic relative">
-              <span aria-hidden className="cdw-under absolute inset-0 rounded-[34px] bg-[#EACD2C]" />
-              <span className="cdw-img relative flex min-h-[200px] items-center justify-center overflow-hidden rounded-[34px] bg-[#4814B0]">
-                {(courseThumbnailUrl || course.cover_image) && <img src={courseThumbnailUrl || course.cover_image} alt={course.title} className="block h-auto w-full" onError={(e) => (e.currentTarget.style.visibility = "hidden")} />}
-              </span>
-            </div>
+            )}
+            {enrollReady ? (
+              <button type="button" onClick={mobilePrimary} className="cdw-btn cdw-cta flex h-[68px] shrink-0 items-center justify-center gap-3 whitespace-nowrap rounded-full bg-[#EACD2C] px-9 text-[20px] font-black text-[#17112B]">
+                {isEnrolled ? <><PiPlayFill size={22} /> ابدأ المذاكرة</> : course.is_free ? <><PiPlayFill size={22} /> ابدأ مجانًا</> : <>اشترك، {Number(course.price).toFixed(0)} جنيه</>}
+              </button>
+            ) : <span aria-hidden className="cdw-cta block h-[68px] w-[220px] shrink-0 animate-pulse rounded-full bg-white/20" />}
           </div>
         </motion.section>
 
@@ -1696,400 +1627,18 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
         <style>{`
           .cdw-btn { cursor: pointer; transition: transform .35s cubic-bezier(.34,1.56,.64,1); } .cdw-btn:hover { transform: translateY(-3px) scale(1.02); } .cdw-btn:active { transform: scale(.97); }
           .cdw :is(button, a):focus-visible { outline: 3px solid #EACD2C; outline-offset: 3px; }
-          .cdw-back svg { transition: transform .3s; } .cdw-back:hover svg { transform: translateX(5px); }
-          .cdw-img { transform: rotate(-2.5deg); } .cdw-under { transform: rotate(4deg); } .cdw-img, .cdw-under { transition: transform .6s cubic-bezier(.22,.8,.24,1); } .cdw-pic:hover :is(.cdw-img, .cdw-under) { transform: rotate(0); }
-          @media (min-width: 768px) {
-            .cdm-unit { background: #F4F4F5 !important; border: 0 !important; box-shadow: none !important; border-radius: 26px !important; } html.dark .cdm-unit { background: #131316 !important; }
-            .cdm-unit > button { background: transparent !important; cursor: pointer; padding: 24px 28px !important; } .cdm-unit > button h3 { font-size: 23px; line-height: 1.6; }
-            .cdm-unit > div { background: transparent !important; border-top: 0 !important; }
-            .cdm-unit > button > svg { width: 24px; height: 24px; } .cdm-unit.is-open { box-shadow: inset 0 0 0 2px #6323E6 !important; } html.dark .cdm-unit.is-open { box-shadow: inset 0 0 0 2px #EACD2C !important; }
-          }
+          .cdw-img { background: #E4E4E8; } html.dark .cdw-img { background: #1C1C20; } .cdw-back { background: #FFFFFF; color: #17112B; transition: background-color .2s; } .cdw-back:hover { background: #EACD2C; } .cdw-up { background: #4814B0; transition: background-color .2s, color .2s; } html.dark .cdw-up { background: #35108A; } .cdw-up:hover { background: #FFFFFF !important; color: #35108A; }
+          .cdw-hero { container-type: inline-size; } .cdw-bar { background: #6323E6; border-radius: 34px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px 24px; padding: 20px 26px; margin: -44px 16px 0; } html.dark .cdw-bar { background: #4E18BF; } .cdw-bar h1 { font-size: clamp(28px, 3.3cqw, 42px); } .cdw-desc { grid-column: 1 / -1; grid-row: 2; }
+          /* على الشاشة الواسعة اللوح كله جوه الصورة، فالصورة بتوصل لحد الكروت */
+          @container (min-width: 1040px) { .cdw-bar { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 34px; margin: -132px 18px 18px; min-height: 114px; padding: 10px 24px; } .cdw-name { max-width: 40cqw; } .cdw-desc { grid-column: auto; grid-row: auto; border-right: 2px solid #8450F0; padding-right: 34px; } html.dark .cdw-desc { border-color: #7440DE; } .cdw-bar:has([aria-expanded="true"]) { margin-bottom: 0; } }
           .cdw-stat { background: #F4F4F5; } html.dark .cdw-stat { background: #131316; } .cdw-ic { color: #6323E6; } html.dark .cdw-ic { color: #EACD2C; }
         `}</style>
       </div>
 
-      <div id="course-content" className="scroll-mt-24 max-md:bg-transparent max-md:dark:bg-transparent pt-10 max-md:pt-6 pb-8 sm:pt-14 sm:pb-10">
-        <div className="mx-auto max-w-[1080px] px-5">
-          <div>
-          <div className="md:hidden mb-3 flex items-center justify-between">
-            <h2 className="cdm-title text-[18px] font-black leading-[1.6]"><KTitle text="محتوى الكورس" /></h2>
-            {unitsReady && <span className="cdm-muted text-[12px] font-bold">{units.length} جزء</span>}
-          </div>
-          {!unitsReady && <div className="md:hidden"><UnitBones /></div>}
-          <BoneStyle />
-          <style>{`.cd-still :is(.cdm, #course-content, .nb-ptitle) { animation: none !important; }`}</style>
-          <div className="mb-7 flex items-baseline gap-3.5 max-md:hidden">
-            <h2 className="text-[clamp(34px,3.2vw,46px)] font-black leading-[1.5] text-[#6323E6] dark:text-white">{kashida("محتوى الكورس", 2)}</h2>
-            {unitsReady && <span className="wb-m text-[19px] font-bold">{units.length} جزء</span>}
-          </div>
-          {!unitsReady && <div className="max-md:hidden"><UnitBones /></div>}
-
-          {unitsReady && allLessonsFlat.length > 0 && <CourseHint onTry={isEnrolled ? () => { const l = allLessonsFlat[0]; openVideoPlayer(l.id, l.title, l.description, l.chapters, l.thumbnail); } : undefined} />}
-
-          <div className="space-y-3 max-md:space-y-2 sm:space-y-4">
-            {units.map((unit, unitIdx) => {
-              const isOpen = openUnit === unit.id;
-
-              return (
-                <div
-  key={unit.id}
-  className={`cdm-unit ${isOpen ? "is-open" : ""} group bg-white dark:bg-[#111111] rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm border border-gray-200 dark:border-gray-700`}
->
-                  <button
-                    onClick={() => setOpenUnit(isOpen ? null : unit.id)}
-                    className={`w-full flex flex-row-reverse items-center justify-between px-4 sm:px-6 py-4 sm:py-5 transition-colors duration-300 ${
-  isOpen ? "bg-[#F3EEFF] dark:bg-[#1E103D]" : "bg-white dark:bg-[#111111]"
-}`}
-                  >
-                   <ChevronDown
-  size={18}
-  className={`flex-shrink-0 transition-transform duration-300 text-[#6323e6] dark:text-[#9b78ff] ${
-    isOpen ? "rotate-0" : "rotate-180"
-  }`}
-/>
-
-                    <div className="flex flex-row-reverse items-center justify-start gap-3 min-w-0">
-                      <div className="text-right min-w-0">
-                        <h3 className="text-base max-md:text-[14px] sm:text-xl xl:text-2xl font-black text-gray-900 dark:text-white truncate max-md:text-[#6323e6] max-md:dark:text-white">
-                          {unit.title}
-                        </h3>
-                        <p className="md:hidden cdm-muted mt-0.5 text-[11.5px] font-bold">{unit.lessons?.length || 0} عنصر</p>
-                        {unit.description && (
-                          <p className="max-md:hidden text-xs sm:text-sm text-gray-400 dark:text-gray-500 font-medium mt-0.5 truncate">
-                            {unit.description}
-                          </p>
-                        )}
-                      </div>
-
-                      <LayoutGrid
-                        size={20}
-                        className="max-md:hidden flex-shrink-0 text-[#6323e6] dark:text-[#9b78ff]"
-                      />
-                      <span className="cdm-num md:hidden flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] text-[13px] font-black tabular-nums">{unitIdx + 1}</span>
-                    </div>
-                  </button>
-                  <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.35, ease: "easeInOut" }}
-                      className="overflow-hidden border-t border-slate-200 dark:border-[#262626] bg-white dark:bg-[#0c0c0c] p-3 sm:p-4 space-y-3"
-                    >
-                      {unit.lessons.map((lesson: any) => {
-                        const isVideo = lesson.type === "video";
-                        const isFile = lesson.type === "pdf";
-                        const isHomework = lesson.type === "homework";
-                        const isExam = lesson.type === "quiz";
-                        const isLink = lesson.type === "link";
-
-                        const extras = examExtras[lesson.id];
-                        const videoExtra = videoExtras[lesson.id];
-                        const isExpanded = expandedLessonId === lesson.id;
-
-                        return (
-                          <div
-                            key={lesson.id}
-                            className="rounded-xl sm:rounded-2xl overflow-hidden bg-white dark:bg-[#1A1A1A] border border-gray-200 dark:border-[#2A2A2A] transition-all duration-300"
-                          >
-                            <div
-                              onClick={() => toggleLessonExpand(lesson.id)}
-                              className={`px-3 sm:px-6 py-3 sm:py-5 cursor-pointer transition-colors duration-300 ${
-                                isExpanded
-                                  ? "bg-slate-100 max-md:bg-white dark:bg-slate-800/60 max-md:dark:bg-[#1D1D21]"
-                                  : "hover:bg-gray-50 dark:hover:bg-[#171717]"
-                              }`}
-                            >
-                              <div className="flex flex-row-reverse items-center justify-between gap-2 sm:gap-4 transition-all duration-300">
-                                <div className="flex-shrink-0 flex items-center gap-2 sm:gap-3">
-                                  <ChevronDown
-                                    size={14}
-                                    className={`text-gray-400 dark:text-gray-500 transition-transform duration-300 flex-shrink-0 ${
-                                      isExpanded ? "rotate-0" : "rotate-180"
-                                    }`}
-                                  />
-                                  {isEnrolled && !isLessonLocked(lesson) ? (
-                                    <>
-                                      {isVideo && (
-                                        <button
-                                          onClick={(e) => {
-                                            e.stopPropagation();
-                                            openVideoPlayer(lesson.id, lesson.title, lesson.description, lesson.chapters, lesson.thumbnail);
-                                          }}
-                                          className="flex items-center gap-1.5 sm:gap-2 bg-yellow-400 hover:bg-yellow-500 text-black max-md:bg-[#6323e6] max-md:text-white font-black text-xs sm:text-sm px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl transition-all duration-200 hover:scale-105 whitespace-nowrap"
-                                        >
-                                          <Play size={13} />
-                                          <span>مشاهدة</span>
-                                        </button>
-                                      )}
-
-                                      {isFile && (
-                                        <button
-                                          onClick={(e) => {
-                                            e.stopPropagation();
-                                            openPdf(lesson.id);
-                                          }}
-                                          className="flex items-center gap-1.5 sm:gap-2 bg-blue-500 hover:bg-blue-600 text-white max-md:bg-[#6323e6] max-md:text-white font-black text-xs sm:text-sm px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl transition-all duration-200 hover:scale-105 whitespace-nowrap"
-                                        >
-                                          <FileText size={13} />
-                                          <span>تحميل الملف</span>
-                                        </button>
-                                      )}
-
-                                      {isHomework && (
-                                        <button
-                                          onClick={(e) => {
-                                            e.stopPropagation();
-                                            navigate(`/dashboard/homework/${lesson.id}`, {
-                                              state: {
-                                                fromCourse: true,
-                                                courseId: slug,
-                                              },
-                                            });
-                                          }}
-                                          className="flex items-center gap-1.5 sm:gap-2 bg-green-500 hover:bg-green-600 text-white max-md:bg-[#6323e6] max-md:text-white font-black text-xs sm:text-sm px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl transition-all duration-200 hover:scale-105 whitespace-nowrap"
-                                        >
-                                          <ClipboardCheck size={13} />
-                                          <span>حل الواجب</span>
-                                        </button>
-                                      )}
-
-                                      {isExam && (
-                                        <button
-                                          onClick={async (e) => {
-                                            e.stopPropagation();
-                                            const { data, error } = await supabase
-                                              .from("exams")
-                                              .select("id")
-                                              .eq("course_item_id", lesson.id)
-                                              .single();
-
-                                            if (error || !data) {
-                                              console.error(error);
-                                              alert("الامتحان غير موجود");
-                                              return;
-                                            }
-
-                                            navigate(`/dashboard/exams/${data.id}`);
-                                          }}
-                                          className="flex items-center gap-1.5 sm:gap-2 bg-red-500 hover:bg-red-600 text-white max-md:bg-[#6323e6] max-md:text-white font-black text-xs sm:text-sm px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl transition-all duration-200 hover:scale-105 whitespace-nowrap"
-                                        >
-                                          <ClipboardList size={13} />
-                                          <span>ابدأ الكويز</span>
-                                        </button>
-                                      )}
-
-                                      {isLink && (
-                                        <button
-                                          onClick={(e) => {
-                                            e.stopPropagation();
-                                            if (!lesson.url) {
-                                              showToast("الرابط غير متوفر");
-                                              return;
-                                            }
-                                            openSafe(lesson.url);
-                                          }}
-                                          className="flex items-center gap-1.5 sm:gap-2 bg-cyan-500 hover:bg-cyan-600 text-white max-md:bg-[#6323e6] max-md:text-white font-black text-xs sm:text-sm px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl transition-all duration-200 hover:scale-105 whitespace-nowrap"
-                                        >
-                                          <svg className="w-[13px] h-[13px]" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M13.828 10.172a4 4 0 010 5.656l-3 3a4 4 0 01-5.656-5.656l1.5-1.5M10.172 13.828a4 4 0 010-5.656l3-3a4 4 0 015.656 5.656l-1.5 1.5" /></svg>
-                                          <span>فتح الرابط</span>
-                                        </button>
-                                      )}
-                                    </>
-                                  ) : isEnrolled && isLessonLocked(lesson) ? (
-                                    <div className="flex items-center gap-1.5 sm:gap-2 text-gray-400 bg-gray-100 dark:bg-gray-700 px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg sm:rounded-xl">
-                                      <Lock size={14} />
-                                      <span className="text-xs sm:text-sm font-bold">
-                                        أكمل السابق أولاً
-                                      </span>
-                                    </div>
-                                  ) : null}
-                                </div>
-
-                                <div className="flex flex-row-reverse items-center gap-3 text-right flex-1 min-w-0">
-                                  <div className="flex-1 min-w-0">
-                                    <h4 className="text-sm sm:text-base xl:text-lg font-bold text-[#111827] dark:text-white truncate">
-                                      {lesson.title}
-                                    </h4>
-
-                                    {isExam && (
-                                      <p className="text-xs text-gray-400 mt-0.5">
-                                        {lesson.duration || 30} دقيقة
-                                      </p>
-                                    )}
-                                  </div>
-
-                                  <div className="flex-shrink-0 flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
-                                    {isVideo && <VideoLessonIcon />}
-                                    {isFile && <FileLessonIcon />}
-                                    {isHomework && <HomeworkLessonIcon />}
-                                    {isExam && <QuizLessonIcon />}
-                                    {isLink && (
-                                      <svg className="w-5 h-5 text-cyan-500" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M13.828 10.172a4 4 0 010 5.656l-3 3a4 4 0 01-5.656-5.656l1.5-1.5M10.172 13.828a4 4 0 010-5.656l3-3a4 4 0 015.656 5.656l-1.5 1.5" /></svg>
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-
-                            {isExpanded && (
-                              <div className="max-md:hidden h-[3px] w-full bg-gradient-to-r from-slate-300 via-slate-200 to-slate-300 dark:from-slate-600 dark:via-slate-700 dark:to-slate-600" />
-                            )}
-
-                            <AnimatePresence>
-                            {isExpanded && (isVideo || isFile || isLink || (isExam && extras)) && (
-                              <motion.div
-                                initial={{ height: 0, opacity: 0 }}
-                                animate={{ height: "auto", opacity: 1 }}
-                                exit={{ height: 0, opacity: 0 }}
-                                transition={{ duration: 0.3, ease: "easeInOut" }}
-                                onClick={(e) => e.stopPropagation()}
-                                className="overflow-hidden"
-                              >
-                              <div className="px-4 py-3 space-y-2.5 bg-slate-50 max-md:bg-white dark:bg-[#171717]">
-                                {isVideo && (
-                                  <>
-                                    <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-600 dark:text-gray-300">
-                                      <Info size={14} className="text-[#6323e6] dark:text-[#9b78ff] max-md:!text-[#74747C] flex-shrink-0" />
-                                      <span className="font-bold text-gray-700 dark:text-gray-200">الوصف</span>
-                                      <span className="text-gray-400">:</span>
-                                      <span className="truncate">{lesson.description || "-"}</span>
-                                    </div>
-                                    <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-600 dark:text-gray-300">
-                                      <Clock size={14} className="text-amber-400 max-md:text-[#74747C] flex-shrink-0" />
-                                      <span className="font-bold text-gray-700 dark:text-gray-200">مدة الفيديو</span>
-                                      <span className="text-gray-400">:</span>
-                                      <span>{lesson.duration ? formatTime(Number(lesson.duration)) : "-"}</span>
-                                    </div>
-                                    <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-600 dark:text-gray-300">
-                                      <Timer size={14} className="text-emerald-400 max-md:text-[#74747C] flex-shrink-0" />
-                                      <span className="font-bold text-gray-700 dark:text-gray-200">إجمالي وقت مشاهدتك</span>
-                                      <span className="text-gray-400">:</span>
-                                      <span>{Math.floor((videoExtra?.watchedSeconds || 0) / 60)} دقيقة</span>
-                                    </div>
-                                    <div className="pt-1">
-                                      <div className="w-full h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
-                                        <motion.div
-                                          initial={{ width: 0 }}
-                                          animate={{ width: `${videoExtra?.progressPercent || 0}%` }}
-                                          transition={{ duration: 0.6, ease: "easeOut" }}
-                                          className="h-full bg-gradient-to-r from-yellow-400 to-amber-500 max-md:bg-none max-md:bg-[#6323e6] max-md:dark:bg-[#EACD2C] rounded-full"
-                                        />
-                                      </div>
-                                    </div>
-                                  </>
-                                )}
-
-                                {isFile && (
-                                  <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-600 dark:text-gray-300">
-                                    <Info size={14} className="text-rose-400 flex-shrink-0" />
-                                    <span className="font-bold text-gray-700 dark:text-gray-200">الوصف</span>
-                                    <span className="text-gray-400">:</span>
-                                    <span className="truncate">{lesson.description || "-"}</span>
-                                  </div>
-                                )}
-
-                                {isLink && (
-                                  <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-600 dark:text-gray-300">
-                                    <Info size={14} className="text-rose-400 flex-shrink-0" />
-                                    <span className="font-bold text-gray-700 dark:text-gray-200">الوصف</span>
-                                    <span className="text-gray-400">:</span>
-                                    <span className="truncate">{lesson.description || "-"}</span>
-                                  </div>
-                                )}
-
-                                {isExam && extras && (
-                                  <>
-                                    <div className="flex flex-wrap items-center gap-4 sm:gap-6">
-                                      <div className="flex items-center gap-1.5">
-                                        <span className="w-2.5 h-2.5 rounded-full bg-amber-400 flex-shrink-0" />
-                                        <span className="text-xs sm:text-sm text-gray-600 dark:text-gray-300">
-                                          اقل نتيجة لك :{" "}
-                                          <span className="font-bold text-gray-800 dark:text-white">
-                                            {extras.minScore}%
-                                          </span>
-                                        </span>
-                                      </div>
-                                      <div className="flex items-center gap-1.5">
-                                        <span className="w-2.5 h-2.5 rounded-full bg-red-400 flex-shrink-0" />
-                                        <span className="text-xs sm:text-sm text-gray-600 dark:text-gray-300">
-                                          متوسط نتائجك :{" "}
-                                          <span className="font-bold text-gray-800 dark:text-white">
-                                            {extras.avgScore}%
-                                          </span>
-                                        </span>
-                                      </div>
-                                      <div className="flex items-center gap-1.5">
-                                        <span className="w-2.5 h-2.5 rounded-full bg-blue-400 flex-shrink-0" />
-                                        <span className="text-xs sm:text-sm text-gray-600 dark:text-gray-300">
-                                          اعلى نتيجة لك :{" "}
-                                          <span className="font-bold text-gray-800 dark:text-white">
-                                            {extras.maxScore}%
-                                          </span>
-                                        </span>
-                                      </div>
-                                    </div>
-
-                                    <div className="text-xs sm:text-sm text-gray-600 dark:text-gray-300">
-                                      عدد مرات دخولك :{" "}
-                                      <span className="font-bold text-gray-800 dark:text-white">
-                                        {extras.attemptsCount} مرة
-                                      </span>
-                                      <span className="mx-2 text-gray-300">-</span>
-                                      عدد مرات إنهائك :{" "}
-                                      <span className="font-bold text-gray-800 dark:text-white">
-                                        {extras.completedCount} مرة
-                                      </span>
-                                    </div>
-
-                                    <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-600 dark:text-gray-300">
-                                      <Info size={14} className="text-rose-400 flex-shrink-0" />
-                                      <span className="font-bold text-gray-700 dark:text-gray-200">الوصف</span>
-                                      <span className="text-gray-400">:</span>
-                                      <span className="truncate">{extras.description || "-"}</span>
-                                    </div>
-
-                                    <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-600 dark:text-gray-300">
-                                      <Hash size={14} className="text-violet-400 flex-shrink-0" />
-                                      <span className="font-bold text-gray-700 dark:text-gray-200">عدد الاسئلة</span>
-                                      <span className="text-gray-400">:</span>
-                                      <span>{extras.questionsCount} سؤال</span>
-                                    </div>
-
-                                    <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-600 dark:text-gray-300">
-                                      <Clock size={14} className="text-amber-400 max-md:text-[#74747C] flex-shrink-0" />
-                                      <span className="font-bold text-gray-700 dark:text-gray-200">مدة الامتحان</span>
-                                      <span className="text-gray-400">:</span>
-                                      <span>{extras.duration} دقيقة</span>
-                                    </div>
-                                  </>
-                                )}
-                              </div>
-                              </motion.div>
-                            )}
-                            </AnimatePresence>
-                          </div>
-                        );
-                      })}
-                    </motion.div>
-                  )}
-                  </AnimatePresence>
-                </div>
-              );
-            })}
-          </div>
-
-          {units.length === 0 && (
-            <div className="text-center py-16 sm:py-20 text-gray-400">
-              <BookOpen size={64} strokeWidth={1.5} className="mx-auto mb-4 text-slate-300 dark:text-slate-600" />
-              <p className="text-lg sm:text-xl font-bold">سيتم اضافه محتوى الكورس قريب اوي متستعجلش ⌛️⏳❤️
-</p>
-            </div>
-          )}
-          </div>
-        </div>
-      </div>
+      <BoneStyle />
+      <style>{`.cd-still :is(.cdm, #course-content, .nb-ptitle) { animation: none !important; }`}</style>
+      <CourseContent ready={unitsReady && enrollReady} units={units} mine={isEnrolled} videos={videoExtras} exams={examExtras} isDone={isLessonCompleted} isLocked={isLessonLocked} onOpen={openLesson} bones={<UnitBones />}
+        onTry={(() => { const l = allLessonsFlat.find((x: any) => x.type === "video"); return isEnrolled && l ? () => openLesson(l) : undefined; })()} />
 
       {videoPlayerOpen && (
         <div

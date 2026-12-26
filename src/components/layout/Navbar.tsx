@@ -84,8 +84,6 @@ useEffect(() => {
   return () => document.removeEventListener("scroll", onScroll, { capture: true } as any);
 }, []);
 useEffect(() => { setNavHidden(false); setMobileOpen(false); }, [pathname]);
-// شريط أقسام الطالب على الموبايل (PhoneSide) بيطلع مكان النافبار لما يستخبى
-useEffect(() => { document.documentElement.toggleAttribute("data-nav-up", navHidden); return () => document.documentElement.removeAttribute("data-nav-up"); }, [navHidden]);
 // قايمة الزائر بتقفل لما يدوس بره أو Escape
 useEffect(() => {
   if (!mobileOpen) return;

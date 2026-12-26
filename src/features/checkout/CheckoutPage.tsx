@@ -10,6 +10,7 @@ import { motion, MotionConfig } from "framer-motion";
 import { PiArrowRightBold, PiCheckBold, PiKeyFill, PiReceiptFill, PiWalletFill } from "react-icons/pi";
 import { Navbar } from "@/components/layout/Navbar";
 import { useApp } from "@/context/AppContext";
+import { gradeUrl, useMyGrade } from "@/lib/myGrade";
 import { refreshWallet, useWallet } from "@/features/wallet/store";
 import { EASE, PayStyle } from "./kit";
 import { InvoiceCard } from "./InvoiceCard";
@@ -38,7 +39,7 @@ export default function CheckoutPage() {
   const { id = "" } = useParams();
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const { user } = useApp();
+  const { user } = useApp(), mine = useMyGrade();
   const w = useWallet();
   const code = pathname.endsWith("/code"), key = `${user?.studentId}:${id}`;
   const [o, setO] = useState<Order | null | undefined>(kept[key]);
@@ -51,6 +52,7 @@ export default function CheckoutPage() {
   }, [key, again]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (o && !done && (o.owned || o.course.is_free)) return <Navigate to={`/courses/${id}`} replace />;
+  if (o && !done && !o.owned && mine && o.course.grade && o.course.grade !== mine) return <Navigate to={gradeUrl(mine)} replace />;
   const say = (t: string, b: string, f: () => void) => <div className="ck-paper mt-8 rounded-[34px] px-6 py-14 text-center"><p className="ck-t text-[23px] font-black leading-[1.7]">{t}</p><button type="button" onClick={f} className="ck-btn ck-on mt-5 h-[56px] cursor-pointer rounded-full px-9 text-[17px] font-black">{b}</button></div>;
   return (
     <MotionConfig reducedMotion="user">

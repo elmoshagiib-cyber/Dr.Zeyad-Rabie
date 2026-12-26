@@ -1,4 +1,5 @@
-import { useNavigate, useParams } from "react-router-dom";
+import { Navigate, useNavigate, useParams } from "react-router-dom";
+import { gradeUrl, useMyGrade } from "@/lib/myGrade";
 import { ArrowLeft } from "lucide-react";
 import { motion } from "framer-motion";
 import { useEffect } from "react";
@@ -10,7 +11,7 @@ import { useIsPhone } from "@/features/auth/components/AuthKit";
 export default function GradesPage() {
   const { stage } = useParams();
   const navigate = useNavigate();
-  const isPhone = useIsPhone();
+  const isPhone = useIsPhone(), mine = useMyGrade();
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -53,6 +54,7 @@ export default function GradesPage() {
           },
         ];
 
+  if (mine) return <Navigate to={gradeUrl(mine)} replace />;
   if (isPhone)
     return (
       <>

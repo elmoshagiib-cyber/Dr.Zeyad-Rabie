@@ -1,0 +1,7 @@
+أصوات جلسة التركيز (تسجيلات حقيقية، اتقصّت واتظبط مستواها):
+الملفات دي mp3 عادية، والامتداد .snd عشان برامج التحميل (زي IDM) ماتخطفهاش من المتصفح.
+rain.snd   "Rain" by alex36917, https://freesound.org/people/alex36917/sounds/524605/ , CC BY
+river.snd  "Stream" by gluckose, https://freesound.org/people/gluckose/sounds/333987/ , CC0
+fire.snd   "Fireplace" by ezwa, https://soundbible.com/1543-Fireplace.html , Public Domain
+night.snd  "Crickets Chirping At Night" by Lisa Redfern, https://soundbible.com/2083-Crickets-Chirping-At-Night.html , Public Domain
+Files taken from https://github.com/rafaelmardojai/blanket

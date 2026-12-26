@@ -22,12 +22,19 @@ export function useCached<T>(key: string | null, load: () => Promise<T | undefin
     let alive = true;
     const old = readCache<T>(key);
     if (old !== undefined) set({ k: key, v: old });
-    load().then((v) => {
-      if (!alive || v === undefined) return;
-      if (JSON.stringify(v) !== JSON.stringify(old)) set({ k: key, v });
-      writeCache(key, v);
-    }).catch(() => {});
-    return () => { alive = false; };
+    let n = 0, wait: ReturnType<typeof setTimeout> | undefined;
+    // الطلب وقع؟ بنجرّب تاني لوحدنا بدل ما المكان يفضل يحمّل على طول
+    const go = () => {
+      load().then((v) => {
+        if (!alive) return;
+        if (v === undefined) return again();
+        if (JSON.stringify(v) !== JSON.stringify(old)) set({ k: key, v });
+        writeCache(key, v);
+      }).catch(() => again());
+    };
+    const again = () => { if (alive && n < 4) wait = setTimeout(go, 1500 * 2 ** n++); };
+    go();
+    return () => { alive = false; clearTimeout(wait); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
   return state.k === key ? state.v : key ? readCache<T>(key) : undefined;

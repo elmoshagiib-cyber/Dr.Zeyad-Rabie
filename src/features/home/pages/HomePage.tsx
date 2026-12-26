@@ -112,49 +112,14 @@ const installApp = async () => {
 };
 
 
+/** الكلمة اللي بين نجمتين هي اللي بتتلوّن */
 const FEATURES = [
-  {
-    image: "/images/features/feature-1.png",
-    number: "01",
-    title: "شرح تفصيلي مبسط",
-    description:
-      "فيديوهات لكل درس بأسلوب سهل تقدر تراجعه في أي وقت.",
-  },
-  {
-    image: "/images/features/feature-2.png",
-    number: "02",
-    title: "معمل الكيميائي الافتراضي",
-    description:
-      "تجرّب بنفسك وتشوف التفاعل بين العناصر لحظة بلحظة.",
-  },
-  {
-    image: "/images/features/feature-3.png",
-    number: "03",
-    title: "نتائج امتحانات فورية",
-    description:
-      "اختبر نفسك بعد كل درس وشوف نتيجتك على طول.",
-  },
-  {
-    image: "/images/features/feature-4.png",
-    number: "04",
-    title: "راجع أخطائك بسهولة",
-    description:
-      "كل أسئلتك الغلط بتتجمع في مكان واحد عشان تراجعها.",
-  },
-  {
-    image: "/images/features/feature-5.png",
-    number: "05",
-    title: "أبطال المنصة والمسابقات",
-    description:
-      "نافس زمايلك أسبوعيًا وادخل تصنيف الأبطال.",
-  },
-  {
-    image: "/images/features/feature-6.png",
-    number: "06",
-    title: "دعم فني وتعليمي مستمر",
-    description:
-      "فريق الدعم موجود يرد عليك في أي وقت.",
-  },
+  { title: "الصعب بقى *سهل*", description: "كل درس فيديو متقسّم خطوات، وترجعله في أي وقت." },
+  { title: "جرّب *بإيدك*", description: "معمل كامل على موبايلك، اخلط العناصر وشوف اللي هيحصل." },
+  { title: "نتيجتك *في ساعتها*", description: "امتحان بعد الدرس، وتصحيحه بيظهر أول ما تخلّص." },
+  { title: "غلطتك *ماتتكررش*", description: "كل سؤال غلطت فيه بيتجمعلك عشان تحلّه تاني." },
+  { title: "مكانك *مع الأوائل*", description: "نافس زمايلك كل أسبوع، واجمع نقطك وادخل الأبطال." },
+  { title: "إحنا *جنبك*", description: "اسأل المستر من جوه الدرس، والدعم معاك على واتساب." },
 ];
 
 

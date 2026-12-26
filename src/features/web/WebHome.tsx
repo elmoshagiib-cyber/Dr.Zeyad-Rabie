@@ -16,6 +16,8 @@ import { BarPattern } from "@/components/layout/BarArt";
 import { AppDevices } from "@/features/home/components/AppShowcase";
 import LiveDevices, { LiveTabs, useLive } from "@/features/home/components/LiveDevices";
 import { useUi } from "@/lib/ui";
+import { gradeUrl, useMyGrade } from "@/lib/myGrade";
+import { useSlab } from "@/components/ui/Slab";
 import { EASE } from "@/features/web/CourseTile";
 import TeacherArt from "@/features/web/TeacherArt";
 import { WebStyle } from "@/features/web/WebStyle";
@@ -35,31 +37,30 @@ function Hero({ onParent }: { onParent: () => void }) {
   const still = useReducedMotion();
   const rx = useMotionValue(0), ry = useMotionValue(0);
   const mx = useSpring(rx, { stiffness: 60, damping: 16 }), my = useSpring(ry, { stiffness: 60, damping: 16 });
-  const box = useRef<HTMLElement>(null);
+  const box = useRef<HTMLElement>(null), top = useSlab<HTMLSpanElement>(0, 0, 1, 0), low = useSlab<HTMLSpanElement>(0.78, 0, 0, 0.3);
   const { scrollYProgress } = useScroll({ target: box, offset: ["start start", "end start"] });
   const up = useTransform(scrollYProgress, [0, 1], [0, still ? 0 : 130]);
   const spin = useTransform(scrollYProgress, [0, 1], [0, still ? 0 : 70]);
   const rise = (d: number) => ({ initial: { opacity: 0, y: 34 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.8, delay: d, ease: EASE } });
   return (
     <section ref={box} onPointerMove={(e) => { if (still || e.pointerType === "touch") return; rx.set((e.clientX / window.innerWidth - 0.5) * 2); ry.set((e.clientY / window.innerHeight - 0.5) * 2); }} className="relative overflow-hidden">
-      <Box className="grid min-h-[640px] items-center lg:min-h-[min(100svh,920px)] gap-4 pb-6 pt-[calc(96px+var(--nb-banner,0px))] md:grid-cols-[1.02fr_1fr]">
+      <Box className="grid min-h-[640px] items-center lg:min-h-[min(100svh,920px)] gap-4 pb-6 pt-[calc(122px+var(--nb-banner,0px))] lg:pt-[calc(96px+var(--nb-banner,0px))] md:grid-cols-[1.02fr_1fr]">
         <div className="relative z-20">
-          {/* السطرين بنفس الحجم ونفس العرض، والكشيدة هي اللي بتظبطهم على بعض */}
-          <motion.h1 {...rise(0.08)} className="wh-title font-black">
-            <span className="wb-t block text-[.42em] leading-[1.7]">مرحـــبًا بيك في</span>
-            <span className="wh-name block">منصة الكيميـــائي</span>
-            <span className="wb-t block">مستر زيــــاد ربيــــع</span>
-          </motion.h1>
-          <motion.blockquote {...rise(0.2)} className="relative mt-6 max-w-[540px] pr-[52px]">
+          {/* الاسمين على لوحين راكبين في بعض، نفس شكل كروت «ليه مستر زياد» */}
+          <h1 className="wh-title font-black">
+            <motion.span {...rise(0.06)} className="wb-t wh-hi block">مرحبًا بيك في</motion.span>
+            <motion.span initial={{ opacity: 0, x: 70 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.85, delay: 0.14, ease: EASE }} className="block"><span ref={top} data-c=".05" data-r=".068" className="wh-s wh-s1">منصة الكيميائي</span></motion.span>
+            <motion.span initial={{ opacity: 0, x: -70 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.85, delay: 0.26, ease: EASE }} className="wh-lap block"><span ref={low} data-c=".0641" data-r=".078" className="wh-s wh-s2">مستر زياد ربيع</span></motion.span>
+          </h1>
+          <motion.blockquote {...rise(0.32)} className="wh-say relative pr-[52px]">
             <svg aria-hidden viewBox="0 0 34 26" fill="#EACD2C" className="absolute right-0 top-[7px] w-[35px]"><path d={QUOTE} /></svg>
-            <p className="wb-t inline text-[clamp(18px,1.55vw,22px)] font-bold leading-[1.95]">لا تستعجل النتيجة، فبعض التفاعلات تحتاج وقتًا، لكنها في النهاية تعطي أقوى النتائج.</p>
-            <svg aria-hidden viewBox="0 0 34 26" fill="#EACD2C" className="mr-2.5 inline-block w-[22px] rotate-180 align-middle"><path d={QUOTE} /></svg>
+            <p className="wb-t text-[clamp(18px,1.55vw,22px)] font-bold leading-[1.9] [text-wrap:balance]">لا تستعجل النتيجة، فبعض التفاعلات تحتاج وقتًا، لكنها في النهاية تعطي أقوى النتائج.</p>
           </motion.blockquote>
-          <motion.div {...rise(0.28)} className="mt-8 flex flex-wrap items-center gap-3">
+          <motion.div {...rise(0.4)} className="mt-8 flex flex-wrap items-center gap-3">
             <button type="button" onClick={() => navigate("/register")} className="wb-btn wb-cta h-[66px] rounded-full px-11 text-[20px] font-black">{kashida("أنشئ حسابك", 2)}</button>
             <button type="button" onClick={() => document.getElementById("courses")?.scrollIntoView({ behavior: "smooth" })} className="wb-btn wb-soft h-[66px] rounded-full px-8 text-[18px] font-black">شوف الكورسات</button>
           </motion.div>
-          <motion.button {...rise(0.36)} type="button" onClick={onParent} className="wh-parent mt-6 flex cursor-pointer items-center gap-2.5 text-[17px] font-extrabold"><PiUsersThreeFill size={24} className="wh-ic" /> <span>ولي أمر؟ تابع مستوى ابنك</span> <PiArrowLeftBold size={17} className="wh-arr" /></motion.button>
+          <motion.button {...rise(0.48)} type="button" onClick={onParent} className="wh-parent mt-6 flex cursor-pointer items-center gap-2.5 text-[17px] font-extrabold"><PiUsersThreeFill size={24} className="wh-ic" /> <span>ولي أمر؟ تابع مستوى ابنك</span> <PiArrowLeftBold size={17} className="wh-arr" /></motion.button>
         </div>
 
         <motion.div style={{ y: up }} className="relative mx-auto w-full max-w-[min(640px,76svh)]">
@@ -67,8 +68,11 @@ function Hero({ onParent }: { onParent: () => void }) {
         </motion.div>
       </Box>
       <style>{`
-        .wh-title { width: max-content; white-space: nowrap; font-size: clamp(41px, 5.6vw, 83px); line-height: 1.36; }
-        .wh-name { color: #6323E6; } html.dark .wh-name { color: #FFFFFF; }
+        .wh-title { --w: clamp(330px, 42vw, 580px); width: var(--w); } .wh-say { max-width: var(--w); --w: clamp(330px, 42vw, 580px); margin-top: calc(var(--w) * .05); }
+        .wh-hi { font-size: calc(var(--w) * .062); line-height: 1.6; font-weight: 700; padding-bottom: calc(var(--w) * .022); }
+        .wh-s { display: flex; align-items: center; justify-content: center; white-space: nowrap; line-height: 1; }
+        .wh-s1 { width: 100%; height: calc(var(--w) * .285); padding-bottom: calc(var(--w) * .03); font-size: calc(var(--w) * .138); background: #6323E6; color: #FFFFFF; }
+        .wh-lap { margin-top: calc(var(--w) * -.036); } .wh-s2 { width: 78%; height: calc(var(--w) * .222); padding-bottom: calc(var(--w) * .004); font-size: calc(var(--w) * .096); background: #EACD2C; color: #17112B; }
         .wh-parent { color: #14101F; } html.dark .wh-parent { color: #F5F5F7; } .wh-ic { color: #6323E6; } html.dark .wh-ic { color: #EACD2C; }
         .wh-arr { transition: transform .3s; } .wh-parent:hover .wh-arr { transform: translateX(-6px); }
       `}</style>
@@ -131,9 +135,9 @@ function App({ onInstall }: { onInstall: () => void }) {
 export default function WebHome({ courses, features, onParent, onInstall }: { courses: Course[]; features: Feature[]; onParent: () => void; onInstall: () => void }) {
   const free = useFreeCourse();
   const app = useUi() === "app";
-  const { hash } = useLocation();
+  const { hash } = useLocation(), navigate = useNavigate(), mine = useMyGrade();
   // المجاني الأول، وبعده اللي متاح
-  const list = [...(free && !courses.some((c) => c.id === free.id) ? [{ ...free, is_free: true } as Course] : []), ...courses].slice(0, 6);
+  const list = [...(free && !courses.some((c) => c.id === free.id) ? [{ ...free, is_free: true } as Course] : []), ...courses].filter((c) => !mine || c.grade === mine).slice(0, 6);
   useEffect(() => {
     if (!hash) return;
     const t = setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "smooth" }), 500);
@@ -143,11 +147,13 @@ export default function WebHome({ courses, features, onParent, onInstall }: { co
     <MotionConfig reducedMotion="user">
       <main dir="rtl" className="wb">
         <Hero onParent={onParent} />
-        <Stages />
-        {list.length > 0 && (
-          <section className="py-16 lg:py-20">
+        {/* المسجّل بيشوف كورسات صفّه على طول من غير اختيار مراحل */}
+        {!mine && <Stages />}
+        {(mine || list.length > 0) && (
+          <section id={mine ? "courses" : undefined} className="scroll-mt-24 py-16 lg:py-20">
             <Box>
-              <Title>كورسات {kashida("متاحة", 2)} دلوقتي</Title>
+              {mine ? <div className="flex flex-wrap items-center justify-between gap-4"><Title>كورسات {kashida(mine.replace("الصف ", ""), 1)}</Title><button type="button" onClick={() => navigate(gradeUrl(mine))} className="wb-btn wb-soft h-[56px] rounded-full px-8 text-[17.500px] font-black">عرض الكل</button></div> : <Title>كورسات {kashida("متاحة", 2)} دلوقتي</Title>}
+              {mine && !list.length && <p className="wb-m mt-3 text-[19px] font-bold">أول ما ينزل كورس لصفّك هتلاقيه هنا</p>}
               <div className={`mt-8 grid gap-5 md:grid-cols-2 lg:gap-6 ${list.length === 6 ? "lg:grid-cols-3" : ""}`}>{list.map((c, i) => { const w = !i && list.length % 2 === 1; return <CourseShow key={c.id} c={c} wide={w} className={w ? "md:col-span-2" : ""} />; })}</div>
             </Box>
           </section>

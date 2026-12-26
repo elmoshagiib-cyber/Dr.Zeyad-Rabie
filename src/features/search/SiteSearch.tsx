@@ -9,6 +9,7 @@ import { motion } from "framer-motion";
 import { PiArrowUpLeftBold, PiBookOpenTextFill, PiChatsCircleFill, PiDeviceMobileFill, PiExamFill, PiFilePdfFill, PiMagnifyingGlassBold, PiNotePencilFill, PiPlayFill, PiSignInBold, PiStudentFill, PiTrophyFill, PiUserPlusFill, PiXBold } from "react-icons/pi";
 import { supabase } from "@/lib/supabase";
 import { useApp } from "@/context/AppContext";
+import { useMyGrade } from "@/lib/myGrade";
 import { useItems } from "@/features/student/layout/SideNav";
 import { openNotebook } from "@/features/notebook/open";
 import { img } from "@/features/home/components/HomeFeed";
@@ -55,9 +56,11 @@ function Mark({ t, q }: { t: string; q: string }) {
 export function SiteSearch({ onClose }: { onClose: () => void }) {
   const { user } = useApp();
   const navigate = useNavigate();
-  const [text, setText] = useState(""), [data, setData] = useState<Data | null>(kept), [bad, setBad] = useState(false), [at, setAt] = useState(0);
+  const [text, setText] = useState(""), [all, setData] = useState<Data | null>(kept), [bad, setBad] = useState(false), [at, setAt] = useState(0);
   const input = useRef<HTMLInputElement>(null), list = useRef<HTMLDivElement>(null);
-  const q = plain(text);
+  const q = plain(text), mine = useMyGrade();
+  // الطالب بيلاقي كورسات صفّه بس
+  const data = useMemo(() => { if (!all || !mine) return all; const courses = all.courses.filter((c) => c.s === mine), ok = new Set(courses.map((c) => c.to)); return { courses, lessons: all.lessons.filter((l) => ok.has(l.to)) }; }, [all, mine]);
   useEffect(() => { load().then(setData, () => setBad(true)); }, []);
   useEffect(() => {
     const back = document.activeElement as HTMLElement | null, o = document.documentElement.style.overflow;
