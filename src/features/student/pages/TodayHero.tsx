@@ -76,7 +76,7 @@ export function TodayHero({ name, say, last, fresh, onLesson, onAll, onMine }: {
       <svg aria-hidden viewBox="0 0 400 60" preserveAspectRatio="none" className="th-ridge absolute inset-x-0 h-[52px] w-full @min-[580px]:hidden"><path className="th-h2" d="M0 60V34L52 14L104 38L168 6L226 36L290 12L346 34L400 18V60Z" /></svg><i aria-hidden className="th-floor absolute inset-x-0 bottom-0 block @min-[580px]:hidden" />
       <span aria-hidden className="th-sky th-snow pointer-events-none absolute inset-0 overflow-hidden">{SNOW.map(([x, d, t, z]) => <i key={x} style={{ left: `${x}%`, width: z, height: z, animationDelay: `-${d}s`, animationDuration: `${t}s` }} />)}</span>
       <div className="th-in relative text-center @min-[580px]:text-right">
-        <h1 className="th-hi font-black leading-[1.5]">{hello()}<b className="th-name block font-black" data-tall={tall(name) || undefined} data-deep={deep(name) || undefined} style={{ ["--n" as string]: len }}><span ref={nameEl}>{name.length < 9 ? kashida(name, 1) : name}</span></b></h1>
+        <h1 className="th-hi font-black leading-[1.5]">{hello()}<b className="th-name block font-black" data-hat={/^.?[أآ]/.test(name) || undefined} data-tall={tall(name) || undefined} data-deep={deep(name) || undefined} style={{ ["--n" as string]: len }}><span ref={nameEl}>{name.length < 9 ? kashida(name, 1) : name}</span></b></h1>
         <Say t={say} />
         <div className="th-go mt-5">
           {last === undefined ? <span aria-hidden className="th-wait block h-[84px] animate-pulse rounded-[28px]" />
@@ -86,20 +86,21 @@ export function TodayHero({ name, say, last, fresh, onLesson, onAll, onMine }: {
         </div>
       </div>
       <style>{`
-        .th { --sky: #6323E6; --h1: #5219C8; --h2: #4814B0; --tile: #35108A; color: #FFFFFF; margin-top: 42px; isolation: isolate; } html.dark .th { --sky: #4814B0; --h1: #3F119D; --h2: #35108A; --tile: #260A66; }
+        .wd section.th { margin-top: 34px; } @container (min-width: 580px) { .wd section.th { margin-top: 12px; } } @container (min-width: 920px) { .wd section.th { margin-top: 36px; } }
+        .th { --sky: #6323E6; --h1: #5219C8; --h2: #4814B0; --tile: #35108A; color: #FFFFFF; isolation: isolate; } html.dark .th { --sky: #2E0F7A; --h1: #270C69; --h2: #200A58; --tile: #15063D; }
         .th-sky { border-radius: 36px; } .th > .th-sky:first-child { background: var(--sky); } .th-h1 { fill: var(--h1); } .th-h2 { fill: var(--h2); } .th-cap { fill: #FFFFFF; opacity: .92; }
         .th-sun { position: absolute; display: block; border-radius: 50%; background: #EACD2C; width: 250px; height: 250px; left: 50%; margin-left: -125px; top: 22px; } .th-sun b { position: absolute; border-radius: 50%; background: #D3B51B; } .th-star { position: absolute; border-radius: 50%; background: #FFFFFF; }
         .th-man { height: 300px; top: -26px; left: 50%; margin-left: -140px; width: 281px; } .th-in { padding: 262px 16px 16px; } .th-ridge { top: 224px; } .th-floor { top: 274px; background: var(--h2); border-radius: 0 0 36px 36px; } .th > .th-sky:first-child .th-hills { display: none; } @container (min-width: 580px) { .th > .th-sky:first-child .th-hills { display: block; } }
-        .th-hi { font-size: 21px; padding-top: 14px; } .th-say { font-size: 18px; } .th-name { line-height: 1.12; margin-top: -.1em; font-size: clamp(50px, min(19cqw, calc(120cqw / var(--n))), 92px); } .th-name[data-tall] { line-height: 1.3; margin-top: -.06em; } .th-name[data-deep="1"] { margin-bottom: .1em; } .th-name[data-deep="2"] { margin-bottom: .27em; }
+        .th-hi { font-size: 21px; padding-top: 14px; } .th-say { font-size: 18px; } .th-name { line-height: 1.12; margin-top: -.25em; font-size: clamp(50px, min(19cqw, calc(120cqw / var(--n))), 92px); } .th-name[data-tall] { line-height: 1.3; margin-top: -.2em; } .th-name[data-hat] { margin-top: -.08em; } .th-name[data-deep="1"] { margin-bottom: .1em; } .th-name[data-deep="2"] { margin-bottom: .27em; }
         .th-cta { background: #EACD2C; color: #17112B; transition: transform .3s cubic-bezier(.34,1.56,.64,1); } .th-cta:active { transform: scale(.98); } @media (hover: hover) { .th-cta:hover { transform: translateY(-3px); } .th-step:not(.th-ok):hover { background: #FFFFFF; color: #35108A; } } .th button { cursor: pointer; } .th button:focus-visible { outline: 3px solid #FFFFFF; outline-offset: 3px; } .th-wait { background: var(--tile); }
         .th-plan { margin-top: 16px; } .th-step { background: var(--tile); color: #FFFFFF; transition: background-color .2s, color .2s; } .th-tick { box-shadow: inset 0 0 0 2.5px currentColor; } .th-step:not(.th-ok) .th-tick { opacity: .55; } .th-ok .th-tick { background: #EACD2C; color: #17112B; box-shadow: none; }
         .th-snow i { position: absolute; top: -10px; border-radius: 50%; background: #FFFFFF; opacity: 0; } @media (prefers-reduced-motion: no-preference) { .th-snow i { animation: th-snow linear infinite; } .th-star { animation: th-star 4s ease-in-out infinite; } } @keyframes th-snow { 0% { transform: none; opacity: 0; } 8% { opacity: .9; } 80% { opacity: .7; } 100% { transform: translate(22px, 620px); opacity: 0; } } @keyframes th-star { 50% { opacity: .3; } }
         @container (min-width: 580px) {
-          .th { margin-top: 44px; } .th-sky { border-radius: 44px; } .th-in { margin-right: 0; width: 56%; min-height: 430px; padding: 30px 30px 30px 0; display: flex; flex-direction: column; justify-content: center; } .th-hi { padding-top: 0; font-size: 24px; } .th-say { font-size: 19px; }
+          .th-sky { border-radius: 44px; } .th-in { margin-right: 0; width: 56%; min-height: 430px; padding: 30px 30px 30px 0; display: flex; flex-direction: column; justify-content: center; } .th-hi { padding-top: 0; font-size: 24px; } .th-say { font-size: 19px; }
           .th-man { left: 0; margin: 0; top: auto; bottom: 0; height: 390px; width: 50%; border-bottom-left-radius: 44px; } .th-man img { margin-left: -64px; } .th-sun { left: 3%; margin: 0; top: 30px; width: 280px; height: 280px; } .th-name { font-size: clamp(52px, min(12cqw, calc(60cqw / var(--n))), 120px); }
         }
         @container (min-width: 920px) {
-          .th { margin-top: 62px; } .th-sky { border-radius: 52px; } .th-in { width: 53%; min-height: 460px; padding: 34px 52px 36px 0; } .th-hi { font-size: 29px; } .th-say { font-size: 23px; } .th-go { max-width: 520px; }
+          .th-sky { border-radius: 52px; } .th-in { width: 53%; min-height: 460px; padding: 34px 52px 36px 0; } .th-hi { font-size: 29px; } .th-say { font-size: 23px; } .th-go { max-width: 520px; }
           .th-man { height: min(512px, 46cqw); width: 46%; border-bottom-left-radius: 52px; } .th-man img { margin-left: 2cqw; } .th-sun { left: 8%; top: 36px; width: min(372px, 34cqw); height: min(372px, 34cqw); } .th-name { font-size: clamp(80px, min(12cqw, calc(58cqw / var(--n))), 136px); }
         }
       `}</style>

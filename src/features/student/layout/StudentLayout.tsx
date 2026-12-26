@@ -67,6 +67,11 @@ export default function StudentLayout({ children, brand = false, title, side, so
       </main>
       <DeskStyle />
       <style>{`
+        /* النافبار في صفحات اللوحة زجاج زي السيدبار: المحتوى بيعدّي من وراه */
+        html[data-ui="web"] .st-root .wn-w { background: rgba(255,255,255,.92); -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5); } html.dark[data-ui="web"] .st-root .wn-w { background: rgba(11,11,13,.82); }
+        /* الوضع الغامق (الموقع والتطبيق): كل البوكسات البنفسجي الكبيرة بنفس الدرجة الهادية، ومن غير رسومات */
+        html.dark .st-root :is(.cb-p, .sq, .lv-panel, .ak-top, .np-w, .hb-1, .mk-hero, .pw-top) { background: #2E0F7A; } html.dark .st-root :is(.lv-cell, .sq-rate, .sq-time, .sq-o:not(.sq-me), .sq-why) { background: #15063D; }
+        html .st-root :is(.cb-p, .lv-panel, .np-w) svg:has(> defs > pattern) { display: none; }
         @media (max-width: 767px) {
           html[data-ui="web"] .st-root > main.page-doodles { padding-top: calc(80px + var(--nb-banner, 0px)) !important; } html[data-ui="web"] .st-root .dk-page { padding-top: 0 !important; padding-inline: 16px !important; } html[data-ui="web"] .dk-page > main > div { padding-inline: 0 !important; }
         }

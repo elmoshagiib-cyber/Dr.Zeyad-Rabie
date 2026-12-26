@@ -30,7 +30,7 @@ export default function GradeCoursesPage() {
             <span className="pgh-tile" aria-hidden><LayoutGrid size={24} /></span>
           </div>
 
-          <div className={`relative mx-auto max-w-[1240px] px-4 pb-6 pt-2 app:max-md:hidden md:px-6 ${mine ? "md:pb-5" : "md:pb-0"} md:pt-10 lg:px-8`}>
+          <div className={`relative mx-auto max-w-[1240px] px-4 pb-6 pt-2 app:max-md:hidden md:px-6 ${mine ? "md:pb-5" : "md:pb-0"} md:pt-10 app:md:pt-3 lg:px-8`}>
             <motion.h1 initial={{ opacity: 0, y: 36 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: [0.22, 0.8, 0.24, 1] }} className="gc-h text-[clamp(33px,5vw,72px)] font-black leading-[1.4]">{kashida(mine ? `كورسات ${mine.replace("الصف ", "")}` : grade ? decodeURIComponent(grade) : "كل الكورسات", 2)}</motion.h1>
             {/* الصفوف التانية في نفس المرحلة */}
             {grade && !mine && (

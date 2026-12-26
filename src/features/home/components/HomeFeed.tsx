@@ -174,8 +174,8 @@ function CourseSheet({
         </div>
 
         {/* سطر المعلومات (زي الريفرنس) */}
-        <div className="hf-meta mt-2 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-[12px] font-bold">
-          <span className={`hf-badge rounded-md px-1.5 py-0.5 text-[10.5px] font-black ${enrolled ? "hf-badge--on" : ""}`}>
+        <div className="hf-meta mt-2 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-[13.5px] font-bold">
+          <span className={`hf-badge rounded-md px-1.5 py-0.5 text-[12.5px] font-black ${enrolled ? "hf-badge--on" : ""}`}>
             {enrolled ? "مشترك" : course.is_free ? "مجاني" : course.price ? `${course.price} ج` : "كورس"}
           </span>
           {course.grade && <span>{shortGrade(course.grade)}</span>}
@@ -196,9 +196,9 @@ function CourseSheet({
 
         {desc && (
           <div className="mt-5">
-            <p className={`hf-body text-[13.5px] font-bold leading-[1.9] ${more ? "" : "line-clamp-3"}`}>{desc}</p>
+            <p className={`hf-body text-[15px] font-bold leading-[1.9] ${more ? "" : "line-clamp-3"}`}>{desc}</p>
             {desc.length > 140 && (
-              <button onClick={() => setMore((m) => !m)} className="hf-link mt-1 text-[13px] font-black">
+              <button onClick={() => setMore((m) => !m)} className="hf-link mt-1 text-[14.5px] font-black">
                 {more ? "أقل" : "اقرأ المزيد"}
               </button>
             )}
@@ -216,7 +216,7 @@ function CourseSheet({
             <div key={x.l} className="hf-stat flex flex-col items-center rounded-[16px] py-3" style={{ ["--c" as string]: x.c }}>
               <x.I size={20} className="hf-stat-i" />
               <span className="hf-title mt-1.5 text-[16px] font-black leading-none tabular-nums">{sections ? x.n : "…"}</span>
-              <span className="hf-muted mt-1 text-[11px] font-bold">{x.l}</span>
+              <span className="hf-muted mt-1 text-[13px] font-bold">{x.l}</span>
             </div>
           ))}
         </div>
@@ -225,27 +225,27 @@ function CourseSheet({
         {/* المحتوى */}
         <div className="mt-6">
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="hf-title text-[18px] font-black"><KTitle text="محتوى الكورس" /></h3>
-            {sections && <span className="hf-muted text-[12px] font-bold">{sections.length} جزء</span>}
+            <h3 className="hf-title text-[21px] font-black"><KTitle text="محتوى الكورس" /></h3>
+            {sections && <span className="hf-muted text-[13.5px] font-bold">{sections.length} جزء</span>}
           </div>
           {!sections ? (
             <div className="space-y-2">{[0, 1, 2].map((i) => <div key={i} className="hf-skel h-14 rounded-[16px]" />)}</div>
           ) : sections.length === 0 ? (
-            <p className="hf-muted py-4 text-center text-[13px] font-bold">المحتوى هيتضاف قريب</p>
+            <p className="hf-muted py-4 text-center text-[14.5px] font-bold">المحتوى هيتضاف قريب</p>
           ) : (
             <ol className="space-y-2">
               {sections.slice(0, more ? undefined : 6).map((s, i) => (
                 <li key={s.id} className="hf-row flex items-center gap-3 rounded-[16px] p-3">
-                  <span className="hf-num flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] text-[13px] font-black tabular-nums">{i + 1}</span>
+                  <span className="hf-num flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] text-[14.5px] font-black tabular-nums">{i + 1}</span>
                   <span className="min-w-0 flex-1">
                     <span className="hf-title block truncate text-[14px] font-black">{s.title}</span>
-                    <span className="hf-muted block text-[11.5px] font-bold">{s.n} درس</span>
+                    <span className="hf-muted block text-[13.5px] font-bold">{s.n} درس</span>
                   </span>
                   {enrolled ? <PiCheckCircleFill size={18} className="hf-ok shrink-0" /> : <PiLockSimpleBold size={16} className="hf-muted shrink-0" />}
                 </li>
               ))}
               {!more && sections.length > 6 && (
-                <button onClick={() => setMore(true)} className="hf-link flex w-full items-center justify-center gap-1 py-2 text-[13px] font-black">
+                <button onClick={() => setMore(true)} className="hf-link flex w-full items-center justify-center gap-1 py-2 text-[14.5px] font-black">
                   كل الأجزاء <PiCaretDownBold size={13} />
                 </button>
               )}
@@ -256,14 +256,14 @@ function CourseSheet({
         {/* كورسات تانية */}
         {others.length > 0 && (
           <div className="mt-7">
-            <h3 className="hf-title mb-3 text-[18px] font-black"><KTitle text="كورسات تانية" /></h3>
+            <h3 className="hf-title mb-3 text-[21px] font-black"><KTitle text="كورسات تانية" /></h3>
             <div className="no-scrollbar -mx-5 flex snap-x gap-3 overflow-x-auto px-5">
               {others.map((c) => (
                 <button key={c.id} onClick={() => onPick(c)} className="w-[150px] shrink-0 snap-start text-right">
                   <span className="hf-thumb block aspect-[16/10] overflow-hidden rounded-[14px]">
                     <Img src={img(c.thumbnail)} />
                   </span>
-                  <span className="hf-title mt-1.5 line-clamp-1 block text-[12.5px] font-black">{c.title}</span>
+                  <span className="hf-title mt-1.5 line-clamp-1 block text-[14px] font-black">{c.title}</span>
                 </button>
               ))}
             </div>
@@ -382,10 +382,10 @@ export function HomeFeed() {
       <section className="mt-1">
         <div className="mb-3 flex items-end justify-between px-4">
           <div>
-            <h2 className="hf-title text-[18px] font-black leading-tight"><KTitle text="كورسات مقترحة ليك" n={2} /></h2>
-            <p className="hf-muted mt-0.5 text-[12px] font-bold">{user?.grade ? `مختارة لـ ${shortGrade(user.grade)}` : "أحدث الكورسات"}</p>
+            <h2 className="hf-title text-[21px] font-black leading-tight"><KTitle text="كورسات مقترحة ليك" n={2} /></h2>
+            <p className="hf-muted mt-0.5 text-[13.5px] font-bold">{user?.grade ? `مختارة لـ ${shortGrade(user.grade)}` : "أحدث الكورسات"}</p>
           </div>
-          <button onClick={() => navigate(allCourses)} className="hf-link flex items-center gap-0.5 text-[12.5px] font-black">
+          <button onClick={() => navigate(allCourses)} className="hf-link flex items-center gap-0.5 text-[14px] font-black">
             عرض الكل <PiCaretLeftBold size={13} />
           </button>
         </div>
@@ -405,7 +405,7 @@ export function HomeFeed() {
           {!courses
             ? [0, 1].map((i) => <div key={i} className="hf-skel aspect-[16/9] w-[90%] shrink-0 rounded-[22px]" />)
             : courses.length === 0
-            ? <p className="hf-muted w-full py-8 text-center text-[13px] font-bold">لسه مفيش كورسات لصفّك</p>
+            ? <p className="hf-muted w-full py-8 text-center text-[14.5px] font-bold">لسه مفيش كورسات لصفّك</p>
             : courses.map((c, i) => {
                 const enrolled = enrolledIds.has(String(c.id));
                 return (
@@ -418,13 +418,13 @@ export function HomeFeed() {
                     <Img src={img(c.thumbnail)} eager={i < 2} />
                     <span className="hf-shade pointer-events-none absolute inset-x-0 bottom-0 h-[58%]" />
                     {(enrolled || c.is_free) && (
-                      <span className={`absolute right-3 top-3 rounded-full px-2.5 py-1 text-[11px] font-black text-white ${enrolled ? "bg-[#6323e6]" : "bg-emerald-500"}`}>
+                      <span className={`absolute right-3 top-3 rounded-full px-2.5 py-1 text-[13px] font-black text-white ${enrolled ? "bg-[#6323e6]" : "bg-emerald-500"}`}>
                         {enrolled ? "مشترك" : "مجاني"}
                       </span>
                     )}
                     <span className="absolute inset-x-0 bottom-0 p-3.5 text-white">
-                      <span className="line-clamp-1 block text-[15px] font-black">{c.title}</span>
-                      <span className="block text-[11.5px] font-bold text-white/75">
+                      <span className="line-clamp-1 block text-[16.5px] font-black">{c.title}</span>
+                      <span className="block text-[13.5px] font-bold text-white/75">
                         {enrolled ? "ادخل كمّل" : c.is_free ? "مجاني" : c.price ? `${c.price} جنيه` : ""}{c.students_count ? ` · ${c.students_count} طالب` : ""}
                       </span>
                     </span>
@@ -448,8 +448,8 @@ export function HomeFeed() {
       {last && (
         <section className="mt-7">
           <div className="mb-3 flex items-end justify-between px-4">
-            <h2 className="hf-title text-[18px] font-black leading-tight"><KTitle text="كمّل من آخر فيديو" n={2} /></h2>
-            <button onClick={() => navigate("/dashboard/courses")} className="hf-link flex items-center gap-0.5 text-[12.5px] font-black">
+            <h2 className="hf-title text-[21px] font-black leading-tight"><KTitle text="كمّل من آخر فيديو" n={2} /></h2>
+            <button onClick={() => navigate("/dashboard/courses")} className="hf-link flex items-center gap-0.5 text-[14px] font-black">
               كورساتي <PiCaretLeftBold size={13} />
             </button>
           </div>
@@ -469,7 +469,7 @@ export function HomeFeed() {
                     </span>
                   </span>
                   {v.leftMin > 0 && (
-                    <span className="absolute bottom-2.5 left-2 rounded-md bg-black/60 px-1.5 py-0.5 text-[10.5px] font-black text-white tabular-nums">
+                    <span className="absolute bottom-2.5 left-2 rounded-md bg-black/60 px-1.5 py-0.5 text-[12.5px] font-black text-white tabular-nums">
                       فاضل {v.leftMin} د
                     </span>
                   )}
@@ -477,13 +477,14 @@ export function HomeFeed() {
                     <span className="hf-progress block h-full rounded-full" style={{ width: `${Math.min(100, Math.max(4, v.percent))}%` }} />
                   </span>
                 </span>
-                <span className="hf-title mt-2 line-clamp-1 block text-[13.5px] font-black">{v.title}</span>
-                <span className="hf-muted line-clamp-1 block text-[11.5px] font-bold">{v.courseTitle || timeAgo(v.watchedAt)}</span>
+                <span className="hf-title mt-2 line-clamp-1 block text-[15px] font-black">{v.title}</span>
+                <span className="hf-muted line-clamp-1 block text-[13.5px] font-bold">{v.courseTitle || timeAgo(v.watchedAt)}</span>
               </motion.button>
             ))}
           </div>
         </section>
       )}
+
 
       <HomeMore stats={stats} />
 

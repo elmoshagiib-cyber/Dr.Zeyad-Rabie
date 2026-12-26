@@ -1,3 +1,4 @@
+import { Quiet } from "@/components/ui/Quiet";
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search, ChevronRight } from "lucide-react";
@@ -157,22 +158,4 @@ export function LeaderboardFullPage() {
   );
 }
 
-function EmptyState() {
-  return (
-    <div className="relative overflow-hidden rounded-[24px] sm:rounded-[30px] bg-[#6323e6] dark:bg-[#6323e6] p-6 sm:p-10 text-center">
-
-      <span className="inline-block mb-3 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-black bg-white/15 text-white border border-white/20">
-        لوحة الشرف لسه فاضية
-      </span>
-
-      <h2 className="text-xl sm:text-2xl font-black text-white mb-3">
-        تخيّل صورتك أول صورة على اللوحة
-      </h2>
-
-      <p className="text-white/90 text-sm sm:text-base leading-7 max-w-xl mx-auto mb-5 sm:mb-6">
-        مفيش حد اتكرم لحد الآن — يعني الأماكن الماسية والذهبية والفضية كلها لسه مفتوحة. ابدأ
-        مذاكرة من النهاردة، حل امتحاناتك بجدية، وخلّي أول اسم يظهر هنا اسمك.
-      </p>
-    </div>
-  );
-}
+const EmptyState = () => <Quiet title="لوحة الشرف لسه فاضية" text="ذاكر وحلّ امتحاناتك، وخلّي أول اسم يظهر هنا اسمك" />;

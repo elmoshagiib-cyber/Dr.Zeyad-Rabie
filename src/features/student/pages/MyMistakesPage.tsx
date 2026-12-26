@@ -1,6 +1,7 @@
 /**
  * أخطائي: كل غلطة شوائب في الدورق. الطالب بيحل السؤال تاني من نفس المكان، والصح بيطلّع الحبة والمحلول بيصفى.
  */
+import { Quiet, QuietGo } from "@/components/ui/Quiet";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
@@ -103,15 +104,9 @@ export function MyMistakesPage() {
           <h1 className="mk-h mb-6 text-[clamp(32px,3.2vw,44px)] font-black leading-[1.5] app:hidden max-md:hidden">{kashida("أخطائي", 2)}</h1>
           <div className={`grid items-start gap-4 lg:gap-6 ${clear || !data ? "" : "xl:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)]"}`}>
             {/* الدورق */}
-            <section className={`mk-hero relative overflow-hidden rounded-[32px] text-white ${clear ? "px-6 py-9 text-center" : "p-5 xl:p-7"}`}>
-              {!data ? <div className="h-[170px]" /> : clear ? (
-                <>
-                  <FilterFlask keys={[]} clean={1} className="mx-auto h-[clamp(190px,30vh,260px)]" />
-                  <h2 className="mt-5 text-[clamp(30px,8.4vw,46px)] font-black leading-[1.5]">محلولك {kashida("صافي", 2)}</h2>
-                  <p className="mx-auto max-w-[430px] text-[16.5px] font-bold leading-[1.9]">{done ? `صلّحت ${many(done)}، ومفيش حاجة مستنياك.` : "أي سؤال تغلط فيه في امتحان أو واجب هينزل هنا، تحلّه تاني لحد ما يصفى."}</p>
-                  <button type="button" onClick={() => navigate("/dashboard/exams")} className="mt-6 inline-flex h-[56px] items-center gap-3 rounded-full bg-[#EACD2C] px-9 text-[17px] font-black text-[#17112B] active:scale-[.97]">روح للامتحانات <PiArrowLeftBold size={18} /></button>
-                </>
-              ) : (
+            {clear ? <Quiet title={<>مفيش {kashida("أخطاء", 1)} عليك</>} text={done ? `صلّحت ${many(done)}، ومفيش حاجة مستنياك` : "أي سؤال تغلط فيه في امتحان أو واجب هينزل هنا وتحلّه تاني"}><QuietGo onClick={() => navigate("/dashboard/exams")}>روح للامتحانات <PiArrowLeftBold size={18} /></QuietGo></Quiet>
+            : <section className="mk-hero relative overflow-hidden rounded-[32px] p-5 text-white xl:p-7">
+              {!data ? <div className="h-[170px]" /> : (
                 <div className="flex items-center gap-5 xl:flex-col xl:items-stretch xl:gap-6 xl:text-center">
                   <FilterFlask keys={left.map((m) => m.key)} clean={total ? done / total : 0} className="h-[156px] shrink-0 xl:mx-auto xl:h-[270px]" />
                   <div className="min-w-0 flex-1">
@@ -121,7 +116,7 @@ export function MyMistakesPage() {
                   </div>
                 </div>
               )}
-            </section>
+            </section>}
 
             {cur && (
               <div>

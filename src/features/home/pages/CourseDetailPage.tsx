@@ -1378,8 +1378,8 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
             <button type="button" onClick={() => (loadFail === "missing" ? navigate("/") : window.location.reload())} className="mt-7 h-[62px] cursor-pointer rounded-full bg-[#6323E6] px-10 text-[19px] font-black text-white dark:bg-[#EACD2C] dark:text-[#17112B]">{loadFail === "missing" ? "ارجع للرئيسية" : "جرّب تاني"}</button>
           </div>
         ) : (
-          <div role="status" aria-label="الكورس بيتحمّل" className="mx-auto max-w-[1320px]">
-            <span className="block aspect-[16/9] w-full animate-pulse rounded-[40px] bg-[#E9E9EC] dark:bg-[#1C1C20] lg:rounded-[48px]" />
+          <div role="status" aria-label="الكورس بيتحمّل" className="-mx-5 -mt-6">
+            <span className="block h-[min(56.25vw,max(520px,calc(100svh-96px)))] w-full animate-pulse bg-[#E9E9EC] dark:bg-[#1C1C20]" />
           </div>
         )}
       </div>
@@ -1587,35 +1587,38 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
         `}</style>
       </div>
 
-      {/* ═══ الموقع (تابلت وكمبيوتر): لوح بنفسجي فيه الكلام وصورة الكورس كاملة ═══ */}
-      <div className="cdw px-5 pt-[calc(100px+var(--nb-banner,0px))] max-md:hidden">
-        {/* الصورة كاملة على عرض الصفحة لحد كروت الأرقام، والعنوان والوصف والزرار في لوح راكب على آخرها */}
-        <motion.section initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: [0.22, 0.8, 0.24, 1] }} className="cdw-hero relative mx-auto max-w-[1320px]">
-          <div className="cdw-img relative aspect-[16/9] w-full overflow-hidden rounded-[40px] lg:rounded-[48px]">
-            {(courseThumbnailUrl || course.cover_image) && <img src={courseThumbnailUrl || course.cover_image} alt={course.title} fetchPriority="high" className="block h-full w-full object-cover" onError={(e) => (e.currentTarget.style.visibility = "hidden")} />}
+      {/* ═══ الموقع (تابلت وكمبيوتر): الصورة ماسكة في النافبار بعرض الشاشة، وبتدوب في الصفحة عند العنوان ═══ */}
+      <div className="cdw pt-[calc(76px+var(--nb-banner,0px))] max-md:hidden">
+        <section className="relative">
+          <div className="cdw-img relative w-full overflow-hidden">
+            {(courseThumbnailUrl || course.cover_image) && <motion.img initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.9, ease: [0.22, 0.8, 0.24, 1] }} src={courseThumbnailUrl || course.cover_image} alt={course.title} fetchPriority="high" className="block h-full w-full object-cover" onError={(e) => (e.currentTarget.style.visibility = "hidden")} />}
+            <span aria-hidden className="cdw-fade pointer-events-none absolute inset-0" />
           </div>
-          {course.intro_video && <button type="button" onClick={() => openSafe(course.intro_video)} className="cdw-back absolute left-5 top-5 flex h-[54px] cursor-pointer items-center gap-2.5 rounded-full px-6 text-[17px] font-black"><PiPlayFill size={18} /> شوف المقدمة</button>}
-          <div className="cdw-bar relative text-white">
-            <div className="cdw-name flex min-w-0 items-center gap-4">
-              <button type="button" onClick={() => navigate(-1)} aria-label="رجوع" title="رجوع" className="cdw-up flex h-[54px] w-[54px] shrink-0 cursor-pointer items-center justify-center rounded-full app:hidden"><PiArrowRightBold size={22} /></button>
-              <div className="min-w-0"><h1 className="font-black leading-[1.4]">{String(course.title).trim()}</h1>
-              <p className="mt-0.5 text-[16.500px] font-bold leading-[1.7] text-white/90">{[course.grade && String(course.grade).replace("الصف ", ""), `اتحدّث ${new Date(course.updated_at || course.created_at || Date.now()).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "long" })}`].filter(Boolean).join("، ")}</p></div>
+          {course.intro_video && <button type="button" onClick={() => openSafe(course.intro_video)} className="cdw-back absolute left-7 top-7 flex h-[54px] cursor-pointer items-center gap-2.5 rounded-full px-6 text-[17px] font-black"><PiPlayFill size={18} /> شوف المقدمة</button>}
+          <motion.div initial={{ opacity: 0, y: 26 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.15, ease: [0.22, 0.8, 0.24, 1] }} className="cdw-in relative mx-auto max-w-[1360px] px-5">
+            <div className="flex min-w-0 items-center gap-5">
+              <button type="button" onClick={() => navigate(-1)} aria-label="رجوع" title="رجوع" className="cdw-up flex h-[58px] w-[58px] shrink-0 cursor-pointer items-center justify-center rounded-full app:hidden"><PiArrowRightBold size={23} /></button>
+              <div className="min-w-0"><h1 className="cdw-t font-black leading-[1.35]">{String(course.title).trim()}</h1>
+              <p className="cdw-m text-[18px] font-extrabold leading-[1.7]">{[course.grade && String(course.grade).replace("الصف ", ""), `اتحدّث ${new Date(course.updated_at || course.created_at || Date.now()).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "long" })}`].filter(Boolean).join("، ")}</p></div>
             </div>
-            {course.description && (
-              <div className="cdw-desc min-w-0">
-                <p className={`text-[17.500px] font-bold leading-[1.8] ${isDescriptionExpanded ? "whitespace-pre-line" : "line-clamp-2"}`}>{isDescriptionExpanded ? String(course.description).trim() : String(course.description).trim().split(/\n+/).map((s: string) => s.trim().replace(/[.،]$/, "")).filter((s: string) => s && !s.includes("|")).join("، ") || course.description}</p>
-                {String(course.description).trim().length > 95 && <button type="button" aria-expanded={isDescriptionExpanded} onClick={() => setIsDescriptionExpanded((v) => !v)} className="min-h-[32px] cursor-pointer text-[16px] font-black text-[#EACD2C]">{isDescriptionExpanded ? "أقل" : "اقرأ الباقي"}</button>}
+            <div className="mt-5 flex items-center justify-between gap-10">
+              <div className="min-w-0 max-w-[760px] flex-1">
+                {course.description && <>
+                  <p className={`cdw-d text-[19px] font-bold leading-[1.85] ${isDescriptionExpanded ? "whitespace-pre-line" : "line-clamp-2"}`}>{isDescriptionExpanded ? String(course.description).trim() : String(course.description).trim().split(/\n+/).map((s: string) => s.trim().replace(/[.،]$/, "")).filter((s: string) => s && !s.includes("|")).join("، ") || course.description}</p>
+                  {String(course.description).trim().length > 110 && <button type="button" aria-expanded={isDescriptionExpanded} onClick={() => setIsDescriptionExpanded((v) => !v)} className="cdw-more min-h-[36px] cursor-pointer text-[17px] font-black">{isDescriptionExpanded ? "أقل" : "اقرأ الباقي"}</button>}
+                </>}
               </div>
-            )}
-            {enrollReady ? (
-              <button type="button" onClick={mobilePrimary} className="cdw-btn cdw-cta flex h-[68px] shrink-0 items-center justify-center gap-3 whitespace-nowrap rounded-full bg-[#EACD2C] px-9 text-[20px] font-black text-[#17112B]">
-                {isEnrolled ? <><PiPlayFill size={22} /> ابدأ المذاكرة</> : course.is_free ? <><PiPlayFill size={22} /> ابدأ مجانًا</> : <>اشترك، {Number(course.price).toFixed(0)} جنيه</>}
-              </button>
-            ) : <span aria-hidden className="cdw-cta block h-[68px] w-[220px] shrink-0 animate-pulse rounded-full bg-white/20" />}
-          </div>
-        </motion.section>
+              {enrollReady ? (
+                <button type="button" onClick={mobilePrimary} className="cdw-btn flex h-[74px] shrink-0 items-center justify-center gap-3 whitespace-nowrap rounded-full px-11 text-[22px] font-black">
+                  {isEnrolled ? <><PiPlayFill size={24} /> ابدأ المذاكرة</> : course.is_free ? <><PiPlayFill size={24} /> ابدأ مجانًا</> : <>اشترك، {Number(course.price).toFixed(0)} جنيه</>}
+                </button>
+              ) : <Bone className="h-[74px] w-[250px] shrink-0 rounded-full" />}
+            </div>
+          </motion.div>
+        </section>
 
-        <div className="mx-auto mt-4 grid max-w-[1320px] grid-cols-3 gap-3 lg:grid-cols-6">
+        <div className="px-5">
+        <div className="mx-auto mt-8 grid max-w-[1320px] grid-cols-3 gap-3 lg:grid-cols-6">
           {([[PiVideoBold, videosCount, "فيديو"], [PiClipboardTextBold, examsCount, "امتحان"], [PiNotePencilBold, homeworksCount, "واجب"], [PiFilePdfBold, filesCount, "ملف"], [PiClockBold, totalContentHours, "ساعة شرح"], [PiQuestionBold, totalQuestionsCount, "سؤال"]] as [typeof PiVideoBold, number, string][]).map(([I, n, l], i) => (
             <motion.div key={l} initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.25 + i * 0.06 }} className="cdw-stat flex items-center gap-3.5 rounded-[26px] px-5 py-4">
               <I size={27} className="cdw-ic shrink-0" />
@@ -1623,14 +1626,17 @@ const handleSeekClick = (e: React.MouseEvent<HTMLDivElement>) => {
             </motion.div>
           ))}
         </div>
+        </div>
         <WebStyle />
         <style>{`
           .cdw-btn { cursor: pointer; transition: transform .35s cubic-bezier(.34,1.56,.64,1); } .cdw-btn:hover { transform: translateY(-3px) scale(1.02); } .cdw-btn:active { transform: scale(.97); }
           .cdw :is(button, a):focus-visible { outline: 3px solid #EACD2C; outline-offset: 3px; }
-          .cdw-img { background: #E4E4E8; } html.dark .cdw-img { background: #1C1C20; } .cdw-back { background: #FFFFFF; color: #17112B; transition: background-color .2s; } .cdw-back:hover { background: #EACD2C; } .cdw-up { background: #4814B0; transition: background-color .2s, color .2s; } html.dark .cdw-up { background: #35108A; } .cdw-up:hover { background: #FFFFFF !important; color: #35108A; }
-          .cdw-hero { container-type: inline-size; } .cdw-bar { background: #6323E6; border-radius: 34px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px 24px; padding: 20px 26px; margin: -44px 16px 0; } html.dark .cdw-bar { background: #4E18BF; } .cdw-bar h1 { font-size: clamp(28px, 3.3cqw, 42px); } .cdw-desc { grid-column: 1 / -1; grid-row: 2; }
-          /* على الشاشة الواسعة اللوح كله جوه الصورة، فالصورة بتوصل لحد الكروت */
-          @container (min-width: 1040px) { .cdw-bar { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 34px; margin: -132px 18px 18px; min-height: 114px; padding: 10px 24px; } .cdw-name { max-width: 40cqw; } .cdw-desc { grid-column: auto; grid-row: auto; border-right: 2px solid #8450F0; padding-right: 34px; } html.dark .cdw-desc { border-color: #7440DE; } .cdw-bar:has([aria-expanded="true"]) { margin-bottom: 0; } }
+          /* الصورة بعرض الشاشة. على الشاشات الواطية بتتقص شوية من فوق وتحت عشان العنوان يبان من غير نزول */
+          .cdw-img { height: min(56.25vw, max(520px, calc(100svh - 96px))); background: #E4E4E8; } .cdw-img img { object-position: 50% 12%; } html.dark .cdw-img { background: #1C1C20; }
+          .cdw-fade { background: linear-gradient(to top, #FFFFFF 0%, rgba(255,255,255,.86) 7%, rgba(255,255,255,.35) 17%, rgba(255,255,255,0) 30%), radial-gradient(70% 62% at 100% 100%, rgba(255,255,255,.9) 0%, rgba(255,255,255,.6) 45%, rgba(255,255,255,0) 100%); } html.dark .cdw-fade { background: linear-gradient(to top, #000000 0%, rgba(0,0,0,.86) 7%, rgba(0,0,0,.35) 17%, rgba(0,0,0,0) 30%), radial-gradient(70% 62% at 100% 100%, rgba(0,0,0,.88) 0%, rgba(0,0,0,.55) 45%, rgba(0,0,0,0) 100%); }
+          .cdw-in { margin-top: clamp(-150px, -9.5vw, -96px); } .cdw-t { font-size: clamp(40px, 4.2vw, 72px); color: #6323E6; } html.dark .cdw-t { color: #FFFFFF; } .cdw-m { color: #45454D; } html.dark .cdw-m { color: #D2D2D8; } .cdw-d { color: #33333A; } html.dark .cdw-d { color: #C9C9D0; } .cdw-more { color: #6323E6; } html.dark .cdw-more { color: #EACD2C; }
+          .cdw-btn { background: #6323E6; color: #FFFFFF; } html.dark .cdw-btn { background: #EACD2C; color: #17112B; }
+          .cdw-back { background: #FFFFFF; color: #17112B; transition: background-color .2s; } .cdw-back:hover { background: #EACD2C; } .cdw-up { background: #FFFFFF; color: #6323E6; transition: background-color .2s, color .2s; } html.dark .cdw-up { background: #2A2A30; color: #FFFFFF; } .cdw-up:hover { background: #6323E6 !important; color: #FFFFFF; }
           .cdw-stat { background: #F4F4F5; } html.dark .cdw-stat { background: #131316; } .cdw-ic { color: #6323E6; } html.dark .cdw-ic { color: #EACD2C; }
         `}</style>
       </div>

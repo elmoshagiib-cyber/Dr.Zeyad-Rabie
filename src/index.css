@@ -1301,6 +1301,7 @@ html.dark .pb-more { background: #1A1A1F; color: #F5F5F7; }
   /* الأيقونات بيضا على البنفسجي من غير أي خلفية، والذرات صفرا */
   .nb-round { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; color: #FFFFFF; transition: transform .15s, background-color .15s; -webkit-tap-highlight-color: transparent; }
   .nb-round:active { transform: scale(.92); background: rgba(255,255,255,.16); } .nb-round:focus-visible { outline: 2.5px solid #EACD2C; outline-offset: -2px; }
+  @media (min-width: 768px) { .nb-round svg { scale: 1.16; } }
   .nb-atom { fill: #EACD2C; }
   .nb-ptitle { color: #FFFFFF; }
   .nb-guest { background: #6323e6; }
@@ -1416,8 +1417,8 @@ html.dark .pb-more { background: #1A1A1F; color: #F5F5F7; }
 
 /* الموبايل: هوامش جانبية أصغر عشان المحتوى ياخد عرض الشاشة */
 @media (max-width: 767px) {
-  main.page-doodles > main > div { padding-left: 10px !important; padding-right: 10px !important; padding-top: 12px !important; max-width: none !important; }
-  main.page-doodles > div:not(.hidden) { padding-left: 10px !important; padding-right: 10px !important; max-width: none !important; }
+  main.page-doodles > main > div { padding-left: 16px !important; padding-right: 16px !important; padding-top: 16px !important; max-width: none !important; }
+  main.page-doodles > div:not(.hidden) { padding-left: 16px !important; padding-right: 16px !important; max-width: none !important; }
 }
 
 /* ===== قطع الموبايل المشتركة (MKit) ===== */
@@ -1441,7 +1442,7 @@ html.dark .ms-tab-n { background: rgba(255,255,255,.08); } html.dark .ms-tab--on
 .ms-link { color: #6323e6; } html.dark .ms-link { color: #EACD2C; }
 .ms-stripe { position: absolute; inset-block: 14px; right: 0; width: 3px; border-radius: 3px 0 0 3px; }
 
-/* الموبايل: الصفحة نفسها ملهاش هوامش جوّه غلاف اللياوت (الهامش الوحيد 10px) */
+/* الموبايل: الصفحة نفسها ملهاش هوامش جوّه غلاف اللياوت (الهامش الوحيد 16px) */
 @media (max-width: 767px) {
   main.page-doodles > div:not(.hidden) > div,
   main.page-doodles > div:not(.hidden) > main > div { padding-left: 0 !important; padding-right: 0 !important; padding-top: 0 !important; }

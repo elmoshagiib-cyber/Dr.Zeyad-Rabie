@@ -4,7 +4,6 @@ import { useNavigate } from "react-router-dom";
 import { PiArrowLeftBold, PiChatCircleTextFill } from "react-icons/pi";
 import { useApp } from "@/context/AppContext";
 import { kashida } from "@/components/ui/KTitle";
-import { BarPattern } from "@/components/layout/BarArt";
 import { openBook, useBook } from "./store";
 import { COVERS } from "./covers";
 import { openNotebook } from "./open";
@@ -20,7 +19,6 @@ export function NotesPeek() {
   return (
     <section className="mt-9 px-4">
       <div className="np-w relative mt-7 rounded-[32px] text-white md:rounded-[40px]">
-        <span aria-hidden className="absolute inset-0 overflow-hidden rounded-[inherit]"><svg className="h-full w-full"><defs><BarPattern id={id} /></defs><rect width="100%" height="100%" fill={`url(#${id})`} opacity=".5" /></svg></span>
         <div className="relative grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-5 px-5 pb-5 md:gap-x-9 md:px-9 md:pb-7 lg:gap-x-12 lg:px-12">
           {/* النوتة نفسها */}
           <button type="button" onClick={() => openNotebook()} aria-label="افتح النوتة" className="np relative -mt-7 block h-[142px] w-[110px] shrink-0 md:row-span-2 md:h-[238px] md:w-[184px] lg:h-[262px] lg:w-[202px]">

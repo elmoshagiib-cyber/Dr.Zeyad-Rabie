@@ -48,7 +48,7 @@ export const Section = ({ title, action, children }: { title?: string; action?: 
     {title && (
       <div className="mb-3 flex items-end justify-between">
         <h2 className="hf-title text-[18px] font-black leading-[1.6]">{kashida(title, 2)}</h2>
-        {action && <button onClick={action.onClick} className="hf-link flex items-center gap-0.5 py-1 text-[12.5px] font-black">{action.label} <PiCaretLeftBold size={13} /></button>}
+        {action && <button onClick={action.onClick} className="hf-link flex items-center gap-0.5 py-1 text-[14px] font-black">{action.label} <PiCaretLeftBold size={13} /></button>}
       </div>
     )}
     {children}
@@ -273,7 +273,7 @@ function OpenSessionBanner() {
         <PiQrCodeBold size={30} className="shrink-0" />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[15px] font-black">سجّل حضورك دلوقتي</span>
-          <span className="mt-0.5 block truncate text-[12.5px] font-bold text-white/85">{open.title}</span>
+          <span className="mt-0.5 block truncate text-[14px] font-bold text-white/85">{open.title}</span>
         </span>
         <PiCaretLeftBold size={16} className="shrink-0" />
       </motion.button>

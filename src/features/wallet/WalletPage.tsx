@@ -1,4 +1,5 @@
 /** محفظتي: الكارت برصيده ورقمه، الشحن برسالة واتساب جاهزة، وكل حركة حصلت */
+import { Quiet } from "@/components/ui/Quiet";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -50,7 +51,7 @@ export default function WalletPage() {
             <h2 className="wl-t mb-3 text-[25px] font-black leading-[1.5]">الحركات</h2>
             {bad && !moves ? <p className="wl-box rounded-[30px] px-6 py-10 text-center text-[17px] font-black">الحركات ماحمّلتش، اتأكد من النت.</p>
               : !moves ? <div className="wl-box h-[180px] animate-pulse rounded-[30px]" />
-              : !moves.length ? <p className="wl-box rounded-[30px] px-6 py-12 text-center text-[19px] font-black leading-[1.8]">لسه مفيش حركات<span className="wl-m block text-[16px] font-bold">أول شحنة هتظهر هنا</span></p>
+              : !moves.length ? <Quiet small cup title="لسه مفيش حركات" text="أول شحنة هتظهر هنا" />
               : <ul className="wl-box rounded-[30px] px-4 md:px-7">{moves.map((m, i) => { const up = Number(m.amount) > 0; return (
                 <motion.li key={m.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 8) * 0.04, duration: 0.3 }} className="wl-row flex items-center gap-3.5 py-4 md:gap-5">
                   <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-[17px] ${up ? "bg-[#EACD2C] text-[#17112B]" : "wl-chip"}`}>{up ? <PiArrowDownBold size={21} /> : <PiArrowUpBold size={21} />}</span>

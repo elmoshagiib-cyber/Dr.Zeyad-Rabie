@@ -2,6 +2,7 @@
  * محتوى الكورس: الأجزاء ودروسها يمين، وجنبها كارت النوتة والسؤال. على الموبايل الكارت بينزل تحت الدروس.
  * كل درس سطر واحد فيه كل اللي يهم الطالب: نوعه ومدته واتفرج على قد إيه ودرجته، والدوسة بتفتحه على طول.
  */
+import { Quiet } from "@/components/ui/Quiet";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { PiArrowLeftBold, PiCaretDownBold, PiCheckBold, PiExamFill, PiFilePdfFill, PiLinkBold, PiLockSimpleFill, PiNotePencilFill, PiPencilSimpleFill, PiPlayFill } from "react-icons/pi";
@@ -70,35 +71,7 @@ function HintCard({ onTry }: { onTry?: () => void }) {
   );
 }
 
-/** الساعة الرملية: نفس ستايل رسومات «سؤال في دقيقة»، الرمل بينزل وبعدين بتتقلب */
-const Hourglass = () => (
-  <svg aria-hidden viewBox="0 0 320 300" className="block h-auto w-full" fill="none" strokeLinecap="round" strokeLinejoin="round">
-    <g className="hg-f" style={{ animationDelay: "-1s" }}><path d="M52 96L58 78L64 96L82 102L64 108L58 126L52 108L34 102Z" fill="#FFFFFF" stroke="#17112B" strokeWidth="6" /></g>
-    <g className="hg-f" style={{ animationDelay: "-2.4s" }}><path d="M268 62C262 50 244 53 246 67C247 78 260 85 268 92C276 85 289 78 290 67C292 53 274 50 268 62Z" fill="#6323E6" stroke="#17112B" strokeWidth="6" /></g>
-    <g className="hg-f" style={{ animationDelay: "-3.6s" }}><circle cx="276" cy="196" r="15" fill="#FFFFFF" stroke="#17112B" strokeWidth="6" /><path d="M276 188V197L282 201" stroke="#17112B" strokeWidth="4.500" /></g>
-    <g className="hg-f" style={{ animationDelay: "-.4s" }}><circle cx="52" cy="206" r="9" fill="#6323E6" stroke="#17112B" strokeWidth="6" /></g>
-    <ellipse cx="164" cy="284" rx="84" ry="9" fill="#17112B" opacity=".16" />
-    <g className="hg-t">
-      {/* ضل صلب ناحية تحت يمين */}
-      <g transform="translate(9 9)" fill="#17112B" stroke="#17112B" strokeWidth="8"><rect x="96" y="28" width="128" height="27" rx="12" /><rect x="96" y="243" width="128" height="27" rx="12" /><path d="M113 55V88C113 118 146 130 146 149C146 168 113 180 113 210V243H207V210C207 180 174 168 174 149C174 130 207 118 207 88V55Z" /></g>
-      <path d="M113 55V88C113 118 146 130 146 149C146 168 113 180 113 210V243H207V210C207 180 174 168 174 149C174 130 207 118 207 88V55Z" fill="#FFFFFF" stroke="#17112B" strokeWidth="8" />
-      <clipPath id="hg-a"><path d="M118 55V88C118 114 151 128 151 149H169C169 128 202 114 202 88V55Z" /></clipPath><clipPath id="hg-b"><path d="M118 243V210C118 184 151 170 151 149H169C169 170 202 184 202 210V243Z" /></clipPath>
-      <g clipPath="url(#hg-a)"><rect className="hg-up" x="110" y="76" width="100" height="74" fill="#6323E6" /></g>
-      <g clipPath="url(#hg-b)"><path className="hg-dn" d="M104 246V214C128 210 146 198 160 184C174 198 192 210 216 214V246Z" fill="#6323E6" /></g>
-      <path className="hg-s" d="M160 146V238" stroke="#6323E6" strokeWidth="6" strokeDasharray="3 10" />
-      <path d="M129 70V88C129 96 132 102 137 107" stroke="#DCD6F2" strokeWidth="7" />
-      <rect x="96" y="28" width="128" height="27" rx="12" fill="#6323E6" stroke="#17112B" strokeWidth="8" /><rect x="96" y="243" width="128" height="27" rx="12" fill="#6323E6" stroke="#17112B" strokeWidth="8" /><path d="M112 41H150M112 256H150" stroke="#A884F5" strokeWidth="6" />
-    </g>
-    <style>{`@media (prefers-reduced-motion: no-preference) { .hg-t { transform-origin: 160px 149px; animation: hg-t 7s cubic-bezier(.6,0,.3,1) infinite; } .hg-up { transform-origin: 0 150px; animation: hg-up 7s linear infinite; } .hg-dn { transform-origin: 0 246px; animation: hg-dn 7s linear infinite; } .hg-s { animation: hg-s .5s linear infinite, hg-o 7s linear infinite; } .hg-f { animation: hg-f 4.8s ease-in-out infinite; } }
-      @keyframes hg-t { 0%, 84% { transform: none; } 97%, 100% { transform: rotate(180deg); } } @keyframes hg-up { 0% { transform: none; } 80%, 100% { transform: scaleY(0); } } @keyframes hg-dn { 0% { transform: scaleY(0); } 80%, 100% { transform: none; } } @keyframes hg-s { to { stroke-dashoffset: -13; } } @keyframes hg-o { 0%, 77% { opacity: 1; } 80%, 100% { opacity: 0; } } @keyframes hg-f { 50% { transform: translateY(-9px); } }`}</style>
-  </svg>
-);
-const Soon = () => (
-  <motion.section initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.6, ease: EASE }} className="cc-soon flex flex-col items-center gap-2 rounded-[36px] px-5 pb-9 pt-7 text-center text-[#17112B] md:flex-row md:justify-center md:gap-14 md:rounded-[48px] md:px-14 md:py-10 md:text-right">
-    <div className="w-[210px] shrink-0 md:w-[290px]"><Hourglass /></div>
-    <div><h3 className="text-[clamp(32px,4.600vw,62px)] font-black leading-[1.35]">المحتوى نازل<br />{kashida("قريب أوي", 2)}</h3><p className="mt-2 text-[clamp(18px,1.700vw,23px)] font-extrabold leading-[1.8]">متستعجلش، هتلاقيه هنا أول ما ينزل</p></div>
-  </motion.section>
-);
+const Soon = () => <Quiet small cup title={<span className="text-[clamp(28px,3.4vw,46px)]">المحتوى نازل {kashida("قريب أوي", 2)}</span>} text="متستعجلش، هتلاقيه هنا أول ما ينزل" />;
 
 export function CourseContent({ ready, units, mine, videos, exams, isDone, isLocked, onOpen, onTry, bones }: { ready: boolean; units: Unit[]; mine: boolean; videos: Record<string, Vid>; exams: Record<string, Exam>; isDone: (l: Lesson) => boolean; isLocked: (l: Lesson) => boolean; onOpen: (l: Lesson) => void; onTry?: () => void; bones: ReactNode }) {
   const [open, setOpen] = useState<Record<string, boolean>>({}), first = useRef("");

@@ -1,4 +1,5 @@
 /** «الملفات» للطالب: فولدرات المستر، وجوه كل فولدر الكتب والمذكرات اللي فيه */
+import { Quiet } from "@/components/ui/Quiet";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import toast from "react-hot-toast";
@@ -36,14 +37,14 @@ export default function FilesPage() {
                 <h1 className="fl-h text-[clamp(29px,3.300vw,46px)] font-black leading-[1.5]">{box.name}</h1><p className="fl-m mb-4 text-[17px] font-bold leading-[1.7] md:text-[18.500px]">{count(box.files.length)}</p>
                 {shut(box) && <div className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-[30px] bg-[#EACD2C] p-5 text-[#17112B] md:px-7"><PiLockSimpleFill size={36} className="shrink-0" /><p className="min-w-[180px] flex-1 text-[19px] font-black leading-[1.6]">الفولدر ده للمشتركين<span className="block text-[16.500px] font-bold">اشترك في أي كورس وهيفتح معاك</span></p><button type="button" onClick={() => navigate(grade)} className="flex h-[54px] cursor-pointer items-center gap-2.5 rounded-full bg-[#17112B] px-7 text-[18px] font-black text-white">شوف الكورسات <PiArrowLeftBold size={17} /></button></div>}
                 {box.files.length ? <ul className="fl-box rounded-[32px] px-4 py-1.5 md:px-6">{box.files.map((d) => <DocLine key={d.id} d={d} lock={shut(box)} onLock={() => toast("اشترك في كورس الأول وهيفتح معاك")} />)}</ul>
-                  : <p className="fl-box rounded-[32px] px-6 py-14 text-center text-[19px] font-black leading-[1.8]">الفولدر لسه فاضي<span className="fl-m block text-[16.500px] font-bold">أول ما المستر يرفع حاجة هتلاقيها هنا</span></p>}
+                  : <Quiet small cup title="الفولدر لسه فاضي" text="أول ما المستر يرفع حاجة هتلاقيها هنا" />}
               </section>
             </div>
           ) : !boxes.length ? (
-            <div className="fl-box flex flex-col items-center rounded-[40px] px-6 pb-12 pt-9 text-center"><span className="block w-[230px] max-w-[70vw]"><Folder name="" tone="purple" files={3} open /></span><p className="mt-6 text-[22px] font-black leading-[1.7]">لسه مفيش ملفات</p><p className="fl-m text-[17px] font-bold leading-[1.75]">الكتب والمذكرات اللي المستر يرفعها هتلاقيها هنا</p></div>
+            <Quiet title="لسه مفيش ملفات" text="الكتب والمذكرات اللي المستر يرفعها هتلاقيها هنا" />
           ) : (
             <div className={few ? "grid grid-cols-[minmax(0,1fr)] items-start gap-9 lg:grid-cols-[minmax(0,1.250fr)_minmax(0,1fr)] lg:gap-10" : "grid grid-cols-[minmax(0,1fr)] gap-11"}>
-              <ul className={`grid grid-cols-2 gap-x-3.5 gap-y-7 md:gap-x-7 md:gap-y-9 ${few ? "" : "md:grid-cols-3 xl:grid-cols-4"}`}>{boxes.map((b, i) => (
+              <ul className={`grid grid-cols-2 gap-x-3.5 gap-y-7 md:gap-x-6 md:gap-y-9 ${few ? "" : boxes.length === 4 ? "md:grid-cols-4" : "md:grid-cols-3 xl:grid-cols-4"}`}>{boxes.map((b, i) => (
                 <motion.li key={b.id} initial={{ y: 24 }} animate={{ y: 0 }} transition={{ duration: 0.45, delay: Math.min(i, 8) * 0.05, ease: [0.22, 0.8, 0.24, 1] }}><button type="button" onClick={() => setQ({ folder: b.id })} aria-label={`${b.name}، ${count(b.files.length)}`} className="block w-full cursor-pointer rounded-[28px]"><Folder name={b.name} tone={b.color} files={b.files.length} fresh={b.files.some((d) => isNew(d.created_at))} lock={shut(b)} /></button></motion.li>))}</ul>
               {all.length > 0 && <section className="min-w-0"><h2 className="fl-h mb-3 text-[clamp(25px,2.500vw,32px)] font-black leading-[1.5]">آخر اللي {kashida("نزل", 1)}</h2><ul className="fl-box rounded-[32px] px-4 py-1.5 md:px-6">{all.map(({ d, b }) => <DocLine key={d.id} d={d} from={b.name} />)}</ul></section>}
             </div>)}

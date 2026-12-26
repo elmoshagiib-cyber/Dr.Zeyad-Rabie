@@ -1,11 +1,11 @@
 /** قطع صفحات الطالب على التابلت والكمبيوتر */
+import { Quiet } from "@/components/ui/Quiet";
 import { useId, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { kashida } from "@/components/ui/KTitle";
-import { BarPattern } from "@/components/layout/BarArt";
 
 export const EASE = [0.22, 0.8, 0.24, 1] as const;
-export const Desk = ({ children, className = "" }: { children: ReactNode; className?: string }) => <div className={`dk app:max-md:hidden ${className}`}>{children}</div>;
+export const Desk = ({ children, className = "" }: { children: ReactNode; className?: string }) => <div className={`dk ${className}`}>{children}</div>;
 export const DeskHead = ({ title, n = 1, children }: { title: string; n?: number; children?: ReactNode }) => (
   <header className="dk-head mb-6 flex min-h-[56px] flex-wrap items-center justify-between gap-x-6 gap-y-3 app:hidden max-md:hidden">
     <h1 className="dk-h text-[clamp(32px,3.3vw,46px)] font-black leading-[1.5]">{kashida(title, n)}</h1>{children}
@@ -13,12 +13,10 @@ export const DeskHead = ({ title, n = 1, children }: { title: string; n?: number
 );
 export const H2 = ({ children, side }: { children: string; side?: ReactNode }) => <div className="mb-4 flex items-baseline justify-between gap-4"><h2 className="dk-t text-[25px] font-black leading-[1.5]">{kashida(children, 1)}</h2>{side}</div>;
 
-/** لوح بنفسجي برسومات الكيميا */
+/** لوح بنفسجي سادة */
 export function Panel({ children, className = "", yellow = false }: { children: ReactNode; className?: string; yellow?: boolean }) {
-  const id = useId();
   return (
     <section className={`relative overflow-hidden rounded-[30px] md:rounded-[36px] ${yellow ? "bg-[#EACD2C] text-[#17112B]" : "dk-panel text-white"} ${className}`}>
-      <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full"><defs><BarPattern id={id} color={yellow ? "#17112B" : "#FFFFFF"} /></defs><rect width="100%" height="100%" fill={`url(#${id})`} opacity={yellow ? 0.3 : 0.55} /></svg>
       <div className="relative">{children}</div>
     </section>
   );
@@ -57,15 +55,13 @@ export function Fill({ v, className = "" }: { v: number; className?: string }) {
   );
 }
 export const Bones = ({ n = 3, h = 110 }: { n?: number; h?: number }) => <div className="space-y-4">{Array.from({ length: n }, (_, i) => <div key={i} className="dk-card animate-pulse rounded-[28px]" style={{ height: h }} />)}</div>;
-export const Nothing = ({ title, text, children }: { title: string; text?: string; children?: ReactNode }) => (
-  <Panel className="px-6 py-10 text-center md:px-8 md:py-12"><Fill v={18} className="mx-auto h-[170px]" /><b className="mt-5 block text-[27px] font-black leading-[1.5] md:text-[32px]">{title}</b>{text && <p className="mx-auto max-w-[460px] text-[18px] font-bold leading-[1.8]">{text}</p>}{children && <div className="mt-6">{children}</div>}</Panel>
-);
+export const Nothing = ({ title, text, children }: { title: string; text?: string; children?: ReactNode }) => <Quiet title={title} text={text}>{children}</Quiet>;
 export const day = (s?: string | null) => (s ? new Date(s).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "long" }) : "");
 
 export const DeskStyle = () => (
   <style>{`
     .dk-h { color: #6323E6; } html.dark .dk-h { color: #FFFFFF; } .dk-t { color: #14101F; } html.dark .dk-t { color: #F5F5F7; } .dk-m { color: #63636B; } html.dark .dk-m { color: #A0A0AA; } .dk-p { color: #6323E6; } html.dark .dk-p { color: #EACD2C; }
-    .dk-panel { background: #6323E6; } html.dark .dk-panel { background: #4E18BF; }
+    .dk-panel { background: #6323E6; } html.dark .dk-panel { background: #2E0F7A; }
     .dk-card { background: #F5F5F6; } html.dark .dk-card { background: #151518; } .dk-in2 { background: #FFFFFF; } html.dark .dk-in2 { background: #232328; }
     .dk-chip { background: #F2F2F3; color: #14101F; } html.dark .dk-chip { background: #1C1C20; color: #F5F5F7; } .dk-on { color: #FFFFFF; } html.dark .dk-on { color: #17112B; } .dk-pill { background: #6323E6; } html.dark .dk-pill { background: #EACD2C; }
     .dk-btn { background: #6323E6; color: #FFFFFF; } html.dark .dk-btn { background: #EACD2C; color: #17112B; }

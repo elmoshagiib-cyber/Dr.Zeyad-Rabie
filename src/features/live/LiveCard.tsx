@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import toast from "react-hot-toast";
-import { PiArrowLeftBold, PiBellRingingFill, PiBellSimpleBold, PiCalendarCheckFill, PiCheckBold } from "react-icons/pi";
+import { PiArrowLeftBold, PiBellRingingFill, PiBellSimpleBold, PiCalendarCheckFill, PiCheckBold, PiFileTextFill } from "react-icons/pi";
 import { useApp } from "@/context/AppContext";
 import { Countdown, Cover, EASE, Face, LiveStyle, OnAir } from "./bits";
 import { askPush, clock, dayOf, mins, patchLive, pickLive, rpc, useLives, useNow, type Card } from "./store";
@@ -51,12 +51,17 @@ export function HomeLive({ when, className = "" }: { when: "now" | "later"; clas
 /** فيه بث شغال دلوقتي لصفّه؟ للنقطة الحمرا في السيدبار */
 export const useOnAir = () => { const { user } = useApp(); return !!useLives(user?.role === "student" ? user.studentId : null)?.some((x) => x.status === "live"); };
 
-/** باقي الحصص: صورة مصغرة وجنبها العنوان على الموبايل، وتحتها على الشاشة الكبيرة */
-export function LiveRow({ s, go }: { s: Card; go: () => void }) {
-  const off = s.status === "canceled", over = s.status === "ended", files = s.files ? (s.files === 1 ? "ملف واحد" : s.files === 2 ? "ملفين" : `${s.files} ملفات`) : "";
-  return <button type="button" onClick={go} disabled={off} className={`lv-tile flex w-full items-center gap-3.5 text-right md:block ${off ? "opacity-60" : ""}`}>
-    <Cover src={s.cover} className="w-[138px] shrink-0 rounded-[18px] md:w-full md:rounded-[26px]" />
-    <span className="flex min-w-0 flex-1 items-start gap-3 md:px-1 md:pt-3"><span className="min-w-0 flex-1"><b className="line-clamp-2 text-[17px] font-black leading-[1.5] md:text-[18.500px]">{s.title}</b><span className="lv-m block text-[15px] font-bold leading-[1.6]">{off ? "اتلغت، والميعاد الجديد هيوصلك" : <>{dayOf(s.starts_at)}{over ? files && `، ${files}` : <> الساعة {clock(s.starts_at)}</>}</>}</span>
-      {over && <span className={`flex items-center gap-1.5 text-[15px] font-black leading-[1.6] ${s.came ? "text-[#157A4C] dark:text-[#4ADE80]" : "lv-m"}`}>{s.came ? <><PiCheckBold size={16} /> حضرت</> : "فاتتك"}</span>}</span>
-      {!over && !off && s.remind && <PiCalendarCheckFill size={25} className="lv-p mt-1 shrink-0" />}</span></button>;
+/** باقي الحصص: كارت فيه الغلاف بمقاس واحد للكل، وتحته الاسم والميعاد والحالة. one: حصة لوحدها، فالتفاصيل جنب الغلاف */
+export function LiveRow({ s, go, one }: { s: Card; go: () => void; one?: boolean }) {
+  const off = s.status === "canceled", over = s.status === "ended", live = s.status === "live", files = s.files ? (s.files === 1 ? "ملف واحد" : s.files === 2 ? "ملفين" : `${s.files} ملفات`) : "";
+  return <button type="button" onClick={go} disabled={off} className={`lv-tile lv-card flex h-full w-full flex-col rounded-[30px] p-2.5 text-right md:rounded-[34px] md:p-3 ${one ? "md:flex-row md:items-center md:gap-4" : ""} ${off ? "opacity-60" : ""}`}>
+    <Cover src={s.cover} className={`lv-169 w-full shrink-0 rounded-[22px] md:rounded-[25px] ${one ? "md:w-[46%]" : ""}`} />
+    <span className={`flex w-full min-w-0 flex-1 flex-col px-2.5 pb-1.5 pt-3.5 md:px-3 md:pb-2.5 ${one ? "md:justify-center md:gap-1 md:px-6" : ""}`}>
+      <b className={`line-clamp-2 font-black leading-[1.5] ${one ? "text-[20px] md:text-[clamp(26px,2.6vw,36px)]" : "text-[19px] md:text-[22px]"}`}>{s.title}</b>
+      <span className={`lv-m block font-bold leading-[1.7] ${one ? "text-[16px] md:text-[19px]" : "text-[15.5px] md:text-[16.5px]"}`}>{off ? "اتلغت، والميعاد الجديد هيوصلك" : <>{dayOf(s.starts_at)}{over ? "" : <> الساعة {clock(s.starts_at)}</>}</>}</span>
+      <span className={`flex items-center justify-between gap-3 pt-3.5 text-[16px] font-black ${one ? "" : "mt-auto"}`}>
+        {live ? <OnAir /> : over ? <span className={`flex items-center gap-1.5 ${s.came ? "text-[#157A4C] dark:text-[#4ADE80]" : "lv-m"}`}>{s.came ? <><PiCheckBold size={17} /> حضرت</> : "فاتتك"}</span> : <span className="lv-p flex items-center gap-1.5">{!off && s.remind && <><PiCalendarCheckFill size={22} /> هنفكّرك</>}</span>}
+        {files && <span className="lv-in flex h-[42px] items-center gap-2 rounded-full px-4"><PiFileTextFill size={20} className="lv-p" /> {files}</span>}
+      </span>
+    </span></button>;
 }

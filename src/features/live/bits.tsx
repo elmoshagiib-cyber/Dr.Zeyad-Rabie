@@ -1,9 +1,9 @@
 /** قطع البث المباشر المشتركة بين الطالب والمستر: الغلاف، العد التنازلي، التعليقات، التصويت، والتفاعلات الطايرة */
 import { TEACHER_FACE } from "@/components/ui/TeacherFace";
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { PiArrowDownBold, PiCheckBold, PiPushPinFill, PiXBold } from "react-icons/pi";
-import { BarPattern } from "@/components/layout/BarArt";
+import ski from "@/assets/teacher-ski.webp";
 import { pic, REACTS, useNow, type Note, type Poll, type State } from "./store";
 
 export const EASE = [0.22, 0.8, 0.24, 1] as const;
@@ -11,12 +11,11 @@ export const OnAir = ({ big }: { big?: boolean }) => <span className={`lv-air in
 
 /** مقاس الصورة بيتحفظ جنب اسمها (#2.34)، فمكانها بيتحجز مظبوط قبل ما تحمّل ومفيش حاجة بتتقص */
 const ratio = (s?: string | null) => { const m = s?.match(/#(\d+(?:\.\d+)?)$/); return m ? Number(m[1]) : 0; };
-/** الغلاف: الصورة كاملة لو موجودة، ومن غيرها برج إرسال على خلفية رسومات الكيميا */
+/** الغلاف: الصورة كاملة لو موجودة، ومن غيرها صورة المستر على دايرة صفرا */
 export function Cover({ src, className = "", children }: { src?: string | null; className?: string; children?: ReactNode }) {
-  const id = useId(), [bad, setBad] = useState(""), [seen, setSeen] = useState(0), u = pic(src), on = !!u && bad !== u, real = ratio(src) || seen || 16 / 9, r = on ? Math.min(2.6, Math.max(1.6, real)) : 2.34;
+  const [bad, setBad] = useState(""), [seen, setSeen] = useState(0), u = pic(src), on = !!u && bad !== u, real = ratio(src) || seen || 16 / 9, r = on ? Math.min(2.6, Math.max(1.6, real)) : 2.34;
   return <span className={`lv-cover relative block overflow-hidden ${on && Math.abs(real - r) < 0.02 ? `lv-fit ${r < 2.19 ? "lv-pad" : ""}` : ""} ${className}`} style={{ ["--r" as string]: r, ["--rw" as string]: Math.max(r, 2.2) }}>
-    <svg aria-hidden className="absolute inset-0 h-full w-full"><defs><BarPattern id={id} o={0.3} /></defs><rect width="100%" height="100%" fill={`url(#${id})`} /></svg>
-    {on ? <img src={u} alt="" onLoad={(e) => { const i = e.currentTarget; if (!ratio(src) && i.naturalHeight) setSeen(i.naturalWidth / i.naturalHeight); }} onError={() => setBad(u)} className="absolute inset-0 h-full w-full object-contain" /> : <Tower className="absolute inset-0 m-auto h-[62%] w-[62%]" />}{children}
+    {on ? <img src={u} alt="" onLoad={(e) => { const i = e.currentTarget; if (!ratio(src) && i.naturalHeight) setSeen(i.naturalWidth / i.naturalHeight); }} onError={() => setBad(u)} className="absolute inset-0 h-full w-full object-contain" /> : <><i className="absolute left-1/2 top-[14%] block aspect-square h-[82%] -translate-x-1/2 rounded-full bg-[#EACD2C]" /><img src={ski} alt="" className="absolute bottom-0 left-1/2 h-[94%] w-auto max-w-none -translate-x-1/2" /></>}{children}
   </span>;
 }
 /** دورق بيبث: علامة البث المباشر بتاعت المنصة */
@@ -95,7 +94,7 @@ export const Blank = ({ t, s }: { t: string; s?: string }) => useMemo(() => <><s
 export const LiveStyle = () => <style>{`
   .lv { --lc: #F4F4F5; --li: #FFFFFF; --lt: #14101F; --lm: #5F5F67; --ll: #E2E2E6; color: var(--lt); } html.dark .lv { --lc: #17171B; --li: #232328; --lt: #F5F5F7; --lm: #A0A0AA; --ll: #2B2B31; }
   .lv-card { background: var(--lc); } .lv-in { background: var(--li); } .lv-m { color: var(--lm); } .lv-p { color: #6323E6; } html.dark .lv-p { color: #EACD2C; } .lv-h { color: #6323E6; } html.dark .lv-h { color: #FFFFFF; } .lv-line { border-color: var(--ll); }
-  .lv-cover { aspect-ratio: var(--r); background: #35108A; } .lv-fit { background: var(--lc, transparent); } .lv-fit > svg { display: none; } @container (min-width: 640px) { .lv-big { aspect-ratio: var(--rw); } .lv-big.lv-pad { background: #35108A; } .lv-big.lv-pad > svg { display: block; } }
+  .lv-cover { aspect-ratio: var(--r); background: #6323E6; } html.dark .lv-cover { background: #2E0F7A; } .lv-fit { background: var(--lc, transparent) !important; } .lv-cover.lv-169 { aspect-ratio: 16 / 9; } .lv-169 > img[src]:not([class*="bottom-0"]) { object-fit: cover; } @container (min-width: 640px) { .lv-big { aspect-ratio: var(--rw); } .lv-big.lv-pad { background: #17112B !important; } }
   .lv-slim { width: 52px; height: 54px; border-radius: 17px; } .lv-slim b { font-size: 21px; } .lv-slim span { font-size: 12px; margin-top: 5px; } @container (min-width: 640px) { .lv-slim { width: 62px; height: 62px; } .lv-slim b { font-size: 25px; } .lv-slim span { font-size: 13px; } }
   .lv-panel { background: #6323E6; } html.dark .lv-panel { background: #4E18BF; } .lv-cell { background: #4814B0; color: #FFFFFF; } html.dark .lv-cell { background: #35108A; } .lv-q { background: var(--li); color: var(--lm); border-right: 3px solid #EACD2C; } .lv-card .lv-q { background: var(--li); }
   .lv-pollc { background: #17112B; } html.dark .lv-pollc { background: #35108A; } .lv-ch { background: rgba(255,255,255,.14); transition: background-color .2s, transform .2s; } .lv-ch--me { box-shadow: inset 0 0 0 2.5px #EACD2C; } .lv-fill { background: #6323E6; } @media (hover: hover) { .lv-ch--go:hover { background: rgba(255,255,255,.26); } } .lv-ch--go:active { transform: scale(.98); }

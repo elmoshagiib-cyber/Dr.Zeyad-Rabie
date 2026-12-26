@@ -119,82 +119,8 @@ const formatDate = (date: string) => {
   /** كورس لوحده بعرض الصفحة، وغير كده اتنين جنب بعض (وتلاتة لو كتير) */
   const grid = (list: any[]) => list.length === 1 ? <CourseTile c={list[0]} wide owned={myCourses.map(String).includes(String(list[0].id))} onSubscribe={() => handleCourseAction(list[0])} /> : <div className={`grid gap-5 md:grid-cols-2 lg:gap-6 ${list.length > 4 || list.length === 3 ? "xl:grid-cols-3" : ""}`}>{list.map(webCard)}</div>;
   const web = useUi() === "web";
-  /* ───── كارت مختصر للموبايل (شكل التطبيق): صورة، عنوان، حالة الكورس، وزرار واحد ───── */
-  const MobileCourseCard = ({ course }: { course: any }) => {
-    const hasAccess = course.is_free || myCourses.map(String).includes(String(course.id));
-    const thumb = course.thumbnail
-      ? /^https?:\/\//i.test(course.thumbnail)
-        ? course.thumbnail
-        : `${import.meta.env.VITE_R2_PUBLIC_URL}/${course.thumbnail}`
-      : "https://images.unsplash.com/photo-1554475901-4538ddfbccc2?w=800";
-
-    return (
-      <article
-        onClick={() => navigate(`/courses/${course.id}`, coursePeek(course))}
-        className="mcc flex h-full cursor-pointer flex-col overflow-hidden rounded-[22px] p-2 active:scale-[.98] transition-transform"
-      >
-        <div className="relative aspect-[16/9] overflow-hidden rounded-[16px]">
-          <img src={thumb} alt={course.title} loading="lazy" className="h-full w-full object-cover" />
-          <span
-            className={`absolute bottom-2 left-2 rounded-full px-2.5 py-1 text-[11px] font-black backdrop-blur-md ${
-              course.is_free
-                ? "bg-emerald-500/90 text-white"
-                : hasAccess
-                ? "bg-white/90 text-[#6323e6]"
-                : "bg-black/65 text-white"
-            }`}
-          >
-            {course.is_free ? "مجاني" : hasAccess ? "✓ مشترك" : `${Number(course.price || 0).toLocaleString("ar-EG-u-nu-latn")} جنيه`}
-          </span>
-        </div>
-
-        <div className="flex flex-1 flex-col px-1.5 pb-1 pt-3">
-          <h3 className="mcc-title line-clamp-2 min-h-[44px] text-[15.5px] font-black leading-[1.45]">{course.title}</h3>
-          {course.updated_at && (
-            <p className="mcc-muted mt-1 flex items-center gap-1 text-[11.5px] font-bold">
-              <Clock size={12} />
-              آخر تحديث {formatDate(course.updated_at)}
-            </p>
-          )}
-
-          <div className="mt-auto flex gap-2 pt-3">
-            {hasAccess ? (
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  navigate(`/courses/${course.id}`, coursePeek(course));
-                }}
-                className="h-10 flex-1 rounded-[13px] bg-[#6323e6] text-[13.5px] font-black text-white active:bg-[#4e18bf]"
-              >
-                ادخل الكورس
-              </button>
-            ) : (
-              <>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleCourseAction(course);
-                  }}
-                  className="h-10 flex-1 rounded-[13px] bg-[#6323e6] text-[13.5px] font-black text-white active:bg-[#4e18bf]"
-                >
-                  اشترك
-                </button>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    navigate(`/courses/${course.id}`, coursePeek(course));
-                  }}
-                  className="mcc-ghost h-10 rounded-[13px] px-3.5 text-[13px] font-black"
-                >
-                  التفاصيل
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-      </article>
-    );
-  };
+  /** التطبيق على الموبايل: نفس الكارت */
+  const MobileCourseCard = ({ course }: { course: any }) => webCard(course, 0);
 
    const CourseSection = ({
     title,

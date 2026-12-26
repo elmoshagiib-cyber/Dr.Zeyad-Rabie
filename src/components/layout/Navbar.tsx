@@ -20,6 +20,7 @@ import { ParentAccessModal } from "@/components/layout/navbar/ParentAccessModal"
 import { StudentDrawer } from "@/components/layout/StudentDrawer";
 /** brand: على الموبايل النافبار بياخد لون المنصة ويتصل بهيدر الصفحة اللي تحته (الرئيسية للطالب، كورساتي، الكورسات) */
 const PAGE_TITLES: [RegExp, string][] = [
+  [/^\/dashboard\/live\/?$/, "البث المباشر"], [/^\/dashboard\/files/, "الملفات"],
   [/^\/dashboard\/courses/, "كورساتي"],
   [/^\/dashboard\/exams$/, "الامتحانات"],
   [/^\/dashboard\/homework$/, "الواجبات"],

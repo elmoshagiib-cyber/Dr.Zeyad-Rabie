@@ -208,7 +208,7 @@ export function StudentDrawer({ open, onClose }: { open: boolean; onClose: () =>
                   </span>
                   <span className="min-w-0">
                     <span className="sd-hd-name block truncate text-[15.5px] font-black leading-[1.45]">أهلاً، {first || "يا بطل"}</span>
-                    <span className="sd-hd-sub flex items-center gap-1 truncate text-[11.5px] font-bold">
+                    <span className="sd-hd-sub flex items-center gap-1 truncate text-[13.5px] font-bold">
                       {user?.studyType === "center" ? <PiBuildingsFill size={12} className="sd-hd-i" /> : <PiGlobeHemisphereEastFill size={12} className="sd-hd-i" />}
                       {[user?.grade ? String(user.gradeLabel || user.grade).replace("الصف ", "") : "", user?.studyType === "center" ? "سنتر" : "أونلاين"].filter(Boolean).join(" · ")}
                     </span>
@@ -230,7 +230,7 @@ export function StudentDrawer({ open, onClose }: { open: boolean; onClose: () =>
               {isStudent ? null : (
                 <div className="sd-hero mt-1 rounded-[22px] p-4 text-white">
                   <p className="text-[17px] font-black">أهلاً بيك في منصة مستر زياد ربيع</p>
-                  <p className="mt-1 text-[12.5px] font-bold text-white/75">سجّل دخولك عشان توصل لكورساتك وواجباتك وامتحاناتك</p>
+                  <p className="mt-1 text-[14px] font-bold text-white/75">سجّل دخولك عشان توصل لكورساتك وواجباتك وامتحاناتك</p>
                   <div className="mt-3.5 grid grid-cols-2 gap-2">
                     <button onClick={() => go("/login")} className="flex h-11 items-center justify-center gap-1.5 rounded-[14px] bg-white text-[14px] font-black text-[#6323e6]">
                       <LogIn size={16} /> دخول
@@ -243,7 +243,7 @@ export function StudentDrawer({ open, onClose }: { open: boolean; onClose: () =>
               )}
 
               {/* الصفحات */}
-              <p className={`sd-sec mb-2 px-1 text-[12px] font-bold ${isStudent ? "mt-2" : "mt-5"}`}>صفحات المنصة</p>
+              <p className={`sd-sec mb-2 px-1 text-[13.5px] font-bold ${isStudent ? "mt-2" : "mt-5"}`}>صفحات المنصة</p>
               <div className="sd-list overflow-hidden rounded-[20px]">
                 {[
                   ...(isStudent && wallet ? [{ label: "محفظتي", icon: PiWalletDuotone, to: "/dashboard/wallet", tint: "#6323E6" }] : []),
@@ -273,7 +273,7 @@ export function StudentDrawer({ open, onClose }: { open: boolean; onClose: () =>
               </div>
 
               {/* إعدادات سريعة */}
-              <p className="sd-sec mb-2 mt-5 px-1 text-[12px] font-bold">الإعدادات</p>
+              <p className="sd-sec mb-2 mt-5 px-1 text-[13.5px] font-bold">الإعدادات</p>
               <div className="sd-card overflow-hidden rounded-[20px]">
                 <div className="flex items-center justify-between gap-2 p-3">
                   <span className="flex items-center gap-2.5 text-[14px] font-black">
@@ -292,7 +292,7 @@ export function StudentDrawer({ open, onClose }: { open: boolean; onClose: () =>
                           role="radio"
                           aria-checked={on}
                           onClick={(e) => !on && toggleTheme(e.currentTarget)}
-                          className={`h-8 rounded-full px-3.5 text-[12.5px] font-black transition-colors ${on ? "sd-seg-on" : "sd-muted"}`}
+                          className={`h-8 rounded-full px-3.5 text-[14px] font-black transition-colors ${on ? "sd-seg-on" : "sd-muted"}`}
                         >
                           {o.label}
                         </button>
@@ -323,7 +323,7 @@ export function StudentDrawer({ open, onClose }: { open: boolean; onClose: () =>
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[14px] font-black">الدعم الفني</span>
-                  <span className="sd-muted block text-[12px] font-bold">عندك مشكلة؟ كلمنا على واتساب</span>
+                  <span className="sd-muted block text-[13.5px] font-bold">عندك مشكلة؟ كلمنا على واتساب</span>
                 </span>
                 <Headphones size={18} className="shrink-0 text-[#16A34A]" />
               </a>
@@ -344,7 +344,7 @@ export function StudentDrawer({ open, onClose }: { open: boolean; onClose: () =>
 
               {/* السوشيال + الحقوق (بدل الفوتر على الموبايل) */}
               <div className="mt-6 flex flex-col items-center gap-3">
-                <p className="sd-sec text-[12px] font-bold">تابع مستر زياد ربيع</p>
+                <p className="sd-sec text-[13.5px] font-bold">تابع مستر زياد ربيع</p>
                 <div className="flex items-center gap-2.5">
                   {SOCIALS.map((sItem) => {
                     const Icon = sItem.icon;
@@ -363,7 +363,7 @@ export function StudentDrawer({ open, onClose }: { open: boolean; onClose: () =>
                     );
                   })}
                 </div>
-                <p className="sd-sec text-[11px] font-bold" dir="ltr">
+                <p className="sd-sec text-[13px] font-bold" dir="ltr">
                   © 2026 Zeyad Rabie ·{" "}
                   <a href="https://wa.me/201064858547" target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline">
                     Code Reapers

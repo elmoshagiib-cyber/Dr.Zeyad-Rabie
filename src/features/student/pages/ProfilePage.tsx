@@ -194,7 +194,7 @@ function ImageCropModal({  file,
 
           {imgLoaded && (
             <div className="w-full flex items-center gap-2 sm:gap-3">
-              <span className="text-[11px] sm:text-xs text-gray-400 font-bold whitespace-nowrap">تصغير</span>
+              <span className="text-[13px] sm:text-xs text-gray-400 font-bold whitespace-nowrap">تصغير</span>
               <input
                 type="range"
                 min={minScale}
@@ -204,7 +204,7 @@ function ImageCropModal({  file,
                 onChange={(e) => zoom(e.target.value)}
                 className="flex-1 accent-[#6323e6] dark:accent-[#6323e6]"
               />
-              <span className="text-[11px] sm:text-xs text-gray-400 font-bold whitespace-nowrap">تكبير</span>
+              <span className="text-[13px] sm:text-xs text-gray-400 font-bold whitespace-nowrap">تكبير</span>
             </div>
           )}
         </div>
@@ -525,7 +525,7 @@ const [subscriptionPayments, setSubscriptionPayments] = useState<StudentSubscrip
     };
     const conf = map[status] || map.pending;
     return (
-      <span className={`px-2.5 py-1 rounded-lg text-[11px] font-black whitespace-nowrap ${conf.className}`}>
+      <span className={`px-2.5 py-1 rounded-lg text-[13px] font-black whitespace-nowrap ${conf.className}`}>
         {conf.label}
       </span>
     );
@@ -618,7 +618,7 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
           course: selectedInvoice.courseData?.title?.trim() || "اشتراك", amount: Number(selectedInvoice.amount), at: selectedInvoice.created_at, until: selectedInvoice.payment_status === "verified" ? selectedInvoice.subscription_end_date : null,
           method: payName(selectedInvoice.payment_method, selectedInvoice.subscription_code), code: selectedInvoice.payment_status === "verified" ? selectedInvoice.subscription_code : null, status: selectedInvoice.payment_status,
         }} onClose={() => { setShowInvoiceModal(false); setSelectedInvoice(null); }} />;
-  if (ui === "web") return (
+  if (ui === "web" || window.matchMedia("(min-width: 768px)").matches) return (
     <StudentLayout title="حسابي">
       <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={onAvatarFileSelected} />
       {cropFile && <ImageCropModal file={cropFile} aspect={1} shape="circle" onCancel={handleCropCancel} onCropped={handleCropped} />}
@@ -661,7 +661,7 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
             <h1 className="text-lg xs:text-xl sm:text-2xl md:text-3xl font-black text-white mb-1 sm:mb-1.5">
               <span className="max-md:hidden">الملف الشخصي</span><span className="pb-k md:hidden">الملف الشخصـــي</span>
             </h1>
-            <p className="text-white/80 text-[11px] xs:text-xs sm:text-sm">
+            <p className="text-white/80 text-[13px] xs:text-xs sm:text-sm">
               بياناتك واشتراكاتك وإعدادات حسابك
             </p>
           </div>
@@ -703,7 +703,7 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
               </button>
             </div>
             <h2 className="pf-name mt-3 text-[21px] font-black leading-tight">{editName || displayUser.name}</h2>
-            <div className="pf-meta mt-2.5 flex flex-wrap items-center justify-center gap-1.5 text-[12px] font-black">
+            <div className="pf-meta mt-2.5 flex flex-wrap items-center justify-center gap-1.5 text-[13.5px] font-black">
               <span className="pf-chip flex items-center gap-1.5 rounded-full px-2.5 py-1"><PiGraduationCapFill size={15} className="pf-chip-i" /> {(displayUser.grade || displayUser.gradeLabel || "").replace("الصف ", "")}</span>
               <span className="pf-chip flex items-center gap-1.5 rounded-full px-2.5 py-1">
                 {studentType === "center" ? <PiBuildingsFill size={15} className="pf-chip-y" /> : <PiGlobeHemisphereEastFill size={15} className="pf-chip-y" />}
@@ -711,7 +711,7 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
               </span>
               {displayUser.code && <span className="pf-chip flex items-center gap-1 rounded-full px-2.5 py-1" dir="ltr"><PiHashBold size={13} className="pf-chip-i" />{displayUser.code}</span>}
             </div>
-            <p className="pf-bio mt-2 max-w-[300px] text-[12.5px] font-bold leading-relaxed">بيذاكر كيمياء مع مستر زياد ربيع على منصة الكيميائي ✦</p>
+            <p className="pf-bio mt-2 max-w-[300px] text-[14px] font-bold leading-relaxed">بيذاكر كيمياء مع مستر زياد ربيع على منصة الكيميائي</p>
 
             {/* تبويبات */}
             <div className="pf-seg mt-5 grid w-full grid-cols-3 rounded-full p-1">
@@ -793,7 +793,7 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
                 </div>
                 <div className="min-w-0">
                   <h2 className="text-lg sm:text-xl lg:text-2xl font-black text-[#6323e6] dark:text-white"><KTitle text="نقاطك ولوحة الشرف" /></h2>
-                  <p className="text-[11px] sm:text-xs lg:text-sm text-gray-400 dark:text-gray-500">
+                  <p className="text-[13px] sm:text-xs lg:text-sm text-gray-400 dark:text-gray-500">
                     ترتيبك الحالي وتقدمك نحو الشارة الجاية
                   </p>
                 </div>
@@ -811,15 +811,15 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
               </div>
               <div className="max-md:hidden grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 mb-4 sm:mb-5">
                 <div className="bg-gray-50 dark:bg-[#1A1A1A] border border-gray-100 dark:border-[#2A2A2A] rounded-xl sm:rounded-2xl p-3.5 sm:p-4 text-center">
-                  <p className="text-[10px] sm:text-[11px] text-gray-400 font-bold mb-1">نقاطك</p>
+                  <p className="text-[12px] sm:text-[11px] text-gray-400 font-bold mb-1">نقاطك</p>
                   <p className="font-black text-[#6323e6] dark:text-white text-lg sm:text-xl">{leaderboardStats.points}</p>
                 </div>
                 <div className="bg-gray-50 dark:bg-[#1A1A1A] border border-gray-100 dark:border-[#2A2A2A] rounded-xl sm:rounded-2xl p-3.5 sm:p-4 text-center">
-                  <p className="text-[10px] sm:text-[11px] text-gray-400 font-bold mb-1">شارتك</p>
+                  <p className="text-[12px] sm:text-[11px] text-gray-400 font-bold mb-1">شارتك</p>
                   <p className="font-black text-[#6323e6] dark:text-white text-lg sm:text-xl">{badgeLabelAr[leaderboardStats.badge]}</p>
                 </div>
                 <div className="bg-gray-50 dark:bg-[#1A1A1A] border border-gray-100 dark:border-[#2A2A2A] rounded-xl sm:rounded-2xl p-3.5 sm:p-4 text-center col-span-2 sm:col-span-1">
-                  <p className="text-[10px] sm:text-[11px] text-gray-400 font-bold mb-1">ترتيبك في الصف</p>
+                  <p className="text-[12px] sm:text-[11px] text-gray-400 font-bold mb-1">ترتيبك في الصف</p>
                   <p className="font-black text-[#6323e6] dark:text-white text-lg sm:text-xl">
                     {leaderboardStats.rank_in_grade ? `#${leaderboardStats.rank_in_grade}` : "-"}
                   </p>
@@ -881,7 +881,7 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
                   </div>
                   <div className="min-w-0">
                     <h2 className="text-[16px] sm:text-xl lg:text-2xl font-black text-[#6323e6] dark:text-white"><KTitle text="الاشتراكات والفواتير" n={2} /></h2>
-                    <p className="text-[11px] sm:text-xs lg:text-sm text-gray-400 dark:text-gray-500">
+                    <p className="text-[13px] sm:text-xs lg:text-sm text-gray-400 dark:text-gray-500">
                       تاريخ اشتراكاتك ومدفوعاتك
                     </p>
                   </div>
@@ -919,9 +919,9 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
                               <span className="min-w-0 flex-1 p-3.5">
                                 <span className="flex items-center gap-2">
                                   <span className="pf-tk-t truncate text-[14.5px] font-black">{p.courseData?.title || "اشتراك"}</span>
-                                  <span className="shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-black" style={{ color: st.c, background: `color-mix(in srgb, ${st.c} 12%, transparent)` }}>{st.t}</span>
+                                  <span className="shrink-0 rounded-full px-2 py-0.5 text-[12.5px] font-black" style={{ color: st.c, background: `color-mix(in srgb, ${st.c} 12%, transparent)` }}>{st.t}</span>
                                 </span>
-                                <span className="pf-tk-m mt-1 block truncate text-[11.5px] font-bold">
+                                <span className="pf-tk-m mt-1 block truncate text-[13.5px] font-bold">
                                   {new Date(p.created_at).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short", year: "numeric" })} · {p.student_type === "online" ? "أونلاين" : "سنتر"}
                                   {p.payment_status === "verified" && daysLeft !== null && (daysLeft > 0 ? ` · فاضل ${daysLeft} يوم` : " · انتهى")}
                                 </span>
@@ -933,7 +933,7 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
                               </span>
                               <span className="flex w-[84px] shrink-0 flex-col items-center justify-center py-3">
                                 <span className="pf-tk-a text-[19px] font-black leading-none tabular-nums" dir="ltr">{p.amount}</span>
-                                <span className="pf-tk-m mt-1 text-[10.5px] font-bold">جنيه</span>
+                                <span className="pf-tk-m mt-1 text-[12.5px] font-bold">جنيه</span>
                               </span>
                             </button>
                           </li>
@@ -943,7 +943,7 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
                     {subscriptionPayments.length > 3 && (
                       <button
                         onClick={() => setShowAllPayments((v) => !v)}
-                        className="mt-2 flex h-10 w-full items-center justify-center gap-1 rounded-[14px] bg-[#F2EEFB] text-[12.5px] font-black text-[#6323e6] dark:bg-[#18181C] dark:text-[#EACD2C]"
+                        className="mt-2 flex h-10 w-full items-center justify-center gap-1 rounded-[14px] bg-[#F2EEFB] text-[14px] font-black text-[#6323e6] dark:bg-[#18181C] dark:text-[#EACD2C]"
                       >
                         {showAllPayments ? "أقل" : `كل الفواتير (${subscriptionPayments.length})`}
                         <ChevronDown size={15} className={showAllPayments ? "rotate-180" : ""} />
@@ -973,7 +973,7 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
                       key={i}
                       className="pf-info-row bg-gray-50 dark:bg-[#1A1A1A] border border-gray-100 dark:border-[#2A2A2A] rounded-xl sm:rounded-2xl p-3.5 sm:p-4 lg:p-5 hover:border-[#6323e6] dark:hover:border-[#6323e6] transition-all duration-300 min-w-0"
                     >
-                      <p className="text-[11px] sm:text-xs lg:text-sm text-gray-400 dark:text-gray-500 mb-1 sm:mb-1.5 font-bold">
+                      <p className="text-[13px] sm:text-xs lg:text-sm text-gray-400 dark:text-gray-500 mb-1 sm:mb-1.5 font-bold">
                         {field.label}
                       </p>
                       <p className="font-black text-[#6323e6] dark:text-white text-xs sm:text-sm lg:text-base break-words">
@@ -1002,7 +1002,7 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
                 ].map((x) => (
                   <div key={x.k} role={x.add ? "button" : undefined} tabIndex={x.add ? 0 : undefined} onClick={x.add ? askForCity : undefined} onKeyDown={x.add ? (e) => e.key === "Enter" && askForCity() : undefined} className={`pf-tile relative rounded-[18px] p-3.5 ${x.wide ? "col-span-2" : ""} ${x.add ? "ring-2 ring-[#EACD2C]" : ""}`} style={{ ["--c" as string]: x.c }}>
                     <span className="pf-tile-i flex h-9 w-9 items-center justify-center rounded-[12px]"><x.I size={17} /></span>
-                    <p className="pf-tk-m mt-2.5 text-[11px] font-bold">{x.k}</p>
+                    <p className="pf-tk-m mt-2.5 text-[13px] font-bold">{x.k}</p>
                     <p className="pf-tk-t mt-0.5 truncate text-[14.5px] font-black" dir={x.ltr ? "ltr" : undefined} style={x.ltr ? { textAlign: "right" } : undefined}>{x.v}</p>
                   </div>
                 ))}
@@ -1017,8 +1017,8 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
                 </div>
                 <div className="min-w-0">
                   <p className="text-[15px] font-black">كود السنتر</p>
-                  <p className="mt-1 text-[12px] font-bold leading-relaxed text-white/75">اعرض الكود ده في السنتر عشان يتأكدوا إنك طالب سنتر مع مستر زياد ربيع.</p>
-                  {displayUser.code && <p className="mt-2 inline-block rounded-md bg-white/15 px-2 py-0.5 text-[12px] font-black tracking-wider" dir="ltr">#{displayUser.code}</p>}
+                  <p className="mt-1 text-[13.5px] font-bold leading-relaxed text-white/75">اعرض الكود ده في السنتر عشان يتأكدوا إنك طالب سنتر مع مستر زياد ربيع.</p>
+                  {displayUser.code && <p className="mt-2 inline-block rounded-md bg-white/15 px-2 py-0.5 text-[13.5px] font-black tracking-wider" dir="ltr">#{displayUser.code}</p>}
                 </div>
               </div>
             )}
@@ -1036,7 +1036,7 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
                   </div>
                   <div className="min-w-0 flex-1 text-right">
                     <h2 className="text-lg sm:text-xl lg:text-2xl font-black text-[#6323e6] dark:text-white"><KTitle text="تغيير كلمة المرور" /></h2>
-                    <p className="text-[11px] sm:text-xs lg:text-sm text-gray-400 dark:text-gray-500">
+                    <p className="text-[13px] sm:text-xs lg:text-sm text-gray-400 dark:text-gray-500">
                       اختر كلمة مرور جديدة لحسابك
                     </p>
                   </div>
@@ -1092,7 +1092,7 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
                                 style={{ background: strength.color, width: strength.width }}
                               />
                             </div>
-                            <p className="text-[10px] sm:text-[11px] text-gray-400 mt-1">
+                            <p className="text-[12px] sm:text-[11px] text-gray-400 mt-1">
                               قوة كلمة المرور:{" "}
                               <span style={{ color: strength.color, fontWeight: 700 }}>
                                 {strength.label}
@@ -1126,7 +1126,7 @@ const [showPasswordForm, setShowPasswordForm] = useState(false);
                       </div>
 
                       {passwordError && (
-                        <p className="text-[11px] sm:text-xs text-red-500 font-bold break-words">{passwordError}</p>
+                        <p className="text-[13px] sm:text-xs text-red-500 font-bold break-words">{passwordError}</p>
                       )}
 
                       <Button

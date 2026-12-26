@@ -11,7 +11,6 @@ import {
   PiHouseBold, PiHouseFill, PiGraduationCapBold, PiGraduationCapFill, PiSquaresFourBold, PiSquaresFourFill,
   PiClipboardTextBold, PiClipboardTextFill, PiScanBold, PiNotePencilBold, PiNotePencilFill,
 } from "react-icons/pi";
-import { BarPattern } from "@/components/layout/BarArt";
 import { useUi } from "@/lib/ui";
 import { useApp } from "@/context/AppContext";
 
@@ -137,9 +136,9 @@ export function MobileTabBar() {
     <nav aria-label="التنقل الرئيسي" dir="rtl" className="dock fixed inset-x-0 bottom-0 z-[90]" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
       <div ref={bar} className="relative w-full" style={{ height: H }}>
         <svg aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[calc(100%+env(safe-area-inset-bottom))] w-full" style={{ clipPath: "inset(-12px 0 0 0)", overflow: "visible" }}>
-          <defs><BarPattern id="dock-art" /></defs>
+          {/* اللي ورا التجويف لون الصفحة سادة، فالكلام مبيبانش مقصوص جواه */}
+          <rect width="100%" height="100%" className="dock-back" />
           <motion.path d={d} className="dock-shape" />
-          <motion.path d={d} fill="url(#dock-art)" opacity=".7" />
         </svg>
 
         {/* الدايرة اللي قاعدة في التجويف */}
@@ -174,16 +173,17 @@ export function MobileTabBar() {
       <style>{`
         .dock-shape { fill: #6323E6; stroke: #FFFFFF; stroke-width: 6; paint-order: stroke; }
         html.dark .dock-shape { fill: #17171B; stroke: #000000; }
+        .dock-back { fill: #FFFFFF; } html.dark .dock-back { fill: #000000; }
         .dock-ball { background: #EACD2C; color: #17112B; }
         .dock-btn { color: #FFFFFF; -webkit-tap-highlight-color: transparent; }
         .dock-ico { transition: transform .3s cubic-bezier(.22,.8,.24,1), opacity .18s; }
         .dock-btn--on .dock-ico { transform: translateY(-16px) scale(.6); opacity: 0; }
         .dock-btn:active .dock-ico { transform: scale(.88); }
-        .dock-label { font-size: 12px; font-weight: 700; line-height: 1.35; opacity: .88; transition: opacity .2s; }
+        .dock-label { font-size: 12.5px; font-weight: 700; line-height: 1.35; opacity: .88; transition: opacity .2s; }
         .dock-btn--on .dock-label { font-weight: 900; opacity: 1; }
         .dock-btn:focus-visible { outline: 2.5px solid #EACD2C; outline-offset: -4px; border-radius: 16px; }
         body.has-tabbar { padding-bottom: calc(108px + env(safe-area-inset-bottom)); }
-        @media (min-width: 768px) { .dock-label { font-size: 14.500px; } }
+        @media (min-width: 768px) { .dock-label { font-size: 15px; } .dock-ico svg { width: 28px; height: 28px; } }
       `}</style>
     </nav>
   );

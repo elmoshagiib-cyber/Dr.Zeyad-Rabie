@@ -2,6 +2,7 @@
  * ملخص الطالب في أول الصفحة الرئيسية على الموبايل (بدل صفحة "لوحتي" الطويلة).
  * كارت تقدّم + 4 أرقام سريعة + نشاط الأسبوع + الامتحانات + درجاتك. البيانات نفس اللي في DashboardHomePage.
  */
+import { Quiet, QuietGo } from "@/components/ui/Quiet";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Clock3, PlayCircle, CheckCircle2, Target, GraduationCap, Trophy, ChevronLeft, BarChart3, LayoutGrid } from "lucide-react";
@@ -227,15 +228,15 @@ export function StudentOverview({ part = "home" }: { part?: "home" | "stats" | "
           </span>
 
           <span className="min-w-0 flex-1">
-            <span className="so-hello block text-[12.5px] font-bold text-white/70">أهلاً {first || "يا بطل"} 👋</span>
+            <span className="so-hello block text-[14px] font-bold text-white/70">أهلاً {first || "يا بطل"} 👋</span>
             <span className="mt-0.5 block text-[17px] font-black leading-snug">
               {loading ? "بنجهّز تقدّمك…" : s.totalLessons ? `خلصت ${s.completedLessons} من ${s.totalLessons} درس` : "ابدأ أول درس النهارده"}
             </span>
             <span className="mt-2 flex flex-wrap gap-1.5">
-              <span className="flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[11.5px] font-black">
+              <span className="flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[13.5px] font-black">
                 <GraduationCap size={13} /> {s.active} كورس حالي
               </span>
-              <span className="flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[11.5px] font-black">
+              <span className="flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[13.5px] font-black">
                 <Trophy size={13} /> {s.completedCourses} خلصته
               </span>
             </span>
@@ -248,7 +249,7 @@ export function StudentOverview({ part = "home" }: { part?: "home" | "stats" | "
         <div className="mb-2.5 flex items-center justify-between px-1">
           <h3 className="so-cont-h so-val text-[16px] font-black"><KTitle text="كمّل مذاكرتك" /></h3>
           {s.courses.length > 0 && (
-            <button onClick={() => navigate("/dashboard/courses")} className="so-cont-l so-link flex items-center gap-0.5 text-[12.5px] font-black">
+            <button onClick={() => navigate("/dashboard/courses")} className="so-cont-l so-link flex items-center gap-0.5 text-[14px] font-black">
               كل كورساتي <ChevronLeft size={15} />
             </button>
           )}
@@ -278,14 +279,14 @@ export function StudentOverview({ part = "home" }: { part?: "home" | "stats" | "
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="so-val line-clamp-1 block text-[14px] font-black">{c.title}</span>
-                    <span className="so-muted mt-0.5 block text-[11.5px] font-bold">
+                    <span className="so-muted mt-0.5 block text-[13.5px] font-bold">
                       {c.total ? `${c.done} من ${c.total} درس` : "لسه مفيش دروس"}
                     </span>
                     <span className="mt-2 flex items-center gap-2">
                       <span className="so-track h-[6px] flex-1 overflow-hidden rounded-full">
                         <span className="so-fill block h-full rounded-full" style={{ width: `${cp}%` }} />
                       </span>
-                      <span className="so-val text-[11.5px] font-black tabular-nums">{cp}%</span>
+                      <span className="so-val text-[13.5px] font-black tabular-nums">{cp}%</span>
                     </span>
                   </span>
                   <span className="so-go flex h-8 w-8 shrink-0 items-center justify-center rounded-full">
@@ -296,19 +297,7 @@ export function StudentOverview({ part = "home" }: { part?: "home" | "stats" | "
             })}
           </div>
         ) : (
-          <div className="so-tile flex flex-col items-center rounded-[22px] px-5 py-7 text-center">
-            <span className="so-ico flex h-12 w-12 items-center justify-center rounded-[15px]" style={{ ["--c" as string]: "#7C3AED" }}>
-              <GraduationCap size={22} />
-            </span>
-            <p className="so-val mt-3 text-[15px] font-black">لسه مشتركتش في كورس</p>
-            <p className="so-muted mt-1 text-[12px] font-bold">اختار كورسك وابدأ أول درس النهارده</p>
-            <button
-              onClick={() => navigate(user?.grade ? `/grade/${user.grade}` : "/#courses")}
-              className="so-cta mt-4 flex h-11 items-center gap-1.5 rounded-full px-5 text-[13.5px] font-black text-white"
-            >
-              <LayoutGrid size={16} /> تصفّح الكورسات
-            </button>
-          </div>
+          <Quiet small cup title="لسه مشتركتش في كورس" text="اختار كورسك وابدأ أول درس النهارده"><QuietGo onClick={() => navigate(user?.grade ? `/grade/${user.grade}` : "/#courses")}>شوف الكورسات</QuietGo></Quiet>
         )}
 
         {/* اختصار للإحصائيات في الملف الشخصي */}
@@ -321,7 +310,7 @@ export function StudentOverview({ part = "home" }: { part?: "home" | "stats" | "
           </span>
           <span className="min-w-0 flex-1">
             <span className="so-val block text-[14px] font-black">إحصائياتك</span>
-            <span className="so-muted block text-[11.5px] font-bold">وقتك ونشاطك ودرجاتك في ملفك</span>
+            <span className="so-muted block text-[13.5px] font-bold">وقتك ونشاطك ودرجاتك في ملفك</span>
           </span>
           <ChevronLeft size={18} className="so-muted shrink-0" />
         </button>
@@ -355,9 +344,9 @@ export function StudentOverview({ part = "home" }: { part?: "home" | "stats" | "
                       );
                     })}
                   </svg>
-                  <span className="so-val text-[19px] font-black tabular-nums leading-none">{loading ? "…" : watch.value}<span className="so-muted text-[10px] font-bold"> {watch.unit === "ساعة" ? "س" : "د"}</span></span>
+                  <span className="so-val text-[19px] font-black tabular-nums leading-none">{loading ? "…" : watch.value}<span className="so-muted text-[12px] font-bold"> {watch.unit === "ساعة" ? "س" : "د"}</span></span>
                 </span>
-                <span className="so-muted mt-1.5 text-[11.5px] font-bold">وقت المذاكرة</span>
+                <span className="so-muted mt-1.5 text-[13.5px] font-bold">وقت المذاكرة</span>
               </div>
               {/* الدروس — موجة */}
               <div className="flex flex-col items-center">
@@ -365,7 +354,7 @@ export function StudentOverview({ part = "home" }: { part?: "home" | "stats" | "
                   <span className="sr-water absolute inset-x-0 bottom-0 transition-[height] duration-1000" style={{ height: `${loading ? 0 : Math.max(6, lessonPct)}%` }} />
                   <span className="relative text-[19px] font-black tabular-nums leading-none sr-wave-t">{loading ? "…" : `${lessonPct}%`}</span>
                 </span>
-                <span className="so-muted mt-1.5 text-[11.5px] font-bold">الدروس</span>
+                <span className="so-muted mt-1.5 text-[13.5px] font-bold">الدروس</span>
               </div>
               {/* متوسط الدرجات — قوس */}
               <div className="flex flex-col items-center">
@@ -377,7 +366,7 @@ export function StudentOverview({ part = "home" }: { part?: "home" | "stats" | "
                   </svg>
                   <span className="so-val text-[19px] font-black tabular-nums leading-none">{loading ? "…" : s.avgScore === null ? "—" : `${avg}%`}</span>
                 </span>
-                <span className="so-muted mt-1.5 text-[11.5px] font-bold">متوسط درجاتك</span>
+                <span className="so-muted mt-1.5 text-[13.5px] font-bold">متوسط درجاتك</span>
               </div>
             </div>
 
@@ -391,7 +380,7 @@ export function StudentOverview({ part = "home" }: { part?: "home" | "stats" | "
                 { k: "امتحانات", v: String(s.examsDone) },
               ].map((x) => (
                 <div key={x.k} className="sr-card rounded-[16px] px-3 py-3">
-                  <p className="so-muted text-[11px] font-bold">{x.k}</p>
+                  <p className="so-muted text-[13px] font-bold">{x.k}</p>
                   <p className="so-val mt-1 text-[17px] font-black">{loading ? "…" : x.v}</p>
                 </div>
               ))}
@@ -404,7 +393,7 @@ export function StudentOverview({ part = "home" }: { part?: "home" | "stats" | "
                   <span key={i} className={`sr-c sr-c${lvl(v)} h-[22px] rounded-[7px] ${i === 13 ? "sr-today" : ""}`} title={`${v} درس`} />
                 ))}
               </div>
-              <div className="so-muted mt-2 flex items-center justify-between text-[10px] font-bold">
+              <div className="so-muted mt-2 flex items-center justify-between text-[12px] font-bold">
                 <span>أقل</span>
                 <span className="flex items-center gap-1">{[0, 1, 2, 3, 4].map((l) => <span key={l} className={`sr-c sr-c${l} h-2.5 w-2.5 rounded-[3px]`} />)}</span>
                 <span>أكتر</span>
@@ -425,7 +414,7 @@ export function StudentOverview({ part = "home" }: { part?: "home" | "stats" | "
           <section className="so-tile rounded-[24px] p-4">
             <div className="flex items-center justify-between">
               <h3 className="so-val text-[16px] font-black"><KTitle text="إحصائياتك" n={2} /></h3>
-              <span className="so-muted text-[11.5px] font-bold">آخر 7 أيام</span>
+              <span className="so-muted text-[13.5px] font-bold">آخر 7 أيام</span>
             </div>
 
             {/* ٤ أرقام في كارت واحد */}
@@ -436,7 +425,7 @@ export function StudentOverview({ part = "home" }: { part?: "home" | "stats" | "
                   <div key={t.label} className="so-cell flex flex-col items-center px-1 py-3 text-center">
                     <Icon size={17} className="so-cell-i" style={{ ["--c" as string]: t.c }} />
                     <span className="so-val mt-1.5 text-[15px] font-black leading-none tabular-nums">{loading ? "…" : t.value}</span>
-                    <span className="so-muted mt-1 text-[10px] font-bold leading-tight">{t.unit ? `${t.unit}` : "متوسط"}</span>
+                    <span className="so-muted mt-1 text-[12px] font-bold leading-tight">{t.unit ? `${t.unit}` : "متوسط"}</span>
                   </div>
                 );
               })}
@@ -449,7 +438,7 @@ export function StudentOverview({ part = "home" }: { part?: "home" | "stats" | "
             <div className="mt-4 flex items-end justify-between gap-1.5">
               <div>
                 <p className="so-val text-[13.5px] font-black">نشاطك</p>
-                <p className="so-muted text-[11px] font-bold">
+                <p className="so-muted text-[13px] font-bold">
                   {weekTotal} درس الأسبوع ده
                   {prevTotal > 0 && <span className={diff >= 0 ? "text-emerald-500" : "text-rose-500"}> · {diff >= 0 ? "+" : ""}{diff}</span>}
                 </p>
@@ -471,7 +460,7 @@ export function StudentOverview({ part = "home" }: { part?: "home" | "stats" | "
                 { l: "الامتحانات", v: `${s.examsDone} من ${s.examsAvailable}`, p: examPct, c: "#EACD2C" },
               ].map((r) => (
                 <div key={r.l}>
-                  <div className="mb-1.5 flex items-center justify-between text-[12px] font-black">
+                  <div className="mb-1.5 flex items-center justify-between text-[13.5px] font-black">
                     <span className="so-val">{r.l}</span>
                     <span className="so-muted tabular-nums">{loading ? "…" : `${r.v} · ${r.p}%`}</span>
                   </div>

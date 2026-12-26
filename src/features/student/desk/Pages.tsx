@@ -3,19 +3,17 @@ import { TeacherFace } from "@/components/ui/TeacherFace";
 import { useEffect, useMemo, useState, type ComponentType, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { PiArrowLeftBold, PiBroadcastFill, PiCaretDownBold, PiCheckBold, PiCheckFatFill, PiClockCountdownFill, PiExamFill, PiHourglassMediumFill, PiNotePencilFill, PiPlayFill, PiPushPinFill, PiQrCodeBold, PiSwordFill } from "react-icons/pi";
+import { PiArrowLeftBold, PiBookOpenTextFill, PiBroadcastFill, PiCaretDownBold, PiCheckBold, PiCheckFatFill, PiClockCountdownFill, PiExamFill, PiHourglassMediumFill, PiNotePencilFill, PiPlayFill, PiPushPinFill, PiQrCodeBold, PiSwordFill } from "react-icons/pi";
 import { useApp } from "@/context/AppContext";
 import { kashida } from "@/components/ui/KTitle";
-import { Flask } from "@/components/ui/ChemDoodles";
 import { readCache } from "@/lib/cached";
 import { dueLabel, type WorkItem } from "@/lib/studentWork";
 import { COURSE_CATEGORIES } from "@/lib/courseCategories";
 import CourseTile from "@/features/web/CourseTile";
 import { WebStyle } from "@/features/web/WebStyle";
-import { Bones, Chips, day, Desk, EASE, Fill, H2, Nothing, Panel, Ring } from "./kit";
+import { Quiet } from "@/components/ui/Quiet";
+import { Bones, Chips, day, Desk, EASE, H2, Nothing, Panel, Ring } from "./kit";
 
-const R2 = import.meta.env.VITE_R2_PUBLIC_URL;
-const src = (t?: string | null) => (t ? (/^https?:\/\//i.test(t) ? t : `${R2}/${t}`) : "");
 const Go = ({ children, onClick, tone = "y" }: { children: ReactNode; onClick: () => void; tone?: "y" | "p" | "w" }) => <button type="button" onClick={onClick} className={`dk-press inline-flex h-[56px] shrink-0 items-center gap-3 rounded-full px-6 text-[17px] md:px-8 md:text-[17.5px] font-black ${tone === "y" ? "bg-[#EACD2C] text-[#17112B]" : tone === "w" ? "bg-white text-[#17112B]" : "dk-btn"}`}>{children}</button>;
 const More = ({ onClick }: { onClick: () => void }) => <button type="button" onClick={onClick} className="dk-chip mx-auto mt-5 block h-12 rounded-full px-8 text-[16px] font-black">هات كمان</button>;
 
@@ -34,49 +32,86 @@ function keep<P extends object>(name: string, View: ComponentType<P>, busy: (p: 
 /* ───────── لوحتي ───────── */
 type Week = { day: string; current: number; previous: number }[];
 const SHORT: Record<string, string> = { "الأحد": "حد", "الإثنين": "اتنين", "الثلاثاء": "تلات", "الأربعاء": "أربع", "الخميس": "خميس", "الجمعة": "جمعة", "السبت": "سبت" };
+/** أنبوبة نايمة بتتملي من اليمين على قد الدروس اللي خلصت، وكل علامة عليها درس */
+function Tube({ v, n }: { v: number; n: number }) {
+  const w = v <= 0 ? 7 : Math.min(100, Math.max(9, v)), marks = n > 1 && n <= 24 ? n - 1 : 0;
+  return (
+    <div aria-hidden className="relative mt-5 h-[56px] md:mt-7 md:h-[72px]">
+      <span className="absolute inset-y-[5px] left-[7px] right-0 overflow-hidden rounded-r-full bg-white/10">
+        <motion.i initial={{ width: 0 }} animate={{ width: `${w}%` }} transition={{ duration: 1.3, ease: EASE }} className="absolute inset-y-0 right-0 block overflow-hidden rounded-l-[14px] bg-[#EACD2C]">{[[18, 22, 9, 0], [46, 58, 6, 1.2], [70, 34, 7, 2.1]].map(([x, y, z, d]) => <b key={x} className="dk-bb2 absolute rounded-full bg-white" style={{ right: `${x}%`, top: `${y}%`, width: z, height: z, animationDelay: `-${d}s` }} />)}</motion.i>
+        {Array.from({ length: marks }, (_, i) => <i key={i} className="absolute top-0 block h-[34%] w-[3px] rounded-b-full bg-white/70" style={{ right: `${((i + 1) / n) * 100}%` }} />)}
+      </span>
+      <span className="absolute inset-y-[5px] left-[7px] right-0 rounded-r-full border-[5px] border-l-0 border-white" /><i className="absolute inset-y-0 left-0 block w-[9px] rounded-full bg-white" />
+      <style>{`.dk-bb2 { opacity: .8; } @media (prefers-reduced-motion: no-preference) { .dk-bb2 { animation: dk-bb2 3.4s ease-in-out infinite; } } @keyframes dk-bb2 { 50% { transform: translate(-7px, -5px); } }`}</style>
+    </div>
+  );
+}
+/** أيام الأسبوع: كل يوم عمود، والشرطة الرمادي مكان الأسبوع اللي فات */
+function Week({ rows, bar }: { rows: { day: string; v: number; top: number; was: number; label: string }[]; bar: string }) {
+  const today = new Date().toLocaleDateString("ar-EG", { weekday: "long" }).replace("الاثنين", "الإثنين").replace("الاحد", "الأحد");
+  return (
+    <div className="flex gap-2 md:gap-3">{rows.map((d, i) => { const now = d.day === today; return (
+      <div key={d.day} className="min-w-0 flex-1 text-center">
+        <b className="dk-t block h-7 text-[15px] font-black leading-[1.6] tabular-nums">{d.label}</b>
+        <div className="dh-day relative mx-auto h-[168px] w-full max-w-[52px] overflow-hidden rounded-[16px]">
+          <motion.i initial={{ height: 0 }} animate={{ height: d.v ? `${Math.max(12, d.top * 100)}%` : 0 }} transition={{ duration: 0.8, delay: 0.1 + i * 0.04, ease: EASE }} className={`${bar} absolute inset-x-0 bottom-0 block rounded-[16px]`} />
+          {d.was > 0 && <i className="dh-was absolute inset-x-[22%] block h-[4px] rounded-full" style={{ bottom: `min(${d.was * 100}%, calc(100% - 12px))` }} />}
+        </div>
+        <span className={`mt-2 block text-[14px] font-extrabold leading-[1.6] ${now ? "dh-now" : "dk-m"}`}>{now ? "النهارده" : SHORT[d.day]}</span>
+      </div>); })}</div>
+  );
+}
 function HomeView({ loading, done, total, courses, views, seconds, exams, week, scores }: { loading: boolean; done: number; total: number; courses: number; views: number; seconds: number; exams: number; week: Week; scores: { day: string; score: number }[] }) {
   const { user } = useApp();
   const navigate = useNavigate();
   const last = readCache<{ lessonId: string; courseId: string; title: string }[] | null>(`last:${user?.studentId}`)?.[0];
-  const pct = total ? Math.round((done / total) * 100) : 0, max = Math.max(1, ...week.flatMap((d) => [d.current, d.previous]));
+  const pct = total ? Math.round((done / total) * 100) : 0, max = Math.max(3, ...week.flatMap((d) => [d.current, d.previous]));
   const w = week.length ? [week[6], ...week.slice(0, 6)] : [], s = scores.length ? [scores[6], ...scores.slice(0, 6)] : [], any = s.some((d) => d.score > 0), now = w.reduce((a, d) => a + d.current, 0), was = w.reduce((a, d) => a + d.previous, 0);
   const h = Math.floor(seconds / 3600), m = Math.round((seconds % 3600) / 60);
   if (loading) return <Desk><div className="dk-card h-[290px] animate-pulse rounded-[36px]" /><div className="mt-5 grid gap-5 md:grid-cols-2"><Bones n={1} h={280} /><Bones n={1} h={280} /></div></Desk>;
   return (
     <Desk className="dk-in space-y-5 lg:space-y-6">
-      <Panel className="px-5 py-6 md:px-8 md:py-7 lg:px-11">
-        <div className="flex items-center justify-between gap-3 md:gap-6">
+      <Panel className="dh web:md:-mt-6">
+        <div className="flex items-end justify-between gap-4">
           <div className="min-w-0">
-            <span className="block text-[16px] font-extrabold leading-[1.7] md:text-[18px]">{total ? `خلّصت ${done} من ${total} درس` : "لسه مفيش دروس معاك"}</span>
-            <b className="block text-[clamp(31px,4.4vw,60px)] font-black leading-[1.4]">{pct >= 100 ? <>خلّصت {kashida("المنهج", 1)}</> : pct >= 50 ? <>عدّيت {kashida("النص", 1)}</> : pct > 0 ? <>ماشي {kashida("كويس", 1)}</> : <>يلا {kashida("نبدأ", 1)}</>}</b>
-            <div className="mt-5"><Go onClick={() => navigate(last ? `/courses/${last.courseId}?lesson=${last.lessonId}` : "/dashboard/courses")}><PiPlayFill size={18} />{last ? <><span className="whitespace-nowrap md:hidden">كمّل الدرس</span><span className="hidden max-w-[340px] truncate md:block">كمّل {last.title}</span></> : "افتح كورساتك"}</Go></div>
+            <h1 className="text-[19px] font-extrabold leading-[1.6] app:sr-only md:text-[22px]">{kashida("لوحتي", 1)}</h1>
+            <b className="dh-t block font-black">{pct >= 100 ? <>خلّصت {kashida("المنهج", 1)}</> : pct >= 50 ? <>عدّيت {kashida("النص", 1)}</> : pct > 0 ? <>ماشي {kashida("كويس", 1)}</> : <>يلا {kashida("نبدأ", 1)}</>}</b>
           </div>
-          <div className="relative shrink-0"><Fill v={pct} className="h-[148px] md:h-[210px] lg:h-[236px]" /><b className="absolute inset-x-0 bottom-[17%] text-center text-[25px] font-black tabular-nums md:text-[34px] text-[#17112B]">{pct > 34 ? `${pct}%` : ""}</b>{pct <= 34 && <b className="absolute inset-x-0 bottom-[42%] text-center text-[25px] font-black tabular-nums md:text-[34px]">{pct}%</b>}</div>
+          <bdi className="dh-n shrink-0 font-black tabular-nums text-[#EACD2C]">{pct}%</bdi>
         </div>
+        <Tube v={pct} n={total} />
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+          <span className="text-[17px] font-extrabold leading-[1.7] md:text-[19px]">{total ? `خلّصت ${done} من ${total} درس` : "لسه مفيش دروس معاك"}</span>
+          <button type="button" onClick={() => navigate(last ? `/courses/${last.courseId}?lesson=${last.lessonId}` : "/dashboard/courses")} className="dk-press flex h-[58px] min-w-0 items-center justify-center gap-3 rounded-full bg-[#EACD2C] px-7 text-[17.5px] font-black text-[#17112B] max-md:w-full"><PiPlayFill size={18} className="shrink-0" /><span className="max-w-[340px] truncate">{last ? `كمّل ${last.title}` : "افتح كورساتك"}</span></button>
+        </div>
+        <dl className="mt-6 grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-3">
+          {([[PiClockCountdownFill, h ? `${h} س` : `${m} د`, h && m ? `و${m} دقيقة مذاكرة` : "مذاكرة"], [PiPlayFill, views, "فيديو فتحته"], [PiExamFill, exams, "امتحان خلّصته"], [PiBookOpenTextFill, courses, "كورس معاك"]] as const).map(([I, n, t]) => <div key={t} className="dh-s flex items-center gap-3 rounded-[22px] px-4 py-3.5 md:max-lg:flex-col md:max-lg:gap-1 md:max-lg:px-2 md:max-lg:text-center"><I size={27} className="shrink-0 text-[#EACD2C]" /><span className="flex min-w-0 flex-col-reverse"><dt className="text-[14.5px] font-bold leading-[1.6] md:text-[15px]">{t}</dt><dd className="text-[24px] font-black leading-[1.35] tabular-nums md:text-[27px]">{n}</dd></span></div>)}
+        </dl>
       </Panel>
-      <dl className="dk-card grid grid-cols-2 gap-y-5 rounded-[30px] py-6 md:grid-cols-4">
-        {[[h ? `${h} س` : `${m} د`, h && m ? `و${m} دقيقة مذاكرة` : "مذاكرة"], [views, "مرة فتحت فيديو"], [exams, "امتحان خلّصته"], [courses, "كورس معاك"]].map(([n, t], i) => <div key={i} className={`px-3 text-center ${i ? (i === 2 ? "dk-sep dk-sep-m" : "dk-sep") : ""}`}><dt className="dk-p text-[clamp(28px,3vw,40px)] font-black leading-[1.35] tabular-nums">{n}</dt><dd className="dk-m text-[15.5px] font-extrabold leading-[1.7]">{t}</dd></div>)}
-      </dl>
       <div className="grid gap-5 lg:grid-cols-2 lg:gap-6">
         <section className="dk-card rounded-[30px] p-5 md:rounded-[34px] md:p-7">
-          <H2 side={<span className="dk-m text-[15.5px] font-extrabold">{now > was ? `أكتر من اللي فات بـ ${now - was}` : now === was ? "زي اللي فات" : `أقل من اللي فات بـ ${was - now}`}</span>}>دروس الأسبوع</H2>
-          <div className="flex h-[190px] items-end gap-1.5 md:gap-3">{w.map((d, i) => <div key={d.day} className="flex h-full flex-1 flex-col justify-end text-center"><div className="flex flex-1 items-end justify-center gap-[5px]">{([["dk-bar2", d.previous], ["dk-bar", d.current]] as const).map(([c, v], q) => <motion.i key={q} title={`${v} درس`} initial={{ height: 0 }} animate={{ height: `${Math.max(v ? 14 : 4, (v / max) * 100)}%` }} transition={{ duration: 0.7, delay: 0.12 + i * 0.04, ease: EASE }} className={`${c} block w-[clamp(9px,1.300vw,18px)] rounded-full`} />)}</div><span className="dk-m mt-2.5 text-[13.5px] font-extrabold">{SHORT[d.day]}</span></div>)}</div>
-          <p className="dk-m mt-4 flex gap-5 text-[14px] font-bold"><span className="flex items-center gap-2"><i className="dk-bar block h-3 w-3 rounded-full" /> الأسبوع ده</span><span className="flex items-center gap-2"><i className="dk-bar2 block h-3 w-3 rounded-full" /> اللي فات</span></p>
+          <H2 side={<span className="dk-m text-[15.5px] font-extrabold">{!now && !was ? "" : now > was ? `أكتر من اللي فات بـ ${now - was}` : now === was ? "زي اللي فات" : `أقل من اللي فات بـ ${was - now}`}</span>}>دروس الأسبوع</H2>
+          {now || was ? <><Week rows={w.map((d) => ({ day: d.day, v: d.current, top: d.current / max, was: d.previous / max, label: d.current ? `${d.current}` : "" }))} bar="dk-bar" />
+          {was > 0 && <p className="dk-m mt-4 flex gap-5 text-[14.5px] font-bold"><span className="flex items-center gap-2"><i className="dk-bar block h-3 w-3 rounded-full" /> الأسبوع ده</span><span className="flex items-center gap-2"><i className="dh-was block h-[4px] w-4 rounded-full" /> اللي فات</span></p>}</>
+            : <div className="flex min-h-[220px] flex-col items-center justify-center text-center"><b className="dk-t text-[21px] font-black leading-[1.7]">أسبوعك لسه فاضي</b><p className="dk-m mb-4 text-[16px] font-bold">أول درس تفتحه هيظهر هنا</p><Go tone="p" onClick={() => navigate("/dashboard/courses")}>افتح كورساتك</Go></div>}
         </section>
         <section className="dk-card flex flex-col rounded-[30px] p-5 md:rounded-[34px] md:p-7">
           <H2 side={<button type="button" onClick={() => navigate("/dashboard/exams")} className="dk-p flex items-center gap-2 text-[15.5px] font-black">كل النتايج <PiArrowLeftBold size={14} /></button>}>درجات الأسبوع</H2>
-          {any ? <div className="flex min-h-[190px] flex-1 items-end gap-1.5 md:gap-3">{s.map((d, i) => <div key={d.day} className="flex h-full flex-1 flex-col justify-end text-center">{d.score > 0 && <b className="dk-t mb-1.5 text-[15px] font-black tabular-nums">{d.score}%</b>}<motion.i initial={{ height: 0 }} animate={{ height: d.score ? `${d.score * 0.72}%` : 8 }} transition={{ duration: 0.7, delay: 0.12 + i * 0.04, ease: EASE }} className={`mx-auto block w-full max-w-[46px] rounded-[14px] ${d.score ? "bg-[#EACD2C]" : "dk-track"}`} /><span className="dk-m mt-2.5 text-[13.5px] font-extrabold">{SHORT[d.day]}</span></div>)}</div>
-            : <div className="flex flex-1 flex-col items-center justify-center text-center"><b className="dk-t text-[21px] font-black leading-[1.7]">ماامتحنتش الأسبوع ده</b><p className="dk-m mb-4 text-[16px] font-bold">امتحان واحد هيعرّفك واقف فين</p><Go tone="p" onClick={() => navigate("/dashboard/exams")}>شوف الامتحانات</Go></div>}
+          {any ? <Week rows={s.map((d) => ({ day: d.day, v: d.score, top: d.score / 100, was: 0, label: d.score ? `${d.score}%` : "" }))} bar="bg-[#EACD2C]" />
+            : <div className="flex min-h-[220px] flex-1 flex-col items-center justify-center text-center"><b className="dk-t text-[21px] font-black leading-[1.7]">ماامتحنتش الأسبوع ده</b><p className="dk-m mb-4 text-[16px] font-bold">امتحان واحد هيعرّفك واقف فين</p><Go tone="p" onClick={() => navigate("/dashboard/exams")}>شوف الامتحانات</Go></div>}
         </section>
       </div>
-      <style>{`@media (max-width: 767px) { .dk .dk-sep-m { border: 0; } } .dk-sep { border-right: 1.5px solid #E2E2E6; } html.dark .dk-sep { border-right-color: #2B2B31; }`}</style>
+      <style>{`
+        .dh { padding: 22px 18px 18px; } .dh-t { font-size: clamp(29px, 9vw, 48px); line-height: 1.4; white-space: nowrap; } .dh-n { font-size: clamp(38px, 12vw, 60px); line-height: 1.3; } .dh-s { background: #35108A; } html.dark .dh-s { background: #15063D; }
+        @media (min-width: 768px) { .dh { padding: 28px 30px 26px; } .dh-t { font-size: clamp(50px, 5.4vw, 82px); } .dh-n { font-size: clamp(70px, 8vw, 124px); line-height: 1.15; } } @media (min-width: 1024px) { .dh { padding: 34px 44px 34px; } }
+        .dh-day { background: #E9E9EC; } html.dark .dh-day { background: #222227; } .dh-was { background: #8C8C96; } .dh-now { color: #6323E6; } html.dark .dh-now { color: #EACD2C; }
+      `}</style>
     </Desk>
   );
 }
 
 /* ───────── كورساتي ───────── */
 function CoursesView({ loading, enrolled, browse, done }: { loading: boolean; enrolled: any[]; browse: any[]; done: Set<string> }) {
-  const navigate = useNavigate();
   const [tab, setTab] = useState("mine");
   const mine = new Set(enrolled.map((c) => String(c.id))), rest = browse.filter((c) => !mine.has(String(c.id)));
   const cats = COURSE_CATEGORIES.filter((k) => rest.some((c) => c.category === k.value) || enrolled.some((c) => c.category === k.value));
@@ -88,20 +123,10 @@ function CoursesView({ loading, enrolled, browse, done }: { loading: boolean; en
       <Chips value={tab} onChange={setTab} items={tabs} />
       <div key={tab} className="mt-6">
         {tab === "mine" && !enrolled.length ? <Nothing title="لسه مفيش كورسات" text="شوف كورسات صفّك واختار اللي تبدأ بيه."><Go onClick={() => setTab("rest")}>شوف الكورسات</Go></Nothing> : !own.length && !other.length ? <p className="dk-m py-20 text-center text-[19px] font-bold">مفيش كورسات هنا دلوقتي</p> : null}
-        {own.length > 0 && <div className={`grid gap-5 lg:gap-6 ${own.length > 1 ? "md:grid-cols-2" : ""}`}>
+        {own.length > 0 && <div className={`grid gap-5 lg:gap-6 ${own.length > 1 ? "md:grid-cols-2" : ""} ${own.length > 2 ? "xl:grid-cols-3" : ""}`}>
           {own.map((c, i) => {
-            const vids = (c.course_sections || []).flatMap((s: any) => (s.course_items || []).filter((x: any) => x.type === "video")), d = vids.filter((v: any) => done.has(String(v.id))).length, p = vids.length ? Math.round((d / vids.length) * 100) : 0, one = own.length === 1;
-            return (
-              <motion.button key={c.id} type="button" initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.45, delay: i * 0.06, ease: EASE }} onClick={() => navigate(`/courses/${c.id}`)} className={`dk-card group rounded-[34px] p-3 text-right ${one ? "grid w-full items-center gap-4 lg:grid-cols-[1.25fr_1fr]" : "flex flex-col"}`}>
-                <span className="dk-in2 relative block aspect-[16/9] overflow-hidden rounded-[25px]"><span aria-hidden className="dk-m absolute inset-0 m-auto h-20 w-20 opacity-30"><Flask /></span>{src(c.thumbnail) && <img src={src(c.thumbnail)} alt="" className="relative h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]" onError={(e) => (e.currentTarget.style.visibility = "hidden")} />}</span>
-                <span className="block px-2.5 pb-2.5 pt-4 md:px-4 md:pb-4 md:pt-5">
-                  <b className={`dk-t line-clamp-2 block font-black leading-[1.5] ${one ? "text-[26px] md:text-[34px]" : "text-[23px] md:text-[25px]"}`}>{c.title}</b>
-                  <span className="dk-m block text-[16px] font-bold leading-[1.7]">{vids.length ? `خلّصت ${d} من ${vids.length} محاضرة` : "المحاضرات هتنزل قريب"}</span>
-                  <span className="mt-4 flex items-center gap-4"><span className="dk-track block h-[12px] flex-1 overflow-hidden rounded-full"><motion.i initial={{ width: 0 }} animate={{ width: `${p}%` }} transition={{ duration: 0.9, delay: 0.2, ease: EASE }} className="dk-bar block h-full rounded-full" /></span><b className="dk-t text-[18px] font-black tabular-nums">{p}%</b></span>
-                  <span className="dk-btn mt-5 flex h-[56px] items-center justify-center gap-3 rounded-full text-[18px] font-black">{p >= 100 ? "راجعه تاني" : d ? "كمّل" : "ابدأ"} <PiArrowLeftBold size={18} className="transition-transform duration-300 group-hover:-translate-x-1.5" /></span>
-                </span>
-              </motion.button>
-            );
+            const vids = (c.course_sections || []).flatMap((s: any) => (s.course_items || []).filter((x: any) => x.type === "video")), d = vids.filter((v: any) => done.has(String(v.id))).length;
+            return <CourseTile key={c.id} c={c} i={i} wide={own.length === 1} prog={{ pct: vids.length ? Math.round((d / vids.length) * 100) : 0, text: vids.length ? `خلّصت ${d} من ${vids.length} محاضرة` : "المحاضرات هتنزل قريب" }} />;
           })}
         </div>}
         {other.length > 0 && <div className={`grid gap-5 md:grid-cols-2 ${own.length ? "mt-6" : ""} ${other.length > 2 ? "xl:grid-cols-3" : ""}`}>{other.map((c, i) => <CourseTile key={c.id} c={c} i={i} />)}</div>}
@@ -113,6 +138,7 @@ function CoursesView({ loading, enrolled, browse, done }: { loading: boolean; en
 
 /* ───────── الواجبات ───────── */
 type HwState = "not_submitted" | "submitted" | "corrected";
+const R2 = import.meta.env.VITE_R2_PUBLIC_URL, pic = (t?: string | null) => (t ? (/^https?:\/\//i.test(t) ? t : `${R2}/${t}`) : "");
 function HomeworkView({ loading, list, state }: { loading: boolean; list: any[]; state: (h: any) => HwState }) {
   const navigate = useNavigate();
   const [f, setF] = useState<"all" | HwState>("all"), [show, setShow] = useState(10);
@@ -120,31 +146,31 @@ function HomeworkView({ loading, list, state }: { loading: boolean; list: any[];
   const graded = list.filter((h) => state(h) === "corrected"), pc = (h: any) => Math.round((h.submission.grade / (h.total_score || 100)) * 100), avg = graded.length ? Math.round(graded.reduce((a, h) => a + pc(h), 0) / graded.length) : null;
   const rows = useMemo(() => list.filter((h) => f === "all" || state(h) === f).sort((a, b) => Number(state(a) !== "not_submitted") - Number(state(b) !== "not_submitted") || (state(a) === "not_submitted" ? +new Date(a.due_date || 8e15) - +new Date(b.due_date || 8e15) : 0)), [list, f]); // eslint-disable-line react-hooks/exhaustive-deps
   if (loading) return <Desk><Bones n={4} /></Desk>;
-  if (!list.length) return <Desk><Nothing title="مفيش واجبات" text="أول ما المستر ينزّل واجب في كورس معاك هتلاقيه هنا." /></Desk>;
+  if (!list.length) return <Desk><Nothing title="مفيش واجبات دلوقتي" text="أول ما المستر ينزّل واجب في كورس معاك هتلاقيه هنا" /></Desk>;
+  const open = (h: any) => navigate(`/dashboard/homework/${h.course_item_id}`, { state: { hw: { title: h.title, course: h.courseTitle } } });
   return (
     <Desk className="dk-in">
-      <Panel className="px-5 py-6 md:px-8 md:py-7 lg:px-10">
-        <div className="flex gap-5 max-md:flex-col md:items-center md:gap-8">
-          <div className="min-w-0 flex-1">
-            <b className="block text-[clamp(30px,3.4vw,44px)] font-black leading-[1.45]">{wait ? <>{wait === 1 ? "واجب واحد" : wait === 2 ? "واجبين" : wait <= 10 ? `${wait} واجبات` : `${wait} واجب`} {kashida("مستنيك", 1)}</> : <>خلّصت كل {kashida("واجباتك", 1)}</>}</b>
-            <span className="mt-4 flex h-[14px] gap-1.5">{([["#EACD2C", ok], ["#FFFFFF", sent], ["#2E0A75", wait]] as const).filter(([, v]) => v).map(([c, v]) => <motion.i key={c} initial={{ flexGrow: 0 }} animate={{ flexGrow: v }} transition={{ duration: 0.8, ease: EASE }} className="block rounded-full" style={{ background: c, flexBasis: 14 }} />)}</span>
-            <span className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-[16px] font-extrabold">{([["#EACD2C", ok, "اتصحّح"], ["#FFFFFF", sent, "مستني التصحيح"], ["#2E0A75", wait, "لسه عليك"]] as const).map(([c, v, t]) => <span key={t} className="flex items-center gap-2.5"><i className="block h-3 w-3 rounded-full" style={{ background: c }} />{v} {t}</span>)}</span>
-          </div>
-          {avg !== null && <div className="shrink-0 max-md:order-first max-md:flex max-md:items-baseline max-md:gap-3 md:text-center"><b className="block text-[clamp(48px,5.4vw,74px)] font-black leading-[1.15] tabular-nums text-[#EACD2C]">{avg}%</b><span className="text-[16px] font-extrabold">متوسط درجاتك</span></div>}
-        </div>
-      </Panel>
-      <div className="mt-6"><Chips value={f} onChange={(v) => { setF(v); setShow(10); }} items={[["all", "الكل", list.length], ["not_submitted", "لسه عليك", wait], ["submitted", "مستني التصحيح", sent], ["corrected", "اتصحّح", ok]]} /></div>
-      <ul className="mt-5 space-y-3">
-        {rows.slice(0, show).map((h) => { const s = state(h), d = s === "not_submitted" ? dueLabel(h.due_date) : null; return (
-          <li key={h.id}><button type="button" onClick={() => navigate(`/dashboard/homework/${h.course_item_id}`)} className="dk-card dk-row flex w-full items-center gap-3.5 rounded-[26px] p-4 text-right max-md:flex-wrap md:gap-5 md:rounded-[28px] md:p-5">
-            {s === "corrected" ? <Ring v={pc(h)} size={68} /> : <span className={`flex h-[62px] w-[62px] shrink-0 items-center justify-center rounded-full md:h-[68px] md:w-[68px] ${s === "submitted" ? "dk-in2 dk-p" : "bg-[#EACD2C] text-[#17112B]"}`}>{s === "submitted" ? <PiHourglassMediumFill size={32} /> : <PiNotePencilFill size={34} />}</span>}
-            <span className="min-w-0 flex-1 max-md:min-w-[calc(100%-90px)]"><b className="dk-t block truncate text-[18.5px] font-black leading-[1.6] md:text-[21px]">{h.title}</b><span className="dk-m block truncate text-[16px] font-bold leading-[1.7]">{h.courseTitle}{s !== "not_submitted" && h.submission?.submitted_at ? `، سلّمته ${day(h.submission.submitted_at)}` : ""}</span></span>
-            {d && <span className={`flex items-center gap-2 text-[16px] font-black max-md:flex-1 ${d.tone === "late" ? "dk-low" : "dk-t"}`}><PiClockCountdownFill size={20} />{d.text}</span>}
-            {s === "not_submitted" ? <span className="dk-btn flex h-[50px] shrink-0 items-center gap-2.5 rounded-full px-7 text-[17px] font-black">حلّه <PiArrowLeftBold size={16} /></span> : s === "corrected" ? <b className="dk-t shrink-0 text-[19px] font-black tabular-nums"><bdi>{h.submission.grade} / {h.total_score || 100}</bdi></b> : <span className="dk-m shrink-0 text-[16px] font-extrabold">وصل للمستر</span>}
+      {/* الأرقام هي نفسها الفلتر: دوسة بتعرض النوع ده، ودوسة تانية بترجّع الكل */}
+      <div className="grid grid-cols-3 gap-2.5 md:gap-4">
+        {([["not_submitted", "لسه عليك", wait, ""], ["submitted", "مستني التصحيح", sent, ""], ["corrected", "اتصحّح", ok, avg !== null ? `متوسطك ${avg}%` : ""]] as const).map(([k, t, v, x]) => { const on = f === k; return (
+          <button key={k} type="button" aria-pressed={on} onClick={() => { setF(on ? "all" : k); setShow(10); }} className={`hl-s flex min-w-0 flex-col justify-center rounded-[26px] px-3 py-4 text-center md:flex-row md:items-center md:justify-start md:gap-5 md:rounded-[32px] md:px-7 md:py-6 md:text-right ${on ? "hl-on" : k === "not_submitted" && v ? "hl-hot" : ""}`}>
+            <b className="text-[36px] font-black leading-[1.2] tabular-nums md:text-[clamp(46px,4.8vw,68px)]">{v}</b><span className="min-w-0"><span className="block text-[14.5px] font-black leading-[1.6] md:text-[18.5px]">{t}</span>{x && <span className="block text-[13px] font-bold leading-[1.5] opacity-80 md:text-[15.5px]">{x}</span>}</span>
+          </button>); })}
+      </div>
+      <ul className="mt-4 space-y-3 md:mt-6 md:space-y-4">
+        {rows.slice(0, show).map((h) => { const s = state(h), d = s === "not_submitted" ? dueLabel(h.due_date) : null, img = pic(h.course_sections?.courses?.thumbnail); return (
+          <li key={h.id}><button type="button" onClick={() => open(h)} className={`dk-card dk-row flex w-full items-center gap-3.5 rounded-[26px] p-2.5 text-right md:gap-6 md:rounded-[32px] md:p-3.5 ${s === "not_submitted" ? "max-md:flex-wrap" : ""}`}>
+            <span className="hl-pic relative flex aspect-[16/10] w-[104px] shrink-0 items-center justify-center overflow-hidden rounded-[18px] md:aspect-[16/9] md:w-[212px] md:rounded-[22px]"><PiNotePencilFill size={36} />{img && <img src={img} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" onError={(e) => (e.currentTarget.style.visibility = "hidden")} />}</span>
+            <span className={`min-w-0 flex-1 ${s === "not_submitted" ? "max-md:min-w-[calc(100%-130px)]" : ""}`}><b className="dk-t line-clamp-2 text-[18px] font-black leading-[1.55] md:text-[24px]">{h.title}</b><span className="dk-m block truncate text-[15.5px] font-bold leading-[1.7] md:text-[17px]">{h.courseTitle}{s !== "not_submitted" && h.submission?.submitted_at && <span className="max-md:hidden">، سلّمته {day(h.submission.submitted_at)}</span>}</span>
+              {d && <span className={`mt-0.5 flex items-center gap-2 text-[15.5px] font-black md:text-[17px] ${d.tone === "late" ? "dk-low" : "dk-p"}`}><PiClockCountdownFill size={20} />{d.text}</span>}</span>
+            {s === "not_submitted" ? <span className="dk-btn flex h-[52px] shrink-0 items-center justify-center gap-2.5 rounded-full px-8 text-[17.5px] font-black max-md:w-full md:ml-3">حلّه <PiArrowLeftBold size={17} /></span>
+              : s === "corrected" ? <span className="shrink-0 px-2 md:ml-4 md:text-center"><b className="dk-t block text-[24px] font-black leading-[1.35] tabular-nums md:text-[32px]"><bdi dir="ltr">{h.submission.grade}<small className="dk-m text-[.6em]"> / {h.total_score || 100}</small></bdi></b></span>
+              : <span className="dk-m flex shrink-0 items-center gap-2 px-2 text-[15.5px] font-extrabold md:ml-4 md:text-[17px]"><PiHourglassMediumFill size={21} /><span className="max-md:hidden">وصل للمستر</span></span>}
           </button></li>); })}
-        {!rows.length && <li className="dk-m py-14 text-center text-[18px] font-bold">مفيش واجبات هنا</li>}
       </ul>
+      {!rows.length && <Quiet small title={f === "not_submitted" ? "مفيش واجبات عليك، عاش" : f === "submitted" ? "مفيش واجب مستني التصحيح" : "لسه مفيش واجب اتصحّح"} />}
       {show < rows.length && <More onClick={() => setShow(show + 10)} />}
+      <style>{`.hl-s { background: #F5F5F6; color: #14101F; transition: background-color .25s, color .25s; } html.dark .hl-s { background: #151518; color: #F5F5F7; } .hl-s.hl-hot b { color: #6323E6; } html.dark .hl-s.hl-hot b { color: #EACD2C; } .hl-s.hl-on { background: #6323E6; color: #FFFFFF; } html.dark .hl-s.hl-on { background: #EACD2C; color: #17112B; } .hl-pic { background: #EACD2C; color: #17112B; }`}</style>
     </Desk>
   );
 }
@@ -172,10 +198,10 @@ function ExamsView({ loading, todo, attempts }: { loading: boolean; todo: WorkIt
           </div>
         </Panel>
       )}
-      {todo.length > 0 && <section><H2>مستنيينك</H2><div className={`grid grid-cols-1 gap-4 ${todo.length > 1 ? "lg:grid-cols-2" : ""}`}>{todo.map((e) => { const d = dueLabel(e.due); return <button key={e.key} type="button" onClick={() => navigate(e.to)} className="dk-press flex items-center gap-4 rounded-[28px] bg-[#EACD2C] p-5 text-right text-[#17112B]"><PiExamFill size={42} className="shrink-0" /><span className="min-w-0 flex-1"><b className="block truncate text-[20px] font-black leading-[1.6]">{e.title}</b><span className="block truncate text-[15.5px] font-bold leading-[1.6]">{[e.course, d?.text].filter(Boolean).join("، ")}</span></span><PiArrowLeftBold size={20} className="shrink-0" /></button>; })}</div></section>}
+      {todo.length > 0 && <section><H2>مستنيينك</H2><div className={`grid grid-cols-1 gap-4 ${todo.length > 1 ? "lg:grid-cols-2" : ""}`}>{todo.map((e) => { const d = dueLabel(e.due); return <button key={e.key} type="button" onClick={() => navigate(e.to)} className="dk-press flex items-center gap-4 rounded-[28px] bg-[#EACD2C] p-5 text-right text-[#17112B]"><PiExamFill size={42} className="shrink-0" /><span className="min-w-0 flex-1"><b className="line-clamp-2 text-[19px] font-black leading-[1.5] md:text-[20px]">{e.title}</b><span className="block truncate text-[15.5px] font-bold leading-[1.6]">{[e.course, d?.text].filter(Boolean).join("، ")}</span></span><PiArrowLeftBold size={20} className="shrink-0" /></button>; })}</div></section>}
       {attempts.length > 0 && <section><H2 side={<span className="dk-m text-[16px] font-extrabold">{attempts.length} محاولة</span>}>نتايجك</H2>
         <ul className="space-y-3">{attempts.slice(0, show).map((a) => (
-          <li key={a.id} className="dk-card flex items-center gap-3.5 rounded-[26px] p-4 md:gap-5 md:rounded-[28px] md:p-5"><Ring v={pctOf(a)} size={68} /><span className="min-w-0 flex-1"><b className="dk-t block truncate text-[18.5px] font-black leading-[1.6] md:text-[21px]">{a.examTitle}</b><span className="dk-m block truncate text-[16px] font-bold leading-[1.7]">{a.courseTitle}{Number(a.attempt_number) > 1 ? `، المحاولة ${a.attempt_number}` : ""}</span></span><span className="shrink-0 text-left"><b className="dk-t block text-[16.5px] font-black md:text-[18px]">{a.correct_answers ?? 0}<span className="max-md:hidden"> صح</span> من {a.totalQ}</b><span className="dk-m block text-[15px] font-bold">{day(a.submitted_at || a.completed_at || a.started_at)}</span></span></li>))}</ul>
+          <li key={a.id} className="dk-card flex items-center gap-3.5 rounded-[26px] p-4 md:gap-5 md:rounded-[28px] md:p-5"><Ring v={pctOf(a)} size={68} /><span className="min-w-0 flex-1"><b className="dk-t line-clamp-2 text-[17.5px] font-black leading-[1.5] md:text-[21px]">{a.examTitle}</b><span className="dk-m block truncate text-[16px] font-bold leading-[1.7]">{a.courseTitle}{Number(a.attempt_number) > 1 ? `، المحاولة ${a.attempt_number}` : ""}</span></span><span className="shrink-0 text-left"><b className="dk-t block text-[16.5px] font-black md:text-[18px]">{a.correct_answers ?? 0}<span className="max-md:hidden"> صح</span> من {a.totalQ}</b><span className="dk-m block text-[15px] font-bold">{day(a.submitted_at || a.completed_at || a.started_at)}</span></span></li>))}</ul>
         {show < attempts.length && <More onClick={() => setShow(show + 8)} />}</section>}
     </Desk>
   );
@@ -247,7 +273,7 @@ function AttendView({ list, p, l, a, center, ready }: { list: Ses[]; p: number; 
     <Desk className="dk-in">
       <Panel className="px-5 py-6 md:px-8 md:py-7 lg:px-11"><div className="flex flex-wrap items-center gap-x-10 gap-y-6">
         <b className="text-[clamp(64px,7.500vw,104px)] font-black leading-[1.1] tabular-nums text-[#EACD2C]">{total ? `${pct}%` : "0"}</b>
-        <div className="min-w-[240px] flex-1"><b className="block text-[clamp(26px,2.800vw,36px)] font-black leading-[1.5]">{total ? `حضرت ${p + l} من ${total} حصة` : "لسه مفيش حصص"}</b><span className="mt-3 flex h-[14px] gap-1.5">{([["#EACD2C", p], ["#FFFFFF", l], ["#2E0A75", a]] as const).filter(([, v]) => v).map(([c, v]) => <motion.i key={c} initial={{ flexGrow: 0 }} animate={{ flexGrow: v }} transition={{ duration: 0.8, ease: EASE }} className="block rounded-full" style={{ background: c, flexBasis: 14 }} />)}</span></div>
+        <div className="min-w-[240px] flex-1"><b className="block text-[clamp(26px,2.800vw,36px)] font-black leading-[1.5]">{total ? `حضرت ${p + l} من ${total} حصة` : "لسه مفيش حصص"}</b><span className="mt-3 flex h-[14px] gap-1.5">{([["#EACD2C", p], ["#FFFFFF", l], ["rgba(255,255,255,.28)", a]] as const).filter(([, v]) => v).map(([c, v]) => <motion.i key={c} initial={{ flexGrow: 0 }} animate={{ flexGrow: v }} transition={{ duration: 0.8, ease: EASE }} className="block rounded-full" style={{ background: c, flexBasis: 14 }} />)}</span></div>
         <Go tone={open ? "y" : "w"} onClick={() => navigate("/attendance/scan")}><PiQrCodeBold size={24} /> {open ? "الحصة مفتوحة، سجّل" : "سجّل حضورك"}</Go>
       </div></Panel>
       <div className="mt-6"><Chips value={f} onChange={setF} items={[["all", "الكل", list.length], ["present", "حضرت", p], ["late", "اتأخرت", l], ["absent", "غبت", a]]} /></div>
